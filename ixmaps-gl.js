@@ -7618,6 +7618,9 @@ self.onmessage = e => {
         getMapTypeId: () => String(builder.mapOptions.mapType || ''),
         // the Map() options and the .options() set so far, as copies (the tools add-on saves the map with them)
         getMapOptions: () => ({ map: Object.assign({}, builder.mapOptions), options: Object.assign({}, builder._engineOptions) }),
+        // flat's color sweep (flatColorSweep: from, to, steps, param1, param2 → an array of colors, null
+        // for a palette scheme it cannot expand); the tools add-on's configurator builds its presets with it
+        colorSweep: (cc1, cc2, nSteps, nParam1, nParam2) => flatColorSweep(cc1, cc2, nSteps, nParam1, nParam2),
         // flat's attribution (htmlgui.js htmlgui_set/getAttributionString)
         setAttribution: (text) => { builder.attribution(text); return engineApi; },
         // flat's map handle ixmaps.map().attribution(text) (htmlgui_flat.js 1381)
@@ -22609,9 +22612,10 @@ self.onmessage = e => {
   // library object.
   global.__setFacetFilter = __setFacetFilter;
   // lets test/unit/*.test.mjs call pure internals directly (the engine runs
-  // in a Node vm there); deliberately NOT on the ixmaps object. Not only for
-  // tests: ixmaps-gl-tools.js reads flatColorSweep and IXMAPS_GL_VERSION
-  // from it — keep those two.
+  // in a Node vm there); deliberately NOT on the ixmaps object. The tools
+  // add-on does not use it (it takes ixmaps.glVersion and the map handle's
+  // colorSweep); app/ixmaps-loader_70.html still reads flatColorSweep from
+  // it — keep that one until the loader moves to a public API.
   global.__ixmapsGlInternals = {
     EE_PLANE, PLANES, planeOfName, planeGeometry, projectFeaturesToPlane, planeViewBounds, isEqualEarthName,
     IXMAPS_GL_VERSION, applyFlatMaxCharts, flatSortCharts, flagsWithout, infoBubbleOffset, infoBubbleKey, infoBubbleRank, infoBubbleMax, youtubeClickToPlay, symbolsFlagCompat, tooltipTable, legendRowLabels, scaleDenom, cssColorAlpha, aggregatedCategoricalClass, dominantDopacityAlpha, isAggregatedCategoricalChoropleth, computeBubblePackLayout, isolatedBubblePackLayout, sequenceLayout, ringsLayout, pieSliceLayout, pieValueLabelLayout, isBarChart, flatBarLayout, isWaffleChart, flatWaffleLayout, gestureScaleProps, plotYAxis, flatValueRules, flatPieRecord, flatPartsAccumulate, flatPartsItemValues, flatVectorItems, orthographicPlane, vectorArcHeight, pathBackIndex, greatCircleMeters, cameraOptions, bezierVectorLayout, cubicBezierPoints, arrowMarkerTriangle, fadeGradientStops, flatToArray, hashUnit, flowDashPhase, multiQuadOffsets, stackTiers, backToFront, freezeOnPanOn, liftedPosition, pixelOffsetLngLat, chartTextTransmittance, insideSymbolShape,

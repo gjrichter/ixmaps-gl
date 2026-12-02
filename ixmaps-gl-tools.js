@@ -39,9 +39,8 @@
  * The engine loads this file itself (themeToolsUrl / armThemeTools in
  * ixmaps-gl.js). This file uses the map API that ixmaps.Map()'s promise
  * resolves to (runtimes, refresh, replace, overlay, getMapOptions, …), the
- * runtimes' _definition / _styleSet / _subTheme, and ixmaps-gl's
- * __ixmapsGlInternals (flatColorSweep, IXMAPS_GL_VERSION) — keep those
- * stable in the engine.
+ * runtimes' _definition / _styleSet / _subTheme, the map handle's
+ * colorSweep and ixmaps.glVersion — keep those stable in the engine.
  * It also defines flat's ixmaps.popupTools(), ixmaps.popupThemeEditor() and
  * ixmaps.popupThemeConfigurator(), unless the page has its own.
  *
@@ -1652,17 +1651,16 @@
     return '<svg viewBox="0 0 64 42" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + body + '</svg>';
   }
 
-  // the data helpers writeVisual needs, for a theme's runtime
-  function visualData(rt) {
+  // the data helpers writeVisual needs, for a theme's runtime on the map handle api
+  function visualData(rt, api) {
     const feats = (rt && rt.features) || [];
     const info = fieldInfoOf(feats);
-    const internals = global.__ixmapsGlInternals || {};
     return {
       fields: info,
       isNumeric: f => { const e = info.find(x => x.name === f); return e ? e.numeric : true; },
       categories: f => categoriesOf(feats, f),
       normValue: f => normValueOf(feats, f),
-      sweep: internals.flatColorSweep
+      sweep: api && typeof api.colorSweep === 'function' ? api.colorSweep : null
     };
   }
 
@@ -1670,7 +1668,7 @@
   const VISUAL_LIVE = ['fillopacity', 'scale', 'linewidth'];
 
   function renderVisualPanel(panel, state, c, model, rt, changed) {
-    const data = visualData(rt);
+    const data = visualData(rt, state.api);
     const vis = readVisual(model);
     if (!c.stashes) c.stashes = new Map();
     if (!c.stashes.has(c.themeId)) c.stashes.set(c.themeId, {});
@@ -1942,7 +1940,7 @@
     themes.forEach(t => t.warnings.forEach(w => notes.push(w)));
     const c = map.getCenter();
     const proj = typeof map.getProjection === 'function' ? map.getProjection() : null;
-    const ver = global.__ixmapsGlInternals && global.__ixmapsGlInternals.IXMAPS_GL_VERSION;
+    const ver = global.ixmaps && global.ixmaps.glVersion;
     const attribution = api.getAttribution ? api.getAttribution() : '';
     return {
       title,
