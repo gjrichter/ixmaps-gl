@@ -914,19 +914,13 @@ float barSegDist(vec2 p, vec2 a, vec2 b) {
     return { type: 'FeatureCollection', features };
   }
 
-  // GL-PORT COMPAT: a real ixmaps-flat page's inline/fetched GeoJSON can
-  // legitimately carry a geometry type this engine's own renderers don't
-  // draw — confirmed live with an Orthographic globe's native
-  // {type:"Sphere"} ocean backdrop (create-ixmap skill's own documented
-  // convention: a `{type:"Sphere"}` geometry, no `coordinates`, draws the
-  // full visible-globe disc and auto-recenters every redraw — a real
-  // engine feature, not a mistake in the page). Left unfiltered, this
-  // reached deck.gl's GeoJsonLayer directly and threw ("Unknown GeoJSON
-  // type Sphere"), same failure mode as an unrecognized type flag would
-  // if KNOWN_INERT_FLAGS didn't exist. Same fix here: recognize and warn
-  // ONCE per type rather than letting deck.gl's own harder failure
-  // surface — the feature is dropped (no renderer implemented for it
-  // yet), everything else in the same FeatureCollection still draws.
+  // GL-PORT COMPAT: a real ixmaps-flat page's GeoJSON can carry a geometry
+  // type deck.gl's GeoJsonLayer can't draw (it throws "Unknown GeoJSON
+  // type"), e.g. flat's {type:"Sphere"} ocean backdrop (no coordinates:
+  // the full visible globe disc). Such features are dropped with a
+  // one-time console note per type; the rest of the FeatureCollection
+  // still draws. A Sphere is instead flagged for applySphereBackdrop
+  // (see below), which colors the globe's own surface.
   const KNOWN_GEOMETRY_TYPES = new Set(['Point', 'MultiPoint', 'LineString', 'MultiLineString', 'Polygon', 'MultiPolygon']);
   const _warnedGeometryTypes = new Set();
   function sanitizeGeoJSON(fc) {
@@ -1126,15 +1120,14 @@ float barSegDist(vec2 p, vec2 a, vec2 b) {
   }
 
   // Bridges the real ixmaps runtime's ixmaps.setExternalData(dataObj, opt)
-  // — a verbatim, unmodified query() function body (copied straight from
-  // a real ported page) calls Data.provider().addSource(...).realize(cb
+  // — a page's query() function body, run verbatim, calls Data.provider().addSource(...).realize(cb
   // => {...; ixmaps.setExternalData(dataA[0], opt);}) and expects that
   // call to hand control back to whatever was waiting on the data. The
   // REAL engine's own hand-off is side-effect-driven, not Promise-based
   // — it stores the table on window[szDataName], clears per-theme
   // "waiting" flags, and re-enters a synchronous theme-rendering
-  // pipeline (confirmed by reading maptheme.js:2559-2583 directly: real
-  // ixmaps-flat dev tree, Themes.prototype.setExternalData). This engine
+  // pipeline (maptheme.js:2559-2583, Themes.prototype.setExternalData).
+  // This engine
   // has no such pipeline to resume: the bridge resolves the promise a
   // query()-mode fetch is awaiting, or, with opt.name and no pending
   // query, publishes named data to the themes waiting for it (see
@@ -1631,18 +1624,11 @@ float barSegDist(vec2 p, vec2 a, vec2 b) {
     // the URL-based path below does (topojson/geojson vs csv-like rows) —
     // real ixmaps-flat pages routinely inline an already-built GeoJSON
     // FeatureCollection this way (dense-polygon ocean backdrops,
-    // graticules, an Orthographic {type:"Sphere"} globe background — see
-    // the create-ixmap skill's own Equal-Earth/Orthographic examples,
-    // always paired with .binding({geo:"geometry"})). Such an object
-    // already carries embedded geometry, not a "YFIELD|XFIELD" position
-    // pair to extract, so it must never reach rowsResult/
-    // csvRowsToFeatureCollection. Confirmed live: a real page's ocean
-    // layer (.data({obj: worldBBoxGeoJSON, type:"geojson"})) hit this
-    // branch unconditionally regardless of `type`, and its single-field
-    // binding.geo:"geometry" (correct for GeoJSON, no "|") then failed
-    // csvRowsToFeatureCollection's Y|X split — the exact same error a
-    // genuinely CSV-shaped .obj with a missing binding.position would
-    // throw, even though this .obj was never row data in the first place.
+    // graticules, an Orthographic {type:"Sphere"} globe background,
+    // usually with .binding({geo:"geometry"})). Such an object already
+    // carries embedded geometry, not a "YFIELD|XFIELD" position pair to
+    // extract, so it must never reach rowsResult/csvRowsToFeatureCollection
+    // (its single-field binding.geo would fail the Y|X split there).
     if (dataConfig.obj) {
       // the type case-insensitively, as normalizeTheme's geometry binding reads it ("GeoJSON")
       if (/^topojson$/i.test(dataConfig.type)) return processFeatureCollection(topojsonToFeatureCollection(dataConfig.obj, dataConfig.object), dataConfig);
@@ -4668,10 +4654,8 @@ self.onmessage = e => {
 
   // GL-PORT COMPAT: real ixmaps-flat's `mapType` doubles as a real basemap
   // NAME ("VT_TONER_LITE", "CartoDB - Dark matter", ...) or a literal
-  // background COLOR (any hex string, or "black"/"white"/"dark") — see
-  // create-ixmap skill: "Set mapType to the background/sea color instead
-  // of using CSS... Do not use mapType:'white' + CSS background — set it
-  // directly in mapType." A color mapType means the real engine draws NO
+  // background COLOR (any hex string, or "black"/"white"/"dark"; pages
+  // set the background/sea color this way, not with CSS). A color mapType means the real engine draws NO
   // tile layer at all (this is standard for every SVG-projection map —
   // equalearth/orthographic/lambert/etc. — which have no Mercator tiles
   // to show in the first place). This engine's own map surface is always
@@ -6190,8 +6174,8 @@ self.onmessage = e => {
           const labels = legendRowLabels(rt);
           // .type("...|TEXTLEGEND") — the FIFTH real legend-related
           // type() token: title/snippet/description text only, no
-          // category rows at all (swatches, bars, chips — none of it),
-          // per explicit correction. Everything below that builds the
+          // category rows at all (swatches, bars, chips — none of it).
+          // Everything below that builds the
           // rows/totals/onRedraw-recompute wiring is skipped outright
           // rather than built-then-hidden — there is nothing for any of
           // it to feed once no rows ever render. The country-filter
@@ -6200,7 +6184,7 @@ self.onmessage = e => {
           // independent controls unrelated to the row list.
           const isTextOnly = rt.flags.has('TEXTLEGEND') || countOnlyLegend(rt);
 
-          // Map-view-aware per explicit request: totals reflect only
+          // Map-view-aware: totals reflect only
           // what's CURRENTLY on screen (the map's own bounds, plus the
           // same far-hemisphere exclusion _buildChartLayers itself
           // applies under globe projection — see isOnVisibleHemisphere)
@@ -6292,8 +6276,7 @@ self.onmessage = e => {
           rowsEl = document.createElement('div');
           rowsEl.className = 'ix-legend-rows';
           // .type("...|SIMPLELEGEND") — real ixmaps-flat's OTHER legend
-          // variant (confirmed against a real-engine screenshot, per
-          // explicit correction): swatch + label chips only, no bar, no
+          // variant (as on flat's screenshot): swatch + label chips only, no bar, no
           // value column. SIMPLELEGEND is just another pipe-delimited
           // type() token — MapBuilder#type() already puts every token
           // into this.flags regardless of whether anything reads it, so
@@ -6304,8 +6287,7 @@ self.onmessage = e => {
           // row, driven by each label's own text length, not a fixed
           // column grid).
           // .type("...|COMPACTLEGEND") — the THIRD real legend variant
-          // (again confirmed against a real-engine screenshot, per
-          // explicit correction): the bar-mode's own two-line label/bar/
+          // (as on flat's screenshot): the bar-mode's own two-line label/bar/
           // value row, but wrapped into a multi-column flex-wrap grid
           // instead of one full-width row per category — each item's
           // own width follows its content (a bigger value's longer bar
@@ -6322,9 +6304,8 @@ self.onmessage = e => {
           rowsScroll.appendChild(rowsEl);
 
           // Two lines per row — label on its own full-width line, then
-          // swatch+bar+value below — per explicit correction: a single
-          // shared line left too little room for the bar to read as
-          // proportional (it was squeezed between the label text and a
+          // swatch+bar+value below: a single shared line leaves too little room for the bar to read as
+          // proportional (squeezed between the label text and a
           // fixed-width value column). The bar itself lives inside a
           // flex:1 "track" div sized to whatever's left after the fixed
           // swatch/value columns, and is a PERCENTAGE of that track's
@@ -7081,8 +7062,8 @@ self.onmessage = e => {
       const namedLoads = [];
       // A theme's runtime from its loaded data, and its entries in the
       // global theme registry — shared by the build loop below and
-      // defineFromDefinition (themes added later), which used to repeat
-      // both and drift apart (an .obj theme's data key, 509e7e6). Each
+      // defineFromDefinition (themes added later), so the two can't drift
+      // apart. Each
       // caller still picks the data key, the stack position, the sphere
       // backdrop handling and when htmlgui_onNewTheme fires.
       function newThemeRuntime(def, spec, raw, engineOptions, { deferred, named, dataSourceKey }) {
@@ -7813,9 +7794,9 @@ self.onmessage = e => {
         },
         // shows/hides a whole theme (all the deck.gl layers its
         // buildDeckLayers would otherwise produce) without touching its
-        // data or style — for toggle controls like the real page's
-        // "incidenti/feriti per anno" checkbox, which switches an entire
-        // PLOT+GRIDSIZE overlay (and its grid-mesh companion) on and off.
+        // data or style — for toggle controls, e.g. a checkbox switching a
+        // whole PLOT+GRIDSIZE overlay (and its grid-mesh companion) on and
+        // off.
         setThemeVisible: (themeId, visible) => {
           const rt = findRuntime(themeId);
           if (rt) { rt._hidden = !visible; refresh(); }
@@ -8832,11 +8813,9 @@ self.onmessage = e => {
       // "interaction is now FULLY settled" signal — fires exactly once
       // after ANY pan/zoom/pinch/wheel sequence ends, regardless of how
       // many zoomstart/zoomend micro-pairs or throttled 'move' ticks
-      // happened along the way. Confirmed reproducible-in-spirit even
-      // though not pinned to an exact root cause: a user-reported "zoomed
-      // out with a trackpad, new area never got its own symbols, even
-      // after waiting" is exactly the symptom of some earlier refresh in
-      // the sequence being the last one that actually ran. This call is
+      // happened along the way. Without it, a trackpad zoom-out could leave
+      // the new area without symbols (an earlier refresh in the sequence
+      // being the last one that ran). This call is
       // deliberately NOT throttled and always uses the CURRENT live zoom
       // (not stableGridZoom) — by the time 'moveend' fires the gesture is
       // over, so there's no reclustering-mid-gesture risk left to guard
@@ -9072,8 +9051,8 @@ self.onmessage = e => {
         createLegend({ builder, map, el, overlay, runtimes, engineApi, built, refresh, scheduleRefresh, notifyRedraw,
           // flat's legend slider (legend.js 2839-2854) patches the style and
           // calls redrawTheme — a per-theme redraw that does NOT fire
-          // htmlgui_onDrawTheme, so a page's own onDrawTheme hook (this
-          // port's hookStatistics re-applying its own slider's scale)
+          // htmlgui_onDrawTheme, so a page's own onDrawTheme hook (e.g.
+          // one re-applying the page's own slider scale)
           // only reasserts on the next full redraw (pan/zoom). refresh()
           // here would notify synchronously and clobber the new scale in
           // the same tick — this quiet variant is that flat behavior.
@@ -9221,8 +9200,7 @@ self.onmessage = e => {
     // third mapFn argument — returns a SYNCHRONOUSLY CHAINABLE object:
     // .view()/.options()/.on()/.layer(name).data()...define() are called
     // directly on the return value, not inside a callback. This engine's
-    // OWN established convention (used by every example page built so
-    // far) is the mapFn callback above, kept completely unchanged when
+    // own convention is the mapFn callback above, kept completely unchanged when
     // one is passed. When it's NOT passed, `promise` (already returned by
     // build(), started above) gets these same chain methods attached
     // directly, mutating the SAME `builder` build() is reading from.
@@ -9412,7 +9390,7 @@ self.onmessage = e => {
 
   // A PLOT's stroke is flat's linewidth / 30 of one X step (itemPlotGeometry); a raster PLOT icon draws it
   // × PLOT_STROKE_CALIBRATION: empirical, not from flat's source — the raster is filtered when deck.gl scales
-  // it, so a hairline looks wider than flat's SVG stroke of the same width (user-chosen 0.8). SVG: none
+  // it, so a hairline looks wider than flat's SVG stroke of the same width (0.8, tuned by eye). SVG: none
   const PLOT_STROKE_CALIBRATION = 0.8;
   // The props that make a layer built at one zoom follow a LIVE zoom without a rebuild: every size in px (icon
   // size, text size) x f = 2^(live zoom - build zoom), and every px offset x f too (they are distances from the
@@ -10352,22 +10330,12 @@ self.onmessage = e => {
   // reference BUBBLE's dynamic sizing already uses) rather than its exact
   // curve. A smooth exponential half-life decay (halves every
   // AUTO_OPACITY_HALF_LIFE_ZOOM zoom levels past the fade's own start
-  // point) down to AUTO_OPACITY_FLOOR. Retuned three times per explicit
-  // correction: the original log-based falloff (mirroring the real
-  // formula's own shape) was still ~0.47 opacity six zoom levels past the
-  // reference, too gentle to reveal the basemap; the first half-life
-  // retuning (floor 0.08, half-life 2 zooms) was still ~0.2 at typical
-  // street-level zoom, still too opaque to read street labels through;
-  // floor/half-life then landed at ~0.1 by ~4-5 zoom levels past the
-  // normal view — correct AT street level, but per the next correction
-  // ("could attack earlier") the fade didn't START until the configured
-  // normal-view zoom itself, so a page whose initial view sits below that
-  // (e.g. this engine's own demo, view zoom 6 against the default
-  // reference 10) saw full, unfading opacity across its whole starting
-  // zoom range. AUTO_OPACITY_EARLY_START_ZOOM shifts the fade's START
-  // point earlier than the normal-view zoom (not the floor or the decay
-  // rate, both already correct at street level) so it's already visibly
-  // underway well before reaching it.
+  // point) down to AUTO_OPACITY_FLOOR, tuned by eye so the basemap's
+  // street labels read through at street level (a log-shaped falloff like
+  // flat's own was far too gentle). AUTO_OPACITY_EARLY_START_ZOOM starts
+  // the fade that many levels before the normal-view zoom, so a page whose
+  // initial view sits below the reference (e.g. view zoom 6 against the
+  // default reference 10) already fades across its starting zoom range.
   const AUTO_OPACITY_FLOOR = 0.1;
   const AUTO_OPACITY_HALF_LIFE_ZOOM = 1;
   const AUTO_OPACITY_EARLY_START_ZOOM = 4;
@@ -10500,13 +10468,9 @@ self.onmessage = e => {
   }
 
   // .style({aggregation: ["1:1","3px","1:500000","1px", ...]}) — pairs of
-  // (map-scale-ratio threshold, aggregation grid size). CORRECTED
-  // (2026-09-22, user-asked-to-verify): this engine's own prior comment
-  // here admitted the exact crossover rule was an unverified guess ("the
-  // one piece of the original engine's internals we don't have source
-  // for") — a research pass into the REAL engine's own source
-  // (maptheme.js:7990-8008, byte-identical duplicate at :6912-6928)
-  // found the actual algorithm and it differs from what was implemented:
+  // (map-scale-ratio threshold, aggregation grid size), as flat's
+  // maptheme.js:7990-8008 (byte-identical duplicate at :6912-6928) scans
+  // them:
   //   - NO sorting — real code stores szAggregationFieldA verbatim
   //     (toArray, maptheme.js:999-1017, does no reordering) and scans it
   //     in AUTHOR-PROVIDED order.
@@ -10524,15 +10488,10 @@ self.onmessage = e => {
   //     "Npx" (maptheme.js: `if (val.match(/px/)) nGridWidthPx = ...;
   //     else { nGridWidth = ...; nGridWidthPx = 0; }`) — the exact same
   //     px-vs-meters duality standalone .style({gridwidth}) has (see
-  //     _ensureClusterIndices' own comment) — the previous version here
-  //     silently DROPPED any non-"px" pair entirely, a real, separate gap
-  //     from the ordering bug. A matched meters entry is converted at the
-  //     SAME fixed GRIDWIDTH_METERS_REFERENCE_ZOOM the standalone-
-  //     gridwidth fix uses, for the identical reason: converting at the
-  //     LIVE zoom here would reintroduce the exact same
-  //     rebuild/re-cluster-every-zoom-tick bug this session already fixed
-  //     once, just reachable through this second, array-based path
-  //     instead of the plain scalar one.
+  //     _ensureClusterIndices' own comment). A matched meters entry is
+  //     converted at the SAME fixed GRIDWIDTH_METERS_REFERENCE_ZOOM the
+  //     standalone gridwidth uses, for the same reason: converting at the
+  //     LIVE zoom would rebuild / re-cluster on every zoom tick.
   //   - No match at all (current scale under every threshold) keeps
   //     whatever value was already in effect — no equivalent "prior
   //     value" concept exists on this call path, so `fallbackPx` (the
@@ -10602,12 +10561,12 @@ self.onmessage = e => {
   //   `nFontSize > map.Scale.normalX(1)`) — i.e. the bubble itself is too
   //   small for the text to be legible, not a separate declutter pass.
   // valuescale (nValueScale) drives ONLY this font size, never the bubble's
-  // own radius — confirmed earlier while auditing valueRadius().
+  // own radius (see valueRadius).
   const VALUES_MIN_FONT_PX = 1;
 
   // Per-item PLOT — flat draws one small line chart per item
-  // (maptheme.js drawChart PLOT, 22430-22481), measured on real flat
-  // (_scratch per-item PLOT page, 2026-09-26). In units of S, flat's chart
+  // (maptheme.js drawChart PLOT, 22430-22481), measured on real flat.
+  // In units of S, flat's chart
   // unit normalX(nChartSize = 30) — twice a bubble's normal radius — times
   // .style({scale}) and the object scaling:
   //   point i at x = i; value v at y = (v − min)·k + h/20, k = (n−1)/(max −
@@ -11623,8 +11582,7 @@ self.onmessage = e => {
   // including MapLibre's own near-side globe surface — combined with
   // `cullMode:'none'` (also required, for billboards near the limb), a
   // bubble anchored on the FAR hemisphere has literally nothing left to
-  // hide it. Confirmed live as a real, user-reported regression from
-  // that fix: rotating the globe showed bubbles from "the other side"
+  // hide it: rotating the globe would show bubbles from "the other side"
   // bleeding straight through. The FEATURE/CHOROPLETH GeoJsonLayer polygon
   // fill doesn't have this problem despite the same depthCompare override
   // (see _buildFeaturesLayers' own comment) because ITS far-side culling
@@ -11658,8 +11616,8 @@ self.onmessage = e => {
   // isolated at least one category on this theme and this particular icon
   // ISN'T one of the marked ones — see LayerRuntime#_iconAlpha. Matches
   // the real engine's "isolate_gray" evidence mode (dim, don't remove) —
-  // near-zero rather than a visible partial tint, per explicit correction
-  // (an earlier ~25% alpha read as too visible/not actually "dimmed").
+  // near-zero rather than a visible partial tint (~25% alpha still reads
+  // as visible, not "dimmed").
   // Kept just above 0 (not fully transparent) so a marked category's own
   // position is still technically hit-testable/inspectable rather than
   // functionally deleted.
@@ -13636,10 +13594,10 @@ self.onmessage = e => {
   // comparison below (though +Infinity CAN — a real, confirmed-unguarded
   // quirk of the source itself, not introduced here).
   //
-  // Plain DOMINANT (no PERCENTOFMEAN/DEVIATION, per explicit
-  // correction): nRelevanz = value itself — the field with the highest
-  // raw value wins (subject to the min filter above). "Which band dominates
-  // this comune's own local profile," not a cross-record comparison.
+  // Plain DOMINANT (no PERCENTOFMEAN/DEVIATION): nRelevanz = value
+  // itself — the field with the highest raw value wins (subject to the min
+  // filter above): which field dominates the record's own profile, not a
+  // cross-record comparison.
   //
   // All three: the winning threshold starts at 0, not -Infinity (real
   // source: maptheme.js:13440, nLastRelevant reset to 0 per record,
@@ -14112,12 +14070,8 @@ self.onmessage = e => {
     if (!values.length) return null;
 
     // Plain loop, not Math.min(...values)/Math.max(...values) — spreading
-    // a huge array as individual function arguments overflows the call
-    // stack well before a real dataset's size (confirmed live: a
-    // >1M-row CSV-sourced dataset threw "Maximum call stack size
-    // exceeded" here; every prior dataset ported this session topped
-    // out at 69,597 rows, comfortably under engines' argument-count
-    // limits, which is why this never surfaced before).
+    // a huge array as function arguments overflows the call stack (a
+    // >1M-row dataset threw "Maximum call stack size exceeded").
     let nMin = Infinity, nMax = -Infinity;
     for (const v of values) { if (v < nMin) nMin = v; if (v > nMax) nMax = v; }
     // Dataset min/max/median — real engine's own theme-level stats
@@ -14814,9 +14768,8 @@ self.onmessage = e => {
       // for the bug this fixes (index rebuilding AND cluster composition
       // itself both shifting with the live zoom, for what must be a
       // zoom-invariant real-world grid). Computed ONCE here from the
-      // theme's OWN full data extent ("the index is always calculated
-      // for the entire geographic data extension", per explicit
-      // correction) — the bbox-center of every feature's own
+      // theme's OWN full data extent (the index is always calculated for
+      // the entire geographic data extent) — the bbox-center of every feature's own
       // coordinates, not the current viewport (which pans) and not tied
       // to zoom at all. Only bothers with the O(n) scan when the theme
       // could ever need it (a plain "px" gridwidth, or an aggregation
@@ -14841,9 +14794,7 @@ self.onmessage = e => {
         // PERCENTOFMEAN picks the field deviating most (as a %) from ITS
         // OWN cross-record mean; DEVIATION picks the field with the
         // highest z-score above its own mean; plain DOMINANT (neither
-        // flag) picks whichever field simply has the highest raw value —
-        // "which band dominates this comune's own local profile", per
-        // explicit correction.
+        // flag) picks whichever field simply has the highest raw value.
         this._prepareDominant();
       } else if (this.flags.has('COMPOSECOLOR') && this.binding.value) {
         // .type("CHOROPLETH|COMPOSECOLOR") — real engine's OTHER
@@ -14971,8 +14922,7 @@ self.onmessage = e => {
       // already parses (applyWhereFilter) — just applied at RUNTIME instead
       // of once at build time. AND'd together with any active facet
       // filters in _rebuildActiveFeatures below, not mutually exclusive —
-      // a page could in principle use both at once, though no current
-      // ported page does.
+      // a page may use both at once.
       this._runtimeFilterExpr = '';
       // flat's setThemeTimeFrame(id, min, max): records whose style.timefield
       // value lies in [min, max) — null = no time filter. AND'd with the
@@ -15111,7 +15061,7 @@ self.onmessage = e => {
     // Single entry point for "which color-class bucket does this feature's
     // bound value belong to" — CATEGORICAL (exact match), range/class
     // (_buildPartsA, numeric bucket), or neither (a single implicit
-    // bucket, today's behavior for any other theme).
+    // bucket, for any other theme).
     _resolveClassIndex(rawValue) {
       if (this.categoryIndexByLabel) {
         const i = this.categoryIndexByLabel.get(rawValue);
@@ -15479,9 +15429,9 @@ self.onmessage = e => {
       this._gridIndex = null;
     }
 
-    // .binding.size rebind at runtime (the "visualizza numero di feriti"
-    // checkbox on the original page: unchecking it removes style.sizefield,
-    // falling the chart back to plain COUNT aggregation) — recomputes the
+    // .binding.size rebind at runtime (e.g. a page checkbox removing
+    // style.sizefield, falling the chart back to plain COUNT aggregation)
+    // — recomputes the
     // normalsizevalue default (dataset max on the new field) and rebuilds
     // aggregation, same as a facet filter change.
     setSizeField(field) {
@@ -16262,18 +16212,10 @@ self.onmessage = e => {
       if (props.counts) {
         // categoryDisplayLabels is only ever set for CATEGORICAL runtimes
         // (_prepare's CATEGORICAL branch) — a range-classed runtime
-        // (_buildPartsA, e.g. this port's own Roma pericolosità layer)
-        // never sets it, leaving it undefined. Calling .map() on it
-        // unguarded (unlike every OTHER categoryDisplayLabels read in this
-        // file, all of which fall back to categoryLabels or '') threw
-        // "Cannot read properties of undefined (reading 'map')" on every
-        // hover/click of a multi-class cluster bubble on such a runtime —
-        // an uncaught exception inside deck.gl's own getTooltip callback,
-        // which (same class of bug as the click-handler crash fixed
-        // earlier this session) can corrupt deck.gl's internal
-        // pointer/interaction state and silently break subsequent pan/
-        // zoom until something resets it. Root cause of the "trackpad
-        // zoom sometimes just stops updating" reports.
+        // (_buildPartsA) never sets it, so fall back to categoryLabels,
+        // as every other categoryDisplayLabels read does. An exception
+        // thrown inside deck.gl's getTooltip callback can corrupt deck.gl's
+        // pointer/interaction state and silently break later pan/zoom.
         const labels = this.categoryDisplayLabels || this.categoryLabels || [];
         return tooltipTable(labels.map((label, i) => {
           if (!(props.counts[i] > 0)) return null;
@@ -16542,10 +16484,9 @@ self.onmessage = e => {
       // engine's existing pages (plural) both work.
       //
       // A FEATURE base donating geometry to a same-named CHOROPLETH (see
-      // joinChoroplethFeatures) renders nothing of its own — per explicit
-      // correction, its own visible fill was stacking underneath the
-      // CHOROPLETH's, compounding opacity (e.g. 0.4 gray base + 0.3
-      // CHOROPLETH fill never actually looked like 0.3). The CHOROPLETH
+      // joinChoroplethFeatures) renders nothing of its own — its fill
+      // would stack underneath the CHOROPLETH's, compounding opacity (a
+      // 0.4 gray base + 0.3 CHOROPLETH fill never looks like 0.3). The CHOROPLETH
       // already provides its own "no data" fallback color for any
       // unmatched polygon, so the donor's fill serves no purpose once
       // superseded.
@@ -18679,12 +18620,10 @@ self.onmessage = e => {
       // clamped to a sane range) rather than a fixed low-res 32px — a thin
       // config linewidth like "0.2" is a real DISPLAY pixel width, and
       // drawing it on a raster far smaller than the displayed size means
-      // scaling it back up magnifies it into a thick border (the original
-      // bug); drawing it on a raster far LARGER than needed just wastes
-      // texture atlas space. Matching resolution keeps the stroke close to
-      // its true 1:1 thickness, visible as a fine line on close inspection
-      // — confirmed against the real ixmaps engine on this exact config,
-      // which shows a faint grid outline, not an invisible or thick one.
+      // scaling it back up magnifies it into a thick border; drawing it on
+      // a raster far LARGER than needed just wastes texture atlas space.
+      // Matching resolution keeps the stroke close to its true 1:1
+      // thickness: a faint grid outline, as flat shows it.
       // flat strokes the cell's outline centred ON the boundary, so the strokes of two neighbours coincide
       // (one line, not two side by side): the icon is the cell plus half the stroke on every side, the
       // fill covers exactly the cell. dispSize: its on-screen size (the layer's getSize)
@@ -18923,19 +18862,11 @@ self.onmessage = e => {
       // AGGREGATE in the type string — draws exactly one icon per
       // record, full stop. It does NOT merge nearby or even perfectly
       // coincident records into a summed/counted group; overlapping
-      // records just overlap. Confirmed live as a real, user-facing
-      // deviation from that: with Supercluster running unconditionally
-      // for every CHART+SYMBOL theme (the old behavior here), 91 separate
-      // WRI power-plant records sharing near-identical coordinates (a
-      // real dataset case — co-located generators in one building) were
-      // silently merged into a single SUM bubble (517 MW combined) on an
-      // un-AGGREGATE-flagged page, verified directly via deck.gl's own
-      // pickObject against the rendered layer. AGGREGATE now gates the
-      // clustering step entirely — without it, every feature already in
-      // `_featuresByCategory` (built regardless, see _usesAggregationIndex
-      // — _buildChartLayers still needs SOMETHING to read from) becomes
-      // its own "individual" item here, bypassing Supercluster completely
-      // rather than just usually-resolving-to-1:1 the way it did before.
+      // records just overlap (e.g. co-located power plants stay separate
+      // bubbles). So AGGREGATE gates the aggregation step entirely —
+      // without it, every feature already in `_featuresByCategory` (built
+      // regardless, see _usesAggregationIndex — _buildChartLayers still
+      // needs SOMETHING to read from) becomes its own "individual" item.
       if (!this.flags.has('AGGREGATE')) {
         const individual = [];
         this._featuresByCategory.forEach((feats, cat) => {
@@ -19023,20 +18954,12 @@ self.onmessage = e => {
     // NOOUTLIER / NORMALIZE / range-classed color breaks are PURE DATA
     // operations on the aggregated dataset — they must NOT depend on
     // which slice of the map happens to be panned into view right now.
-    // Confirmed as a real, user-facing bug: computing these from the
-    // current viewport's own individual/groups (as this engine originally
-    // did) meant NORMALIZE's [0,1] scale shifted every time panning or
-    // zooming changed which clusters were "in view" — a cluster whose own
-    // raw total never changed could get remapped to a completely
-    // different normalized fraction from one refresh to the next, purely
-    // because some unrelated cluster entered or left the viewport and
-    // moved the min/max. Measured live: zooming steadily into Roma's
-    // dataset, the SAME nearby cluster's rendered size sawtoothed
-    // (5px -> 19px -> 10px -> 32px -> 17px -> 55px -> 25px) instead of
-    // growing smoothly — the viewport-dependent NORMALIZE noise was
-    // swamping the actual (correctly smooth) zoom-based size term.
+    // Computed from the current viewport's clusters, NORMALIZE's [0,1]
+    // scale would shift whenever panning or zooming changed which
+    // clusters are in view: a cluster's size would jump although its own
+    // total never changed (it sawtooths while zooming in steadily).
     //
-    // Fix: compute mean/stddev (NOOUTLIER), min/max (NORMALIZE), and class
+    // So: compute mean/stddev (NOOUTLIER), min/max (NORMALIZE), and class
     // breaks (range-classed AGGREGATE) from the FULL dataset's aggregation
     // at this zoom (a world-spanning bbox query, same clustering/RELOCATE
     // pipeline as _computeAggregatedItems), cached by zoom so a pure pan
@@ -19263,23 +19186,15 @@ self.onmessage = e => {
       // symbols, so sorting the DATA array ascending (smallest first/
       // underneath, biggest last/on top) reproduces the same stacking.
       //
-      // Individual points and cluster bubbles used to be two SEPARATE
-      // layers (ScatterplotLayer + IconLayer) pushed in a fixed array
-      // order, so every cluster bubble drew over every individual point
-      // regardless of which was actually bigger. A GPU depth-test fix
-      // (elevating each item by a quantized Z-level, tried here and
-      // reverted) turned out unusable: confirmed live to create EXACT Z
-      // ties between meaningfully different-sized bubbles — only ~16
-      // elevation levels fit inside a budget that's simultaneously
-      // pan-safe (bigger spans cause visible parallax drift) and
-      // depth-buffer-precision-safe (smaller steps collapse), nowhere
-      // near enough for the hundreds of distinct sizes one dense viewport
-      // can hold. An exact tie's GPU resolution also isn't stable across
-      // a live zoom's continuously-changing camera matrix, so ties
-      // flickered mid-gesture AND rendered non-deterministically even
-      // once settled.
+      // Separate layers for individual points and cluster bubbles would
+      // draw every bubble of the later layer over every item of the
+      // earlier one, whatever their size. Ordering by GPU depth (a
+      // quantized Z-level per item) does not work either: only ~16 levels
+      // fit a budget that is both pan-safe (parallax) and depth-precision-
+      // safe, too few for a dense viewport's sizes, and exact ties flicker
+      // as the camera moves.
       //
-      // Fix: individual points and cluster bubbles are combined into a
+      // So individual points and cluster bubbles are combined into a
       // single array, sorted together, and drawn by ONE layer (plus one
       // shared GLOW IconLayer) — array order, no elevation, no ties. That
       // layer is a ScatterplotLayer when every item is a single plain
@@ -19316,12 +19231,8 @@ self.onmessage = e => {
       }
       const fillOpacity = styleNum(this.style.fillopacity) || 0.85;
       // .style({linecolor, linewidth}) — an individual icon's own border,
-      // see _buildSingleIcon's own comment. Real ixmaps-flat symbol
-      // markers do draw an outline (confirmed by a real ported page
-      // explicitly setting both), unlike this port's own pre-existing
-      // bubble icons, which never had one — computed once here (a
-      // per-theme constant, not per-record) rather than inside the
-      // getIcon callback below.
+      // see _buildSingleIcon's own comment: flat's symbol markers draw an
+      // outline. A per-theme constant, so computed once here.
       const singleBorderColorRgb = this.style.linecolor && styleLineColor(this.style.linecolor) !== 'none' ? hexOrNamedToRgb(styleLineColor(this.style.linecolor)) : null;
       const singleBorderWidthPx = styleNum(this.style.linewidth) || 0;
 
@@ -20035,8 +19946,8 @@ self.onmessage = e => {
         // (box, title, glow, symbols, values), the smallest band first
         // — deck.gl draws the first layer at the bottom — so between
         // two overlapping charts the bigger one is wholly on top, as
-        // flat draws it. Overlap-free themes keep one band and today's
-        // exact single layers
+        // flat draws it. Overlap-free themes keep one band, i.e. the
+        // plain single layers
         const world = 512 * Math.pow(2, liveZoom);
         const anchorPx = d => {
           const o = alignOf(d), c = d.geometry.coordinates;
@@ -20067,7 +19978,7 @@ self.onmessage = e => {
       // one band's whole chart group — box, title, glow, symbols and
       // values of ITS charts only (the closure's boxLayout, glows and
       // parts are the band's slices) — pushed as one deck.gl layer
-      // sequence, in today's order. bs: the band's id suffix
+      // sequence, in the usual layer order. bs: the band's id suffix
       const drawBand = (boxLayout, glows, parts, bs) => {
         if (boxLayout) {
           const L = this._boxTitleLayers(boxLayout, {
@@ -21401,7 +21312,7 @@ self.onmessage = e => {
       // Mercator under MapLibre's mercator projection; on the globe (flat's
       // orthographic map) the orthographic plane of the view center, for
       // the flows whose two ends face the viewer (the others keep
-      // Mercator's). flat's own Equal Earth / Winkel plane (e1cb264) is NOT
+      // Mercator's). flat's own Equal Earth / Winkel plane is NOT
       // used: this engine displays those maps in Web Mercator too (a flat
       // SVG map in another projection is reported "not available — mercator
       // used"), and a curve bowed in the Equal Earth plane swings far
@@ -22618,28 +22529,24 @@ self.onmessage = e => {
   // Resolved via _lastMapApi.getFacets (which itself resolves szId
   // through build()'s own findRuntime — matching EITHER a runtime's
   // .layer() name OR its style.name, and preferring a non-FEATURE/
-  // FEATURES runtime on a collision), NOT _globalThemeRegistry directly.
-  // Confirmed as a real, necessary distinction, not an arbitrary
-  // preference: a page styling its theme with .style({name:"chart"})
-  // while calling .layer("AREU") (a real, common pattern — the theme id
-  // callers use is the STYLE name, "chart", not the layer name) plus a
-  // SEPARATE second runtime sharing that same .layer("AREU") name (e.g.
-  // a companion grid/curves overlay) broke exactly this way: looking up
+  // FEATURES runtime on a collision), NOT _globalThemeRegistry directly:
+  // a page may style its theme with .style({name:"chart"}) while calling
+  // .layer("AREU") (callers then use the STYLE name as the theme id) and
+  // add a SEPARATE second runtime sharing that same .layer("AREU") name
+  // (e.g. a companion grid/curves overlay); looking up
   // "AREU" in _globalThemeRegistry returns whichever of the two
   // same-named runtimes was registered LAST (last definition wins on a
-  // shared name) — possibly the wrong one. _lastMapApi's own findRuntime
-  // already handles both cases correctly.
+  // shared name) — possibly the wrong one. findRuntime handles both
+  // cases.
   const ixmapsData = {
     fShowFacetValues: true,
     getFacets(filterExpr, statsId, fields, szId, scope, mode, opts) {
       return _lastMapApi ? _lastMapApi.getFacets(szId, fields, opts || {}) : [];
     },
     // GL-PORT COMPAT: real ixmaps-flat's ixmaps.data.showFacets(szFilter,
-    // szDiv, facetsA) — the companion renderer to getFacets() above,
-    // confirmed (real ui/js/tools/show_facets.js + several real pages
-    // under pages/AREU_facets, pages/CinquePerMille, etc., all following
-    // the identical "call getFacets(), then showFacets() into an empty
-    // container div" two-step) rather than guessed. Same real names,
+    // szDiv, facetsA) — the companion renderer to getFacets() above
+    // (flat's ui/js/tools/show_facets.js; pages call getFacets(), then
+    // showFacets() into an empty container div). Same real names,
     // deliberately adapted body:
     //   - Real showFacets has NO theme-id parameter at all — its
     //     generated click handlers (__setFacetFilter/__setFilter/
@@ -22649,16 +22556,14 @@ self.onmessage = e => {
     //     non-matching theme's own field lookup to just harmlessly not
     //     match. This engine's OWN setFacetFilter (build()'s engineApi,
     //     see its own comment) deliberately scopes to sibling runtimes
-    //     sharing the SAME DATA SOURCE instead — a real, reasoned
-    //     improvement from earlier in this file's history, not
-    //     something to regress by reintroducing a global broadcast. The
+    //     sharing the SAME DATA SOURCE instead — deliberately; do not
+    //     reintroduce the global broadcast. The
     //     4th `szId` parameter here (absent from the real signature) is
     //     what lets this call through to that existing, already-correct
     //     mechanism instead of reinventing global broadcast.
     //   - Real showFacets renders Bootstrap-flavored markup (list-group/
     //     form-control/badge classes) sized for pages that already load
-    //     Bootstrap; this engine has no such dependency (no page built
-    //     against it so far does), so this generates its own minimal,
+    //     Bootstrap; this engine has no such dependency, so it generates its own minimal,
     //     dark-theme default styling instead (injected once, see
     //     ensureFacetStyles below) — same OBSERVABLE behavior (per-field
     //     header, proportional value bars, click-to-filter, search box
@@ -22667,7 +22572,7 @@ self.onmessage = e => {
     //   - Real plugin also exposes __setRangeFilter/__makeWordCloud/
     //     __toggleSortActiveFacets for numeric-range sliders, a word-
     //     cloud view, and a sort-order toggle — none of those are ported
-    //     here (no page has asked for them yet); only the three
+    //     here; only the three
     //     click-to-filter/search-to-filter/remove-filter primitives that
     //     actually drive a bar-list facet browser are.
     showFacets(szFilter, szDiv, facetsA, szId) {
@@ -22743,10 +22648,7 @@ self.onmessage = e => {
       // pattern) via a dataset flag guard, delegated rather than the real
       // plugin's inline onclick="javascript:__setFacetFilter(...)"
       // strings — a facet VALUE can contain quotes/apostrophes/accents
-      // that would break an inline attribute (confirmed as a real,
-      // deliberately-avoided gotcha the first time this exact facet UI
-      // was built, see global_power_plants_sidebar.html's own comment on
-      // this). window.__setFacetFilter/__setFilter/__removeFacets (see
+      // that would break an inline attribute. window.__setFacetFilter/__setFilter/__removeFacets (see
       // their own comments) are still real, directly-callable globals a
       // page's OWN custom UI can use too — only THIS generated markup
       // happens to reach them via delegation instead of inline HTML.
@@ -22796,9 +22698,8 @@ self.onmessage = e => {
   // typically first runs well after the page's own <head> (with its own
   // <style> block, if any) has already parsed, so appending would put
   // this LAST in source order and let it win ties over a page's own
-  // same-specificity override attempt (confirmed a real problem: a
-  // light-themed page overriding e.g. .ix-facet-header would otherwise
-  // have its rule silently beaten by this one). Inserted first instead,
+  // same-specificity override (e.g. a light-themed page's
+  // .ix-facet-header rule). Inserted first instead,
   // so a page's own plain `.ix-facet-header {...}` rule — no extra
   // specificity needed — reliably wins, the way a caller would expect
   // "my page's CSS overrides the library default" to work.
@@ -22859,9 +22760,7 @@ self.onmessage = e => {
   }
 
   // GL-PORT COMPAT: real ixmaps-flat's runtime projection-toggle pair
-  // (ixmaps.getProjectString()/.setProjectJSON(project), documented in
-  // the create-ixmap skill's "Switching projection at runtime" section —
-  // a page reads the current project JSON, overwrites project.map.map
+  // (ixmaps.getProjectString()/.setProjectJSON(project): a page reads the current project JSON, overwrites project.map.map
   // with a target projection SVG path plus project.map.center/.zoom, and
   // hands the whole object back). This engine has no SVG projection file
   // to swap — MapLibre GL's own native globe projection
@@ -22869,9 +22768,8 @@ self.onmessage = e => {
   // build actually loaded to be >=5.0.1, see LIB_URLS above) is the
   // equivalent mechanism. The exact `project.map.map` STRING a real page
   // builds is never itself resolved/fetched here — only checked for an
-  // "orthographic.svg" suffix, exactly the one real convention every
-  // known real page's globe toggle actually uses (see
-  // example-world-bubble-projection-toggle.md) — so `ixmaps.szResourceBase`
+  // "orthographic.svg" suffix, the convention pages' globe toggles use
+  // — so `ixmaps.szResourceBase`
   // only needs to be SOME string, not a real, working resource base URL.
   const ixmapsSzResourceBase = '';
   function getProjectString() {
