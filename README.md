@@ -108,6 +108,11 @@ page. It currently implements:
   sets the columns, else 10 for `WAFFLE100`/`AUTO100` (which stop at 100 cells), else
   max(5, round(√max)); the waffle sits on a faint square (`boxcolor`/`boxopacity`, `bordercolor`).
   `AUTOSIZE`, `CLIP`, `MORPH` and the value arithmetic flags are noted in the console, not drawn
+- **CHART\|SYMBOL\|CATEGORICAL\|MULTIGRID** (also `MULTIFIX`) / **MULTIQUAD**, **MULTISQUARE** — one symbol per record
+  (no `AGGREGATE`), the records at one position side by side: MULTIGRID in rows of `gridx` (default 7) going
+  up, with `UP` in columns; MULTIQUAD / MULTISQUARE in growing squares. The step is the chart size
+  (2 · normal radius · `rangescale`); `SORT` orders the records by class; one `BOX` / `TITLE` around the whole
+  grid of a position
 - **DOT** — the simplest base symbol (fixed-radius, unclustered points)
 - **PLOT** — a small line/area chart per item over its value fields (flat's per-item PLOT
   geometry: first point at the item, `scale`/`rangescale`, FIXSIZE markers), or over one

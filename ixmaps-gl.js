@@ -7280,7 +7280,7 @@ self.onmessage = e => {
         // carry the suffix; stripping a pattern that isn't there is a
         // no-op. A theme's single circles (ix-bubbles-<name>-circles-gN,
         // a ScatterplotLayer) route like its bubbles.
-        const base = layerId.replace(/-g\d+$/, '').replace(/-circles$/, '').replace(/^(ix-vector-heads-.*)-n\d+$/, '$1');
+        const base = layerId.replace(/-g\d+$/, '').replace(/-t\d+$/, '').replace(/-circles$/, '').replace(/^(ix-vector-heads-.*)-n\d+$/, '$1');
         return runtimes.find(r => {
           if (base === `ix-bubbles-${r.name}`) return isSymbolChart(r.flags);
           if (base === `ix-pie-${r.name}`) return r._isPieChart();
@@ -8542,6 +8542,8 @@ self.onmessage = e => {
             const rtZoom = scaled ? frozenScaleZoom
               : live ? gestureAggZoom : gesture && rt._aggCostZoom != null ? rt._aggCostZoom : zoom;
             rt._gestureLive = live;
+            // the camera the themes order and overlap their stacked boxes by (MULTIGRID / MULTIQUAD, stackTiers)
+            rt._camera = { project: (lng, lat) => map.project([lng, lat]) };
             const t0 = performance.now();
             const built = rt.buildDeckLayers(rtZoom, bbox, liveZoom, globeCenter);
             // the cost of a rebuild at a new zoom (or on new data): what a
@@ -11697,6 +11699,48 @@ self.onmessage = e => {
     };
   }
 
+  // Flat draws every position of a MULTIGRID / MULTIQUAD theme as ONE group (its box and all
+  // its symbols), group after group, so a later position's box (boxopacity 1) covers the
+  // squares of an earlier one it overlaps. deck.gl draws layer after layer, so the boxes and
+  // symbols of all positions in one layer each would put every box under every symbol. The
+  // way out: a few "tiers" of layers, box + symbols + title per tier; a position goes into
+  // the lowest tier above every EARLIER position it overlaps, so each overlapping pair keeps
+  // flat's order and positions of one tier (not overlapping) can share its layers.
+  //   boxes: [{ key, rect: [x0, y0, x1, y1] }] in draw order — BACK TO FRONT, see
+  //   backToFront — rect in screen px
+  //   returns Map(key -> tier, 0-based); tiers above maxTiers - 1 are drawn in the last one
+  // The draw order of positions on the screen: the nearer to the viewer, the later. A position
+  // lower on the screen is nearer — on the ground plane also with a tilted or turned camera
+  // (depth grows with the screen row) — so: ascending SCREEN y (map.project, which has the
+  // bearing, the pitch and the perspective in it). Ties keep their order.
+  // items: [{ y }] screen px; returns the items, back to front.
+  function backToFront(items) {
+    return items.map((it, i) => ({ it, i })).sort((p, q) => p.it.y - q.it.y || p.i - q.i).map(p => p.it);
+  }
+  function stackTiers(boxes, maxTiers) {
+    const CELL = 256, cap = (maxTiers || 32) - 1;
+    const cells = new Map(), tier = new Map();
+    for (const b of boxes) {
+      const [x0, y0, x1, y1] = b.rect;
+      const cx0 = Math.floor(x0 / CELL), cx1 = Math.floor(x1 / CELL), cy0 = Math.floor(y0 / CELL), cy1 = Math.floor(y1 / CELL);
+      let t = 0;
+      for (let cx = cx0; cx <= cx1; cx++) for (let cy = cy0; cy <= cy1; cy++) {
+        for (const o of cells.get(cx + ',' + cy) || []) {
+          if (o.rect[0] < x1 && o.rect[2] > x0 && o.rect[1] < y1 && o.rect[3] > y0) t = Math.max(t, o.tier + 1);
+        }
+      }
+      t = Math.min(t, cap);
+      tier.set(b.key, t);
+      const mine = { rect: b.rect, tier: t };
+      for (let cx = cx0; cx <= cx1; cx++) for (let cy = cy0; cy <= cy1; cy++) {
+        const k = cx + ',' + cy;
+        if (!cells.has(k)) cells.set(k, []);
+        cells.get(k).push(mine);
+      }
+    }
+    return tier;
+  }
+
   // MULTIQUAD / MULTISQUARE (flat maptheme.js 18648-18690): the items at
   // one position, in drawing order, fill quads around it — the k-th at
   // square = ⌊√k⌋, (k − square², square) while that is within the square,
@@ -11706,7 +11750,11 @@ self.onmessage = e => {
   // page); y up. Returns per item its pixel offset and index, and per
   // position's first item the extent [minX, minY, maxX, maxY] of the
   // offsets there (flat sizes the BOX around all of them).
-  function multiQuadOffsets(items, normalRadiusPx, rangeScale, gridX) {
+  // MULTIGRID / MULTIFIX (flat maptheme.js 18613-18647) is the plain grid of the
+  // same steps: the k-th item at (k % line, ⌊k / line⌋), line = gridx (7), rows
+  // going up; with UP columns instead, (⌊k / line⌋, k % line) — measured on flat
+  // (MUDE page, zoom 9: x = (k % 7) · step, y = −⌊k / 7⌋ · step). grid = 'grid' | 'gridUp'
+  function multiQuadOffsets(items, normalRadiusPx, rangeScale, gridX, grid) {
     const step = 2 * normalRadiusPx * (rangeScale || 1);
     const count = new Map(), offset = new Map(), index = new Map(), first = new Map(), extent = new Map();
     for (const d of items) {
@@ -11717,7 +11765,11 @@ self.onmessage = e => {
       index.set(d, k);
       if (k === 0) { first.set(key, d); extent.set(d, [0, 0, 0, 0]); }
       let x = 0, y = 0;
-      if (k > 0) {
+      if (grid) {
+        const line = gridX || 7;
+        x = grid === 'gridUp' ? Math.floor(k / line) : k % line;
+        y = grid === 'gridUp' ? k % line : Math.floor(k / line);
+      } else if (k > 0) {
         const square = Math.floor(Math.sqrt(k));
         if (square < (gridX || Infinity)) {
           const line = k - square * square;
@@ -18343,7 +18395,7 @@ self.onmessage = e => {
             data: polygonBoxes.map(b => {
               const f = offsetOf(b), c = positionOf(b), r = b.rect;
               const at = (x, y) => pixelOffsetLngLat(c, [x + f[0], y + f[1]], liveZoom);
-              return { type: 'Feature', properties: { stroke: strokeOf(b) },
+              return { type: 'Feature', properties: { stroke: strokeOf(b), pos: b.d && b.d.geometry && b.d.geometry.coordinates ? b.d.geometry.coordinates[0] + ',' + b.d.geometry.coordinates[1] : null },
                 geometry: { type: 'Polygon', coordinates: [[at(r[0], r[1]), at(r[2], r[1]), at(r[2], r[3]), at(r[0], r[3]), at(r[0], r[1])]] } };
             }),
             pickable: false,
@@ -19238,9 +19290,11 @@ self.onmessage = e => {
       // MULTIQUAD / MULTISQUARE: the items at one position side by side
       // (multiQuadOffsets), added to the chart position
       const baseAlign = this._chartAlignFn(liveZoom, radiusOf);
-      const multi = flatFlag(this.flags, 'MULTIQUAD') || flatFlag(this.flags, 'MULTISQUARE')
+      const multiGrid = flatFlag(this.flags, 'MULTIGRID') || flatFlag(this.flags, 'MULTIFIX');
+      const multi = multiGrid || flatFlag(this.flags, 'MULTIQUAD') || flatFlag(this.flags, 'MULTISQUARE')
         ? multiQuadOffsets(combined, NORMAL_RADIUS_PX * objectZoomFactor(liveZoom, this.mapOptions) * (styleNum(this.style.scale) || 1),
-          styleNum(this.style.rangescale) || 1, styleNum(this.style.gridx) || 0)
+          styleNum(this.style.rangescale) || 1, styleNum(this.style.gridx) || 0,
+          multiGrid ? (this.flags.has('UP') ? 'gridUp' : 'grid') : null)
         : null;
       const alignOf = multi
         ? Object.assign(d => { const a = baseAlign(d), m = multi.offset.get(d) || [0, 0]; return [a[0] + m[0], a[1] + m[1]]; }, { active: true })
@@ -19372,6 +19426,7 @@ self.onmessage = e => {
         positionOf: b => b.d.geometry.coordinates, offsetOf: b => alignOf(b.d),
         ids: { circle: `ix-box-${this.name}`, icon: `ix-box-${this.name}`, polygons: `ix-box-polygons-${this.name}`, titles: `ix-titles-${this.name}` }
       }) : null;
+      const stackFrom = layers.length;
       if (boxLayers) layers.push(...boxLayers.box);
 
       // flat's per-part SYMBOL branch (everything but CATEGORICAL without
@@ -19491,6 +19546,34 @@ self.onmessage = e => {
       }));
 
       if (boxLayers) layers.push(...boxLayers.titles);
+      // MULTIGRID / MULTIQUAD with a BOX: flat draws one group per position (box, its symbols,
+      // title), group after group — the box of a later position covers the symbols of an
+      // earlier one (stackTiers): the box, symbol and title layers go out once per tier
+      if (multi && boxLayout && boxLayout.length > 1) {
+        const keyOf = d => { const c = d.geometry && d.geometry.coordinates; return c ? c[0] + ',' + c[1] : ''; };
+        // The boxes are billboards (pixel offsets): they overlap on the SCREEN, whatever the bearing and
+        // pitch. So the anchors are projected by the map (this._camera.project, set by refreshLayers;
+        // without it the unturned world pixels) and the positions go back to front by screen y.
+        const proj = this._camera && this._camera.project;
+        const tiers = stackTiers(backToFront(boxLayout.map(b => {
+          const c = b.d.geometry.coordinates, f = alignOf(b.d);
+          const w = proj ? proj(c[0], c[1]) : lngLatToWorldPixel(c[0], c[1], liveZoom);
+          const r = b.rect || [b.cx - b.boxR, b.cy - b.boxR, b.cx + b.boxR, b.cy + b.boxR];
+          return { key: keyOf(b.d), y: w.y, rect: [w.x + f[0] + r[0], w.y + f[1] + r[1], w.x + f[0] + r[2], w.y + f[1] + r[3]] };
+        })));
+        const tierCount = Math.max(...tiers.values()) + 1;
+        if (tierCount > 1) {
+          const block = layers.splice(stackFrom);
+          const tierOf = x => tiers.get(x.d ? keyOf(x.d) : x.properties && x.properties.pos != null ? x.properties.pos : keyOf(x));
+          for (let t = 0; t < tierCount; t++) {
+            for (const L of block) {
+              const data = Array.isArray(L.props.data) ? L.props.data.filter(x => tierOf(x) === t) : null;
+              if (!data) { if (t === 0) layers.push(L); continue; }
+              if (data.length) layers.push(L.clone({ id: /-g\d+$/.test(L.id) ? L.id.replace(/(-g\d+)$/, `-t${t}$1`) : `${L.id}-t${t}`, data }));
+            }
+          }
+        }
+      }
 
       // VALUES: bold value label centered on each bubble (see
       // flatValueText/valuesFontSizePx above). Labels are their own
@@ -22849,7 +22932,7 @@ self.onmessage = e => {
   // engine runs in a Node vm there); deliberately NOT on the ixmaps object
   global.__ixmapsGlInternals = {
     EE_PLANE, PLANES, planeOfName, planeGeometry, projectFeaturesToPlane, planeViewBounds, isEqualEarthName,
-    IXMAPS_GL_VERSION, applyFlatMaxCharts, flatSortCharts, flagsWithout, infoBubbleOffset, infoBubbleKey, infoBubbleRank, infoBubbleMax, youtubeClickToPlay, symbolsFlagCompat, tooltipTable, legendRowLabels, scaleDenom, cssColorAlpha, aggregatedCategoricalClass, dominantDopacityAlpha, isAggregatedCategoricalChoropleth, computeBubblePackLayout, isolatedBubblePackLayout, sequenceLayout, ringsLayout, pieSliceLayout, pieValueLabelLayout, isBarChart, flatBarLayout, isWaffleChart, flatWaffleLayout, gestureScaleProps, plotYAxis, flatValueRules, flatPieRecord, flatPartsAccumulate, flatPartsItemValues, flatVectorItems, orthographicPlane, vectorArcHeight, pathBackIndex, greatCircleMeters, cameraOptions, bezierVectorLayout, cubicBezierPoints, arrowMarkerTriangle, fadeGradientStops, flatToArray, hashUnit, flowDashPhase, multiQuadOffsets, pixelOffsetLngLat, chartTextTransmittance, insideSymbolShape,
+    IXMAPS_GL_VERSION, applyFlatMaxCharts, flatSortCharts, flagsWithout, infoBubbleOffset, infoBubbleKey, infoBubbleRank, infoBubbleMax, youtubeClickToPlay, symbolsFlagCompat, tooltipTable, legendRowLabels, scaleDenom, cssColorAlpha, aggregatedCategoricalClass, dominantDopacityAlpha, isAggregatedCategoricalChoropleth, computeBubblePackLayout, isolatedBubblePackLayout, sequenceLayout, ringsLayout, pieSliceLayout, pieValueLabelLayout, isBarChart, flatBarLayout, isWaffleChart, flatWaffleLayout, gestureScaleProps, plotYAxis, flatValueRules, flatPieRecord, flatPartsAccumulate, flatPartsItemValues, flatVectorItems, orthographicPlane, vectorArcHeight, pathBackIndex, greatCircleMeters, cameraOptions, bezierVectorLayout, cubicBezierPoints, arrowMarkerTriangle, fadeGradientStops, flatToArray, hashUnit, flowDashPhase, multiQuadOffsets, stackTiers, backToFront, pixelOffsetLngLat, chartTextTransmittance, insideSymbolShape,
     splitMapEvents, getBounds, chartBoxLayout, createInfoBubbles, choroplethOutlineColor, normalizeTheme, projectThemeToDefinition, withoutProjectCode, groupRecordCount, resolveBasemapStyleUrl, resolveMapTypeColor, LayerBuilder, LayerRuntime, MapBuilder, typeStyleNumbers, styleNum,
     resolveScriptUrl, isTrustedScriptUrl, loadProcessingScript, loadBrokerData, applyBrokerThemePatch, makeBrokerTheme,
     dataSourceKey, themeDataSourceKey,

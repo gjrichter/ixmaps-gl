@@ -9,6 +9,39 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
+test('MULTIGRID / MULTIFIX: items at one position in rows of gridx (7) going up; UP: columns (flat, MUDE page)', () => {
+  const at = (x, y) => ({ geometry: { type: 'Point', coordinates: [x, y] } });
+  const items = Array.from({ length: 30 }, () => at(13.07, 43.14)).concat([at(13.5, 43.0)]);
+  const step = 2 * 10 * 1;
+  const cell = (o, i) => plain(o.offset.get(items[i]).map(v => Math.round(v / step) || 0));
+  // measured on flat (zoom 9, 187 items at Camerino): x = (k % 7) · step, y = −⌊k / 7⌋ · step
+  const g = G.multiQuadOffsets(items, 10, 1, 0, 'grid');
+  assert.deepEqual([0, 1, 6, 7, 8, 14, 29].map(i => cell(g, i)),
+    [[0, 0], [1, 0], [6, 0], [0, -1], [1, -1], [0, -2], [1, -4]], 'rows of 7, going up');
+  assert.deepEqual(cell(G.multiQuadOffsets(items, 10, 1, 5, 'grid'), 7), [2, -1], 'gridx sets the row length');
+  const up = G.multiQuadOffsets(items, 10, 1, 0, 'gridUp');
+  assert.deepEqual([0, 1, 6, 7, 8].map(i => cell(up, i)), [[0, 0], [0, -1], [0, -6], [1, 0], [1, -1]], 'UP: columns of 7 (flat source, maptheme.js 18627)');
+  assert.deepEqual(plain(g.extent.get(items[0]).map(v => Math.round(v / step) || 0)), [0, -4, 6, 0], 'the BOX encloses the whole grid');
+  assert.equal(g.index.get(items[30]), 0, 'another position starts again');
+  assert.deepEqual(cell(G.multiQuadOffsets(items, 10, 1, 0), 3), [1, 0], 'without grid: MULTIQUAD as before');
+});
+
+test('backToFront: nearer to the viewer = lower on the SCREEN = later; a tie keeps its order', () => {
+  const pts = [{ n: 's', y: 100 }, { n: 'n', y: 0 }, { n: 'm', y: 50 }, { n: 't', y: 50 }];
+  assert.deepEqual(G.backToFront(pts).map(p => p.n), ['n', 'm', 't', 's']);
+});
+
+test('stackTiers: a position goes above every EARLIER position it overlaps (flat draws position after position)', () => {
+  const box = (key, x0, y0, x1, y1) => ({ key, rect: [x0, y0, x1, y1] });
+  const t = G.stackTiers([box('a', 0, 0, 100, 100), box('b', 50, 50, 150, 150), box('c', 120, 120, 200, 200),
+    box('d', 500, 500, 600, 600), box('e', 90, 90, 130, 130)]);
+  assert.deepEqual([...t].map(([k, v]) => k + v), ['a0', 'b1', 'c2', 'd0', 'e3'], 'b over a, c over b, d apart, e over a, b and c');
+  assert.equal(G.stackTiers([box('a', 0, 0, 10, 10), box('b', 10, 0, 20, 10)]).get('b'), 0, 'touching is not overlapping');
+  assert.equal(G.stackTiers([box('a', 0, 0, 1000, 1000), box('b', 900, 900, 1100, 1100)]).get('b'), 1, 'across the 256 px hash cells');
+  const chain = Array.from({ length: 10 }, (_, i) => box('k' + i, 0, 0, 10, 10));
+  assert.equal(Math.max(...G.stackTiers(chain, 4).values()), 3, 'capped: the rest draws in the last tier');
+});
+
 const ENGINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'ixmaps-gl.js');
 const win = { console: { info() {}, warn() {}, log() {}, error() {} }, location: { search: '' },
   document: { styleSheets: [], createElement: () => ({}), head: { appendChild() {} } } };
