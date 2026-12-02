@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="ixmaps embed example - Italian PAI hazard (landslides + floods) draped on 3D terrain, native MapLibre PMTiles themes">
+	<meta name="author" content="guenter richter">
+	<link rel="shortcut icon" href="https://gjrichter.github.io/ixmaps/ui/resources/images/ixmaps_logo.png">
+
+	<title>PAI - frane e alluvioni - draped on terrain (grey basemap)</title>
+
+	<style>
+		#switch {
+			position: absolute; left: 10px; bottom: 28px; z-index: 5;
+			background: rgba(255, 255, 255, .92); padding: 8px 11px; border-radius: 6px;
+			box-shadow: 0 1px 6px rgba(0, 0, 0, .3); font: 13px/1.5 system-ui, sans-serif;
+		}
+		#switch label { display: block; cursor: pointer; }
+	</style>
+</head>
+
+<body style="margin:0;padding:0;">
+
+	<!-- here goes the map -->
+	<div id="map-div"></div>
+
+	<div id="switch">
+		<label><input type="checkbox" id="sw-frane" checked> Pericolosità frane (PAI)</label>
+		<label><input type="checkbox" id="sw-alluv"> Pericolosità alluvioni (PAI)</label>
+	</div>
+
+	<!-- include the ixmaps API -->
+	<script src="../ixmaps-gl.js"></script>
+
+	<script type="text/javascript" charset="utf-8">
+
+		// ---------------------------------------------------
+		// t h e   l a y e r s
+		// ---------------------------------------------------
+		// Ordinary ixmaps theme definitions with data type "pmtiles": the engine
+		// draws each as a native MapLibre fill layer, and a native layer is
+		// draped on the 3D terrain by MapLibre itself (deck.gl layers would
+		// draw at sea level). "layer" is the MVT layer name inside the archive.
+
+		var __alluvioni =
+			ixmaps.layer("PAI Alluvioni")
+			.data({
+				"type": "pmtiles",
+				"url": "https://s3.fr-par.scw.cloud/ixmaps.data/test%20only/pai_alluvioni.pmtiles",
+				"layer": "pai_alluvioni"
+			})
+			.binding({
+				"geo": "geometry",
+				"value": "classe"
+			})
+			.type("FEATURE|CHOROPLETH|CATEGORICAL")
+			.style({
+				"colorscheme": [
+					"#08306b",
+					"#2171b5",
+					"#9ecae1"
+				],
+				"values": [
+					"P3 Elevata probabilità",
+					"P2 Media probabilità",
+					"P1 Bassa probabilità"
+				],
+				"fillopacity": 0.75,
+				"visible": false,
+				"linecolor": [
+					"none"
+				]
+			})
+			.meta({
+				"title": "PAI - Pericolosità alluvioni",
+				"snippet": "",
+				"description": "",
+				"name": "PAI_alluvioni_terrain"
+			})
+			.define();
+
+		var __frane =
+			ixmaps.layer("PAI Frane")
+			.data({
+				"type": "pmtiles",
+				"url": "https://s3.fr-par.scw.cloud/ixmaps.data/test%20only/pai_frane.pmtiles",
+				"layer": "pai_frane"
+			})
+			.binding({
+				"geo": "geometry",
+				"value": "per_fr_ita"
+			})
+			.type("FEATURE|CHOROPLETH|CATEGORICAL")
+			.style({
+				"colorscheme": [
+					"#730000",
+					"#E60001",
+					"#E69902",
+					"#F5CA41",
+					"#FFFF72"
+				],
+				"values": [
+					"Molto elevata P4",
+					"Elevata P3",
+					"Media P2",
+					"Moderata P1",
+					"Aree di Attenzione AA"
+				],
+				"fillopacity": 0.85,
+				"visible": true,
+				"linecolor": [
+					"none"
+				]
+			})
+			.meta({
+				"title": "PAI - Pericolosità frane",
+				"snippet": "",
+				"description": "",
+				"name": "PAI_frane_terrain"
+			})
+			.define();
+
+		// ---------------------------------------------------
+		// t h e   m a p
+		// ---------------------------------------------------
+
+		let _map = ixmaps.Map("map-div", {
+			mapType: "OpenFreeMap - Liberty",
+			legend: "true",
+			tools: "true"
+		});
+		_map.options({
+			worksilent: "false",
+			loadsilent: "false"
+		});
+		_map.attribution("hazard data: <a href='https://idrogeo.isprambiente.it' target='_blank'>ISPRA IdroGEO</a> (PAI landslide mosaic 2020/21, flood hazard mosaic v5 2020), CC BY-SA 4.0 IT");
+		_map.view({
+			"center": {
+				"lat": "42.5",
+				"lng": "13.55"
+			},
+			"zoom": "9.3"
+		});
+
+		// flood first (underneath), landslides on top
+		_map.layer(__alluvioni);
+		_map.layer(__frane);
+
+		// ---------------------------------------------------
+		// 3 D   t e r r a i n   +   h i l l s h a d e
+		// ---------------------------------------------------
+		// the same DEM base as the "fabbisogni 3D" map (cratere_fabbisogni_3d.html):
+		// terrarium tiles (AWS Open Data) as MapLibre terrain, exaggeration 1.5,
+		// and a hillshade from the same tiles, put below the PAI layers so the
+		// hazard colors stay clean on top of the relief.
+
+		var DEM_TILES = ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"];
+		var TERRAIN_SRC = "pai-terrain-dem", HILLSHADE_SRC = "pai-hillshade-dem", EXAGGERATION = 1.5;
+
+		function terrainSetup(ml) {
+			if (!ml.getStyle()) return;
+			if (!ml.getSource(HILLSHADE_SRC)) ml.addSource(HILLSHADE_SRC, { type: "raster-dem", encoding: "terrarium", tileSize: 256, maxzoom: 14, tiles: DEM_TILES });
+			if (!ml.getSource(TERRAIN_SRC)) ml.addSource(TERRAIN_SRC, { type: "raster-dem", encoding: "terrarium", tileSize: 256, maxzoom: 14, tiles: DEM_TILES,
+				attribution: "Terrain: Mapzen terrarium (AWS Open Data)" });
+			var t = ml.getTerrain && ml.getTerrain();
+			if (!t || t.source !== TERRAIN_SRC) ml.setTerrain({ source: TERRAIN_SRC, exaggeration: EXAGGERATION });
+			if (!ml.getLayer("pai-hillshade")) {
+				// below the first PAI layer, else below the first ixmaps (deck) or label layer
+				var layers = ml.getStyle().layers;
+				var first = layers.find(function (l) { return l.id.indexOf("ixmaps-pmt:") === 0; })
+					|| layers.find(function (l) { return l.type === "custom" || l.type === "symbol"; });
+				ml.addLayer({
+					id: "pai-hillshade", type: "hillshade", source: HILLSHADE_SRC,
+					paint: {
+						"hillshade-exaggeration": 0.45, "hillshade-illumination-anchor": "map",
+						"hillshade-shadow-color": "#5a5a5a", "hillshade-highlight-color": "#ffffff", "hillshade-accent-color": "#6e6e6e"
+					}
+				}, first && first.id);
+			}
+		}
+
+		// ---------------------------------------------------
+		// g r e y   b a s e m a p   (as mude_centro_italia_edificio_importo_gl_multigrid.html)
+		// ---------------------------------------------------
+		// converts the colours of every basemap style layer to grey, so the hazard colors stand out.
+		// the PAI layers (ixmaps-pmt:*) and the hillshade are left untouched.
+
+		var GRAY_PROPS = ["background-color", "fill-color", "fill-outline-color", "line-color", "text-color", "text-halo-color",
+			"icon-color", "icon-halo-color", "fill-extrusion-color", "circle-color", "circle-stroke-color"];
+		var _cv = document.createElement("canvas").getContext("2d");
+		function grayColor(s) {
+			if (typeof s !== "string" || !CSS.supports("color", s)) return null;
+			_cv.fillStyle = "#000"; _cv.fillStyle = s;
+			var c = _cv.fillStyle, r, g, b, a = 1, m;
+			if (c[0] === "#") { r = parseInt(c.substr(1, 2), 16); g = parseInt(c.substr(3, 2), 16); b = parseInt(c.substr(5, 2), 16); }
+			else if ((m = c.match(/rgba?\(([^)]+)\)/))) { var p = m[1].split(",").map(parseFloat); r = p[0]; g = p[1]; b = p[2]; if (p.length > 3) a = p[3]; }
+			else return null;
+			var y = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+			return "rgba(" + y + "," + y + "," + y + "," + a + ")";
+		}
+		function grayValue(v) {
+			if (Array.isArray(v)) return v.map(grayValue);
+			if (v && typeof v === "object" && v.stops) return Object.assign({}, v, { stops: v.stops.map(function (s) { return [s[0], grayValue(s[1])]; }) });
+			var g = grayColor(v); return g === null ? v : g;
+		}
+		function grayBase(ml) {
+			(ml.getStyle().layers || []).forEach(function (l) {
+				if (l.id.indexOf("ixmaps-pmt:") === 0 || l.id === "pai-hillshade") return;
+				GRAY_PROPS.forEach(function (prop) {
+					var v; try { v = ml.getPaintProperty(l.id, prop); } catch (e) { return; }
+					if (v === undefined || v === null) return;
+					try { ml.setPaintProperty(l.id, prop, grayValue(v)); } catch (e) { }
+				});
+			});
+		}
+
+		var _cameraSet = false;
+		var _wait = setInterval(function () {
+			var api = ixmaps.map(), ml = api && api.getMapLibre && api.getMapLibre();
+			if (!ml) return;
+			clearInterval(_wait);
+			var go = function () { try { terrainSetup(ml); } catch (e) { /* style not loaded yet */ } };
+			go(); ml.on("styledata", go); ml.on("load", go);
+			// grey the basemap once the style is loaded; re-set the terrain so its render-to-texture cache shows the grey base
+			var gb = function () {
+				grayBase(ml);
+				var t = ml.getTerrain && ml.getTerrain();
+				if (t) { ml.setTerrain(null); ml.setTerrain(t); }
+			};
+			if (ml.isStyleLoaded()) gb(); else ml.once("idle", gb);
+			if (!_cameraSet) { _cameraSet = true; ml.jumpTo({ pitch: 60, bearing: -20 }); }
+		}, 200);
+
+		// ---------------------------------------------------
+		// l a y e r   s w i t c h
+		// ---------------------------------------------------
+
+		document.getElementById("sw-frane").addEventListener("change", function (e) {
+			e.target.checked ? ixmaps.showTheme("PAI_frane_terrain") : ixmaps.hideTheme("PAI_frane_terrain");
+		});
+		document.getElementById("sw-alluv").addEventListener("change", function (e) {
+			e.target.checked ? ixmaps.showTheme("PAI_alluvioni_terrain") : ixmaps.hideTheme("PAI_alluvioni_terrain");
+		});
+
+	</script>
+</body>
+
+</html>
