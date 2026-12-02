@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="ixmaps embed example - Sicily burned areas (catasto terre percorse dal fuoco) draped on 3D grey terrain">
+	<meta name="author" content="guenter richter">
+	<link rel="shortcut icon" href="https://gjrichter.github.io/ixmaps/ui/resources/images/ixmaps_logo.png">
+
+	<title>Terre percorse dal fuoco 2010-2025 - Sicilia - draped on terrain (grey basemap)</title>
+
+	<style>
+		#switch {
+			position: absolute; left: 10px; bottom: 28px; z-index: 5;
+			background: rgba(255, 255, 255, .92); padding: 8px 11px; border-radius: 6px;
+			box-shadow: 0 1px 6px rgba(0, 0, 0, .3); font: 13px/1.5 system-ui, sans-serif;
+		}
+		#switch { width: 270px; }
+		#switch h1 { font-size: 14px; margin: 0 0 2px; }
+		#switch .sub { color: #666; margin-bottom: 6px; }
+		#switch .row { display: flex; align-items: center; gap: 8px; }
+		#switch input[type=range] { flex: 1; accent-color: #e53935; }
+		#switch button { border: 1px solid #bbb; background: #fff; border-radius: 4px; width: 28px; height: 26px; cursor: pointer; }
+		#yr { font-weight: 600; min-width: 4.2em; text-align: right; }
+		#stat { color: #444; margin-top: 4px; }
+		.maplibregl-popup-content { padding: 0 !important; border-radius: 8px !important; box-shadow: 0 2px 12px rgba(0,0,0,.3) !important; }
+		.tt { font: 13px/1.4 system-ui, sans-serif; min-width: 190px; }
+		.tt .hd { padding: 8px 12px 6px; border-bottom: 1px solid #eee; }
+		.tt .hd b { font-size: 15px; display: block; }
+		.tt .hd span { color: #777; }
+		.tt table { border-collapse: collapse; width: 100%; margin: 6px 0; }
+		.tt td { padding: 1px 12px; }
+		.tt td:first-child { color: #888; }
+		.tt td:last-child { text-align: right; font-weight: 600; }
+		.tt .ha { color: #d32f2f; }
+	</style>
+</head>
+
+<body style="margin:0;padding:0;">
+
+	<!-- here goes the map -->
+	<div id="map-div"></div>
+
+	<div id="switch">
+		<h1>Terre percorse dal fuoco</h1>
+		<div class="sub">Sicilia &middot; catasto 2010-2025</div>
+		<div class="row">
+			<button id="play" title="play">&#9654;</button>
+			<input type="range" id="year" min="2009" max="2025" step="1" value="2009">
+			<span id="yr">tutti</span>
+		</div>
+		<div id="stat"></div>
+	</div>
+
+	<!-- include the ixmaps API -->
+	<script src="../ixmaps-gl.js"></script>
+
+	<script type="text/javascript" charset="utf-8">
+
+		// ---------------------------------------------------
+		// t h e   m a p
+		// ---------------------------------------------------
+
+		let _map = ixmaps.Map("map-div", {
+			mapType: "OpenFreeMap - Liberty",
+			legend: "true",
+			tools: "true"
+		});
+		_map.options({
+			worksilent: "false",
+			loadsilent: "false"
+		});
+		_map.attribution("burned areas: Catasto delle terre percorse dal fuoco, Regione Siciliana (Corpo Forestale), 2010-2025");
+		_map.view({
+			"center": {
+				"lat": "37.6",
+				"lng": "14.0"
+			},
+			"zoom": "8.5"
+		});
+
+		// flood first (underneath), landslides on top
+
+		// ---------------------------------------------------
+		// b u r n e d   a r e a s   (native MapLibre layers, draped on the terrain)
+		// ---------------------------------------------------
+		// catasto polygons: light red fill, red outline. Native layers follow the 3D terrain.
+
+		function fireSetup(ml) {
+			if (!ml.getSource("fire-areas")) {
+				ml.addSource("fire-areas", { type: "geojson", data: "https://cdn.jsdelivr.net/gh/gjrichter/ixmaps-data@main/by-project/sicilia-terre-percorse-dal-fuoco/terre_percorse_dal_fuoco_sicilia.geojson" });
+			}
+			var layers = ml.getStyle().layers;
+			var before = (layers.find(function (l) { return l.type === "symbol"; }) || {}).id;
+			if (!ml.getLayer("fire-fill")) ml.addLayer({ id: "fire-fill", type: "fill", source: "fire-areas",
+				paint: { "fill-color": "#e53935", "fill-opacity": 0.22 } }, before);
+			if (!ml.getLayer("fire-line")) ml.addLayer({ id: "fire-line", type: "line", source: "fire-areas",
+				paint: { "line-color": "#e53935", "line-opacity": 0.6, "line-width": ["interpolate", ["linear"], ["zoom"], 7, 0.3, 11, 0.8, 14, 1.4] } }, before);
+		}
+
+		// ---------------------------------------------------
+		// 3 D   t e r r a i n   +   h i l l s h a d e
+		// ---------------------------------------------------
+		// the same DEM base as the "fabbisogni 3D" map (cratere_fabbisogni_3d.html):
+		// terrarium tiles (AWS Open Data) as MapLibre terrain, exaggeration 1.5,
+		// and a hillshade from the same tiles, put below the fire layers so the
+		// hazard colors stay clean on top of the relief.
+
+		var DEM_TILES = ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"];
+		var TERRAIN_SRC = "fire-terrain-dem", HILLSHADE_SRC = "fire-hillshade-dem", EXAGGERATION = 1.5;
+
+		function terrainSetup(ml) {
+			if (!ml.getStyle()) return;
+			if (!ml.getSource(HILLSHADE_SRC)) ml.addSource(HILLSHADE_SRC, { type: "raster-dem", encoding: "terrarium", tileSize: 256, maxzoom: 14, tiles: DEM_TILES });
+			if (!ml.getSource(TERRAIN_SRC)) ml.addSource(TERRAIN_SRC, { type: "raster-dem", encoding: "terrarium", tileSize: 256, maxzoom: 14, tiles: DEM_TILES,
+				attribution: "Terrain: Mapzen terrarium (AWS Open Data)" });
+			var t = ml.getTerrain && ml.getTerrain();
+			if (!t || t.source !== TERRAIN_SRC) ml.setTerrain({ source: TERRAIN_SRC, exaggeration: EXAGGERATION });
+			fireSetup(ml);
+			if (!ml.getLayer("fire-hillshade")) {
+				// below the first label layer
+				var layers = ml.getStyle().layers;
+				var first = layers.find(function (l) { return l.type === "custom" || l.type === "symbol"; });
+				ml.addLayer({
+					id: "fire-hillshade", type: "hillshade", source: HILLSHADE_SRC,
+					paint: {
+						"hillshade-exaggeration": 0.45, "hillshade-illumination-anchor": "map",
+						"hillshade-shadow-color": "#5a5a5a", "hillshade-highlight-color": "#ffffff", "hillshade-accent-color": "#6e6e6e"
+					}
+				}, first && first.id);
+			}
+		}
+
+		// ---------------------------------------------------
+		// g r e y   b a s e m a p   (as mude_centro_italia_edificio_importo_gl_multigrid.html)
+		// ---------------------------------------------------
+		// converts the colours of every basemap style layer to grey, so the hazard colors stand out.
+		// the hillshade and the fire layers are left untouched.
+
+		var GRAY_PROPS = ["background-color", "fill-color", "fill-outline-color", "line-color", "text-color", "text-halo-color",
+			"icon-color", "icon-halo-color", "fill-extrusion-color", "circle-color", "circle-stroke-color"];
+		var _cv = document.createElement("canvas").getContext("2d");
+		function grayColor(s) {
+			if (typeof s !== "string" || !CSS.supports("color", s)) return null;
+			_cv.fillStyle = "#000"; _cv.fillStyle = s;
+			var c = _cv.fillStyle, r, g, b, a = 1, m;
+			if (c[0] === "#") { r = parseInt(c.substr(1, 2), 16); g = parseInt(c.substr(3, 2), 16); b = parseInt(c.substr(5, 2), 16); }
+			else if ((m = c.match(/rgba?\(([^)]+)\)/))) { var p = m[1].split(",").map(parseFloat); r = p[0]; g = p[1]; b = p[2]; if (p.length > 3) a = p[3]; }
+			else return null;
+			var y = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+			return "rgba(" + y + "," + y + "," + y + "," + a + ")";
+		}
+		function grayValue(v) {
+			if (Array.isArray(v)) return v.map(grayValue);
+			if (v && typeof v === "object" && v.stops) return Object.assign({}, v, { stops: v.stops.map(function (s) { return [s[0], grayValue(s[1])]; }) });
+			var g = grayColor(v); return g === null ? v : g;
+		}
+		function grayBase(ml) {
+			(ml.getStyle().layers || []).forEach(function (l) {
+				if (l.id === "fire-hillshade" || l.id.indexOf("fire-") === 0) return;
+				GRAY_PROPS.forEach(function (prop) {
+					var v; try { v = ml.getPaintProperty(l.id, prop); } catch (e) { return; }
+					if (v === undefined || v === null) return;
+					try { ml.setPaintProperty(l.id, prop, grayValue(v)); } catch (e) { }
+				});
+			});
+		}
+
+		var _cameraSet = false;
+		var _wait = setInterval(function () {
+			var api = ixmaps.map(), ml = api && api.getMapLibre && api.getMapLibre();
+			if (!ml) return;
+			clearInterval(_wait);
+			var go = function () { try { terrainSetup(ml); } catch (e) { /* style not loaded yet */ } };
+			go(); ml.on("styledata", go); ml.on("load", go);
+			// grey the basemap once the style is loaded; re-set the terrain so its render-to-texture cache shows the grey base
+			var gb = function () {
+				grayBase(ml);
+				var t = ml.getTerrain && ml.getTerrain();
+				if (t) { ml.setTerrain(null); ml.setTerrain(t); }
+			};
+			if (ml.isStyleLoaded()) gb(); else ml.once("idle", gb);
+			if (!_cameraSet) { _cameraSet = true; ml.jumpTo({ pitch: 60, bearing: -20 }); }
+		}, 200);
+
+		// ---------------------------------------------------
+		// h o v e r   i n f o   +   y e a r   s l i d e r
+		// ---------------------------------------------------
+		// slider position 2009 = all years (2010-2025), otherwise one year. Per-year stats from the data.
+
+		var _stats = null, _ml = null;
+		function fmt(n, d) { return Number(n).toLocaleString("it", { maximumFractionDigits: d || 0 }); }
+
+		function setYear(y) {
+			y = +y;
+			document.getElementById("year").value = y;
+			document.getElementById("yr").textContent = y === 2009 ? "tutti" : y;
+			if (_ml) _ml.setFilter("fire-fill", y === 2009 ? null : ["==", ["get", "anno"], y]);
+			if (_ml) _ml.setFilter("fire-line", y === 2009 ? null : ["==", ["get", "anno"], y]);
+			if (_stats) {
+				var n = 0, ha = 0;
+				_stats.forEach(function (p) { if (y === 2009 || p.anno === y) { n++; ha += p.ha || 0; } });
+				document.getElementById("stat").innerHTML = "<b>" + fmt(n) + "</b> incendi &middot; <b>" + fmt(ha) + "</b> ha";
+			}
+		}
+		document.getElementById("year").addEventListener("input", function (e) { stopPlay(); setYear(e.target.value); });
+
+		var _timer = null;
+		function stopPlay() { if (_timer) { clearInterval(_timer); _timer = null; document.getElementById("play").innerHTML = "&#9654;"; } }
+		document.getElementById("play").addEventListener("click", function () {
+			if (_timer) return stopPlay();
+			document.getElementById("play").innerHTML = "&#10074;&#10074;";
+			var y = +document.getElementById("year").value;
+			if (y >= 2025 || y < 2010) y = 2009;
+			_timer = setInterval(function () {
+				y++; setYear(y);
+				if (y >= 2025) stopPlay();
+			}, 1100);
+		});
+
+		var _pw = setInterval(function () {
+			var api = ixmaps.map(), ml = api && api.getMapLibre && api.getMapLibre();
+			if (!ml || !ml.getLayer("fire-fill")) return;
+			clearInterval(_pw);
+			_ml = ml;
+			var pop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, maxWidth: "280px" });
+			ml.on("mousemove", "fire-fill", function (e) {
+				var p = e.features[0].properties;
+				ml.getCanvas().style.cursor = "pointer";
+				pop.setLngLat(e.lngLat).setHTML(
+					"<div class='tt'><div class='hd'><b>" + (p.comune || "-") + "</b>" + (p.localita ? "<span>" + p.localita + "</span>" : "") + "</div>" +
+					"<table><tr><td>anno</td><td>" + p.anno + "</td></tr>" +
+					"<tr><td>superficie</td><td class='ha'>" + fmt(p.ha, 1) + " ha</td></tr></table></div>").addTo(ml);
+			});
+			ml.on("mouseleave", "fire-fill", function () { ml.getCanvas().style.cursor = ""; pop.remove(); });
+			fetch("https://cdn.jsdelivr.net/gh/gjrichter/ixmaps-data@main/by-project/sicilia-terre-percorse-dal-fuoco/terre_percorse_dal_fuoco_sicilia.geojson").then(function (r) { return r.json(); }).then(function (j) {
+				_stats = j.features.map(function (f) { return f.properties; });
+				setYear(document.getElementById("year").value);
+			});
+		}, 300);
+
+	</script>
+</body>
+
+</html>
