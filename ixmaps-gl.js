@@ -97,6 +97,13 @@
 // silently dropped, but produce a one-time console note rather than a
 // fabricated effect — this is not full coverage of ixmaps' entire theme
 // grammar.
+//
+// Line numbers into flat's sources (maptheme.js 13408, piechart.js 246,
+// htmlgui.js 1409 ...) refer to ixmaps-flat 1.0.42 (2b978d5), files under
+// maps/svg/js-source/ and ui/js/. A bare number with no file named in its
+// comment is maptheme.js. Some citations predate 1.0.42 and are off by a
+// few dozen lines: search for the function or variable name the comment
+// gives, not the number.
 // =======================================================================
 
 (function (global) {
@@ -10186,8 +10193,9 @@ self.onmessage = e => {
   }
 
   // .style({fillopacity: "auto"}) — CHOROPLETH-only (flat applies its
-  // autoOpacity in paintMap only, maptheme.js 13379-13382; chartMap's own
-  // formula, 16436-16438, never reaches a plain polygon fill):
+  // autoOpacity in paintMap, maptheme.js 13408-13410; chartMap's own
+  // formula, 16465-16467 — 20 / (nZoom/dx)^0.5, floor 0.1 — is for
+  // chart themes and never reaches a plain polygon fill):
   //   dx = (nTrueMapScale * nZoomScale) / nNormalSizeScale
   //   fill-opacity = clamp(0.3, 1, 0.3 + 0.7 / max(1, ln(nZoom / dx)))
   // nZoom is flat's zoom factor relative to the initial full extent
@@ -18922,10 +18930,10 @@ self.onmessage = e => {
       }
 
       // Draw order: flat sorts every BUBBLE/CHART theme's items before
-      // drawing by default (fSortBeforeDraw, maptheme.js 7828; skipped only
+      // drawing by default (fSortBeforeDraw, maptheme.js 7839; skipped only
       // for DOT/NOSRT (sic)/NOSIZE or bare CATEGORICAL, none of which reach this
-      // pipeline), ASCENDING by size (sortUpChartObjectsCompare, 19104-
-      // 19106): bigger symbols on top. deck.gl, like SVG, paints later
+      // pipeline), ASCENDING by size (sortUpChartObjectsCompare, 19156):
+      // bigger symbols on top. deck.gl, like SVG, paints later
       // array items on top, so sorting the data ascending gives the same
       // stacking.
       //
