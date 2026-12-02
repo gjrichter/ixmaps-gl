@@ -106,24 +106,20 @@
   // Lazy-loaded dependencies — a page only needs to include THIS one
   // script; MapLibre GL, deck.gl, and Mustache are fetched
   // on first use, matching the real ixmaps-flat engine's own single-
-  // <script src="ixmaps.js"> convention instead of this port's earlier
-  // per-page 5-tag boilerplate (a page may still include them statically:
+  // <script src="ixmaps.js"> convention (a page may still include them statically:
   // ensureLibrariesLoaded below reuses compatible copies and replaces
   // outdated ones — deck.gl < 9.4, maplibre-gl < 4.5.1 — with a warning).
-  // Same CDN builds every example page already pinned; centralized here
-  // so bumping a version is a one-file edit, not a 13-file one.
+  // Centralized here so bumping a version is a one-file edit.
   // ---------------------------------------------------------------
   // this engine's release (= package.json "version", checked by
   // test/unit/version.test.mjs); ixmaps.glVersion, and logged once at start
   const IXMAPS_GL_VERSION = '0.2.61';
 
   const LIB_URLS = {
-    // Bumped 3.6.2 -> 5.x (2026-09-21, globe-projection compat fix): native
-    // globe projection (map.setProjection({type:'globe'})) needs >=5.0.1
-    // (5.0.0 shipped a style-spec regression, reverted in 5.0.1). Requires
-    // MapLibre GL JS v4.5.1, v5, or v6 on the deck.gl side (see `deck`
-    // below) — v5 satisfies that.
-    // 5.x -> 6.x (2026-09-29): MapLibre 6 is published only as an ES
+    // Native globe projection (map.setProjection({type:'globe'})) needs
+    // maplibre-gl >= 5.0.1; deck.gl's interleaving (see `deck` below)
+    // accepts MapLibre GL JS v4.5.1, v5 or v6.
+    // MapLibre 6 is published only as an ES
     // module (dist/maplibre-gl.mjs, named exports, no UMD bundle and no
     // window.maplibregl) — loadMaplibre imports it and provides the global.
     // Its worker (maplibre-gl-worker.mjs, resolved next to the module) is
@@ -134,18 +130,10 @@
     // script" — the map never loaded on a file:// page).
     maplibreCss: 'https://unpkg.com/maplibre-gl@6.11.2/dist/maplibre-gl.css',
     maplibreJs: 'https://unpkg.com/maplibre-gl@6.11.2/dist/maplibre-gl.mjs',
-    // Bumped 8.9.35 -> 9.4.0 (2026-09-21, globe-reprojection fix): v8's
-    // interleaving (MapboxOverlay) always computed flat Web-Mercator
-    // screen positions regardless of the map's actual projection —
-    // confirmed live, every theme layer (bubbles, country fill, even the
-    // graticule — whose dead-straight, non-converging lines were the
-    // giveaway: real meridians/parallels curve toward the poles under any
-    // spherical projection) stayed a flat, static, un-rotated rectangle
-    // while only MapLibre's own native basemap became a true sphere.
-    // Globe-aware interleaving camera sync landed in deck.gl v9.1; the
-    // dedicated @deck.gl/maplibre module (MapLibreOverlay, forked from
-    // @deck.gl/mapbox's MapboxOverlay specifically for MapLibre) shipped
-    // in v9.4 — see the MapLibreOverlay swap below. Needs a WebGL2
+    // deck.gl >= 9.4: its MapLibreOverlay (@deck.gl/maplibre) syncs the
+    // interleaved camera with MapLibre's globe projection; deck.gl 8's
+    // MapboxOverlay always computed flat Web-Mercator positions, so theme
+    // layers stayed flat on the globe. Needs a WebGL2
     // context for interleaved mode (deck.gl v9's own requirement,
     // supplied by MapLibre GL JS itself, nothing this engine manages).
     deck: 'https://unpkg.com/deck.gl@9.4.0/dist.min.js',
@@ -230,8 +218,8 @@
   // they were a top-level `const` destructured synchronously; the only
   // change is WHEN they're populated, not how they're used afterward.
   //
-  // MapLibreOverlay (not MapboxOverlay) as of the deck.gl 9.4.0 bump —
-  // the dedicated @deck.gl/maplibre interleaving class, needed for the
+  // MapLibreOverlay (not MapboxOverlay) — the dedicated
+  // @deck.gl/maplibre interleaving class, needed for the
   // MapLibre-globe camera sync MapboxOverlay doesn't have. Both classes
   // ship in the same UMD bundle; confirmed present via a direct
   // byte-grep of the shipped file (deck.gl's own @deck.gl/maplibre
@@ -561,10 +549,9 @@ float barSegDist(vec2 p, vec2 a, vec2 b) {
   // pageMaplibreUsable/pageDeckUsable). Mustache is reused as found.
   let _librariesPromise = null;
   // A page's own deck.gl is reused only if it has what this engine needs:
-  // MapLibreOverlay (deck.gl >= 9.4). Older pages still carry a deck.gl
-  // 8.9 <script> tag from before the 9.4 bump — reusing that one made
-  // `new MapLibreOverlay(...)` throw "is not a constructor" and the map
-  // never loaded. Feature-detected, not version-parsed.
+  // MapLibreOverlay (deck.gl >= 9.4). A page's own older deck.gl (e.g. an
+  // 8.9 <script> tag) lacks it, and `new MapLibreOverlay(...)` would throw
+  // "is not a constructor". Feature-detected, not version-parsed.
   function pageDeckUsable() {
     if (!global.deck) return false;
     if (global.deck.MapLibreOverlay) return true;
@@ -572,9 +559,8 @@ float barSegDist(vec2 p, vec2 a, vec2 b) {
     // deck.gl's bundle refuses to initialize while an older one's globals
     // are still there — "deck.gl - multiple versions detected" (window.deck)
     // and "luma.gl - multiple versions detected" (window.luma) — and merges
-    // into an existing window.loaders. The deck.gl 8.9 bundle sets all
-    // three (plus Hammer and polyfills, which 9.4 doesn't touch): take them
-    // off before loading ours.
+    // into an existing window.loaders. An older bundle (e.g. 8.9) sets all
+    // three: take them off before loading ours.
     for (const k of ['deck', 'luma', 'loaders']) {
       try { delete global[k]; } catch (e) { global[k] = undefined; }
     }
@@ -675,7 +661,7 @@ float barSegDist(vec2 p, vec2 a, vec2 b) {
   // the validator URL, since that URL is import()ed and executed: a
   // crafted link must not be able to load arbitrary code into the page.
   // ---------------------------------------------------------------
-  // v0.1.6: knows this engine's aliases, lookupfield rule, meta↔style, builder methods, project loading
+  // ixmaps-grammar's validator: knows this engine's aliases, lookupfield rule, meta↔style, builder methods, project loading
   const VALIDATOR_URL_DEFAULT = 'https://cdn.jsdelivr.net/gh/gjrichter/ixmaps-grammar@v0.1.34/dist/validate.mjs';
   // a page may set ixmaps.validate BEFORE loading this script — the
   // `global.ixmaps = {...}` export below would otherwise overwrite it
@@ -3160,12 +3146,10 @@ self.onmessage = e => {
   // inside the substring "NOSORT" (a real self-inflicted no-op flag in the
   // source we're porting, per direct verification against it).
   // NOOUTLIER (drops values beyond outlierscale std-deviations from the
-  // mean — see the NOOUTLIER block in _buildChartLayers) has real
-  // behavior now; bare OUTLIER (the real source's "keep ONLY the
+  // mean — see the NOOUTLIER block in _buildChartLayers) is implemented;
+  // bare OUTLIER (the real source's "keep ONLY the
   // outliers" inverse mode) stays unimplemented — no config here uses it.
-  // SEQUENCE/STAR/SORT/DOWN/RECT are implemented now (the sequence
-  // symbol chart, sequenceLayout + snapToAggregationGrid) — removed from
-  // this list; the rest is still recognized-but-inert
+  // Everything listed here is recognized but inert.
   const KNOWN_INERT_FLAGS = ['CLIPTOGEOBOUNDS', 'OUTLIER',
     'POW2', 'POW3', 'NOSORT'];
   // flat's PIE / DONUT variants with no rendering here (see _buildPieLayers).
@@ -4689,9 +4673,8 @@ self.onmessage = e => {
   };
   // flat's own raster-tile basemaps (htmlgui_sync_Leaflet.js __addTileLayer
   // list, ArcGIS block): a mapType NAME flat resolves to real raster tiles
-  // resolves to the SAME tiles here, as a built MapLibre raster style —
-  // "ArcGIS - Topo" was falling through to CARTO Positron before, a
-  // non-topographic look nothing like flat's. Styles are built once per
+  // resolves to the SAME tiles here, as a built MapLibre raster style
+  // (e.g. "ArcGIS - Topo" is topographic, as on flat). Styles are built once per
   // name, so the same name is the SAME style object and setMapType's
   // "same style: nothing to reload" identity test keeps working.
   const ESRI_ATTRIBUTION = 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ, TomTom, Intermap, iPC, USGS, FAO, NPS, NRCAN, GeoBase, Kadaster NL, Ordnance Survey, Esri Japan, METI, Esri China (Hong Kong), and the GIS User Community';
@@ -7195,8 +7178,7 @@ self.onmessage = e => {
         // buildBlankBackgroundStyle above) has no real basemap at all, so
         // there's no required CARTO/OSM credit to keep — only
         // maplibre-gl's OWN default "MapLibre" attribution badge, which
-        // 5.x (unlike the 3.6.2 this was pinned to before) adds even for
-        // an empty-sources style. Disabled in exactly that one case;
+        // it adds even for an empty-sources style. Disabled in exactly that one case;
         // customAttribution's own required-credit behavior for a REAL
         // basemap is left untouched.
         ...(mapTypeColor ? { attributionControl: false } : {}),
@@ -8783,30 +8765,16 @@ self.onmessage = e => {
       map.on('zoomend', () => {
         isZooming = false;
         stableGridZoom = gridZoomOf();
-        // Was: clearTimeout(refreshTimer); refreshLayers(); — a DIRECT,
-        // un-throttled rebuild on every single zoomend. That was fine
-        // while every runtime's per-tick cost was cheap (viewport-scoped
-        // rank only), but confirmed live as a real, severe regression
-        // once world-wide _ensureAggregateStats() started running
-        // unconditionally on every _buildChartLayers call (Z-LEVEL
-        // thresholds fix, see _ensureAggregateStats): a real trackpad/
+        // Throttled (scheduleRefresh, the same 150ms trailing-call
+        // throttle as 'move'), never a direct refreshLayers(): a trackpad/
         // wheel pinch fires zoomstart/zoomend in many rapid MICRO-pairs
-        // (documented above — one per wheel tick, not one per whole
-        // gesture), so this direct call fired a ~15-20ms WORLD-WIDE
-        // reclustering pass on EVERY micro-tick — measured ~130 calls /
-        // ~500ms of cumulative blocking work for a single fast zoom
-        // gesture, main-thread-blocking severely enough to visibly
-        // flicker and to cascade into MapLibre tile-request cancel/retry
-        // storms (thousands of duplicate basemap tile fetches). Fixed by
-        // routing through the SAME 150ms trailing-call throttle already
-        // used for 'move' (scheduleRefresh) instead of bypassing it: a
-        // burst of rapid zoomend calls within one throttle window now
-        // collapses into a single trailing refresh, while an isolated
-        // zoom (no recent 'move'/'zoomend' activity) still refreshes
-        // immediately, since scheduleRefresh's own elapsed-time check
-        // fires it right away in that case. 'moveend' below remains the
-        // final unconditional correctness guarantee regardless of how
-        // many micro-pairs this collapses.
+        // (one per wheel tick), and each refresh may run a world-wide
+        // _ensureAggregateStats() pass (~15-20ms) — unthrottled, one fast
+        // zoom blocked the main thread for ~500ms and set off MapLibre
+        // tile cancel/retry storms. A burst collapses into one trailing
+        // refresh; an isolated zoom still refreshes immediately.
+        // 'moveend' below remains the final unconditional correctness
+        // guarantee.
         scheduleRefresh();
       });
       // Safety net: 'moveend' is MapLibre's own single, authoritative
@@ -9308,18 +9276,15 @@ self.onmessage = e => {
 
   // ---------------------------------------------------------------
   // LayerRuntime — turns one loaded+filtered layer's config into deck.gl
-  // layers each refresh(). This is the generalized version of what was
-  // previously hand-written for one specific dataset: category count,
-  // field names, and colors all come from the config + the data itself.
+  // layers each refresh(). Category count, field names and colors all
+  // come from the config + the data itself.
   // ---------------------------------------------------------------
 
   // NORMAL_RADIUS_PX: the pixel radius of a symbol whose value equals the
   // normal size value (normalsizevalue, else the dataset max — see
   // LayerRuntime._prepare's _maxSizeValue) at the object-scaling reference
   // zoom: flat's nMaxRadius = normalX(nChartSize / 2) = 15 (maptheme.js
-  // 20654). Measured against real flat on the same page (2026-09-27): the
-  // earlier hand-tuned 12.5 drew every symbol 1.2× (with the reference
-  // below, 1.3×) smaller than flat.
+  // 20654), checked against flat drawing the same page.
   const NORMAL_RADIUS_PX = 15;
   // largest BOX side (px) still drawn as a canvas icon, see _buildBoxIcon
   const BOX_ICON_MAX_PX = 2048;
@@ -9350,8 +9315,7 @@ self.onmessage = e => {
   // 0.1 instead of a literal 0 just avoids a zero/negative-radius edge case
   // in the renderer, not a deliberate visual floor.
   const VALUE_RADIUS_MIN = 0.1;
-  // no ceiling either — flat's radius has none (a 40 px cap here, from the
-  // first version, cut big symbols flat draws in full)
+  // no ceiling either — flat's radius has none
   const VALUE_RADIUS_MAX = Infinity;
   // Reference zoom for a real-world-METERS .style({gridwidth}): the cell
   // width is converted to world pixels at this ONE fixed zoom and the
@@ -10257,8 +10221,7 @@ self.onmessage = e => {
   // configured normal size, converted here to the equivalent zoom level
   // via the same scale formula used for style.aggregation thresholds —
   // returned as a MapLibre zoom, comparable with the live map's.
-  // objectscaling:"dynamic" (the default, matching this engine's prior
-  // always-on behavior) means symbols DO scale with zoom; anything else
+  // objectscaling:"dynamic" (the default) means symbols DO scale with zoom; anything else
   // (e.g. "fixed") means they don't — same pixel size at every zoom.
   // A deliberate divergence: flat's default is FIXED — its objects scale
   // only when the map sets objectscaling "dynamic" (mapscript2.js
@@ -10341,8 +10304,7 @@ self.onmessage = e => {
   const AUTO_OPACITY_EARLY_START_ZOOM = 4;
   // the reference the auto-opacity approximation below was tuned against:
   // the zoom showing normalSizeScale at the true Web Mercator scale, else
-  // flat zoom 10 — kept as it was when symbol sizing moved to flat's own
-  // scale (resolveZoomReference); flat's real rule (maptheme.js 13408,
+  // flat zoom 10 (independent of resolveZoomReference); flat's real rule (maptheme.js 13408,
   // 0.3 + 0.7 / ln(nZoom / dx)) is not ported yet
   function autoOpacityZoomReference(mapOptions) {
     const scaleDenominator = parseFloat(normalSizeScaleOf(mapOptions));
@@ -10460,9 +10422,7 @@ self.onmessage = e => {
     const ratio = Math.pow(Math.abs(value || 0) / normalValue, 1 / sizePow);
     // NOTE: valuescale (nValueScale) is deliberately NOT here — checked the
     // real source (maptheme.js), every one of its usages is font/label
-    // sizing (nFontSize/nTextSize), never symbol radius. An earlier version
-    // of this engine multiplied it into the radius, which was a fabricated
-    // behavior not present in ixmaps.
+    // sizing (nFontSize/nTextSize), never symbol radius.
     const k = NORMAL_RADIUS_PX * ratio * (styleNum(style.scale) || 1);
     return Math.max(VALUE_RADIUS_MIN, Math.min(VALUE_RADIUS_MAX, k * zoomFactor));
   }
@@ -10856,8 +10816,8 @@ self.onmessage = e => {
   // (maptheme.js 20666-20690): the max of the size field when one is bound,
   // else the max of the value (max(nMax, nMaxA[0])). CATEGORICAL without a
   // size field (a fixed radius in flat) and AGGREGATE (flat: the max
-  // aggregated cell, zoom-dependent) keep the previous behavior: size field
-  // max, else none (→ 1); shapes (CHOROPLETH/FEATURE) draw no symbols.
+  // aggregated cell, zoom-dependent) use the size field max, else none
+  // (→ 1); shapes (CHOROPLETH/FEATURE) draw no symbols.
   function defaultNormalSizeValue(features, binding, flags) {
     const symbols = !flags.has('CHOROPLETH') && !flags.has('FEATURE') && !flags.has('FEATURES');
     const field = binding.size ? binding.size
@@ -10872,7 +10832,7 @@ self.onmessage = e => {
   }
 
   // Records behind one drawn chart item: a group's per-category record
-  // counts summed, else a Supercluster cluster's point_count, else 1.
+  // counts summed, else the aggregate cell's point_count, else 1.
   // recordCounts only exists on RELOCATE groups (groupCoLocated); a plain
   // grid group (no RELOCATE) carries counts only — read unguarded, BOX|TITLE
   // without RELOCATE threw on the first cluster and the theme stopped drawing.
@@ -10922,8 +10882,7 @@ self.onmessage = e => {
   // its draw list from them (a blank size or value is left out); ascending,
   // so the biggest is drawn last (on top), or descending for SORT|UP. A
   // stable sort: equal keys keep their order. Shared by the pie, bar and
-  // vector builders, which used to differ on blank keys (pie and bar kept
-  // them in an undefined order, vector left them out).
+  // vector builders, so all three treat blank keys the same way.
   function flatSortCharts(list, keyOf, down) {
     const keyed = [];
     for (const d of list) { const k = keyOf(d); if (!isNaN(k)) keyed.push({ d, k }); }
@@ -11363,9 +11322,8 @@ self.onmessage = e => {
   // grouping round-trip through the SAME pixel space the map itself
   // renders in; a mismatched base silently doubles (or halves) every
   // distance once reprojected through the real map, which showed up as a
-  // hard gap between adjacent GRIDSIZE cells — confirmed live: with the
-  // old 256 base, cell centers measured exactly 2x their configured
-  // gridwidthpx apart on screen.
+  // hard gap between adjacent GRIDSIZE cells (a 256 base puts cell
+  // centers 2x their configured gridwidthpx apart).
   function lngLatToWorldPixel(lng, lat, zoom) {
     const scale = 512 * Math.pow(2, zoom);
     const sinLat = Math.sin(lat * Math.PI / 180);
@@ -11440,8 +11398,7 @@ self.onmessage = e => {
   // binning and GRIDSIZE cell sizing, ported here as one shared function
   // used by both this engine's GRIDSIZE binning (_ensureGridIndex) and
   // BUBBLE co-location grouping (_groupCoLocated), matching that real
-  // architecture instead of the two separate ad-hoc rectangular-only
-  // grids this file used to have.
+  // architecture.
   //
   // RECT (this.flags.has('RECT')): a plain axis-aligned square grid —
   // independently round x and y to the nearest multiple of cellPx.
@@ -11549,11 +11506,9 @@ self.onmessage = e => {
   // the GeoJsonLayer country fill on the SAME globe correctly curved into
   // view. `billboard: true` (deck.gl's own IconLayer default already, kept
   // explicit here as documentation) keeps the quad screen-facing; disabling
-  // culling on top of that is still needed for it to actually draw. v9's
-  // `parameters` use luma.gl's WebGPU-style string constants, not v8's
-  // GL-constant object keys (e.g. `{[GL.CULL_FACE]: false}`) — confirmed
-  // live: `cullMode: 'none'` is accepted with no console warning and the
-  // icons render.
+  // culling on top of that is still needed for it to actually draw.
+  // `parameters` take luma.gl's WebGPU-style string constants
+  // (`cullMode: 'none'`), not GL-constant object keys.
   //
   // `depthCompare: 'always'` (same fix, same reason, as the FEATURE/
   // FEATURES GeoJsonLayer — see _buildFeaturesLayers) — confirmed live,
@@ -11625,9 +11580,7 @@ self.onmessage = e => {
   // a GRIDSIZE cell's ring opacity at flat's default 0.2 px outline, drawn 1 px wide (_gridRingStyle)
   const GRID_RING_ALPHA = 140;
 
-  // deck.gl's IconLayer auto-packing atlas (icon-manager.ts, read and
-  // measured on 8.9.35; the guards below are kept for 9.x, not re-measured
-  // there) has NO eviction and NO cap of its own: its texture is 1024px wide (fixed) but
+  // deck.gl's IconLayer auto-packing atlas (icon-manager.ts) has NO eviction and NO cap of its own: its texture is 1024px wide (fixed) but
   // grows TALLER via power-of-two resize forever, for every distinct icon
   // id ever seen, for the lifetime of the layer — confirmed by reading
   // that file directly. There is no "atlas full" code path; it just keeps
@@ -11641,12 +11594,10 @@ self.onmessage = e => {
   // measured live against the real 69,597-row dataset at a wide, whole-
   // region zoom, one single settled frame needed 900-1550 distinct
   // cluster-bubble shapes depending on RATIO_BUCKETS (see
-  // _buildBubbleIcon) — a first attempt at 500 was actually BELOW that,
-  // which doesn't just evict occasionally, it THRASHES: every redraw of
-  // that same frame re-evicts and regenerates icons still needed by that
-  // very frame, in a tight loop, which is worse than no cap at all (it
-  // was the actual cause of an observed runaway icon-atlas-reset rate,
-  // not genuine cross-session accumulation). 2000 comfortably clears the
+  // _buildBubbleIcon). A cap BELOW that doesn't just evict occasionally,
+  // it THRASHES: every redraw of that same frame re-evicts and
+  // regenerates icons still needed by that very frame, in a tight loop
+  // (a runaway icon-atlas-reset rate), worse than no cap at all. 2000 comfortably clears the
   // measured worst case with headroom for the larger PLOT/grid icons
   // that share this same cache.
   const ICON_CACHE_MAX = 2000;
@@ -11708,8 +11659,7 @@ self.onmessage = e => {
     const present = [];
     counts.forEach((c, i) => { if (c > 0) present.push({ i, c }); });
     const maxR = size / 2 - 1.5;
-    // near-zero floor (was maxR*0.28, i.e. a minority category could never
-    // shrink below 28% of the max sub-bubble size) — same treatment as
+    // near-zero floor (no minimum share of the max sub-bubble size) — same treatment as
     // VALUE_RADIUS_MIN above: aggressive-size-contrast themes need a
     // minority slice to actually recede at zoomed-out views, not clamp
     // to an artificially visible minimum
@@ -14437,10 +14387,9 @@ self.onmessage = e => {
     return out;
   }
 
-  // Drop-in for the Supercluster index this engine used before (whose
-  // radius-based, whole-zoom-level, cross-level-merging clusters were
-  // up to ~2x flat's grid cells — found with --flat-oracle): the same
-  // load()/getClusters(bbox, zoom) surface, aggregating the whole dataset
+  // flat-style grid aggregation (radius-based clustering such as
+  // Supercluster gives cells up to ~2x flat's — see --flat-oracle) behind
+  // a load()/getClusters(bbox, zoom) surface, aggregating the whole dataset
   // once per zoom (cached) and filtering by bbox.
   class GridAggregateIndex {
     constructor(cellPx, flags, post, field, titleField) { this.cellPx = cellPx; this.flags = flags; this.post = post; this.field = field || null; this.titleField = titleField || null; this.features = []; this._byZoom = new Map(); }
@@ -15648,9 +15597,8 @@ self.onmessage = e => {
         new GridAggregateIndex(radiusPx, this.flags, post, aggField, this.binding.title).load(weightOf ? feats.map(f => weightedRecord(f, weightOf)) : feats));
     }
 
-    // Reverted from the source-accurate two-flat-circle GLOW (radius*6
-    // @0.05, radius*2 @0.1, straight from maptheme.js) back to this
-    // gradient-texture approximation — the real formula's flat, no-falloff
+    // A gradient-texture approximation of flat's two-flat-circle GLOW
+    // (radius*6 @0.05, radius*2 @0.1, maptheme.js) — the real formula's flat, no-falloff
     // opacity washes into a dense overlapping blur at close zoom with many
     // simultaneously-visible points, and this reads better despite being
     // less literally source-faithful. Deliberate divergence, not a lapse.
@@ -16597,9 +16545,8 @@ self.onmessage = e => {
           ? f => (classOf(f) == null ? plainLine : [...classColorOf(f).slice(0, 3), catAlpha])
           : plainLine,
         lineWidthMinPixels: styleNum(this.style.linewidth) || 1,
-        // Confirmed live (2026-09-21, deck.gl v9.4/MapLibre-globe upgrade):
-        // this layer's fill rendered with a moire/hatching pattern of
-        // "holes" ONLY under globe projection, never flat Mercator —
+        // Under globe projection (never flat Mercator) this layer's fill
+        // renders with a moire/hatching pattern of "holes" —
         // uniform across the whole polygon (not localized to specific
         // edges/vertices) and completely unaffected by disabling `stroked`
         // or by 5x+ densifying the source geometry's vertices (both ruled
@@ -17797,9 +17744,8 @@ self.onmessage = e => {
     // range strings like "2019.00 - 2020.00", not matchable raw values.
     // Reuses the same _resolveClassIndex the rest of the engine already
     // uses for exactly this "which bucket" question, instead of
-    // duplicating a second, narrower matching rule that only worked for
-    // the explicit-list case (a real bug caught in verification — the
-    // grid mesh layer built zero cells before this fix).
+    // duplicating a second, narrower matching rule that only works for
+    // the explicit-list case (range buckets would then build zero cells).
     _gridCategoryIndex(rawValue) {
       const explicit = Array.isArray(this.style.values) ? this.style.values
         : Array.isArray(this.style.xaxis) ? this.style.xaxis : null;
@@ -22764,8 +22710,7 @@ self.onmessage = e => {
   // with a target projection SVG path plus project.map.center/.zoom, and
   // hands the whole object back). This engine has no SVG projection file
   // to swap — MapLibre GL's own native globe projection
-  // (map.setProjection({type:'globe'|'mercator'}), needs the maplibre-gl
-  // build actually loaded to be >=5.0.1, see LIB_URLS above) is the
+  // (map.setProjection({type:'globe'|'mercator'}), see LIB_URLS above) is the
   // equivalent mechanism. The exact `project.map.map` STRING a real page
   // builds is never itself resolved/fetched here — only checked for an
   // "orthographic.svg" suffix, the convention pages' globe toggles use
