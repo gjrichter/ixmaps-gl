@@ -5337,26 +5337,13 @@ self.onmessage = e => {
           const rt = info.rt || findRuntimeForLayerId(info.layer.id);
           if (rt) {
             callItemAction(rt, info.object, info);
-            // Only a Point geometry's own coordinates ARE an
-            // [lng,lat] pair (every point/bubble/dot/chart-cluster
-            // layer) — a CHOROPLETH polygon's geometry.coordinates is
-            // a nested array of RINGS, which map.project() below
-            // can't accept (confirmed live: threw MapLibre's own
-            // "LngLatLike argument must be..." error). The `||
-            // info.coordinate` fallback this used to lean on never
-            // actually ran for a polygon — a nested array is truthy,
-            // so the left side always "won" — which is the real bug
-            // this fixes: the pinned tooltip stuck at its default
-            // top:0/left:0 (never got a real position because
-            // updatePinnedTooltipPosition's map.project() threw
-            // before setting one), AND that same uncaught exception,
-            // thrown from inside deck.gl's own click-dispatch
-            // callback, left deck.gl's pointer-interaction state
-            // corrupted enough to block all further pan/zoom —
-            // confirmed live, both symptoms disappear together once
-            // this stops throwing. info.coordinate (the actual
-            // clicked map location, provided regardless of feature
-            // geometry type) anchors every non-Point case correctly.
+            // Only a Point geometry's coordinates ARE an [lng,lat] pair;
+            // a polygon's are nested RINGS, which map.project() rejects
+            // ("LngLatLike argument must be..."). Thrown inside deck.gl's
+            // click callback, that left the pinned tooltip at 0/0 AND
+            // blocked all further pan/zoom. info.coordinate (the clicked
+            // location, for any geometry type) anchors every non-Point
+            // case.
             const lngLat = (info.object.geometry && info.object.geometry.type === 'Point')
               ? info.object.geometry.coordinates
               : info.coordinate;
@@ -7415,18 +7402,10 @@ self.onmessage = e => {
       // the visible thematic layer, never its invisible backdrop geometry
       // provider. Same disambiguation problem findRuntimeForLayerId
       // already solves for hover/click picking, above.
-      // GL-PORT COMPAT: a real page addresses a theme by whichever of
-      // THREE real identifiers it happens to have set at define() time —
-      // .layer(name)'s own name, .style({name}), or .meta({name}) — all
-      // three are real, live conventions, not this port's own invention:
-      // confirmed live as a real bug (mappa_stranieri_30.html's own
-      // filter dropdown, which addresses its theme purely by
-      // .meta({name:"scuole-pct-stranieri"}), silently no-opped — no
-      // error, findRuntime's own console.warn just never matched anything
-      // — because this only checked .name/.style.name, missing the third
-      // real convention entirely). r.meta.name checked last since it's
-      // the one real page found using it, matching the two already-
-      // verified conventions' own priority (layer name, then style.name).
+      // GL-PORT COMPAT: a page addresses a theme by any of THREE
+      // identifiers — .layer(name), .style({name}) or .meta({name}) (e.g. a
+      // filter dropdown addressing its theme only by meta.name). Checked
+      // in that priority order.
       function findRuntime(themeId) {
         const matches = runtimes.filter(r => r.name === themeId || (r.style && r.style.name === themeId) || (r.meta && r.meta.name === themeId));
         // a number (or "1", "2" ...) naming no theme is flat's theme index
@@ -7447,11 +7426,9 @@ self.onmessage = e => {
 
       // Basemap opacity fade — the real engine's ixmaps.setBasemapOpacity
       // dims the WHOLE basemap container div via a single CSS `opacity`
-      // (htmlgui.js:1409-1420, confirmed by direct source read: real
-      // callers pass a stray extra leading arg the actual 2-param
-      // function silently ignores, making the real "relative" fade a
-      // dead no-op there — this port implements the INTENDED 2-arg
-      // behavior, not that bug). A single CSS opacity on the map
+      // (htmlgui.js 1409-1420; flat's own callers pass a stray extra
+      // leading arg, making its "relative" fade a no-op — this implements
+      // the INTENDED 2-arg behavior). A single CSS opacity on the map
       // container isn't available to us: this engine's deck.gl overlay
       // is INTERLEAVED (see MapLibreOverlay above), so its bubble layers
       // are injected as MapLibre style layers of type 'custom' sitting
@@ -8374,61 +8351,35 @@ self.onmessage = e => {
           .forEach(n => engineApi.removeTheme(n));
       }
 
-      // Rebuilds the deck.gl layers only — measured at ~5ms even fully
-      // zoomed out over the whole dataset, cheap enough to run on every
-      // throttled pan/zoom tick AT A SETTLED zoom. During an ACTIVE zoom
-      // gesture, a theme whose aggregation costs more than
-      // GESTURE_AGG_BUDGET_MS (see below) is instead built against the
-      // last SETTLED zoom (stableGridZoom, frozen while isZooming, updated at
-      // 'zoomend') rather than the live one — for two independent, both
-      // real, reasons:
-      //   - GRIDSIZE's world-pixel grid math round-trips through this
-      //     same zoom both when binning cells and when placing their
-      //     icons, and deck.gl's viewport renders at the real fractional
-      //     zoom too — an exact-but-CHANGING zoom rebins the grid (and
-      //     re-renders every PLOT/grid icon) on every throttled tick
-      //     while still mid-gesture, visibly swimming; it also uses fixed
-      //     on-screen pixel sizes (getSize: cellPx), so those boxes stay
-      //     a constant screen size while the basemap scales beneath them
-      //     mid-gesture — floating and misaligned. GRIDSIZE plot/grid themes
-      //     therefore keep their gesture-start layers and are grown with
-      //     the live zoom (scaleGestureLayers, below), re-aggregated
-      //     debounced.
-      //   - BUBBLE/DOT aggregation (grid, per zoom) re-aggregates on every
-      //     distinct zoom it's queried at, each producing its own new set
-      //     of aggregated group icons through _buildBubbleIcon. A smooth
-      //     zoom gesture passes through MANY intermediate zoom levels in
-      //     quick succession, and the icon cache is never evicted — so
-      //     confirmed live, a real scroll-wheel zoom accumulates icons
-      //     from every one of those intermediate clustering states over
-      //     the course of one gesture, eventually overflowing deck.gl's
-      //     shared icon atlas into solid black squares, on top of being
-      //     visibly slow (a fresh aggregation + icon batch on every
-      //     throttled tick, repeatedly, for the whole gesture). A single
-      //     `setZoom` jump to the SAME end zoom — one clustering pass —
-      //     renders perfectly clean, confirming the accumulation, not any
-      //     single frame, is the cause. Freezing clustering to one config
-      //     for the gesture's duration (same as GRIDSIZE) bounds this.
+      // Rebuilds the deck.gl layers only (~5ms even fully zoomed out),
+      // cheap enough for every throttled pan/zoom tick at a SETTLED zoom.
+      // During an ACTIVE zoom gesture, a theme whose aggregation costs more
+      // than GESTURE_AGG_BUDGET_MS (see below) is built against the last
+      // SETTLED zoom (stableGridZoom, frozen while isZooming, updated at
+      // 'zoomend') instead of the live one, because:
+      //   - GRIDSIZE rebinning at every intermediate zoom makes the grid
+      //     swim, and its fixed on-screen pixel sizes float over the
+      //     scaling basemap. GRIDSIZE plot/grid themes therefore keep their
+      //     gesture-start layers, grown with the live zoom
+      //     (scaleGestureLayers, below), and re-aggregate debounced.
+      //   - BUBBLE/DOT aggregation at every intermediate zoom makes a new
+      //     set of group icons each time; over one gesture they overflow
+      //     deck.gl's icon atlas into solid black squares, and are slow.
       //
-      // `liveZoom` (always the real current zoom, never frozen) is passed
-      // through alongside the frozen `zoom` — CHART/SYMBOL's
-      // objectscaling:"dynamic" symbol-size term uses it specifically
-      // (see _buildChartLayers), so bubbles keep growing/shrinking in
-      // real time as the user actively zooms, even though clustering
-      // itself stays frozen. Safe to do continuously: _getGlowIcon/
-      // _buildBubbleIcon cache their raster by color/proportions only,
-      // never by size, so resizing the SAME cached icon every frame
-      // creates no new atlas entries — none of the reclustering risk
-      // above applies to a pure size change.
+      // `liveZoom` (always the real current zoom) is passed alongside the
+      // frozen `zoom`: CHART/SYMBOL's objectscaling:"dynamic" size term uses
+      // it (see _buildChartLayers), so bubbles keep resizing during the
+      // gesture. Safe: _getGlowIcon/_buildBubbleIcon cache their raster by
+      // color/proportions, never by size, so a pure size change adds no
+      // atlas entries.
       //
       // globe: MapLibre shifts getZoom() by log2(cos(center lat)) as the
       // center moves north/south (the globe keeps its size on screen); the
       // grid zoom takes that out, so a gridwidthpx grid changes on zoom
       // only, not on pan (flat's orthographic keeps its scale on rotation)
       // — rounded so float noise doesn't miss GridAggregateIndex's
-      // per-zoom cache. Measured on the GHS orthographic page: center lat
-      // 17.2° → 47.2° moved getZoom() 2.467 → 1.975, re-binning the
-      // 3 px MEAN cloud (cells changing color) on every pan.
+      // per-zoom cache (without it, panning north/south re-bins a fine
+      // grid, cells changing color).
       function gridZoomOf() {
         const z = map.getZoom();
         const proj = typeof map.getProjection === 'function' && map.getProjection();
@@ -8729,23 +8680,12 @@ self.onmessage = e => {
       // WMS ones once the new style stands
       map.on('style.load', () => { syncWmsLayers(); syncNativeHeatmaps(map, runtimes, mlHeatLayerIds); syncNativePmtiles(map, runtimes, mlPmtilesIds); });
 
-      // isZooming flips true/false on every 'zoomstart'/'zoomend' pair —
-      // and a scroll-wheel or trackpad zoom fires MANY such pairs per
-      // second (one per wheel tick, not one for the whole gesture), not
-      // just a single pair for a whole drag-to-zoom gesture. Calling
-      // refreshLayers() directly from 'zoomstart' would bypass the
-      // 150ms throttle entirely — on a fast scroll-wheel zoom that means
-      // dozens of full, UNTHROTTLED layer rebuilds per second, each
-      // re-running the grid aggregation (_computeAggregatedItems) and
-      // regenerating bubble icons for every visible runtime, not just the
-      // GRIDSIZE ones. Confirmed live: this made zooming visibly slow and
-      // blocking, and the resulting churn of rapid, closely-spaced
-      // reclustering could throw more distinct icons at deck.gl's atlas
-      // in a shorter window than before, undermining the icon-cache
-      // fixes above. 'zoomstart' only flips the flag (free); the
-      // already-throttled 'move' handler (fired continuously during any
-      // zoom too) picks up the gesture state within one 150ms tick —
-      // still effectively instant, without the unthrottled rebuild storm.
+      // A scroll-wheel or trackpad zoom fires MANY 'zoomstart'/'zoomend'
+      // pairs per second (one per wheel tick). 'zoomstart' therefore only
+      // flips isZooming; the already-throttled 'move' handler (fired during
+      // any zoom too) picks up the gesture within one 150ms tick. A direct
+      // refreshLayers() here would mean dozens of unthrottled rebuilds per
+      // second, each re-aggregating and regenerating icons.
       let isZooming = false;
       let stableGridZoom = gridZoomOf();
       // Mid-gesture re-aggregation: freezing every theme at the gesture's
@@ -8777,18 +8717,12 @@ self.onmessage = e => {
         // guarantee.
         scheduleRefresh();
       });
-      // Safety net: 'moveend' is MapLibre's own single, authoritative
-      // "interaction is now FULLY settled" signal — fires exactly once
-      // after ANY pan/zoom/pinch/wheel sequence ends, regardless of how
-      // many zoomstart/zoomend micro-pairs or throttled 'move' ticks
-      // happened along the way. Without it, a trackpad zoom-out could leave
-      // the new area without symbols (an earlier refresh in the sequence
-      // being the last one that ran). This call is
-      // deliberately NOT throttled and always uses the CURRENT live zoom
-      // (not stableGridZoom) — by the time 'moveend' fires the gesture is
-      // over, so there's no reclustering-mid-gesture risk left to guard
-      // against, only a guarantee that whatever the final view is, it
-      // gets one last unconditional, correct render.
+      // Safety net: 'moveend' fires exactly once after ANY pan/zoom/pinch/
+      // wheel sequence settles, however many micro-pairs and throttled
+      // ticks came before. Without it a trackpad zoom-out could leave the
+      // new area without symbols. Deliberately NOT throttled, and at the
+      // live zoom: the gesture is over, so the final view always gets one
+      // last correct render.
       map.on('moveend', () => {
         clearTimeout(refreshTimer);
         // the movement is over: the grid zoom is the live one. Not left to
@@ -9257,8 +9191,7 @@ self.onmessage = e => {
           // building function on a later user action. build()'s
           // _layerBuilders consumption already happened once and never
           // runs again, so queuing into it here would silently do
-          // nothing (confirmed live: exactly this, switching years on a
-          // real ported page — the map just kept showing the old data).
+          // nothing (a year switcher would keep showing the old data).
           // Routed through defineLayer() instead. NO same-LAYER-name
           // auto-remove (see engineApi.layer's own
           // comment — several themes legitimately share one layer name);
@@ -9327,8 +9260,8 @@ self.onmessage = e => {
 
   // .type("DOT") — the real engine's simplest symbol (maptheme.js ~line
   // 18046): a FIXED-radius circle, never value-scaled (a bound value only
-  // ever picks a color class, e.g. via CATEGORICAL) — confirmed by reading
-  // the real source's DOT branch, which bypasses drawChart's whole
+  // ever picks a color class, e.g. via CATEGORICAL) — flat's DOT branch
+  // bypasses drawChart's whole
   // modifier pipeline entirely (no clustering/AGGREGATE, no GLOW, no
   // VALUES text) rather than being "BUBBLE with the size locked down".
   // Fixed in real screen pixels here, not zoom-scaled — the real engine's
@@ -10264,40 +10197,21 @@ self.onmessage = e => {
     return isNaN(parsed) ? DEFAULT_DYNAMIC_SCALE_POW : parsed;
   }
 
-  // .style({fillopacity: "auto"}) — CHOROPLETH-only (real source dispatch:
-  // maptheme.js's realize_draw/realizeContinue route FEATURE/CHART themes
-  // through chartMap, whose OWN separate autoOpacity formula at
-  // maptheme.js:16436-16438 never applies to a plain polygon-fill
-  // CHOROPLETH; only paintMap's formula at maptheme.js:13379-13382 does):
+  // .style({fillopacity: "auto"}) — CHOROPLETH-only (flat applies its
+  // autoOpacity in paintMap only, maptheme.js 13379-13382; chartMap's own
+  // formula, 16436-16438, never reaches a plain polygon fill):
   //   dx = (nTrueMapScale * nZoomScale) / nNormalSizeScale
   //   fill-opacity = clamp(0.3, 1, 0.3 + 0.7 / max(1, ln(nZoom / dx)))
-  // nZoom is the real engine's own "zooming factor (>=1) relative to the
-  // initial full-extent view" (mapscript2.js:395-420) — NOT a Leaflet/
-  // MapLibre 0-20 zoom level, and confirmed via direct source read that
-  // nZoomScale is itself ~1/nZoom in ordinary interactive use, making
-  // nZoom/dx roughly proportional to nZoom^2 * (nNormalSizeScale /
-  // nTrueMapScale). nTrueMapScale is a real, physical scale denominator
-  // this engine has no equivalent of (computed from print/embed DPI, no
-  // config surface at all) — and the exact formula bridging a MapLibre
-  // zoom level to the real engine's own nZoom could not be located in the
-  // source (checked mapapi.js/mapquery.js/mapselect.js, htmlgui_flat.js).
-  //
-  // This is deliberately NOT a bit-exact port, unlike this engine's other
-  // ported formulas — the real formula's own physical-scale inputs
-  // (nTrueMapScale) have no equivalent here and the zoom-level bridging
-  // formula couldn't be located in the source, so this reproduces the
-  // real behavior's INTENT (full opacity at/below the configured "normal"
-  // view, fading toward a floor as you zoom in past it, using THIS
-  // engine's own already-established zoom-reference concept —
-  // resolveZoomReference / .options({normalSizeScale}), the same
-  // reference BUBBLE's dynamic sizing already uses) rather than its exact
-  // curve. A smooth exponential half-life decay (halves every
-  // AUTO_OPACITY_HALF_LIFE_ZOOM zoom levels past the fade's own start
-  // point) down to AUTO_OPACITY_FLOOR, tuned by eye so the basemap's
-  // street labels read through at street level (a log-shaped falloff like
-  // flat's own was far too gentle). AUTO_OPACITY_EARLY_START_ZOOM starts
-  // the fade that many levels before the normal-view zoom, so a page whose
-  // initial view sits below the reference (e.g. view zoom 6 against the
+  // nZoom is flat's zoom factor relative to the initial full extent
+  // (mapscript2.js 395-420), not a 0-20 zoom level, and nTrueMapScale is a
+  // physical scale with no equivalent here — so this is deliberately NOT a
+  // bit-exact port. It keeps the intent: full opacity up to the normal
+  // view, then an exponential decay (halving every
+  // AUTO_OPACITY_HALF_LIFE_ZOOM levels) down to AUTO_OPACITY_FLOOR, tuned
+  // by eye so basemap street labels read through at street level (flat's
+  // log falloff was far too gentle). The fade starts
+  // AUTO_OPACITY_EARLY_START_ZOOM levels before the normal-view zoom, so a
+  // page whose initial view sits below the reference (view zoom 6 vs the
   // default reference 10) already fades across its starting zoom range.
   const AUTO_OPACITY_FLOOR = 0.1;
   const AUTO_OPACITY_HALF_LIFE_ZOOM = 1;
@@ -11358,7 +11272,7 @@ self.onmessage = e => {
 
   // .binding({alpha, alpha100: "$density$"}) — real engine's population-
   // density opacity mode (maptheme.js:9134-9143/9273, __getGeodesicRingArea
-  // at 16239-16258, confirmed by direct source read): divides the alpha
+  // at 16239-16258): divides the alpha
   // field's own value by the polygon's own GEODESIC area in km². The real
   // engine caches this as an SVG node attribute, but the area algorithm
   // itself has zero SVG dependency — pure spherical-excess (Chamberlain &
@@ -11393,7 +11307,7 @@ self.onmessage = e => {
   }
 
   // Real ixmaps engine's AGGREGATE spatial-grid binning (maptheme.js
-  // ~line 10564, confirmed by direct source read) — the SAME shared
+  // ~line 10564) — the SAME shared
   // mechanism the real engine uses for both per-record aggregation
   // binning and GRIDSIZE cell sizing, ported here as one shared function
   // used by both this engine's GRIDSIZE binning (_ensureGridIndex) and
@@ -11497,60 +11411,29 @@ self.onmessage = e => {
 
   const BUBBLE_ICON_SIZE = 48;
 
-  // deck.gl@9.4's MapLibre-globe interleaving (see LIB_URLS `deck` comment)
-  // renders every IconLayer icon as a flat billboard quad in 3D space; the
-  // GPU's default back-face culling can hide that quad depending on which
-  // way it happens to face relative to the globe's curved surface at the
-  // point it's anchored to — confirmed live: bubble/glow icons were
-  // completely invisible on the globe (0 rendered, no console error) while
-  // the GeoJsonLayer country fill on the SAME globe correctly curved into
-  // view. `billboard: true` (deck.gl's own IconLayer default already, kept
-  // explicit here as documentation) keeps the quad screen-facing; disabling
-  // culling on top of that is still needed for it to actually draw.
-  // `parameters` take luma.gl's WebGPU-style string constants
-  // (`cullMode: 'none'`), not GL-constant object keys.
-  //
-  // `depthCompare: 'always'` (same fix, same reason, as the FEATURE/
-  // FEATURES GeoJsonLayer — see _buildFeaturesLayers) — confirmed live,
-  // separately, on a SECOND real bug on top of the culling one above:
-  // even once visible, every bubble/glow icon rendered as a half-moon/kite
-  // shape instead of a full circle, worse near the globe's limb and
-  // closer to correct near the view center. The icon's billboard quad
-  // extends a few pixels beyond its anchor point on the sphere surface in
-  // every direction; near the limb, the surface curves away from the
-  // camera fast enough that part of that quad falls "behind" the sphere's
-  // own depth from the GPU's point of view and gets clipped, even though
-  // the whole point of `billboard: true` is that the quad should always
-  // fully face the camera regardless of surface curvature at that point.
-  // Same underlying mechanism as the country-fill "holes" bug: two
-  // independently-rendered systems (deck.gl's icon quad, MapLibre's own
-  // globe-sphere mesh) competing for the same depth-buffer real estate.
+  // IconLayer parameters under the MapLibre globe (deck.gl interleaving
+  // draws each icon as a billboard quad in 3D):
+  //   cullMode 'none' — the GPU's back-face culling hides quads depending
+  //     on how they face the curved surface (bubbles/glows vanished, no
+  //     error). `billboard: true` (deck.gl's default, explicit here) alone
+  //     is not enough. luma.gl's WebGPU-style string constants, not
+  //     GL-constant object keys.
+  //   depthCompare 'always' — near the limb part of the quad falls behind
+  //     MapLibre's sphere mesh in the depth buffer and is clipped (half-
+  //     moon shapes); same z-fighting as the FEATURE fill, see
+  //     _buildFeaturesLayers.
   const ICON_LAYER_GLOBE_PARAMETERS = { cullMode: 'none', depthCompare: 'always' };
   // a transparent 1x1 PNG — the placeholder icon of an external symbol
   // file still being rasterized (see _buildSequenceChartLayers' urlIcon)
   const TRANSPARENT_1PX_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 
-  // GLOBE_HORIZON_DEG / isOnVisibleHemisphere: `depthCompare: 'always'`
-  // above (needed to stop the near-surface z-fighting/half-moon bug —
-  // see ICON_LAYER_GLOBE_PARAMETERS' own comment) makes this icon layer
-  // ALWAYS pass the depth test, i.e. it never gets occluded by anything,
-  // including MapLibre's own near-side globe surface — combined with
-  // `cullMode:'none'` (also required, for billboards near the limb), a
-  // bubble anchored on the FAR hemisphere has literally nothing left to
-  // hide it: rotating the globe would show bubbles from "the other side"
-  // bleeding straight through. The FEATURE/CHOROPLETH GeoJsonLayer polygon
-  // fill doesn't have this problem despite the same depthCompare override
-  // (see _buildFeaturesLayers' own comment) because ITS far-side culling
-  // comes from ordinary GPU back-face culling (orientation-based, keyed
-  // off the polygon winding order flipping on the sphere's far side) —
-  // untouched by depthCompare either way. A billboarded icon quad has no
-  // such orientation to cull by (it always faces the camera on purpose),
-  // so this engine culls by geography instead: a great-circle angular
-  // distance from the map's current center (globe projection's own
-  // "facing the camera" point) beyond ~90 degrees is, by definition, on
-  // the far hemisphere. 90 exactly (not padded smaller) since the goal is
-  // only to stop the far side bleeding through, not to hem in near-limb
-  // points that are still legitimately visible (if foreshortened).
+  // GLOBE_HORIZON_DEG / isOnVisibleHemisphere: with depthCompare 'always'
+  // and cullMode 'none' (ICON_LAYER_GLOBE_PARAMETERS) nothing hides an
+  // icon on the FAR hemisphere — it would bleed through the globe.
+  // Polygon fills are still culled by winding order; a billboard has no
+  // orientation to cull by, so icons are culled geographically: a
+  // great-circle distance from the map center beyond 90° is the far side.
+  // Exactly 90, not less: near-limb points stay visible.
   const GLOBE_HORIZON_DEG = 90;
   // a point inside the lng/lat bbox [w, s, e, n] and, under globe projection
   // (globeCenter set), on the visible hemisphere
@@ -11580,58 +11463,34 @@ self.onmessage = e => {
   // a GRIDSIZE cell's ring opacity at flat's default 0.2 px outline, drawn 1 px wide (_gridRingStyle)
   const GRID_RING_ALPHA = 140;
 
-  // deck.gl's IconLayer auto-packing atlas (icon-manager.ts) has NO eviction and NO cap of its own: its texture is 1024px wide (fixed) but
-  // grows TALLER via power-of-two resize forever, for every distinct icon
-  // id ever seen, for the lifetime of the layer — confirmed by reading
-  // that file directly. There is no "atlas full" code path; it just keeps
-  // allocating a bigger GPU texture until that allocation exceeds the
-  // device's real WebGL MAX_TEXTURE_SIZE, at which point the texture
-  // silently ends up incomplete/corrupt — rendering as solid black
-  // rectangles.
+  // deck.gl's IconLayer atlas (icon-manager.ts) has NO eviction and NO
+  // cap: 1024px wide, it grows taller (power-of-two) for every distinct
+  // icon id for the lifetime of the layer, until it exceeds the device's
+  // WebGL MAX_TEXTURE_SIZE and silently draws solid black rectangles.
   //
-  // ICON_CACHE_MAX must be set ABOVE the largest number of distinct icons
-  // any SINGLE frame can legitimately need, not just "reasonably large":
-  // measured live against the real 69,597-row dataset at a wide, whole-
-  // region zoom, one single settled frame needed 900-1550 distinct
-  // cluster-bubble shapes depending on RATIO_BUCKETS (see
-  // _buildBubbleIcon). A cap BELOW that doesn't just evict occasionally,
-  // it THRASHES: every redraw of that same frame re-evicts and
-  // regenerates icons still needed by that very frame, in a tight loop
-  // (a runaway icon-atlas-reset rate), worse than no cap at all. 2000 comfortably clears the
-  // measured worst case with headroom for the larger PLOT/grid icons
-  // that share this same cache.
+  // ICON_CACHE_MAX must be ABOVE the most distinct icons one SINGLE frame
+  // can need (a 69,597-row dataset at a wide zoom needed 900-1550 bubble
+  // shapes, depending on RATIO_BUCKETS — see _buildBubbleIcon). A smaller
+  // cap THRASHES: every redraw re-evicts and regenerates icons that same
+  // frame still needs, worse than no cap. 2000 leaves headroom for the
+  // larger PLOT/grid icons that share this cache.
   const ICON_CACHE_MAX = 2000;
 
-  // ICON_CACHE_MAX above only bounds THIS engine's own JS-side cache — it
-  // does NOT bound deck.gl's internal atlas, which (confirmed by reading
-  // icon-manager.ts directly) has no eviction of its own: an IconLayer's
-  // IconManager remembers every distinct icon id it has EVER packed, for
-  // the entire lifetime of that layer INSTANCE, regardless of whether
-  // this engine's own cache later evicts its reference to it — so even a
-  // correctly-sized, non-thrashing cache still lets deck.gl's OWN atlas
-  // grow across MANY DIFFERENT zoom levels visited over a session. The
-  // only way to actually reclaim that GPU-side state is to force deck.gl
-  // to build a brand NEW IconLayer instance (a fresh IconManager, fresh
-  // empty atlas) — which deck.gl's own layer-diffing does automatically
-  // whenever a layer's id changes between redraws, the same "key"
-  // mechanism React uses. Every icon-atlas-based layer id therefore
-  // carries a rotating "-gN" generation suffix (see
-  // LayerRuntime._cacheIcon), bumped once enough NEW icons have been
-  // created since the last rotation. Set comfortably above ICON_CACHE_MAX
-  // (one single zoom level's worth of legitimate icons must never, on its
-  // own, trigger a mid-frame reset) so this only fires from genuine
-  // accumulation across distinct zoom levels over time, not from any one
-  // frame — while still keeping deck.gl's own cumulative atlas bounded to
-  // roughly this many icons before a reset, comfortably inside the
-  // researched safe range (~1480-2980 distinct 48px icons before a real
-  // device's WebGL MAX_TEXTURE_SIZE is at risk).
+  // ICON_CACHE_MAX bounds only this engine's JS-side cache, not deck.gl's
+  // atlas, which keeps every icon id it ever packed for the life of the
+  // layer INSTANCE — so it still grows across the zoom levels of a
+  // session. The only reset is a NEW IconLayer instance, which deck.gl
+  // creates when the layer id changes: every atlas-based layer id carries
+  // a rotating "-gN" generation suffix (LayerRuntime._cacheIcon), bumped
+  // after this many NEW icons. Above ICON_CACHE_MAX, so one zoom level's
+  // icons never trigger a mid-frame reset; below the ~1480-2980 distinct
+  // 48px icons at which MAX_TEXTURE_SIZE is at risk.
   const ICON_ATLAS_RESET_AFTER = 3000;
   // The same reset by icon AREA: a few large icons (BOX rectangles around
   // MULTIQUAD grids, hundreds of px each, new sizes at every zoom) fill
-  // deck.gl's 1024 px wide atlas long before 3000 icons — on the PNRR
-  // page a dozen boxes doubled it per zoom step, until it passed WebGL's
-  // MAX_TEXTURE_SIZE (16384) and the boxes drew black. 2 Mpx leaves room
-  // for the atlas's row-packing waste (measured ~2×) below that limit.
+  // the 1024 px wide atlas long before 3000 icons and pass
+  // MAX_TEXTURE_SIZE (16384). 2 Mpx leaves room for the atlas's
+  // row-packing waste (~2×) below that limit.
   const ICON_ATLAS_AREA_RESET_AFTER = 2 * 1024 * 1024;
   // A due atlas swap waits for the current atlas layers' icon loads (see
   // LayerRuntime._commitAtlasSwap) at most this long; while it waits,
@@ -13526,7 +13385,7 @@ self.onmessage = e => {
   }
 
   // Which piped field "wins" for one joined polygon's properties — three
-  // relevance formulas, real engine confirmed by direct source read:
+  // relevance formulas, as in flat:
   //
   // PERCENTOFMEAN (maptheme.js:13491/13505): nRelevanz = 100 * value /
   // mean[i].
@@ -13575,8 +13434,8 @@ self.onmessage = e => {
   // .type("CHOROPLETH|COMPOSECOLOR") prep — unlike DOMINANT's argmax
   // (exactly one field "wins"), COMPOSECOLOR blends EVERY field's own
   // class color into one RGB triple, weighted by that field's value.
-  // Real source (maptheme.js:13267-13321, __maptheme_initComposedColor,
-  // confirmed by direct source read) precomputes, once, over the
+  // flat (maptheme.js 13267-13321, __maptheme_initComposedColor)
+  // precomputes, once, over the
   // resolved class colors themselves (not the data): the mean channel-
   // sum (R+G+B) and the mean per-color peak channel (max(R,G,B)) — used
   // as brightness/normalization constants in _resolveComposedColor.
@@ -13602,8 +13461,7 @@ self.onmessage = e => {
 
   // Blends every piped field's class color into one RGB triple for a
   // single polygon — real source (maptheme.js:13442-13452 in paintMap's
-  // render loop, __maptheme_getComposedColor_additive/_subtractive,
-  // confirmed by direct source read). No nFilterA/min filter here
+  // render loop, __maptheme_getComposedColor_additive/_subtractive). No nFilterA/min filter here
   // (unlike DOMINANT) — every field's raw value (or 0) contributes.
   //
   // ADDITIVE (COMPOSECOLOR alone, the real engine's own default when
@@ -14062,47 +13920,28 @@ self.onmessage = e => {
     return out;
   }
 
-  // .type("CHOROPLETH|DOPACITY") family — per-RECORD fill opacity, two
-  // entirely different real formulas depending on whether
-  // .binding({alpha}) is set (real source: all three DOPACITY call
-  // sites in paintMap are `if (this.szAlphaField) {...} else {...}`,
-  // confirmed by direct source read — alphafield doesn't just tweak the
-  // value/min/max ramps below, it REPLACES them outright):
+  // .type("CHOROPLETH|DOPACITY") family — per-RECORD fill opacity. flat's
+  // paintMap has two different formulas, chosen by szAlphaField: with
+  // .binding({alpha}) the alpha field REPLACES the value ramps outright.
   //
-  // WITH binding.alpha (maptheme.js:13456-13471 etc., ~line "if
-  // (this.szAlphaField)"): nOpacity = dopacityscale / nAlphaMax^(1/pow)
-  // * nAlpha^(1/pow) — nAlpha/nAlphaMax from _prepareAlphaField's OWN
-  // separate stats pass (never the main value's min/max/median), and
-  // — per the literal source quoted — NOT multiplied by the theme's
-  // base fillopacity here (unlike every other variant below). DOPACITY*
-  // flag choice (MIN/MAX/MINMAX) is irrelevant once alpha is set — only
-  // the bare DOPACITY-family gate in buildDeckLayers matters.
+  // WITH binding.alpha (maptheme.js 13456-13471):
+  //   dopacityscale · nAlpha^(1/pow) / nAlphaMax^(1/pow), from
+  //   _prepareAlphaField's own stats pass, NOT multiplied by the base
+  //   fillopacity; the MIN/MAX/MINMAX variant is irrelevant.
   //
-  // WITHOUT binding.alpha (the bound value drives opacity directly,
-  // maptheme.js paintMap ~13635-13800): returned as a 0-1 fraction
-  // already scaled by the theme's own base fillopacity, matching the
-  // real engine writing this value directly as the shape's final
-  // fill-opacity:
-  //   DOPACITYMINMAX (or real source's own auto-trigger: an unflagged
-  //   theme whose data straddles zero, _valueMin<0<_valueMax —
-  //   "BIPOLAR" data): ramps from the dataset MEDIAN toward nMax above
-  //   it and toward nMin below it — two independent half-ramps.
-  //   DOPACITYMIN: inverted ramp — HIGHER value -> LOWER opacity.
-  //   DOPACITYMAX: direct ramp — higher value -> higher opacity.
-  //   Plain DOPACITY: (value-min)/(median-min), capped at a 0.5
-  //   ceiling BEFORE the fillopacity/scale multiply — real source's own
-  //   formula, not a rounding choice of this port's.
+  // WITHOUT (paintMap ~13635-13800), scaled by the base fillopacity:
+  //   DOPACITYMINMAX (also auto for unflagged data straddling zero):
+  //     two half-ramps from the MEDIAN toward max above and min below
+  //   DOPACITYMIN: inverted ramp (higher value → lower opacity)
+  //   DOPACITYMAX: direct ramp (higher value → higher opacity)
+  //   plain DOPACITY: (value-min)/(median-min), capped at 0.5 before the
+  //     fillopacity/scale multiply (flat's own formula)
   //
-  // dopacitypow (real nDopacityPow, default 1) is the exponent
-  // 1/dopacitypow — on the alpha ramp always, on the value ramp only
-  // for MIN/MAX/MINMAX (plain DOPACITY has no pow term in the real
-  // source either). dopacityscale (real nDopacityScale, default 1) is
-  // a flat multiplier on the final result, every variant. Clamped:
-  // <0.0001 snaps to 0 (real source's own near-zero cutoff); capped at
-  // the theme's own base opacity (real source caps at a separate
-  // `this.nOpacity||0.9` style property this port doesn't model
-  // separately — using the already-resolved base fillopacity as the
-  // cap instead, a minor documented deviation).
+  // dopacitypow (default 1) is the exponent 1/pow — on the alpha ramp
+  // always, on the value ramp only for MIN/MAX/MINMAX. dopacityscale
+  // (default 1) multiplies every variant. < 0.0001 snaps to 0 (flat's
+  // cutoff); capped at the resolved base fillopacity (flat caps at
+  // `this.nOpacity || 0.9`, not modelled separately here).
   function resolveDopacityAlpha(ctx, f, value, baseOpacity) {
     const scale = styleNum(ctx.style.dopacityscale) || 1;
     const pow = 1 / (styleNum(ctx.style.dopacitypow) || 1);
@@ -14748,7 +14587,7 @@ self.onmessage = e => {
       } else if (this.flags.has('COMPOSECOLOR') && this.binding.value) {
         // .type("CHOROPLETH|COMPOSECOLOR") — real engine's OTHER
         // multi-field mode (mutually exclusive with DOMINANT, not a
-        // modifier of it, confirmed by direct source read): blends every
+        // modifier of it): blends every
         // field's class color into one RGB triple weighted by value,
         // rather than picking one winning field. |SUBTRACTIVE switches the
         // blend formula (see _resolveComposedColor); plain COMPOSECOLOR is
@@ -15398,8 +15237,7 @@ self.onmessage = e => {
 
     // Viewport + active-filter scoped facet stats for szFieldsA, matching
     // the real ixmaps.data.getFacets/showFacets behavior (facet.js /
-    // show_facets.js), confirmed by direct source read rather than
-    // assumed: count-vs-sum is NOT something a page picks per call — the
+    // show_facets.js): count-vs-sum is NOT something a page picks per call — the
     // real engine reads it straight off the THEME's own bubble-size
     // binding (facet.js:565-568: `if (objThemeDefinition.style.sizefield
     // && ixmaps.data.fShowFacetValues) { ...weight by that column... }`,
@@ -15682,27 +15520,13 @@ self.onmessage = e => {
     // white stroke (the SYMBOL branch's packed icon).
     _buildBubbleIcon(counts, colors, marked = null, shapes = null, look = null) {
       // The cache key quantizes each count's RATIO to the group's total,
-      // not the raw count — computeBubblePackLayout's radii are purely
-      // sqrt(c/total), so two clusters with wildly different absolute
-      // sizes but the same category proportions render pixel-identical
-      // icons regardless. Keying on rounded raw counts (the old
-      // `Math.round(c*100)`) treated every distinct absolute magnitude as
-      // a separate icon, which at a wide zoom-out — thousands of
-      // differently-sized clusters, few of them sharing an exact count —
-      // requests thousands of pixel-distinct icons and overflows deck.gl's
-      // shared icon atlas texture, rendering as solid black squares
-      // (confirmed live: same failure mode, same root cause, as the
-      // PLOT/GRIDSIZE icon cache fixed earlier in this file). Quantizing
-      // the ratio instead collapses same-shaped clusters of any size into
-      // one shared icon, bounding the atlas regardless of zoom — 15
-      // buckets (~6.7% resolution) rather than a finer 40: with up to 13
-      // real NATURA_INC categories, distinct icon count is dominated by
-      // which categories are PRESENT at all (a combinatorial factor
-      // quantization barely touches), not by ratio precision — measured
-      // live, going from 40 to 15 buckets only reduced worst-case distinct
-      // shapes from ~1555 to ~1391 at the same wide zoom, so this is a
-      // real but modest gain, traded for a shape that's still visually
-      // smooth.
+      // not the raw count: computeBubblePackLayout's radii are purely
+      // sqrt(c/total), so same-proportion groups of any size share one
+      // icon. Keying on raw counts makes thousands of distinct icons at a
+      // wide zoom and overflows deck.gl's atlas (solid black squares).
+      // 15 buckets (~6.7%): distinct icon count is dominated by WHICH
+      // categories are present, so finer buckets barely help (40 → 15
+      // went from ~1555 to ~1391 worst-case shapes).
       const total = counts.reduce((a, b) => a + b, 0) || 1;
       const RATIO_BUCKETS = 15;
       // an isolated group shows only its marked parts, alone and at their
@@ -19118,20 +18942,13 @@ self.onmessage = e => {
         }
       }
 
-      // Draw order: the real engine sorts every BUBBLE/CHART theme's
-      // items before drawing BY DEFAULT — fSortBeforeDraw is initialized
-      // true unconditionally (maptheme.js:7828), not behind a flag; the
-      // pre-draw sort (maptheme.js:16742-16848) only gets SKIPPED for
-      // DOT/NOSRT/NOSIZE themes or bare CATEGORICAL without AGGREGATE —
-      // none of which apply to this pipeline (DOT dispatches elsewhere
-      // entirely, and this engine's CHART/SYMBOL runtimes are sorted
-      // whether or not they carry AGGREGATE). The default comparator (no SORT+UP together) is
-      // sortUpChartObjectsCompare — ASCENDING by size (maptheme.js:19104-
-      // 19106) — confirmed as ixmaps' own default draw order: BIGGER
-      // symbols on top. SVG paints later document-order elements on top,
-      // and deck.gl does the same for flat (non-elevated, no depth test)
-      // symbols, so sorting the DATA array ascending (smallest first/
-      // underneath, biggest last/on top) reproduces the same stacking.
+      // Draw order: flat sorts every BUBBLE/CHART theme's items before
+      // drawing by default (fSortBeforeDraw, maptheme.js 7828; skipped only
+      // for DOT/NOSRT (sic)/NOSIZE or bare CATEGORICAL, none of which reach this
+      // pipeline), ASCENDING by size (sortUpChartObjectsCompare, 19104-
+      // 19106): bigger symbols on top. deck.gl, like SVG, paints later
+      // array items on top, so sorting the data ascending gives the same
+      // stacking.
       //
       // Separate layers for individual points and cluster bubbles would
       // draw every bubble of the later layer over every item of the
@@ -22421,18 +22238,11 @@ self.onmessage = e => {
   };
 
   // GL-PORT COMPAT: real ixmaps-flat's global ixmaps.markThemeClass(szId,
-  // index)/unmarkThemeClass(szId, index) (htmlgui.js:2196/2208 — a bare
-  // add/remove pair, with the calling page's own onclick handler deciding
-  // which one to call, i.e. the toggle logic lives in the CALLER, not
-  // here, same as the real engine's doMarkClass wrapper). The native
-  // legend's own row clicks (see build()) call these same two functions
-  // rather than reaching into the runtime directly, so a page's own
-  // custom UI can drive the exact same isolate/dim behavior. Resolved via
-  // _globalThemeRegistry, same "unknown id -> silently no-op" contract as
-  // getThemeObj above (never throws on a bad szId). rt._triggerRedraw is
-  // wired up per-runtime inside build()'s legend block — a runtime built
-  // before that block ran (there is none, currently) would just no-op
-  // here instead of redrawing.
+  // index)/unmarkThemeClass(szId, index) (htmlgui.js 2196/2208): a bare
+  // add/remove pair; the toggle logic lives in the CALLER (a page's
+  // onclick). The native legend's row clicks use these same two, so a
+  // page's own UI drives the same isolate/dim behavior. An unknown szId
+  // is a silent no-op, as in getThemeObj.
   function markThemeClass(szId, index) {
     const rt = registryTheme(szId);
     if (rt) markRuntimeClass(rt, index);
@@ -22460,31 +22270,19 @@ self.onmessage = e => {
   }
 
   // GL-PORT COMPAT: real ixmaps-flat's ixmaps.data.getFacets(filterExpr,
-  // statsId, fields, szId, scope, mode) — a global facet query keyed by
-  // theme id. filterExpr/statsId/scope/mode have no equivalent here (this
-  // engine's own per-runtime getFacets(fields, opts) is already scoped to
-  // the runtime's OWN static filter + the current viewport bbox — see its
-  // own comment) and are accepted-but-ignored rather than requiring the
-  // caller to stop passing them. Returns [] for an unknown szId, matching
-  // "no facets" rather than throwing. A 7th, GL-port-only `opts` argument
-  // (real signature has none) forwards straight through to the runtime's
-  // own getFacets(fields, opts) — e.g. `{sizeField: "capacity_mw"}` to
-  // weight bars by a field's sum rather than a plain record count, the
-  // one extra capability this port's facet browser has that the real
-  // 6-arg signature has no room to express.
+  // statsId, fields, szId, scope, mode) — a global facet query by theme
+  // id. filterExpr/statsId/scope/mode are accepted but ignored (the
+  // runtime's getFacets(fields, opts) is already scoped to its own filter
+  // + the viewport). [] for an unknown szId. A 7th, gl-only `opts`
+  // argument goes to the runtime's getFacets, e.g. `{sizeField:
+  // "capacity_mw"}` to weight bars by a field's sum instead of a count.
   //
-  // Resolved via _lastMapApi.getFacets (which itself resolves szId
-  // through build()'s own findRuntime — matching EITHER a runtime's
-  // .layer() name OR its style.name, and preferring a non-FEATURE/
-  // FEATURES runtime on a collision), NOT _globalThemeRegistry directly:
-  // a page may style its theme with .style({name:"chart"}) while calling
-  // .layer("AREU") (callers then use the STYLE name as the theme id) and
-  // add a SEPARATE second runtime sharing that same .layer("AREU") name
-  // (e.g. a companion grid/curves overlay); looking up
-  // "AREU" in _globalThemeRegistry returns whichever of the two
-  // same-named runtimes was registered LAST (last definition wins on a
-  // shared name) — possibly the wrong one. findRuntime handles both
-  // cases.
+  // Resolved via _lastMapApi.getFacets → findRuntime (matches a .layer()
+  // name OR style.name, preferring a non-FEATURE runtime), NOT
+  // _globalThemeRegistry: a page may style a theme {name:"chart"} on
+  // .layer("AREU") and add a second runtime on the same .layer("AREU")
+  // (e.g. a grid overlay); the registry would return whichever was
+  // registered last.
   const ixmapsData = {
     fShowFacetValues: true,
     getFacets(filterExpr, statsId, fields, szId, scope, mode, opts) {
@@ -22492,47 +22290,27 @@ self.onmessage = e => {
     },
     // GL-PORT COMPAT: real ixmaps-flat's ixmaps.data.showFacets(szFilter,
     // szDiv, facetsA) — the companion renderer to getFacets() above
-    // (flat's ui/js/tools/show_facets.js; pages call getFacets(), then
-    // showFacets() into an empty container div). Same real names,
-    // deliberately adapted body:
-    //   - Real showFacets has NO theme-id parameter at all — its
-    //     generated click handlers (__setFacetFilter/__setFilter/
-    //     __removeFacets, also real names, see below) broadcast a filter
-    //     to EVERY theme on the map via ixmaps.changeThemeStyle(id,
-    //     "filter:...") for each of ixmaps.getThemes(), relying on a
-    //     non-matching theme's own field lookup to just harmlessly not
-    //     match. This engine's OWN setFacetFilter (build()'s engineApi,
-    //     see its own comment) deliberately scopes to sibling runtimes
-    //     sharing the SAME DATA SOURCE instead — deliberately; do not
-    //     reintroduce the global broadcast. The
-    //     4th `szId` parameter here (absent from the real signature) is
-    //     what lets this call through to that existing, already-correct
-    //     mechanism instead of reinventing global broadcast.
-    //   - Real showFacets renders Bootstrap-flavored markup (list-group/
-    //     form-control/badge classes) sized for pages that already load
-    //     Bootstrap; this engine has no such dependency, so it generates its own minimal,
-    //     dark-theme default styling instead (injected once, see
-    //     ensureFacetStyles below) — same OBSERVABLE behavior (per-field
-    //     header, proportional value bars, click-to-filter, search box
-    //     past a threshold, +N expand, active-state highlight), not
-    //     byte-identical DOM/CSS.
-    //   - Real plugin also exposes __setRangeFilter/__makeWordCloud/
-    //     __toggleSortActiveFacets for numeric-range sliders, a word-
-    //     cloud view, and a sort-order toggle — none of those are ported
-    //     here; only the three
-    //     click-to-filter/search-to-filter/remove-filter primitives that
-    //     actually drive a bar-list facet browser are.
+    // (flat's ui/js/tools/show_facets.js). Same names, adapted body:
+    //   - flat's click handlers broadcast a filter to EVERY theme on the
+    //     map. Here setFacetFilter (build()'s engineApi) deliberately
+    //     scopes to runtimes sharing the SAME DATA SOURCE; the extra 4th
+    //     `szId` parameter routes to it. Do not reintroduce the global
+    //     broadcast.
+    //   - flat renders Bootstrap markup; this engine has no Bootstrap, so
+    //     it injects its own minimal dark styling (ensureFacetStyles) —
+    //     same behavior (per-field header, proportional bars, click-to-
+    //     filter, search box past a threshold, +N expand, active state),
+    //     not the same DOM/CSS.
+    //   - not ported: __setRangeFilter, __makeWordCloud,
+    //     __toggleSortActiveFacets (range sliders, word cloud, sort
+    //     toggle); only click/search/remove filtering.
     showFacets(szFilter, szDiv, facetsA, szId) {
       ensureFacetStyles();
       const container = document.getElementById(szDiv);
       if (!container) { console.warn(`[ixmaps-gl] showFacets: no element with id "${szDiv}"`); return; }
 
-      // Space-grouped thousands, same convention as _formatTooltipValue/
-      // the legend's own value formatting elsewhere in this file — not
-      // toLocaleString() with no explicit locale, which would otherwise
-      // pick up whatever locale the VIEWER's browser happens to default
-      // to (comma vs. period thousands/decimal separators), inconsistent
-      // with the rest of this engine's own number formatting.
+      // Space-grouped thousands, as _formatTooltipValue and the legend
+      // do — not toLocaleString(), which follows the viewer's locale.
       const fmtCount = n => Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
       const html = (facetsA || []).map(facet => {
         const headerClass = facet.isActive ? 'ix-facet ix-facet-active' : 'ix-facet';
@@ -22675,20 +22453,11 @@ self.onmessage = e => {
   }
 
   // GL-PORT COMPAT: real ixmaps-flat's window.__setFacetFilter/__setFilter/
-  // __removeFacets (ui/js/tools/show_facets.js — bare globals the
-  // plugin's own generated HTML calls via inline onclick, confirmed by
-  // direct source read; a page can also call them directly). Real
-  // __setFacetFilter(szFilter) takes one combined filter STRING and
-  // __removeFacets(szField)/__setFilter(szField, szFilter) take no theme
-  // id at all — this port's versions take a leading szId instead (see
-  // showFacets' own comment for why: this engine's setFacetFilter is
-  // scoped per data-source rather than broadcast to every theme, so it
-  // needs an anchor theme id these bare globals wouldn't otherwise have).
-  // All three are thin wrappers over the SAME already-correct
-  // setFacetFilter/clearFacetFilter/getActiveFacetFilters this file's
-  // own build()-time engineApi already exposes, reached via _lastMapApi
-  // (same "last-built map" convention as getProjectString/setProjectJSON/
-  // markThemeClass above) — no new filtering logic, just the real names.
+  // __removeFacets (ui/js/tools/show_facets.js; bare globals its generated
+  // HTML calls, a page may call them too). flat's take no theme id; these
+  // take a leading szId, since setFacetFilter is scoped per data source
+  // (see showFacets). Thin wrappers over engineApi's setFacetFilter/
+  // clearFacetFilter/getActiveFacetFilters via _lastMapApi.
   function __setFacetFilter(szId, field, value) {
     if (!_lastMapApi) return;
     const active = _lastMapApi.getActiveFacetFilters(szId)[field];
@@ -22707,16 +22476,13 @@ self.onmessage = e => {
   }
 
   // GL-PORT COMPAT: real ixmaps-flat's runtime projection-toggle pair
-  // (ixmaps.getProjectString()/.setProjectJSON(project): a page reads the current project JSON, overwrites project.map.map
-  // with a target projection SVG path plus project.map.center/.zoom, and
-  // hands the whole object back). This engine has no SVG projection file
-  // to swap — MapLibre GL's own native globe projection
-  // (map.setProjection({type:'globe'|'mercator'}), see LIB_URLS above) is the
-  // equivalent mechanism. The exact `project.map.map` STRING a real page
-  // builds is never itself resolved/fetched here — only checked for an
-  // "orthographic.svg" suffix, the convention pages' globe toggles use
-  // — so `ixmaps.szResourceBase`
-  // only needs to be SOME string, not a real, working resource base URL.
+  // ixmaps.getProjectString()/.setProjectJSON(project): a page reads the
+  // project JSON, sets project.map.map to a projection SVG path (plus
+  // project.map.center/.zoom) and hands it back. Here MapLibre's native
+  // projection (map.setProjection({type:'globe'|'mercator'}), see
+  // LIB_URLS) does the job: project.map.map is only checked for an
+  // "orthographic.svg" suffix, never fetched, so ixmaps.szResourceBase
+  // only needs to be SOME string.
   const ixmapsSzResourceBase = '';
   function getProjectString() {
     if (!_lastMapApi || !_lastMapApi.map) return JSON.stringify({ map: {} });
