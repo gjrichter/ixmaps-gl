@@ -4718,6 +4718,11 @@ self.onmessage = e => {
       tiles: 'https://services.arcgisonline.com/ArcGIS/rest/services/Ocean_Basemap/MapServer/tile/{z}/{y}/{x}.png' },
     { name: 'ArcGIS - Hillshade', maxzoom: 16,
       tiles: 'https://server.arcgisonline.com/arcgis/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}.png' },
+    // community server (fair use); same tiles and attribution as flat's "OpenTopoMap". Also the
+    // keyless stand-in for flat's MapTiler VT_TOPO* styles.
+    { name: 'OpenTopoMap', aliases: ['VT_TOPO', 'VT_TOPO_SHINY', 'VT_TOPO_TOPOGRAPHIQUE'], maxzoom: 17,
+      tiles: ['a', 'b', 'c'].map(s => `https://${s}.tile.opentopomap.org/{z}/{x}/{y}.png`),
+      attribution: 'Map data &copy; <a href="https://openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors, SRTM | Map style &copy; <a href="https://opentopomap.org" target="_blank">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank">CC-BY-SA</a>)' },
   ];
   const _rasterBasemapStyles = new Map();
   function buildRasterBasemapStyle(entry) {
@@ -4728,10 +4733,10 @@ self.onmessage = e => {
       sources: {
         [sourceId]: {
           type: 'raster',
-          tiles: [entry.tiles],
+          tiles: Array.isArray(entry.tiles) ? entry.tiles : [entry.tiles],
           tileSize: 256,
           maxzoom: entry.maxzoom,
-          attribution: ESRI_ATTRIBUTION
+          attribution: entry.attribution || ESRI_ATTRIBUTION
         }
       },
       // raster-opacity (applyBasemapOpacity's raster entry) fades this
@@ -4760,13 +4765,35 @@ self.onmessage = e => {
     { name: 'OpenFreeMap - Liberty', url: 'https://tiles.openfreemap.org/styles/liberty' },
     { name: 'OpenFreeMap - Bright', url: 'https://tiles.openfreemap.org/styles/bright' },
     { name: 'OpenFreeMap - Positron', url: 'https://tiles.openfreemap.org/styles/positron' },
+    { name: 'OpenFreeMap - Dark', url: 'https://tiles.openfreemap.org/styles/dark' },
   ];
+  // flat's MapTiler VT_* names → the closest keyless style. Names left out
+  // (TOPO*, BACKDROP*) have no keyless counterpart and warn once.
+  const FLAT_VT_ALIASES = {
+    VT_OPENSTREETMAP: 'https://tiles.openfreemap.org/styles/liberty',
+    VT_BRIGHT: 'https://tiles.openfreemap.org/styles/bright',
+    VT_BRIGHT_LIGHT: 'https://tiles.openfreemap.org/styles/bright',
+    VT_BASIC: BASEMAP_STYLE_URLS.light,
+    VT_BASIC_LIGHT: BASEMAP_STYLE_URLS.light,
+    VT_TONER: BASEMAP_STYLE_URLS.light,
+    VT_TONER_LITE: BASEMAP_STYLE_URLS.light,
+    VT_DATAVIZ: BASEMAP_STYLE_URLS.light,
+    VT_DATAVIZ_LIGHT: BASEMAP_STYLE_URLS.light,
+  };
+  const _warnedBasemaps = new Set();
   function resolveBasemapStyleUrl(mapType) {
     const raster = flatRasterBasemap(mapType);
     if (raster) return buildRasterBasemapStyle(raster);
     const typeName = typeof mapType === 'string' ? mapType.trim() : '';
     const vector = KEYLESS_VECTOR_BASEMAPS.find(e => e.name === typeName || (e.aliases || []).includes(typeName));
     if (vector) return vector.url;
+    if (FLAT_VT_ALIASES[typeName]) return FLAT_VT_ALIASES[typeName];
+    // dark names and positron/light names are handled by the regex on purpose; anything else
+    // lands on Positron by default and loses its own look — say so once
+    if (typeName && !/dark|black|night|matter|positron|light/i.test(typeName) && !_warnedBasemaps.has(typeName)) {
+      _warnedBasemaps.add(typeName);
+      console.warn(`[ixmaps-gl] mapType "${typeName}" has no gl equivalent — using CARTO Positron`);
+    }
     return typeof mapType === 'string' && /dark|black|night|matter/i.test(mapType) ? BASEMAP_STYLE_URLS.dark : BASEMAP_STYLE_URLS.light;
   }
   // Real ixmaps-flat's legend look (tools/legend.js 3773-3845, via

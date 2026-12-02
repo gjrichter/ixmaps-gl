@@ -178,10 +178,24 @@ test('styleNum: the number, a list\'s first number, else NaN (as parseFloat gave
 test('basemap names: dark/black/night/matter -> Dark Matter, anything else -> Positron; colors stay colors', () => {
   const { resolveBasemapStyleUrl: url, resolveMapTypeColor: color } = loadEngine();
   for (const n of ['VT_DATAVIZ_DARK', 'CartoDB - Dark matter', 'VT_TONER_DARK', 'black_night']) assert.match(url(n), /dark-matter/, n);
-  for (const n of ['VT_TONER_LITE', 'CartoDB - Positron', 'VT_BRIGHT_LIGHT', undefined, '']) assert.match(url(n), /positron/, String(n));
+  for (const n of ['VT_TONER_LITE', 'CartoDB - Positron', 'VT_DATAVIZ_LIGHT', undefined, '']) assert.match(url(n), /positron/, String(n));
   assert.equal(color('dark'), '#1a1a1a'); // the bare word stays the #1a1a1a background it always was
   assert.equal(color('#0b1020'), '#0b1020');
   assert.equal(color('VT_DATAVIZ_DARK'), null);
+});
+
+test("flat's MapTiler VT_* names map to the closest keyless style; unknown names warn once and draw Positron", () => {
+  const { resolveBasemapStyleUrl: url, logs } = loadEngine();
+  const OFM = 'https://tiles.openfreemap.org/styles/';
+  assert.equal(url('VT_OPENSTREETMAP'), OFM + 'liberty');
+  assert.equal(url('VT_BRIGHT'), OFM + 'bright');
+  assert.equal(url('VT_BRIGHT_LIGHT'), OFM + 'bright'); // was Positron before the alias table
+  assert.equal(url('OpenFreeMap - Dark'), OFM + 'dark');
+  assert.match(url('VT_NO_SUCH_STYLE_X'), /positron/);
+  url('VT_NO_SUCH_STYLE_X');
+  const warns = logs.filter(l => l[0] === 'warn' && /VT_NO_SUCH_STYLE_X/.test(l[1])).map(l => l[1]);
+  assert.equal(warns.length, 1, 'warned once per name');
+  assert.match(warns[0], /VT_NO_SUCH_STYLE_X/);
 });
 
 test("keyless vector basemaps by name: Voyager (and flat's VT_VOYAGER names), the no-label styles and OpenFreeMap", () => {
