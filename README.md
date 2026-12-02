@@ -524,7 +524,7 @@ unknown flat name draws CARTO Positron (the console says so once per name):
 | `CARTO - Voyager` (`VT_VOYAGER`), `CARTO - Voyager (no labels)` (`VT_VOYAGER_LIGHT`), `CARTO - Positron (no labels)`, `CARTO - Dark Matter (no labels)` | CARTO vector styles |
 | `OpenFreeMap - Liberty`, `OpenFreeMap - Bright`, `OpenFreeMap - Positron`, `OpenFreeMap - Dark` | OpenFreeMap vector styles |
 | `OpenTopoMap` (`VT_TOPO`, `VT_TOPO_SHINY`, `VT_TOPO_TOPOGRAPHIQUE`) | OpenTopoMap raster tiles (community server, fair use) |
-| flat's MapTiler names `VT_OPENSTREETMAP`, `VT_BRIGHT`, `VT_BRIGHT_LIGHT` | OpenFreeMap Liberty / Bright |
+| flat's MapTiler names `VT_OPENSTREETMAP`, `VT_BRIGHT` | OpenFreeMap Liberty / Bright (`VT_BRIGHT_LIGHT` stays CARTO Positron) |
 | `VT_BASIC*`, `VT_TONER*`, `VT_DATAVIZ`, `VT_DATAVIZ_LIGHT` | CARTO Positron |
 | any name containing `dark`, `black`, `night` or `matter` | CARTO Dark Matter |
 | everything else | CARTO Positron |

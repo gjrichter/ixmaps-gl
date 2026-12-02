@@ -4772,7 +4772,6 @@ self.onmessage = e => {
   const FLAT_VT_ALIASES = {
     VT_OPENSTREETMAP: 'https://tiles.openfreemap.org/styles/liberty',
     VT_BRIGHT: 'https://tiles.openfreemap.org/styles/bright',
-    VT_BRIGHT_LIGHT: 'https://tiles.openfreemap.org/styles/bright',
     VT_BASIC: BASEMAP_STYLE_URLS.light,
     VT_BASIC_LIGHT: BASEMAP_STYLE_URLS.light,
     VT_TONER: BASEMAP_STYLE_URLS.light,

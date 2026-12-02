@@ -189,7 +189,7 @@ test("flat's MapTiler VT_* names map to the closest keyless style; unknown names
   const OFM = 'https://tiles.openfreemap.org/styles/';
   assert.equal(url('VT_OPENSTREETMAP'), OFM + 'liberty');
   assert.equal(url('VT_BRIGHT'), OFM + 'bright');
-  assert.equal(url('VT_BRIGHT_LIGHT'), OFM + 'bright'); // was Positron before the alias table
+  assert.match(url('VT_BRIGHT_LIGHT'), /positron/); // a "light" name stays Positron: 68 example pages rely on it
   assert.equal(url('OpenFreeMap - Dark'), OFM + 'dark');
   assert.match(url('VT_NO_SUCH_STYLE_X'), /positron/);
   url('VT_NO_SUCH_STYLE_X');
