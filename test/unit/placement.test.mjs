@@ -35,6 +35,15 @@ test('freezeOnPan (flat\'s map option): true / "true" holds the layers during a 
   assert.equal(G.freezeOnPanOn(undefined), false);
 });
 
+test('liftedPosition: anchors get the terrain elevation as z; unknown elevation is 0; a 3D position is left alone', () => {
+  const elev = (lng, lat) => (lng === 1 ? 100 : lng === 2 ? null : 5);
+  const f = G.liftedPosition(d => d.c, elev);
+  assert.deepEqual(Array.from(f({ c: [1, 7] })), [1, 7, 100]);
+  assert.deepEqual(Array.from(f({ c: [2, 7] })), [2, 7, 0]);
+  assert.deepEqual(Array.from(f({ c: [3, 7, 42] })), [3, 7, 42]);
+  assert.equal(f({ c: null }), null);
+});
+
 test('backToFront: nearer to the viewer = lower on the SCREEN = later; a tie keeps its order', () => {
   const pts = [{ n: 's', y: 100 }, { n: 'n', y: 0 }, { n: 'm', y: 50 }, { n: 't', y: 50 }];
   assert.deepEqual(G.backToFront(pts).map(p => p.n), ['n', 'm', 't', 's']);

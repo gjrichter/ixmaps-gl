@@ -8464,6 +8464,35 @@ self.onmessage = e => {
       // the re-check while an icon-atlas swap waits (see refreshLayers)
       let atlasSwapTimer = null;
       disposers.push(() => { clearTimeout(atlasSwapTimer); atlasSwapTimer = null; });
+      // On a map with 3D terrain, a point layer's symbols and texts stand on it: the anchor's z is the terrain's
+      // (exaggerated) elevation there (map.queryTerrainElevation), cached per position. A position asked before
+      // its DEM tile had loaded stands at 0 until the terrain source's next tile arrives: then the cache is
+      // dropped and the layers are rebuilt once.
+      const elevCache = new Map(); let terrainVersion = 0, elevPending = false;
+      map.on('sourcedata', e => {
+        const t = elevPending && map.getTerrain && map.getTerrain();
+        if (t && e.sourceId === t.source && e.dataType === 'source' && e.tile) {
+          elevPending = false; elevCache.clear(); terrainVersion++; scheduleRefresh();
+        }
+      });
+      function liftOnTerrain(l) {
+        const name = l.constructor.layerName;
+        if (!(name === 'IconLayer' || name === 'TextLayer') || typeof l.props.getPosition !== 'function') return l;
+        if (!(map.getTerrain && map.getTerrain())) return l;
+        const base = l.props.getPosition;
+        const getPosition = liftedPosition(base, (lng, lat) => {
+          const k = lng + ',' + lat;
+          let z = elevCache.get(k);
+          if (z === undefined) {
+            z = map.queryTerrainElevation([lng, lat], { exaggerated: true });
+            if (z == null) elevPending = true; else elevCache.set(k, z);
+          }
+          return z;
+        });
+        const ut = Object.assign({}, l.props.updateTriggers);
+        ut.getPosition = [].concat(ut.getPosition || [], terrainVersion);
+        return l.clone({ getPosition, updateTriggers: ut });
+      }
       function refreshLayers() {
         const projNow = typeof map.getProjection === 'function' && map.getProjection();
         const liveZoom = projNow && projNow.type === 'globe' && flatOrthographicByOptions.has(builder._engineOptions)
@@ -8594,7 +8623,7 @@ self.onmessage = e => {
           const n = (seenIds.get(l.id) || 0) + 1;
           seenIds.set(l.id, n);
           const owner = layerOwner.get(l);
-          const out = n > 1 ? l.clone({ id: l.id + '~' + n }) : l;
+          const out = liftOnTerrain(n > 1 ? l.clone({ id: l.id + '~' + n }) : l);
           if (owner) layerRuntimeById.set(out.id, owner);
           if (scaleZoomOf.has(l) && out !== l) scaleZoomOf.set(out, scaleZoomOf.get(l));
           return out;
@@ -11170,6 +11199,16 @@ self.onmessage = e => {
     const o = mapOptions || {};
     const v = o.freezeOnPan != null ? o.freezeOnPan : o.freezeonpan;
     return v === true || /^\s*true\s*$/i.test(String(v));
+  }
+  // a layer's getPosition with the terrain's elevation as z: [lng, lat] -> [lng, lat, elevOf(lng, lat)]
+  // (0 while the elevation is unknown: null / undefined); a position that already has a z is left as it is
+  function liftedPosition(base, elevOf) {
+    return d => {
+      const p = base(d);
+      if (!p || p.length > 2) return p;
+      const z = elevOf(p[0], p[1]);
+      return [p[0], p[1], z == null ? 0 : z];
+    };
   }
   function scaleDenom(v) {
     return (v == null || v === '' ? 0 : Number(String(v).includes(':') ? String(v).split(':')[1] : v)) || 0;
@@ -22950,7 +22989,7 @@ self.onmessage = e => {
   // engine runs in a Node vm there); deliberately NOT on the ixmaps object
   global.__ixmapsGlInternals = {
     EE_PLANE, PLANES, planeOfName, planeGeometry, projectFeaturesToPlane, planeViewBounds, isEqualEarthName,
-    IXMAPS_GL_VERSION, applyFlatMaxCharts, flatSortCharts, flagsWithout, infoBubbleOffset, infoBubbleKey, infoBubbleRank, infoBubbleMax, youtubeClickToPlay, symbolsFlagCompat, tooltipTable, legendRowLabels, scaleDenom, cssColorAlpha, aggregatedCategoricalClass, dominantDopacityAlpha, isAggregatedCategoricalChoropleth, computeBubblePackLayout, isolatedBubblePackLayout, sequenceLayout, ringsLayout, pieSliceLayout, pieValueLabelLayout, isBarChart, flatBarLayout, isWaffleChart, flatWaffleLayout, gestureScaleProps, plotYAxis, flatValueRules, flatPieRecord, flatPartsAccumulate, flatPartsItemValues, flatVectorItems, orthographicPlane, vectorArcHeight, pathBackIndex, greatCircleMeters, cameraOptions, bezierVectorLayout, cubicBezierPoints, arrowMarkerTriangle, fadeGradientStops, flatToArray, hashUnit, flowDashPhase, multiQuadOffsets, stackTiers, backToFront, freezeOnPanOn, pixelOffsetLngLat, chartTextTransmittance, insideSymbolShape,
+    IXMAPS_GL_VERSION, applyFlatMaxCharts, flatSortCharts, flagsWithout, infoBubbleOffset, infoBubbleKey, infoBubbleRank, infoBubbleMax, youtubeClickToPlay, symbolsFlagCompat, tooltipTable, legendRowLabels, scaleDenom, cssColorAlpha, aggregatedCategoricalClass, dominantDopacityAlpha, isAggregatedCategoricalChoropleth, computeBubblePackLayout, isolatedBubblePackLayout, sequenceLayout, ringsLayout, pieSliceLayout, pieValueLabelLayout, isBarChart, flatBarLayout, isWaffleChart, flatWaffleLayout, gestureScaleProps, plotYAxis, flatValueRules, flatPieRecord, flatPartsAccumulate, flatPartsItemValues, flatVectorItems, orthographicPlane, vectorArcHeight, pathBackIndex, greatCircleMeters, cameraOptions, bezierVectorLayout, cubicBezierPoints, arrowMarkerTriangle, fadeGradientStops, flatToArray, hashUnit, flowDashPhase, multiQuadOffsets, stackTiers, backToFront, freezeOnPanOn, liftedPosition, pixelOffsetLngLat, chartTextTransmittance, insideSymbolShape,
     splitMapEvents, getBounds, chartBoxLayout, createInfoBubbles, choroplethOutlineColor, normalizeTheme, projectThemeToDefinition, withoutProjectCode, groupRecordCount, resolveBasemapStyleUrl, resolveMapTypeColor, LayerBuilder, LayerRuntime, MapBuilder, typeStyleNumbers, styleNum,
     resolveScriptUrl, isTrustedScriptUrl, loadProcessingScript, loadBrokerData, applyBrokerThemePatch, makeBrokerTheme,
     dataSourceKey, themeDataSourceKey,
