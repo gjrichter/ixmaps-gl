@@ -1347,9 +1347,9 @@
      ]
     },
     {
-     "id": "ix-box-box-multiquad-g0",
+     "id": "ix-box-box-multiquad-t0-g0",
      "type": "IconLayer",
-     "count": 6,
+     "count": 1,
      "constants": {
       "billboard": true,
       "pickable": false,
@@ -1361,26 +1361,26 @@
       "getPosition",
       "getSize"
      ],
-     "digest": "b7aa81696b53aefe",
-     "setDigest": "ea5961780927a537",
+     "digest": "72cf7757fb3516cb",
+     "setDigest": "72cf7757fb3516cb",
      "columnDigests": {
-      "getIcon": "72a956b182cb81ae",
-      "getPixelOffset": "d388960b9e17679a",
-      "getPosition": "61ddb243af537b3e",
-      "getSize": "1040b286867c5efc"
+      "getIcon": "875128cfa9323056",
+      "getPixelOffset": "04e7f2b156844338",
+      "getPosition": "26305821739f0e9d",
+      "getSize": "b4dd0a8a84bfb958"
      },
      "stats": {
       "getPixelOffset": [
-       0,
+       27.012751,
        27.012751
       ],
       "getPosition": [
-       9.05,
-       9.4
+       9.19,
+       9.19
       ],
       "getSize": [
        354.453782,
-       661.392332
+       354.453782
       ]
      },
      "sample": [
@@ -1403,113 +1403,13 @@
         45.25
        ],
        354.453782
-      ],
-      [
-       {
-        "anchorX": 174.5,
-        "anchorY": 240,
-        "height": 480,
-        "id": "box|291.5|403.5|0|1.75|white|1|#bbbbbb|0.3",
-        "k": 1.174584,
-        "url": "#8fa42dbd:7254",
-        "width": 349
-       },
-       [
-        0,
-        -55.88473
-       ],
-       [
-        9.05,
-        45.25
-       ],
-       408.655462
-      ],
-      [
-       {
-        "anchorX": 183.5,
-        "anchorY": 240,
-        "height": 480,
-        "id": "box|357|469|0|2|white|1|#bbbbbb|0.3",
-        "k": 1.010616,
-        "url": "#4cb918b8:7406",
-        "width": 367
-       },
-       [
-        0,
-        -55.88473
-       ],
-       [
-        9.33,
-        45.25
-       ],
-       474.957983
-      ],
-      [
-       {
-        "anchorX": 145.5,
-        "anchorY": 239.5,
-        "height": 479,
-        "id": "box|395|655|0|2.25|white|1|#bbbbbb|0.3",
-        "k": 0.72423,
-        "url": "#31478126:6530",
-        "width": 291
-       },
-       [
-        0,
-        -130.150151
-       ],
-       [
-        9.12,
-        45.25
-       ],
-       661.392332
-      ],
-      [
-       {
-        "anchorX": 193,
-        "anchorY": 240,
-        "height": 480,
-        "id": "box|445.5|557|0|2.5|white|1|#bbbbbb|0.3",
-        "k": 0.85076,
-        "url": "#ffafd8a7:7698",
-        "width": 386
-       },
-       [
-        0,
-        -55.88473
-       ],
-       [
-        9.26,
-        45.25
-       ],
-       564.201681
-      ],
-      [
-       {
-        "anchorX": 197,
-        "anchorY": 240,
-        "height": 480,
-        "id": "box|505|617|0|3|white|1|#bbbbbb|0.3",
-        "k": 0.767742,
-        "url": "#709f88fc:7946",
-        "width": 394
-       },
-       [
-        0,
-        -55.88473
-       ],
-       [
-        9.4,
-        45.25
-       ],
-       625.210084
       ]
      ]
     },
     {
-     "id": "ix-bubbles-box-multiquad-g0",
+     "id": "ix-bubbles-box-multiquad-t0-g0",
      "type": "IconLayer",
-     "count": 6,
+     "count": 1,
      "constants": {
       "billboard": true,
       "pickable": true,
@@ -1522,14 +1422,14 @@
       "getPosition",
       "getSize"
      ],
-     "digest": "31d9cdcc5a9c2c76",
-     "setDigest": "d095c581024d2230",
+     "digest": "3fc0c54c6c729067",
+     "setDigest": "3fc0c54c6c729067",
      "columnDigests": {
-      "getColor": "587f5d75dc721e2c",
-      "getIcon": "783710bd54e9d644",
-      "getPixelOffset": "50db23dd8813527a",
-      "getPosition": "61ddb243af537b3e",
-      "getSize": "766ed947129966f6"
+      "getColor": "5ac25ca8e5b3f835",
+      "getIcon": "fe3d07a9f9ed6eca",
+      "getPixelOffset": "3d5812abc84c1176",
+      "getPosition": "26305821739f0e9d",
+      "getSize": "127e3abe0b955b40"
      },
      "stats": {
       "getColor": [
@@ -1541,12 +1441,12 @@
        0
       ],
       "getPosition": [
-       9.05,
-       9.4
+       9.19,
+       9.19
       ],
       "getSize": [
        210.054332,
-       445.592528
+       210.054332
       ]
      },
      "sample": [
@@ -1574,138 +1474,13 @@
         45.25
        ],
        210.054332
-      ],
-      [
-       [
-        255,
-        255,
-        255,
-        255
-       ],
-       {
-        "anchorX": 24,
-        "anchorY": 24,
-        "height": 48,
-        "id": "single-circle-91,181,91-0.85-255,255,255-0.5",
-        "url": "#2c836d88:2254",
-        "width": 48
-       },
-       [
-        0,
-        0
-       ],
-       [
-        9.05,
-        45.25
-       ],
-       257.262966
-      ],
-      [
-       [
-        255,
-        255,
-        255,
-        255
-       ],
-       {
-        "anchorX": 24,
-        "anchorY": 24,
-        "height": 48,
-        "id": "single-circle-91,181,91-0.85-255,255,255-0.5",
-        "url": "#2c836d88:2254",
-        "width": 48
-       },
-       [
-        0,
-        0
-       ],
-       [
-        9.33,
-        45.25
-       ],
-       315.081498
-      ],
-      [
-       [
-        255,
-        255,
-        255,
-        255
-       ],
-       {
-        "anchorX": 24,
-        "anchorY": 24,
-        "height": 48,
-        "id": "single-circle-61,139,232-0.85-255,255,255-0.5",
-        "url": "#14159840:2326",
-        "width": 48
-       },
-       [
-        0,
-        0
-       ],
-       [
-        9.12,
-        45.25
-       ],
-       348.335703
-      ],
-      [
-       [
-        255,
-        255,
-        255,
-        255
-       ],
-       {
-        "anchorX": 24,
-        "anchorY": 24,
-        "height": 48,
-        "id": "single-circle-232,163,61-0.85-139,97,36-0.25",
-        "url": "#332af156:2270",
-        "width": 48
-       },
-       [
-        0,
-        0
-       ],
-       [
-        9.26,
-        45.25
-       ],
-       392.975672
-      ],
-      [
-       [
-        255,
-        255,
-        255,
-        255
-       ],
-       {
-        "anchorX": 24,
-        "anchorY": 24,
-        "height": 48,
-        "id": "single-circle-61,139,232-0.85-255,255,255-0.25",
-        "url": "#29ed66c5:2230",
-        "width": 48
-       },
-       [
-        0,
-        0
-       ],
-       [
-        9.4,
-        45.25
-       ],
-       445.592528
       ]
      ]
     },
     {
-     "id": "ix-titles-box-multiquad",
+     "id": "ix-titles-box-multiquad-t0",
      "type": "TextLayer",
-     "count": 6,
+     "count": 1,
      "constants": {
       "characterSet": "auto",
       "fontFamily": "arial",
@@ -1734,23 +1509,23 @@
       "getText",
       "getTextAnchor"
      ],
-     "digest": "231284f3f2ecafd0",
-     "setDigest": "231284f3f2ecafd0",
+     "digest": "8a3aa8dd1fcb3153",
+     "setDigest": "8a3aa8dd1fcb3153",
      "columnDigests": {
-      "getPixelOffset": "82bdbb334023d9a3",
-      "getPosition": "61ddb243af537b3e",
-      "getSize": "68be0616bf11ca40",
-      "getText": "f21c0856de32708e",
-      "getTextAnchor": "9a7b4a4587578a86"
+      "getPixelOffset": "9e1ef6d6a51ec1aa",
+      "getPosition": "26305821739f0e9d",
+      "getSize": "e7041b3048a7052d",
+      "getText": "a82e663f2558ac07",
+      "getTextAnchor": "a92ae9615600f7f0"
      },
      "stats": {
       "getPixelOffset": [
-       -222.796264,
+       -105.027166,
        -105.027166
       ],
       "getPosition": [
-       9.05,
-       9.4
+       9.19,
+       9.19
       ],
       "getSize": [
        74.265421,
@@ -1770,7 +1545,196 @@
        74.265421,
        "Gamma",
        "start"
+      ]
+     ]
+    },
+    {
+     "id": "ix-box-box-multiquad-t1-g0",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "be32044169dae1c7",
+     "setDigest": "be32044169dae1c7",
+     "columnDigests": {
+      "getIcon": "215ba48be2e306df",
+      "getPixelOffset": "c2a8afe16cbc5555",
+      "getPosition": "84b1aaf56ac06560",
+      "getSize": "36c3fc04030fedcf"
+     },
+     "stats": {
+      "getPixelOffset": [
+       0,
+       0
       ],
+      "getPosition": [
+       9.05,
+       9.05
+      ],
+      "getSize": [
+       408.655462,
+       408.655462
+      ]
+     },
+     "sample": [
+      [
+       {
+        "anchorX": 174.5,
+        "anchorY": 240,
+        "height": 480,
+        "id": "box|291.5|403.5|0|1.75|white|1|#bbbbbb|0.3",
+        "k": 1.174584,
+        "url": "#8fa42dbd:7254",
+        "width": 349
+       },
+       [
+        0,
+        -55.88473
+       ],
+       [
+        9.05,
+        45.25
+       ],
+       408.655462
+      ]
+     ]
+    },
+    {
+     "id": "ix-bubbles-box-multiquad-t1-g0",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": true,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getColor",
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "2fae2f238c520d79",
+     "setDigest": "2fae2f238c520d79",
+     "columnDigests": {
+      "getColor": "5ac25ca8e5b3f835",
+      "getIcon": "a712066ecf3cd26e",
+      "getPixelOffset": "3d5812abc84c1176",
+      "getPosition": "84b1aaf56ac06560",
+      "getSize": "73c39e3f04fc1322"
+     },
+     "stats": {
+      "getColor": [
+       255,
+       255
+      ],
+      "getPixelOffset": [
+       0,
+       0
+      ],
+      "getPosition": [
+       9.05,
+       9.05
+      ],
+      "getSize": [
+       257.262966,
+       257.262966
+      ]
+     },
+     "sample": [
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-91,181,91-0.85-255,255,255-0.5",
+        "url": "#2c836d88:2254",
+        "width": 48
+       },
+       [
+        0,
+        0
+       ],
+       [
+        9.05,
+        45.25
+       ],
+       257.262966
+      ]
+     ]
+    },
+    {
+     "id": "ix-titles-box-multiquad-t1",
+     "type": "TextLayer",
+     "count": 1,
+     "constants": {
+      "characterSet": "auto",
+      "fontFamily": "arial",
+      "getAlignmentBaseline": "top",
+      "getColor": [
+       136,
+       136,
+       136,
+       255
+      ],
+      "lineHeight": 1,
+      "outlineColor": [
+       255,
+       255,
+       255,
+       128
+      ],
+      "outlineWidth": 0.142857,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getPixelOffset",
+      "getPosition",
+      "getSize",
+      "getText",
+      "getTextAnchor"
+     ],
+     "digest": "ca1302f0f3f71d22",
+     "setDigest": "ca1302f0f3f71d22",
+     "columnDigests": {
+      "getPixelOffset": "54dbae4e7a547cec",
+      "getPosition": "84b1aaf56ac06560",
+      "getSize": "e7041b3048a7052d",
+      "getText": "ec2017d5496abcaf",
+      "getTextAnchor": "a92ae9615600f7f0"
+     },
+     "stats": {
+      "getPixelOffset": [
+       -128.631483,
+       -128.631483
+      ],
+      "getPosition": [
+       9.05,
+       9.05
+      ],
+      "getSize": [
+       74.265421,
+       74.265421
+      ]
+     },
+     "sample": [
       [
        [
         -128.631483,
@@ -1783,7 +1747,196 @@
        74.265421,
        "Alpha",
        "start"
+      ]
+     ]
+    },
+    {
+     "id": "ix-box-box-multiquad-t2-g0",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "293991d7261cb9be",
+     "setDigest": "293991d7261cb9be",
+     "columnDigests": {
+      "getIcon": "8c96820e75720bcb",
+      "getPixelOffset": "c2a8afe16cbc5555",
+      "getPosition": "0dd4c981ac0e1c19",
+      "getSize": "1bcf2fb9a1a8b58a"
+     },
+     "stats": {
+      "getPixelOffset": [
+       0,
+       0
       ],
+      "getPosition": [
+       9.33,
+       9.33
+      ],
+      "getSize": [
+       474.957983,
+       474.957983
+      ]
+     },
+     "sample": [
+      [
+       {
+        "anchorX": 183.5,
+        "anchorY": 240,
+        "height": 480,
+        "id": "box|357|469|0|2|white|1|#bbbbbb|0.3",
+        "k": 1.010616,
+        "url": "#4cb918b8:7406",
+        "width": 367
+       },
+       [
+        0,
+        -55.88473
+       ],
+       [
+        9.33,
+        45.25
+       ],
+       474.957983
+      ]
+     ]
+    },
+    {
+     "id": "ix-bubbles-box-multiquad-t2-g0",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": true,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getColor",
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "f0aae97cb7ab96ca",
+     "setDigest": "f0aae97cb7ab96ca",
+     "columnDigests": {
+      "getColor": "5ac25ca8e5b3f835",
+      "getIcon": "a712066ecf3cd26e",
+      "getPixelOffset": "3d5812abc84c1176",
+      "getPosition": "0dd4c981ac0e1c19",
+      "getSize": "f526cba0247baa62"
+     },
+     "stats": {
+      "getColor": [
+       255,
+       255
+      ],
+      "getPixelOffset": [
+       0,
+       0
+      ],
+      "getPosition": [
+       9.33,
+       9.33
+      ],
+      "getSize": [
+       315.081498,
+       315.081498
+      ]
+     },
+     "sample": [
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-91,181,91-0.85-255,255,255-0.5",
+        "url": "#2c836d88:2254",
+        "width": 48
+       },
+       [
+        0,
+        0
+       ],
+       [
+        9.33,
+        45.25
+       ],
+       315.081498
+      ]
+     ]
+    },
+    {
+     "id": "ix-titles-box-multiquad-t2",
+     "type": "TextLayer",
+     "count": 1,
+     "constants": {
+      "characterSet": "auto",
+      "fontFamily": "arial",
+      "getAlignmentBaseline": "top",
+      "getColor": [
+       136,
+       136,
+       136,
+       255
+      ],
+      "lineHeight": 1,
+      "outlineColor": [
+       255,
+       255,
+       255,
+       128
+      ],
+      "outlineWidth": 0.142857,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getPixelOffset",
+      "getPosition",
+      "getSize",
+      "getText",
+      "getTextAnchor"
+     ],
+     "digest": "407e35faf232bbed",
+     "setDigest": "407e35faf232bbed",
+     "columnDigests": {
+      "getPixelOffset": "6384e9f7ed703402",
+      "getPosition": "0dd4c981ac0e1c19",
+      "getSize": "e7041b3048a7052d",
+      "getText": "a10d260e48816a34",
+      "getTextAnchor": "a92ae9615600f7f0"
+     },
+     "stats": {
+      "getPixelOffset": [
+       -157.540749,
+       -157.540749
+      ],
+      "getPosition": [
+       9.33,
+       9.33
+      ],
+      "getSize": [
+       74.265421,
+       74.265421
+      ]
+     },
+     "sample": [
       [
        [
         -157.540749,
@@ -1796,7 +1949,196 @@
        74.265421,
        "Epsilon",
        "start"
+      ]
+     ]
+    },
+    {
+     "id": "ix-box-box-multiquad-t3-g0",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "b8ad8d981540a2e2",
+     "setDigest": "b8ad8d981540a2e2",
+     "columnDigests": {
+      "getIcon": "fa95ac2d1d0fe228",
+      "getPixelOffset": "1fec008b33d1e631",
+      "getPosition": "99df1a1b88b81d95",
+      "getSize": "870479c0ef5d523c"
+     },
+     "stats": {
+      "getPixelOffset": [
+       0,
+       0
       ],
+      "getPosition": [
+       9.12,
+       9.12
+      ],
+      "getSize": [
+       661.392332,
+       661.392332
+      ]
+     },
+     "sample": [
+      [
+       {
+        "anchorX": 145.5,
+        "anchorY": 239.5,
+        "height": 479,
+        "id": "box|395|655|0|2.25|white|1|#bbbbbb|0.3",
+        "k": 0.72423,
+        "url": "#31478126:6530",
+        "width": 291
+       },
+       [
+        0,
+        -130.150151
+       ],
+       [
+        9.12,
+        45.25
+       ],
+       661.392332
+      ]
+     ]
+    },
+    {
+     "id": "ix-bubbles-box-multiquad-t3-g0",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": true,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getColor",
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "c353eb5ca0e3e257",
+     "setDigest": "c353eb5ca0e3e257",
+     "columnDigests": {
+      "getColor": "5ac25ca8e5b3f835",
+      "getIcon": "cffcd050e6a8fb4c",
+      "getPixelOffset": "3d5812abc84c1176",
+      "getPosition": "99df1a1b88b81d95",
+      "getSize": "b95e367d39c640f0"
+     },
+     "stats": {
+      "getColor": [
+       255,
+       255
+      ],
+      "getPixelOffset": [
+       0,
+       0
+      ],
+      "getPosition": [
+       9.12,
+       9.12
+      ],
+      "getSize": [
+       348.335703,
+       348.335703
+      ]
+     },
+     "sample": [
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-61,139,232-0.85-255,255,255-0.5",
+        "url": "#14159840:2326",
+        "width": 48
+       },
+       [
+        0,
+        0
+       ],
+       [
+        9.12,
+        45.25
+       ],
+       348.335703
+      ]
+     ]
+    },
+    {
+     "id": "ix-titles-box-multiquad-t3",
+     "type": "TextLayer",
+     "count": 1,
+     "constants": {
+      "characterSet": "auto",
+      "fontFamily": "arial",
+      "getAlignmentBaseline": "top",
+      "getColor": [
+       136,
+       136,
+       136,
+       255
+      ],
+      "lineHeight": 1,
+      "outlineColor": [
+       255,
+       255,
+       255,
+       128
+      ],
+      "outlineWidth": 0.142857,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getPixelOffset",
+      "getPosition",
+      "getSize",
+      "getText",
+      "getTextAnchor"
+     ],
+     "digest": "e98eefa25ee4deb7",
+     "setDigest": "e98eefa25ee4deb7",
+     "columnDigests": {
+      "getPixelOffset": "05b492f3ae98b03f",
+      "getPosition": "99df1a1b88b81d95",
+      "getSize": "e7041b3048a7052d",
+      "getText": "54622e4264501a76",
+      "getTextAnchor": "a92ae9615600f7f0"
+     },
+     "stats": {
+      "getPixelOffset": [
+       -174.167851,
+       -174.167851
+      ],
+      "getPosition": [
+       9.12,
+       9.12
+      ],
+      "getSize": [
+       74.265421,
+       74.265421
+      ]
+     },
+     "sample": [
       [
        [
         -174.167851,
@@ -1809,7 +2151,196 @@
        74.265421,
        "Beta, long\nname that\nwraps",
        "start"
+      ]
+     ]
+    },
+    {
+     "id": "ix-box-box-multiquad-t4-g0",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "c9aa2ab72a36e71d",
+     "setDigest": "c9aa2ab72a36e71d",
+     "columnDigests": {
+      "getIcon": "bd7c4731293ac195",
+      "getPixelOffset": "c2a8afe16cbc5555",
+      "getPosition": "90f5fe3a33cf1643",
+      "getSize": "2d28857404f28ab1"
+     },
+     "stats": {
+      "getPixelOffset": [
+       0,
+       0
       ],
+      "getPosition": [
+       9.26,
+       9.26
+      ],
+      "getSize": [
+       564.201681,
+       564.201681
+      ]
+     },
+     "sample": [
+      [
+       {
+        "anchorX": 193,
+        "anchorY": 240,
+        "height": 480,
+        "id": "box|445.5|557|0|2.5|white|1|#bbbbbb|0.3",
+        "k": 0.85076,
+        "url": "#ffafd8a7:7698",
+        "width": 386
+       },
+       [
+        0,
+        -55.88473
+       ],
+       [
+        9.26,
+        45.25
+       ],
+       564.201681
+      ]
+     ]
+    },
+    {
+     "id": "ix-bubbles-box-multiquad-t4-g0",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": true,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getColor",
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "f12eac5ea1cdf272",
+     "setDigest": "f12eac5ea1cdf272",
+     "columnDigests": {
+      "getColor": "5ac25ca8e5b3f835",
+      "getIcon": "259353bfeab59271",
+      "getPixelOffset": "3d5812abc84c1176",
+      "getPosition": "90f5fe3a33cf1643",
+      "getSize": "02eb2b017d2e3029"
+     },
+     "stats": {
+      "getColor": [
+       255,
+       255
+      ],
+      "getPixelOffset": [
+       0,
+       0
+      ],
+      "getPosition": [
+       9.26,
+       9.26
+      ],
+      "getSize": [
+       392.975672,
+       392.975672
+      ]
+     },
+     "sample": [
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-232,163,61-0.85-139,97,36-0.25",
+        "url": "#332af156:2270",
+        "width": 48
+       },
+       [
+        0,
+        0
+       ],
+       [
+        9.26,
+        45.25
+       ],
+       392.975672
+      ]
+     ]
+    },
+    {
+     "id": "ix-titles-box-multiquad-t4",
+     "type": "TextLayer",
+     "count": 1,
+     "constants": {
+      "characterSet": "auto",
+      "fontFamily": "arial",
+      "getAlignmentBaseline": "top",
+      "getColor": [
+       136,
+       136,
+       136,
+       255
+      ],
+      "lineHeight": 1,
+      "outlineColor": [
+       255,
+       255,
+       255,
+       128
+      ],
+      "outlineWidth": 0.142857,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getPixelOffset",
+      "getPosition",
+      "getSize",
+      "getText",
+      "getTextAnchor"
+     ],
+     "digest": "4bd10193d2442d65",
+     "setDigest": "4bd10193d2442d65",
+     "columnDigests": {
+      "getPixelOffset": "272aa7a6156b840c",
+      "getPosition": "90f5fe3a33cf1643",
+      "getSize": "e7041b3048a7052d",
+      "getText": "56b159a664d5ae1b",
+      "getTextAnchor": "a92ae9615600f7f0"
+     },
+     "stats": {
+      "getPixelOffset": [
+       -196.487836,
+       -196.487836
+      ],
+      "getPosition": [
+       9.26,
+       9.26
+      ],
+      "getSize": [
+       74.265421,
+       74.265421
+      ]
+     },
+     "sample": [
       [
        [
         -196.487836,
@@ -1822,7 +2353,196 @@
        74.265421,
        "Delta",
        "start"
+      ]
+     ]
+    },
+    {
+     "id": "ix-box-box-multiquad-t5-g0",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "5a8c4c7e30be13a8",
+     "setDigest": "5a8c4c7e30be13a8",
+     "columnDigests": {
+      "getIcon": "cd4954f0fb0b453a",
+      "getPixelOffset": "c2a8afe16cbc5555",
+      "getPosition": "84c29d1d0b1b21a9",
+      "getSize": "3f587b08e691e68e"
+     },
+     "stats": {
+      "getPixelOffset": [
+       0,
+       0
       ],
+      "getPosition": [
+       9.4,
+       9.4
+      ],
+      "getSize": [
+       625.210084,
+       625.210084
+      ]
+     },
+     "sample": [
+      [
+       {
+        "anchorX": 197,
+        "anchorY": 240,
+        "height": 480,
+        "id": "box|505|617|0|3|white|1|#bbbbbb|0.3",
+        "k": 0.767742,
+        "url": "#709f88fc:7946",
+        "width": 394
+       },
+       [
+        0,
+        -55.88473
+       ],
+       [
+        9.4,
+        45.25
+       ],
+       625.210084
+      ]
+     ]
+    },
+    {
+     "id": "ix-bubbles-box-multiquad-t5-g0",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": true,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getColor",
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "d6f133acdfb8ba46",
+     "setDigest": "d6f133acdfb8ba46",
+     "columnDigests": {
+      "getColor": "5ac25ca8e5b3f835",
+      "getIcon": "aef2daea6a97760f",
+      "getPixelOffset": "3d5812abc84c1176",
+      "getPosition": "84c29d1d0b1b21a9",
+      "getSize": "cf1d6b5e28ddd5a6"
+     },
+     "stats": {
+      "getColor": [
+       255,
+       255
+      ],
+      "getPixelOffset": [
+       0,
+       0
+      ],
+      "getPosition": [
+       9.4,
+       9.4
+      ],
+      "getSize": [
+       445.592528,
+       445.592528
+      ]
+     },
+     "sample": [
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-61,139,232-0.85-255,255,255-0.25",
+        "url": "#29ed66c5:2230",
+        "width": 48
+       },
+       [
+        0,
+        0
+       ],
+       [
+        9.4,
+        45.25
+       ],
+       445.592528
+      ]
+     ]
+    },
+    {
+     "id": "ix-titles-box-multiquad-t5",
+     "type": "TextLayer",
+     "count": 1,
+     "constants": {
+      "characterSet": "auto",
+      "fontFamily": "arial",
+      "getAlignmentBaseline": "top",
+      "getColor": [
+       136,
+       136,
+       136,
+       255
+      ],
+      "lineHeight": 1,
+      "outlineColor": [
+       255,
+       255,
+       255,
+       128
+      ],
+      "outlineWidth": 0.142857,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getPixelOffset",
+      "getPosition",
+      "getSize",
+      "getText",
+      "getTextAnchor"
+     ],
+     "digest": "6fa7a5083cceee7e",
+     "setDigest": "6fa7a5083cceee7e",
+     "columnDigests": {
+      "getPixelOffset": "03ecf3698153f3e8",
+      "getPosition": "84c29d1d0b1b21a9",
+      "getSize": "e7041b3048a7052d",
+      "getText": "4f30b3a68ef2797b",
+      "getTextAnchor": "a92ae9615600f7f0"
+     },
+     "stats": {
+      "getPixelOffset": [
+       -222.796264,
+       -222.796264
+      ],
+      "getPosition": [
+       9.4,
+       9.4
+      ],
+      "getSize": [
+       74.265421,
+       74.265421
+      ]
+     },
+     "sample": [
       [
        [
         -222.796264,
@@ -2079,9 +2799,7 @@
      "<b>Zeta</b>"
     ],
     "box-multiquad": [
-     "<b>Gamma</b>",
-     "<b>Beta, long name that wraps</b>",
-     "<b>Zeta</b>"
+     "<b>Gamma</b>"
     ]
    },
    "validation": null
@@ -3432,9 +4150,9 @@
      ]
     },
     {
-     "id": "ix-box-box-multiquad-g1",
+     "id": "ix-box-box-multiquad-t0-g1",
      "type": "IconLayer",
-     "count": 6,
+     "count": 1,
      "constants": {
       "billboard": true,
       "pickable": false,
@@ -3446,26 +4164,26 @@
       "getPosition",
       "getSize"
      ],
-     "digest": "d04a76e738e45c3f",
-     "setDigest": "69465fc3d57749dc",
+     "digest": "f52fbbc0c7507c24",
+     "setDigest": "f52fbbc0c7507c24",
      "columnDigests": {
-      "getIcon": "c139dbb5c1f5ab2a",
-      "getPixelOffset": "fa24a21ea0a3494f",
-      "getPosition": "61ddb243af537b3e",
-      "getSize": "ee092bb1f58f21a2"
+      "getIcon": "155b3a7d6720eac9",
+      "getPixelOffset": "cb43cc4d8f3424f0",
+      "getPosition": "26305821739f0e9d",
+      "getSize": "4a1512a6279406e8"
      },
      "stats": {
       "getPixelOffset": [
-       0,
+       34.030844,
        34.030844
       ],
       "getPosition": [
-       9.05,
-       9.4
+       9.19,
+       9.19
       ],
       "getSize": [
        445.540441,
-       833.721639
+       445.540441
       ]
      },
      "sample": [
@@ -3488,113 +4206,13 @@
         45.25
        ],
        445.540441
-      ],
-      [
-       {
-        "anchorX": 174.5,
-        "anchorY": 240,
-        "height": 480,
-        "id": "box|367.5|508|0|2.25|white|1|#bbbbbb|0.3",
-        "k": 0.932876,
-        "url": "#678e6c77:7318",
-        "width": 349
-       },
-       [
-        0,
-        -70.410347
-       ],
-       [
-        9.05,
-        45.25
-       ],
-       514.537815
-      ],
-      [
-       {
-        "anchorX": 184,
-        "anchorY": 240,
-        "height": 480,
-        "id": "box|450|590.5|0|2.75|white|1|#bbbbbb|0.3",
-        "k": 0.80236,
-        "url": "#73feceaf:7538",
-        "width": 368
-       },
-       [
-        0,
-        -70.410347
-       ],
-       [
-        9.33,
-        45.25
-       ],
-       598.235294
-      ],
-      [
-       {
-        "anchorX": 145,
-        "anchorY": 239.5,
-        "height": 479,
-        "id": "box|497.5|825.5|0|3|white|1|#bbbbbb|0.3",
-        "k": 0.574532,
-        "url": "#c16316dd:6546",
-        "width": 290
-       },
-       [
-        0,
-        -163.978915
-       ],
-       [
-        9.12,
-        45.25
-       ],
-       833.721639
-      ],
-      [
-       {
-        "anchorX": 192.5,
-        "anchorY": 240,
-        "height": 480,
-        "id": "box|561|702|0|3.25|white|1|#bbbbbb|0.3",
-        "k": 0.674938,
-        "url": "#4fa554f0:7690",
-        "width": 385
-       },
-       [
-        0,
-        -70.410347
-       ],
-       [
-        9.26,
-        45.25
-       ],
-       711.176471
-      ],
-      [
-       {
-        "anchorX": 197.5,
-        "anchorY": 240,
-        "height": 480,
-        "id": "box|636.5|777|0|3.75|white|1|#bbbbbb|0.3",
-        "k": 0.60967,
-        "url": "#e142b147:7922",
-        "width": 395
-       },
-       [
-        0,
-        -70.410347
-       ],
-       [
-        9.4,
-        45.25
-       ],
-       787.310924
       ]
      ]
     },
     {
-     "id": "ix-bubbles-box-multiquad-g1",
+     "id": "ix-bubbles-box-multiquad-t0-g1",
      "type": "IconLayer",
-     "count": 6,
+     "count": 1,
      "constants": {
       "billboard": true,
       "pickable": true,
@@ -3607,14 +4225,14 @@
       "getPosition",
       "getSize"
      ],
-     "digest": "ee571f3d06cbbfa9",
-     "setDigest": "76088154c3b18e09",
+     "digest": "cbfd209b5dc9335e",
+     "setDigest": "cbfd209b5dc9335e",
      "columnDigests": {
-      "getColor": "587f5d75dc721e2c",
-      "getIcon": "783710bd54e9d644",
-      "getPixelOffset": "50db23dd8813527a",
-      "getPosition": "61ddb243af537b3e",
-      "getSize": "43db6229d7c456e2"
+      "getColor": "5ac25ca8e5b3f835",
+      "getIcon": "fe3d07a9f9ed6eca",
+      "getPixelOffset": "3d5812abc84c1176",
+      "getPosition": "26305821739f0e9d",
+      "getSize": "9438d8115d303368"
      },
      "stats": {
       "getColor": [
@@ -3626,12 +4244,12 @@
        0
       ],
       "getPosition": [
-       9.05,
-       9.4
+       9.19,
+       9.19
       ],
       "getSize": [
        264.651875,
-       561.411406
+       264.651875
       ]
      },
      "sample": [
@@ -3659,138 +4277,13 @@
         45.25
        ],
        264.651875
-      ],
-      [
-       [
-        255,
-        255,
-        255,
-        255
-       ],
-       {
-        "anchorX": 24,
-        "anchorY": 24,
-        "height": 48,
-        "id": "single-circle-91,181,91-0.85-255,255,255-0.5",
-        "url": "#2c836d88:2254",
-        "width": 48
-       },
-       [
-        0,
-        0
-       ],
-       [
-        9.05,
-        45.25
-       ],
-       324.131026
-      ],
-      [
-       [
-        255,
-        255,
-        255,
-        255
-       ],
-       {
-        "anchorX": 24,
-        "anchorY": 24,
-        "height": 48,
-        "id": "single-circle-91,181,91-0.85-255,255,255-0.5",
-        "url": "#2c836d88:2254",
-        "width": 48
-       },
-       [
-        0,
-        0
-       ],
-       [
-        9.33,
-        45.25
-       ],
-       396.977812
-      ],
-      [
-       [
-        255,
-        255,
-        255,
-        255
-       ],
-       {
-        "anchorX": 24,
-        "anchorY": 24,
-        "height": 48,
-        "id": "single-circle-61,139,232-0.85-255,255,255-0.5",
-        "url": "#14159840:2326",
-        "width": 48
-       },
-       [
-        0,
-        0
-       ],
-       [
-        9.12,
-        45.25
-       ],
-       438.875484
-      ],
-      [
-       [
-        255,
-        255,
-        255,
-        255
-       ],
-       {
-        "anchorX": 24,
-        "anchorY": 24,
-        "height": 48,
-        "id": "single-circle-232,163,61-0.85-139,97,36-0.25",
-        "url": "#332af156:2270",
-        "width": 48
-       },
-       [
-        0,
-        0
-       ],
-       [
-        9.26,
-        45.25
-       ],
-       495.118321
-      ],
-      [
-       [
-        255,
-        255,
-        255,
-        255
-       ],
-       {
-        "anchorX": 24,
-        "anchorY": 24,
-        "height": 48,
-        "id": "single-circle-61,139,232-0.85-255,255,255-0.25",
-        "url": "#29ed66c5:2230",
-        "width": 48
-       },
-       [
-        0,
-        0
-       ],
-       [
-        9.4,
-        45.25
-       ],
-       561.411406
       ]
      ]
     },
     {
-     "id": "ix-titles-box-multiquad",
+     "id": "ix-titles-box-multiquad-t0",
      "type": "TextLayer",
-     "count": 6,
+     "count": 1,
      "constants": {
       "characterSet": "auto",
       "fontFamily": "arial",
@@ -3819,23 +4312,23 @@
       "getText",
       "getTextAnchor"
      ],
-     "digest": "88d563f4647096c7",
-     "setDigest": "88d563f4647096c7",
+     "digest": "5bb4f124380f2e7b",
+     "setDigest": "5bb4f124380f2e7b",
      "columnDigests": {
-      "getPixelOffset": "4c889f2dbf6e605e",
-      "getPosition": "61ddb243af537b3e",
-      "getSize": "1a3de9432e916327",
-      "getText": "f21c0856de32708e",
-      "getTextAnchor": "9a7b4a4587578a86"
+      "getPixelOffset": "621ddcbcad7eedae",
+      "getPosition": "26305821739f0e9d",
+      "getSize": "be94ba5203e4acec",
+      "getText": "a82e663f2558ac07",
+      "getTextAnchor": "a92ae9615600f7f0"
      },
      "stats": {
       "getPixelOffset": [
-       -280.705703,
+       -132.325937,
        -132.325937
       ],
       "getPosition": [
-       9.05,
-       9.4
+       9.19,
+       9.19
       ],
       "getSize": [
        93.568568,
@@ -3855,7 +4348,196 @@
        93.568568,
        "Gamma",
        "start"
+      ]
+     ]
+    },
+    {
+     "id": "ix-box-box-multiquad-t1-g1",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "7e5d6ee3bb5fee2c",
+     "setDigest": "7e5d6ee3bb5fee2c",
+     "columnDigests": {
+      "getIcon": "77831093d59c1ffb",
+      "getPixelOffset": "372f4bcd8c949b90",
+      "getPosition": "84b1aaf56ac06560",
+      "getSize": "5f09c9497cfcd06b"
+     },
+     "stats": {
+      "getPixelOffset": [
+       0,
+       0
       ],
+      "getPosition": [
+       9.05,
+       9.05
+      ],
+      "getSize": [
+       514.537815,
+       514.537815
+      ]
+     },
+     "sample": [
+      [
+       {
+        "anchorX": 174.5,
+        "anchorY": 240,
+        "height": 480,
+        "id": "box|367.5|508|0|2.25|white|1|#bbbbbb|0.3",
+        "k": 0.932876,
+        "url": "#678e6c77:7318",
+        "width": 349
+       },
+       [
+        0,
+        -70.410347
+       ],
+       [
+        9.05,
+        45.25
+       ],
+       514.537815
+      ]
+     ]
+    },
+    {
+     "id": "ix-bubbles-box-multiquad-t1-g1",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": true,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getColor",
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "3088663caebacc20",
+     "setDigest": "3088663caebacc20",
+     "columnDigests": {
+      "getColor": "5ac25ca8e5b3f835",
+      "getIcon": "a712066ecf3cd26e",
+      "getPixelOffset": "3d5812abc84c1176",
+      "getPosition": "84b1aaf56ac06560",
+      "getSize": "9444bedc67338a99"
+     },
+     "stats": {
+      "getColor": [
+       255,
+       255
+      ],
+      "getPixelOffset": [
+       0,
+       0
+      ],
+      "getPosition": [
+       9.05,
+       9.05
+      ],
+      "getSize": [
+       324.131026,
+       324.131026
+      ]
+     },
+     "sample": [
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-91,181,91-0.85-255,255,255-0.5",
+        "url": "#2c836d88:2254",
+        "width": 48
+       },
+       [
+        0,
+        0
+       ],
+       [
+        9.05,
+        45.25
+       ],
+       324.131026
+      ]
+     ]
+    },
+    {
+     "id": "ix-titles-box-multiquad-t1",
+     "type": "TextLayer",
+     "count": 1,
+     "constants": {
+      "characterSet": "auto",
+      "fontFamily": "arial",
+      "getAlignmentBaseline": "top",
+      "getColor": [
+       136,
+       136,
+       136,
+       255
+      ],
+      "lineHeight": 1,
+      "outlineColor": [
+       255,
+       255,
+       255,
+       128
+      ],
+      "outlineWidth": 0.142857,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getPixelOffset",
+      "getPosition",
+      "getSize",
+      "getText",
+      "getTextAnchor"
+     ],
+     "digest": "7179f507f5e6ae76",
+     "setDigest": "7179f507f5e6ae76",
+     "columnDigests": {
+      "getPixelOffset": "ca14fa5ccb9a3c60",
+      "getPosition": "84b1aaf56ac06560",
+      "getSize": "be94ba5203e4acec",
+      "getText": "ec2017d5496abcaf",
+      "getTextAnchor": "a92ae9615600f7f0"
+     },
+     "stats": {
+      "getPixelOffset": [
+       -162.065513,
+       -162.065513
+      ],
+      "getPosition": [
+       9.05,
+       9.05
+      ],
+      "getSize": [
+       93.568568,
+       93.568568
+      ]
+     },
+     "sample": [
       [
        [
         -162.065513,
@@ -3868,7 +4550,196 @@
        93.568568,
        "Alpha",
        "start"
+      ]
+     ]
+    },
+    {
+     "id": "ix-box-box-multiquad-t2-g1",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "3b05f2aa1f93cb34",
+     "setDigest": "3b05f2aa1f93cb34",
+     "columnDigests": {
+      "getIcon": "a828f22e0ee3c2ab",
+      "getPixelOffset": "372f4bcd8c949b90",
+      "getPosition": "0dd4c981ac0e1c19",
+      "getSize": "3598d7974f327f7b"
+     },
+     "stats": {
+      "getPixelOffset": [
+       0,
+       0
       ],
+      "getPosition": [
+       9.33,
+       9.33
+      ],
+      "getSize": [
+       598.235294,
+       598.235294
+      ]
+     },
+     "sample": [
+      [
+       {
+        "anchorX": 184,
+        "anchorY": 240,
+        "height": 480,
+        "id": "box|450|590.5|0|2.75|white|1|#bbbbbb|0.3",
+        "k": 0.80236,
+        "url": "#73feceaf:7538",
+        "width": 368
+       },
+       [
+        0,
+        -70.410347
+       ],
+       [
+        9.33,
+        45.25
+       ],
+       598.235294
+      ]
+     ]
+    },
+    {
+     "id": "ix-bubbles-box-multiquad-t2-g1",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": true,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getColor",
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "31f79f22e80f7260",
+     "setDigest": "31f79f22e80f7260",
+     "columnDigests": {
+      "getColor": "5ac25ca8e5b3f835",
+      "getIcon": "a712066ecf3cd26e",
+      "getPixelOffset": "3d5812abc84c1176",
+      "getPosition": "0dd4c981ac0e1c19",
+      "getSize": "085a8f5e19b422ba"
+     },
+     "stats": {
+      "getColor": [
+       255,
+       255
+      ],
+      "getPixelOffset": [
+       0,
+       0
+      ],
+      "getPosition": [
+       9.33,
+       9.33
+      ],
+      "getSize": [
+       396.977812,
+       396.977812
+      ]
+     },
+     "sample": [
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-91,181,91-0.85-255,255,255-0.5",
+        "url": "#2c836d88:2254",
+        "width": 48
+       },
+       [
+        0,
+        0
+       ],
+       [
+        9.33,
+        45.25
+       ],
+       396.977812
+      ]
+     ]
+    },
+    {
+     "id": "ix-titles-box-multiquad-t2",
+     "type": "TextLayer",
+     "count": 1,
+     "constants": {
+      "characterSet": "auto",
+      "fontFamily": "arial",
+      "getAlignmentBaseline": "top",
+      "getColor": [
+       136,
+       136,
+       136,
+       255
+      ],
+      "lineHeight": 1,
+      "outlineColor": [
+       255,
+       255,
+       255,
+       128
+      ],
+      "outlineWidth": 0.142857,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getPixelOffset",
+      "getPosition",
+      "getSize",
+      "getText",
+      "getTextAnchor"
+     ],
+     "digest": "c0ac52c73f121e4f",
+     "setDigest": "c0ac52c73f121e4f",
+     "columnDigests": {
+      "getPixelOffset": "586f6932c9952b15",
+      "getPosition": "0dd4c981ac0e1c19",
+      "getSize": "be94ba5203e4acec",
+      "getText": "a10d260e48816a34",
+      "getTextAnchor": "a92ae9615600f7f0"
+     },
+     "stats": {
+      "getPixelOffset": [
+       -198.488906,
+       -198.488906
+      ],
+      "getPosition": [
+       9.33,
+       9.33
+      ],
+      "getSize": [
+       93.568568,
+       93.568568
+      ]
+     },
+     "sample": [
       [
        [
         -198.488906,
@@ -3881,7 +4752,196 @@
        93.568568,
        "Epsilon",
        "start"
+      ]
+     ]
+    },
+    {
+     "id": "ix-box-box-multiquad-t3-g1",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "564c48d5144472c0",
+     "setDigest": "564c48d5144472c0",
+     "columnDigests": {
+      "getIcon": "3098b9c37870bba0",
+      "getPixelOffset": "f554fad87f170dad",
+      "getPosition": "99df1a1b88b81d95",
+      "getSize": "e08c08cb23efdf51"
+     },
+     "stats": {
+      "getPixelOffset": [
+       0,
+       0
       ],
+      "getPosition": [
+       9.12,
+       9.12
+      ],
+      "getSize": [
+       833.721639,
+       833.721639
+      ]
+     },
+     "sample": [
+      [
+       {
+        "anchorX": 145,
+        "anchorY": 239.5,
+        "height": 479,
+        "id": "box|497.5|825.5|0|3|white|1|#bbbbbb|0.3",
+        "k": 0.574532,
+        "url": "#c16316dd:6546",
+        "width": 290
+       },
+       [
+        0,
+        -163.978915
+       ],
+       [
+        9.12,
+        45.25
+       ],
+       833.721639
+      ]
+     ]
+    },
+    {
+     "id": "ix-bubbles-box-multiquad-t3-g1",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": true,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getColor",
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "325d84ae9fb29c8a",
+     "setDigest": "325d84ae9fb29c8a",
+     "columnDigests": {
+      "getColor": "5ac25ca8e5b3f835",
+      "getIcon": "cffcd050e6a8fb4c",
+      "getPixelOffset": "3d5812abc84c1176",
+      "getPosition": "99df1a1b88b81d95",
+      "getSize": "c5102f2c01ccc959"
+     },
+     "stats": {
+      "getColor": [
+       255,
+       255
+      ],
+      "getPixelOffset": [
+       0,
+       0
+      ],
+      "getPosition": [
+       9.12,
+       9.12
+      ],
+      "getSize": [
+       438.875484,
+       438.875484
+      ]
+     },
+     "sample": [
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-61,139,232-0.85-255,255,255-0.5",
+        "url": "#14159840:2326",
+        "width": 48
+       },
+       [
+        0,
+        0
+       ],
+       [
+        9.12,
+        45.25
+       ],
+       438.875484
+      ]
+     ]
+    },
+    {
+     "id": "ix-titles-box-multiquad-t3",
+     "type": "TextLayer",
+     "count": 1,
+     "constants": {
+      "characterSet": "auto",
+      "fontFamily": "arial",
+      "getAlignmentBaseline": "top",
+      "getColor": [
+       136,
+       136,
+       136,
+       255
+      ],
+      "lineHeight": 1,
+      "outlineColor": [
+       255,
+       255,
+       255,
+       128
+      ],
+      "outlineWidth": 0.142857,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getPixelOffset",
+      "getPosition",
+      "getSize",
+      "getText",
+      "getTextAnchor"
+     ],
+     "digest": "24de71cbb8fd7e5b",
+     "setDigest": "24de71cbb8fd7e5b",
+     "columnDigests": {
+      "getPixelOffset": "fad9877480e3389f",
+      "getPosition": "99df1a1b88b81d95",
+      "getSize": "be94ba5203e4acec",
+      "getText": "54622e4264501a76",
+      "getTextAnchor": "a92ae9615600f7f0"
+     },
+     "stats": {
+      "getPixelOffset": [
+       -219.437742,
+       -219.437742
+      ],
+      "getPosition": [
+       9.12,
+       9.12
+      ],
+      "getSize": [
+       93.568568,
+       93.568568
+      ]
+     },
+     "sample": [
       [
        [
         -219.437742,
@@ -3894,7 +4954,196 @@
        93.568568,
        "Beta, long\nname that\nwraps",
        "start"
+      ]
+     ]
+    },
+    {
+     "id": "ix-box-box-multiquad-t4-g1",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "dab5cd08f8cd2502",
+     "setDigest": "dab5cd08f8cd2502",
+     "columnDigests": {
+      "getIcon": "3a11b849ddc407c2",
+      "getPixelOffset": "372f4bcd8c949b90",
+      "getPosition": "90f5fe3a33cf1643",
+      "getSize": "b9f8f75ba3ca1a18"
+     },
+     "stats": {
+      "getPixelOffset": [
+       0,
+       0
       ],
+      "getPosition": [
+       9.26,
+       9.26
+      ],
+      "getSize": [
+       711.176471,
+       711.176471
+      ]
+     },
+     "sample": [
+      [
+       {
+        "anchorX": 192.5,
+        "anchorY": 240,
+        "height": 480,
+        "id": "box|561|702|0|3.25|white|1|#bbbbbb|0.3",
+        "k": 0.674938,
+        "url": "#4fa554f0:7690",
+        "width": 385
+       },
+       [
+        0,
+        -70.410347
+       ],
+       [
+        9.26,
+        45.25
+       ],
+       711.176471
+      ]
+     ]
+    },
+    {
+     "id": "ix-bubbles-box-multiquad-t4-g1",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": true,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getColor",
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "2cfc56cd2507b7d3",
+     "setDigest": "2cfc56cd2507b7d3",
+     "columnDigests": {
+      "getColor": "5ac25ca8e5b3f835",
+      "getIcon": "259353bfeab59271",
+      "getPixelOffset": "3d5812abc84c1176",
+      "getPosition": "90f5fe3a33cf1643",
+      "getSize": "f3cb0403d3f756b9"
+     },
+     "stats": {
+      "getColor": [
+       255,
+       255
+      ],
+      "getPixelOffset": [
+       0,
+       0
+      ],
+      "getPosition": [
+       9.26,
+       9.26
+      ],
+      "getSize": [
+       495.118321,
+       495.118321
+      ]
+     },
+     "sample": [
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-232,163,61-0.85-139,97,36-0.25",
+        "url": "#332af156:2270",
+        "width": 48
+       },
+       [
+        0,
+        0
+       ],
+       [
+        9.26,
+        45.25
+       ],
+       495.118321
+      ]
+     ]
+    },
+    {
+     "id": "ix-titles-box-multiquad-t4",
+     "type": "TextLayer",
+     "count": 1,
+     "constants": {
+      "characterSet": "auto",
+      "fontFamily": "arial",
+      "getAlignmentBaseline": "top",
+      "getColor": [
+       136,
+       136,
+       136,
+       255
+      ],
+      "lineHeight": 1,
+      "outlineColor": [
+       255,
+       255,
+       255,
+       128
+      ],
+      "outlineWidth": 0.142857,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getPixelOffset",
+      "getPosition",
+      "getSize",
+      "getText",
+      "getTextAnchor"
+     ],
+     "digest": "af568491bff74200",
+     "setDigest": "af568491bff74200",
+     "columnDigests": {
+      "getPixelOffset": "bf2e5337a643bc61",
+      "getPosition": "90f5fe3a33cf1643",
+      "getSize": "be94ba5203e4acec",
+      "getText": "56b159a664d5ae1b",
+      "getTextAnchor": "a92ae9615600f7f0"
+     },
+     "stats": {
+      "getPixelOffset": [
+       -247.55916,
+       -247.55916
+      ],
+      "getPosition": [
+       9.26,
+       9.26
+      ],
+      "getSize": [
+       93.568568,
+       93.568568
+      ]
+     },
+     "sample": [
       [
        [
         -247.55916,
@@ -3907,7 +5156,196 @@
        93.568568,
        "Delta",
        "start"
+      ]
+     ]
+    },
+    {
+     "id": "ix-box-box-multiquad-t5-g1",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "6f19a97cf253c96f",
+     "setDigest": "6f19a97cf253c96f",
+     "columnDigests": {
+      "getIcon": "23af9192999aaa91",
+      "getPixelOffset": "372f4bcd8c949b90",
+      "getPosition": "84c29d1d0b1b21a9",
+      "getSize": "be59bffe0a05009c"
+     },
+     "stats": {
+      "getPixelOffset": [
+       0,
+       0
       ],
+      "getPosition": [
+       9.4,
+       9.4
+      ],
+      "getSize": [
+       787.310924,
+       787.310924
+      ]
+     },
+     "sample": [
+      [
+       {
+        "anchorX": 197.5,
+        "anchorY": 240,
+        "height": 480,
+        "id": "box|636.5|777|0|3.75|white|1|#bbbbbb|0.3",
+        "k": 0.60967,
+        "url": "#e142b147:7922",
+        "width": 395
+       },
+       [
+        0,
+        -70.410347
+       ],
+       [
+        9.4,
+        45.25
+       ],
+       787.310924
+      ]
+     ]
+    },
+    {
+     "id": "ix-bubbles-box-multiquad-t5-g1",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": true,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getColor",
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "ff44f7bdc22dcb18",
+     "setDigest": "ff44f7bdc22dcb18",
+     "columnDigests": {
+      "getColor": "5ac25ca8e5b3f835",
+      "getIcon": "aef2daea6a97760f",
+      "getPixelOffset": "3d5812abc84c1176",
+      "getPosition": "84c29d1d0b1b21a9",
+      "getSize": "48df8dc3259669e4"
+     },
+     "stats": {
+      "getColor": [
+       255,
+       255
+      ],
+      "getPixelOffset": [
+       0,
+       0
+      ],
+      "getPosition": [
+       9.4,
+       9.4
+      ],
+      "getSize": [
+       561.411406,
+       561.411406
+      ]
+     },
+     "sample": [
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-61,139,232-0.85-255,255,255-0.25",
+        "url": "#29ed66c5:2230",
+        "width": 48
+       },
+       [
+        0,
+        0
+       ],
+       [
+        9.4,
+        45.25
+       ],
+       561.411406
+      ]
+     ]
+    },
+    {
+     "id": "ix-titles-box-multiquad-t5",
+     "type": "TextLayer",
+     "count": 1,
+     "constants": {
+      "characterSet": "auto",
+      "fontFamily": "arial",
+      "getAlignmentBaseline": "top",
+      "getColor": [
+       136,
+       136,
+       136,
+       255
+      ],
+      "lineHeight": 1,
+      "outlineColor": [
+       255,
+       255,
+       255,
+       128
+      ],
+      "outlineWidth": 0.142857,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getPixelOffset",
+      "getPosition",
+      "getSize",
+      "getText",
+      "getTextAnchor"
+     ],
+     "digest": "d95a616bd0cc8031",
+     "setDigest": "d95a616bd0cc8031",
+     "columnDigests": {
+      "getPixelOffset": "52f30ed686a81910",
+      "getPosition": "84c29d1d0b1b21a9",
+      "getSize": "be94ba5203e4acec",
+      "getText": "4f30b3a68ef2797b",
+      "getTextAnchor": "a92ae9615600f7f0"
+     },
+     "stats": {
+      "getPixelOffset": [
+       -280.705703,
+       -280.705703
+      ],
+      "getPosition": [
+       9.4,
+       9.4
+      ],
+      "getSize": [
+       93.568568,
+       93.568568
+      ]
+     },
+     "sample": [
       [
        [
         -280.705703,
@@ -4164,9 +5602,7 @@
      "<b>Zeta</b>"
     ],
     "box-multiquad": [
-     "<b>Gamma</b>",
-     "<b>Beta, long name that wraps</b>",
-     "<b>Zeta</b>"
+     "<b>Gamma</b>"
     ]
    },
    "validation": null
@@ -5517,9 +6953,9 @@
      ]
     },
     {
-     "id": "ix-box-box-multiquad-g1",
+     "id": "ix-box-box-multiquad-t0-g1",
      "type": "IconLayer",
-     "count": 6,
+     "count": 1,
      "constants": {
       "billboard": true,
       "pickable": false,
@@ -5531,26 +6967,26 @@
       "getPosition",
       "getSize"
      ],
-     "digest": "812af0b1ac2a2f23",
-     "setDigest": "5e59bdd357649c46",
+     "digest": "20936d81b5595b08",
+     "setDigest": "20936d81b5595b08",
      "columnDigests": {
-      "getIcon": "303bc4afcf9ea56f",
-      "getPixelOffset": "c8c72c1ba4b6fbbb",
-      "getPosition": "61ddb243af537b3e",
-      "getSize": "4771f0214f4961f5"
+      "getIcon": "14162c67b500d3d5",
+      "getPixelOffset": "d5c323274e4e55dd",
+      "getPosition": "26305821739f0e9d",
+      "getSize": "a908c9e90fccee98"
      },
      "stats": {
       "getPixelOffset": [
-       0,
+       21.43968,
        21.43968
       ],
       "getPosition": [
-       9.05,
-       9.4
+       9.19,
+       9.19
       ],
       "getSize": [
        280.255252,
-       525.03834
+       280.255252
       ]
      },
      "sample": [
@@ -5573,113 +7009,13 @@
         45.25
        ],
        280.255252
-      ],
-      [
-       {
-        "anchorX": 174,
-        "anchorY": 239.5,
-        "height": 479,
-        "id": "box|231.5|320|0|1.25|white|1|#bbbbbb|0.3",
-        "k": 1.481712,
-        "url": "#a972523f:7198",
-        "width": 348
-       },
-       [
-        0,
-        -44.355739
-       ],
-       [
-        9.05,
-        45.25
-       ],
-       323.274685
-      ],
-      [
-       {
-        "anchorX": 184,
-        "anchorY": 240,
-        "height": 480,
-        "id": "box|283.5|372|0|1.75|white|1|#bbbbbb|0.3",
-        "k": 1.273579,
-        "url": "#9b6e0441:7510",
-        "width": 368
-       },
-       [
-        0,
-        -44.355739
-       ],
-       [
-        9.33,
-        45.25
-       ],
-       376.890756
-      ],
-      [
-       {
-        "anchorX": 145.5,
-        "anchorY": 239.5,
-        "height": 479,
-        "id": "box|313.5|520|0|1.75|white|1|#bbbbbb|0.3",
-        "k": 0.912314,
-        "url": "#7e1ce5a9:6514",
-        "width": 291
-       },
-       [
-        0,
-        -103.300243
-       ],
-       [
-        9.12,
-        45.25
-       ],
-       525.03834
-      ],
-      [
-       {
-        "anchorX": 192.5,
-        "anchorY": 240,
-        "height": 480,
-        "id": "box|353.5|442|0|2|white|1|#bbbbbb|0.3",
-        "k": 1.072072,
-        "url": "#670d1e16:7694",
-        "width": 385
-       },
-       [
-        0,
-        -44.355739
-       ],
-       [
-        9.26,
-        45.25
-       ],
-       447.731092
-      ],
-      [
-       {
-        "anchorX": 197.5,
-        "anchorY": 240,
-        "height": 480,
-        "id": "box|401|489.5|0|2.25|white|1|#bbbbbb|0.3",
-        "k": 0.967972,
-        "url": "#357bdc49:7866",
-        "width": 395
-       },
-       [
-        0,
-        -44.355739
-       ],
-       [
-        9.4,
-        45.25
-       ],
-       495.882353
       ]
      ]
     },
     {
-     "id": "ix-bubbles-box-multiquad-g1",
+     "id": "ix-bubbles-box-multiquad-t0-g1",
      "type": "IconLayer",
-     "count": 6,
+     "count": 1,
      "constants": {
       "billboard": true,
       "pickable": true,
@@ -5692,14 +7028,14 @@
       "getPosition",
       "getSize"
      ],
-     "digest": "5bf681c0f25964d8",
-     "setDigest": "c96edae6910bacf8",
+     "digest": "e23111cbb924e24f",
+     "setDigest": "e23111cbb924e24f",
      "columnDigests": {
-      "getColor": "587f5d75dc721e2c",
-      "getIcon": "783710bd54e9d644",
-      "getPixelOffset": "50db23dd8813527a",
-      "getPosition": "61ddb243af537b3e",
-      "getSize": "dd4a84ca45086c8e"
+      "getColor": "5ac25ca8e5b3f835",
+      "getIcon": "fe3d07a9f9ed6eca",
+      "getPixelOffset": "3d5812abc84c1176",
+      "getPosition": "26305821739f0e9d",
+      "getSize": "a6064d1cf7a1ab99"
      },
      "stats": {
       "getColor": [
@@ -5711,12 +7047,12 @@
        0
       ],
       "getPosition": [
-       9.05,
-       9.4
+       9.19,
+       9.19
       ],
       "getSize": [
        166.720234,
-       353.667024
+       166.720234
       ]
      },
      "sample": [
@@ -5744,138 +7080,13 @@
         45.25
        ],
        166.720234
-      ],
-      [
-       [
-        255,
-        255,
-        255,
-        255
-       ],
-       {
-        "anchorX": 24,
-        "anchorY": 24,
-        "height": 48,
-        "id": "single-circle-91,181,91-0.85-255,255,255-0.5",
-        "url": "#2c836d88:2254",
-        "width": 48
-       },
-       [
-        0,
-        0
-       ],
-       [
-        9.05,
-        45.25
-       ],
-       204.189751
-      ],
-      [
-       [
-        255,
-        255,
-        255,
-        255
-       ],
-       {
-        "anchorX": 24,
-        "anchorY": 24,
-        "height": 48,
-        "id": "single-circle-91,181,91-0.85-255,255,255-0.5",
-        "url": "#2c836d88:2254",
-        "width": 48
-       },
-       [
-        0,
-        0
-       ],
-       [
-        9.33,
-        45.25
-       ],
-       250.080351
-      ],
-      [
-       [
-        255,
-        255,
-        255,
-        255
-       ],
-       {
-        "anchorX": 24,
-        "anchorY": 24,
-        "height": 48,
-        "id": "single-circle-61,139,232-0.85-255,255,255-0.5",
-        "url": "#14159840:2326",
-        "width": 48
-       },
-       [
-        0,
-        0
-       ],
-       [
-        9.12,
-        45.25
-       ],
-       276.47423
-      ],
-      [
-       [
-        255,
-        255,
-        255,
-        255
-       ],
-       {
-        "anchorX": 24,
-        "anchorY": 24,
-        "height": 48,
-        "id": "single-circle-232,163,61-0.85-139,97,36-0.25",
-        "url": "#332af156:2270",
-        "width": 48
-       },
-       [
-        0,
-        0
-       ],
-       [
-        9.26,
-        45.25
-       ],
-       311.904997
-      ],
-      [
-       [
-        255,
-        255,
-        255,
-        255
-       ],
-       {
-        "anchorX": 24,
-        "anchorY": 24,
-        "height": 48,
-        "id": "single-circle-61,139,232-0.85-255,255,255-0.25",
-        "url": "#29ed66c5:2230",
-        "width": 48
-       },
-       [
-        0,
-        0
-       ],
-       [
-        9.4,
-        45.25
-       ],
-       353.667024
       ]
      ]
     },
     {
-     "id": "ix-titles-box-multiquad",
+     "id": "ix-titles-box-multiquad-t0",
      "type": "TextLayer",
-     "count": 6,
+     "count": 1,
      "constants": {
       "characterSet": "auto",
       "fontFamily": "arial",
@@ -5904,23 +7115,23 @@
       "getText",
       "getTextAnchor"
      ],
-     "digest": "3eee68d9d9062170",
-     "setDigest": "abc9723ba8254d97",
+     "digest": "58c13645df4876c2",
+     "setDigest": "58c13645df4876c2",
      "columnDigests": {
-      "getPixelOffset": "acd042cf5d37383d",
-      "getPosition": "61ddb243af537b3e",
-      "getSize": "0f528de5e211cf44",
-      "getText": "f21c0856de32708e",
-      "getTextAnchor": "9a7b4a4587578a86"
+      "getPixelOffset": "e1b1c287b32a0916",
+      "getPosition": "26305821739f0e9d",
+      "getSize": "1f32f0f7064a1f64",
+      "getText": "a82e663f2558ac07",
+      "getTextAnchor": "a92ae9615600f7f0"
      },
      "stats": {
       "getPixelOffset": [
-       -176.833512,
+       -83.360117,
        -83.360117
       ],
       "getPosition": [
-       9.05,
-       9.4
+       9.19,
+       9.19
       ],
       "getSize": [
        58.944504,
@@ -5940,7 +7151,196 @@
        58.944504,
        "Gamma",
        "start"
+      ]
+     ]
+    },
+    {
+     "id": "ix-box-box-multiquad-t1-g1",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "d8fbad1cf74a4e66",
+     "setDigest": "d8fbad1cf74a4e66",
+     "columnDigests": {
+      "getIcon": "3fd7819a08ffadf8",
+      "getPixelOffset": "c05d163ded50afd5",
+      "getPosition": "84b1aaf56ac06560",
+      "getSize": "e43d4c419a3a68c1"
+     },
+     "stats": {
+      "getPixelOffset": [
+       0,
+       0
       ],
+      "getPosition": [
+       9.05,
+       9.05
+      ],
+      "getSize": [
+       323.274685,
+       323.274685
+      ]
+     },
+     "sample": [
+      [
+       {
+        "anchorX": 174,
+        "anchorY": 239.5,
+        "height": 479,
+        "id": "box|231.5|320|0|1.25|white|1|#bbbbbb|0.3",
+        "k": 1.481712,
+        "url": "#a972523f:7198",
+        "width": 348
+       },
+       [
+        0,
+        -44.355739
+       ],
+       [
+        9.05,
+        45.25
+       ],
+       323.274685
+      ]
+     ]
+    },
+    {
+     "id": "ix-bubbles-box-multiquad-t1-g1",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": true,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getColor",
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "75ed4aab81ee0db4",
+     "setDigest": "75ed4aab81ee0db4",
+     "columnDigests": {
+      "getColor": "5ac25ca8e5b3f835",
+      "getIcon": "a712066ecf3cd26e",
+      "getPixelOffset": "3d5812abc84c1176",
+      "getPosition": "84b1aaf56ac06560",
+      "getSize": "7cfb74c1aa95689c"
+     },
+     "stats": {
+      "getColor": [
+       255,
+       255
+      ],
+      "getPixelOffset": [
+       0,
+       0
+      ],
+      "getPosition": [
+       9.05,
+       9.05
+      ],
+      "getSize": [
+       204.189751,
+       204.189751
+      ]
+     },
+     "sample": [
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-91,181,91-0.85-255,255,255-0.5",
+        "url": "#2c836d88:2254",
+        "width": 48
+       },
+       [
+        0,
+        0
+       ],
+       [
+        9.05,
+        45.25
+       ],
+       204.189751
+      ]
+     ]
+    },
+    {
+     "id": "ix-titles-box-multiquad-t1",
+     "type": "TextLayer",
+     "count": 1,
+     "constants": {
+      "characterSet": "auto",
+      "fontFamily": "arial",
+      "getAlignmentBaseline": "top",
+      "getColor": [
+       136,
+       136,
+       136,
+       255
+      ],
+      "lineHeight": 1,
+      "outlineColor": [
+       255,
+       255,
+       255,
+       128
+      ],
+      "outlineWidth": 0.142857,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getPixelOffset",
+      "getPosition",
+      "getSize",
+      "getText",
+      "getTextAnchor"
+     ],
+     "digest": "90a8a03b1461ada6",
+     "setDigest": "90a8a03b1461ada6",
+     "columnDigests": {
+      "getPixelOffset": "08ef626d9d20127f",
+      "getPosition": "84b1aaf56ac06560",
+      "getSize": "1f32f0f7064a1f64",
+      "getText": "ec2017d5496abcaf",
+      "getTextAnchor": "a92ae9615600f7f0"
+     },
+     "stats": {
+      "getPixelOffset": [
+       -102.094876,
+       -102.094876
+      ],
+      "getPosition": [
+       9.05,
+       9.05
+      ],
+      "getSize": [
+       58.944504,
+       58.944504
+      ]
+     },
+     "sample": [
       [
        [
         -102.094876,
@@ -5953,7 +7353,196 @@
        58.944504,
        "Alpha",
        "start"
+      ]
+     ]
+    },
+    {
+     "id": "ix-box-box-multiquad-t2-g1",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "1c8144c4a5957e3a",
+     "setDigest": "1c8144c4a5957e3a",
+     "columnDigests": {
+      "getIcon": "0ba1f1bf3354c9c5",
+      "getPixelOffset": "c05d163ded50afd5",
+      "getPosition": "0dd4c981ac0e1c19",
+      "getSize": "fef56bda48dc26a4"
+     },
+     "stats": {
+      "getPixelOffset": [
+       0,
+       0
       ],
+      "getPosition": [
+       9.33,
+       9.33
+      ],
+      "getSize": [
+       376.890756,
+       376.890756
+      ]
+     },
+     "sample": [
+      [
+       {
+        "anchorX": 184,
+        "anchorY": 240,
+        "height": 480,
+        "id": "box|283.5|372|0|1.75|white|1|#bbbbbb|0.3",
+        "k": 1.273579,
+        "url": "#9b6e0441:7510",
+        "width": 368
+       },
+       [
+        0,
+        -44.355739
+       ],
+       [
+        9.33,
+        45.25
+       ],
+       376.890756
+      ]
+     ]
+    },
+    {
+     "id": "ix-bubbles-box-multiquad-t2-g1",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": true,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getColor",
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "3deeedae50a188ad",
+     "setDigest": "3deeedae50a188ad",
+     "columnDigests": {
+      "getColor": "5ac25ca8e5b3f835",
+      "getIcon": "a712066ecf3cd26e",
+      "getPixelOffset": "3d5812abc84c1176",
+      "getPosition": "0dd4c981ac0e1c19",
+      "getSize": "d4e5d615af358af3"
+     },
+     "stats": {
+      "getColor": [
+       255,
+       255
+      ],
+      "getPixelOffset": [
+       0,
+       0
+      ],
+      "getPosition": [
+       9.33,
+       9.33
+      ],
+      "getSize": [
+       250.080351,
+       250.080351
+      ]
+     },
+     "sample": [
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-91,181,91-0.85-255,255,255-0.5",
+        "url": "#2c836d88:2254",
+        "width": 48
+       },
+       [
+        0,
+        0
+       ],
+       [
+        9.33,
+        45.25
+       ],
+       250.080351
+      ]
+     ]
+    },
+    {
+     "id": "ix-titles-box-multiquad-t2",
+     "type": "TextLayer",
+     "count": 1,
+     "constants": {
+      "characterSet": "auto",
+      "fontFamily": "arial",
+      "getAlignmentBaseline": "top",
+      "getColor": [
+       136,
+       136,
+       136,
+       255
+      ],
+      "lineHeight": 1,
+      "outlineColor": [
+       255,
+       255,
+       255,
+       128
+      ],
+      "outlineWidth": 0.142857,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getPixelOffset",
+      "getPosition",
+      "getSize",
+      "getText",
+      "getTextAnchor"
+     ],
+     "digest": "9251720238663457",
+     "setDigest": "9251720238663457",
+     "columnDigests": {
+      "getPixelOffset": "edc8dab16bbfa718",
+      "getPosition": "0dd4c981ac0e1c19",
+      "getSize": "1f32f0f7064a1f64",
+      "getText": "a10d260e48816a34",
+      "getTextAnchor": "a92ae9615600f7f0"
+     },
+     "stats": {
+      "getPixelOffset": [
+       -125.040175,
+       -125.040175
+      ],
+      "getPosition": [
+       9.33,
+       9.33
+      ],
+      "getSize": [
+       58.944504,
+       58.944504
+      ]
+     },
+     "sample": [
       [
        [
         -125.040175,
@@ -5966,7 +7555,196 @@
        58.944504,
        "Epsilon",
        "start"
+      ]
+     ]
+    },
+    {
+     "id": "ix-box-box-multiquad-t3-g1",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "f3a8cf1afcf8b04e",
+     "setDigest": "f3a8cf1afcf8b04e",
+     "columnDigests": {
+      "getIcon": "898fa621deb42e3b",
+      "getPixelOffset": "c3286ad47b112262",
+      "getPosition": "99df1a1b88b81d95",
+      "getSize": "1f0c9e6671814860"
+     },
+     "stats": {
+      "getPixelOffset": [
+       0,
+       0
       ],
+      "getPosition": [
+       9.12,
+       9.12
+      ],
+      "getSize": [
+       525.03834,
+       525.03834
+      ]
+     },
+     "sample": [
+      [
+       {
+        "anchorX": 145.5,
+        "anchorY": 239.5,
+        "height": 479,
+        "id": "box|313.5|520|0|1.75|white|1|#bbbbbb|0.3",
+        "k": 0.912314,
+        "url": "#7e1ce5a9:6514",
+        "width": 291
+       },
+       [
+        0,
+        -103.300243
+       ],
+       [
+        9.12,
+        45.25
+       ],
+       525.03834
+      ]
+     ]
+    },
+    {
+     "id": "ix-bubbles-box-multiquad-t3-g1",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": true,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getColor",
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "ee57b95540f0c169",
+     "setDigest": "ee57b95540f0c169",
+     "columnDigests": {
+      "getColor": "5ac25ca8e5b3f835",
+      "getIcon": "cffcd050e6a8fb4c",
+      "getPixelOffset": "3d5812abc84c1176",
+      "getPosition": "99df1a1b88b81d95",
+      "getSize": "8c8a624b07a6a07b"
+     },
+     "stats": {
+      "getColor": [
+       255,
+       255
+      ],
+      "getPixelOffset": [
+       0,
+       0
+      ],
+      "getPosition": [
+       9.12,
+       9.12
+      ],
+      "getSize": [
+       276.47423,
+       276.47423
+      ]
+     },
+     "sample": [
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-61,139,232-0.85-255,255,255-0.5",
+        "url": "#14159840:2326",
+        "width": 48
+       },
+       [
+        0,
+        0
+       ],
+       [
+        9.12,
+        45.25
+       ],
+       276.47423
+      ]
+     ]
+    },
+    {
+     "id": "ix-titles-box-multiquad-t3",
+     "type": "TextLayer",
+     "count": 1,
+     "constants": {
+      "characterSet": "auto",
+      "fontFamily": "arial",
+      "getAlignmentBaseline": "top",
+      "getColor": [
+       136,
+       136,
+       136,
+       255
+      ],
+      "lineHeight": 1,
+      "outlineColor": [
+       255,
+       255,
+       255,
+       128
+      ],
+      "outlineWidth": 0.142857,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getPixelOffset",
+      "getPosition",
+      "getSize",
+      "getText",
+      "getTextAnchor"
+     ],
+     "digest": "e5c4b2940c751819",
+     "setDigest": "e5c4b2940c751819",
+     "columnDigests": {
+      "getPixelOffset": "607907e0742070d9",
+      "getPosition": "99df1a1b88b81d95",
+      "getSize": "1f32f0f7064a1f64",
+      "getText": "54622e4264501a76",
+      "getTextAnchor": "a92ae9615600f7f0"
+     },
+     "stats": {
+      "getPixelOffset": [
+       -138.237115,
+       -138.237115
+      ],
+      "getPosition": [
+       9.12,
+       9.12
+      ],
+      "getSize": [
+       58.944504,
+       58.944504
+      ]
+     },
+     "sample": [
       [
        [
         -138.237115,
@@ -5979,7 +7757,196 @@
        58.944504,
        "Beta, long\nname that\nwraps",
        "start"
+      ]
+     ]
+    },
+    {
+     "id": "ix-box-box-multiquad-t4-g1",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "249644cded53010a",
+     "setDigest": "249644cded53010a",
+     "columnDigests": {
+      "getIcon": "e15826746c047920",
+      "getPixelOffset": "c05d163ded50afd5",
+      "getPosition": "90f5fe3a33cf1643",
+      "getSize": "caef1d7f6a8bf676"
+     },
+     "stats": {
+      "getPixelOffset": [
+       0,
+       0
       ],
+      "getPosition": [
+       9.26,
+       9.26
+      ],
+      "getSize": [
+       447.731092,
+       447.731092
+      ]
+     },
+     "sample": [
+      [
+       {
+        "anchorX": 192.5,
+        "anchorY": 240,
+        "height": 480,
+        "id": "box|353.5|442|0|2|white|1|#bbbbbb|0.3",
+        "k": 1.072072,
+        "url": "#670d1e16:7694",
+        "width": 385
+       },
+       [
+        0,
+        -44.355739
+       ],
+       [
+        9.26,
+        45.25
+       ],
+       447.731092
+      ]
+     ]
+    },
+    {
+     "id": "ix-bubbles-box-multiquad-t4-g1",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": true,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getColor",
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "3c313fc420cd2826",
+     "setDigest": "3c313fc420cd2826",
+     "columnDigests": {
+      "getColor": "5ac25ca8e5b3f835",
+      "getIcon": "259353bfeab59271",
+      "getPixelOffset": "3d5812abc84c1176",
+      "getPosition": "90f5fe3a33cf1643",
+      "getSize": "da4a059272bc1b80"
+     },
+     "stats": {
+      "getColor": [
+       255,
+       255
+      ],
+      "getPixelOffset": [
+       0,
+       0
+      ],
+      "getPosition": [
+       9.26,
+       9.26
+      ],
+      "getSize": [
+       311.904997,
+       311.904997
+      ]
+     },
+     "sample": [
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-232,163,61-0.85-139,97,36-0.25",
+        "url": "#332af156:2270",
+        "width": 48
+       },
+       [
+        0,
+        0
+       ],
+       [
+        9.26,
+        45.25
+       ],
+       311.904997
+      ]
+     ]
+    },
+    {
+     "id": "ix-titles-box-multiquad-t4",
+     "type": "TextLayer",
+     "count": 1,
+     "constants": {
+      "characterSet": "auto",
+      "fontFamily": "arial",
+      "getAlignmentBaseline": "top",
+      "getColor": [
+       136,
+       136,
+       136,
+       255
+      ],
+      "lineHeight": 1,
+      "outlineColor": [
+       255,
+       255,
+       255,
+       128
+      ],
+      "outlineWidth": 0.142857,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getPixelOffset",
+      "getPosition",
+      "getSize",
+      "getText",
+      "getTextAnchor"
+     ],
+     "digest": "658be973816df859",
+     "setDigest": "658be973816df859",
+     "columnDigests": {
+      "getPixelOffset": "c9b46096d3889641",
+      "getPosition": "90f5fe3a33cf1643",
+      "getSize": "1f32f0f7064a1f64",
+      "getText": "56b159a664d5ae1b",
+      "getTextAnchor": "a92ae9615600f7f0"
+     },
+     "stats": {
+      "getPixelOffset": [
+       -155.952499,
+       -155.952499
+      ],
+      "getPosition": [
+       9.26,
+       9.26
+      ],
+      "getSize": [
+       58.944504,
+       58.944504
+      ]
+     },
+     "sample": [
       [
        [
         -155.952499,
@@ -5992,7 +7959,196 @@
        58.944504,
        "Delta",
        "start"
+      ]
+     ]
+    },
+    {
+     "id": "ix-box-box-multiquad-t5-g1",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "11aa6799ab8b601a",
+     "setDigest": "11aa6799ab8b601a",
+     "columnDigests": {
+      "getIcon": "f0ef3afe8c34a4e3",
+      "getPixelOffset": "c05d163ded50afd5",
+      "getPosition": "84c29d1d0b1b21a9",
+      "getSize": "03127ef9f2a18ccb"
+     },
+     "stats": {
+      "getPixelOffset": [
+       0,
+       0
       ],
+      "getPosition": [
+       9.4,
+       9.4
+      ],
+      "getSize": [
+       495.882353,
+       495.882353
+      ]
+     },
+     "sample": [
+      [
+       {
+        "anchorX": 197.5,
+        "anchorY": 240,
+        "height": 480,
+        "id": "box|401|489.5|0|2.25|white|1|#bbbbbb|0.3",
+        "k": 0.967972,
+        "url": "#357bdc49:7866",
+        "width": 395
+       },
+       [
+        0,
+        -44.355739
+       ],
+       [
+        9.4,
+        45.25
+       ],
+       495.882353
+      ]
+     ]
+    },
+    {
+     "id": "ix-bubbles-box-multiquad-t5-g1",
+     "type": "IconLayer",
+     "count": 1,
+     "constants": {
+      "billboard": true,
+      "pickable": true,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getColor",
+      "getIcon",
+      "getPixelOffset",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "7f292400675d1650",
+     "setDigest": "7f292400675d1650",
+     "columnDigests": {
+      "getColor": "5ac25ca8e5b3f835",
+      "getIcon": "aef2daea6a97760f",
+      "getPixelOffset": "3d5812abc84c1176",
+      "getPosition": "84c29d1d0b1b21a9",
+      "getSize": "8aec4efe3c785f23"
+     },
+     "stats": {
+      "getColor": [
+       255,
+       255
+      ],
+      "getPixelOffset": [
+       0,
+       0
+      ],
+      "getPosition": [
+       9.4,
+       9.4
+      ],
+      "getSize": [
+       353.667024,
+       353.667024
+      ]
+     },
+     "sample": [
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-61,139,232-0.85-255,255,255-0.25",
+        "url": "#29ed66c5:2230",
+        "width": 48
+       },
+       [
+        0,
+        0
+       ],
+       [
+        9.4,
+        45.25
+       ],
+       353.667024
+      ]
+     ]
+    },
+    {
+     "id": "ix-titles-box-multiquad-t5",
+     "type": "TextLayer",
+     "count": 1,
+     "constants": {
+      "characterSet": "auto",
+      "fontFamily": "arial",
+      "getAlignmentBaseline": "top",
+      "getColor": [
+       136,
+       136,
+       136,
+       255
+      ],
+      "lineHeight": 1,
+      "outlineColor": [
+       255,
+       255,
+       255,
+       128
+      ],
+      "outlineWidth": 0.142857,
+      "pickable": false,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getPixelOffset",
+      "getPosition",
+      "getSize",
+      "getText",
+      "getTextAnchor"
+     ],
+     "digest": "71c8b071c1495a85",
+     "setDigest": "71c8b071c1495a85",
+     "columnDigests": {
+      "getPixelOffset": "d3110945f8db980f",
+      "getPosition": "84c29d1d0b1b21a9",
+      "getSize": "1f32f0f7064a1f64",
+      "getText": "4f30b3a68ef2797b",
+      "getTextAnchor": "a92ae9615600f7f0"
+     },
+     "stats": {
+      "getPixelOffset": [
+       -176.833512,
+       -176.833512
+      ],
+      "getPosition": [
+       9.4,
+       9.4
+      ],
+      "getSize": [
+       58.944504,
+       58.944504
+      ]
+     },
+     "sample": [
       [
        [
         -176.833512,
@@ -6249,9 +8405,7 @@
      "<b>Zeta</b>"
     ],
     "box-multiquad": [
-     "<b>Gamma</b>",
-     "<b>Beta, long name that wraps</b>",
-     "<b>Zeta</b>"
+     "<b>Gamma</b>"
     ]
    },
    "validation": null

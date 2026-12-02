@@ -263,7 +263,7 @@
     {
      "id": "ix-pie-inline-pie",
      "type": "TextLayer",
-     "count": 3,
+     "count": 1,
      "constants": {
       "characterSet": "auto",
       "fontFamily": "arial",
@@ -280,14 +280,14 @@
       "getSize",
       "getText"
      ],
-     "digest": "3913897556a3a9b3",
-     "setDigest": "3913897556a3a9b3",
+     "digest": "d791636a7d7a995c",
+     "setDigest": "d791636a7d7a995c",
      "columnDigests": {
-      "getColor": "f9234a2b0926dc81",
-      "getPixelOffset": "fb10a25d9502b8e2",
-      "getPosition": "4c28149854a8aaae",
-      "getSize": "70b4e7abe94df4b8",
-      "getText": "080f2ca85d9a009d"
+      "getColor": "44dd1902a6a8a6e4",
+      "getPixelOffset": "b11844c7d95e2c97",
+      "getPosition": "011c18576d68da34",
+      "getSize": "538b737da72527cc",
+      "getText": "046419ca5ecebeb3"
      },
      "stats": {
       "getColor": [
@@ -299,7 +299,7 @@
        0
       ],
       "getPosition": [
-       9.18,
+       9.2,
        9.2
       ],
       "getSize": [
@@ -308,40 +308,6 @@
       ]
      },
      "sample": [
-      [
-       [
-        255,
-        255,
-        255
-       ],
-       [
-        0,
-        -4.455925
-       ],
-       [
-        9.18,
-        45.45
-       ],
-       178.237011,
-       "5"
-      ],
-      [
-       [
-        255,
-        255,
-        255
-       ],
-       [
-        0,
-        -4.455925
-       ],
-       [
-        9.19,
-        45.46
-       ],
-       178.237011,
-       "10"
-      ],
       [
        [
         255,
@@ -864,7 +830,7 @@
     {
      "id": "ix-pie-inline-pie",
      "type": "TextLayer",
-     "count": 3,
+     "count": 2,
      "constants": {
       "characterSet": "auto",
       "fontFamily": "arial",
@@ -881,14 +847,14 @@
       "getSize",
       "getText"
      ],
-     "digest": "3a3497a0d13ae010",
-     "setDigest": "3a3497a0d13ae010",
+     "digest": "ef6c36e2955779ac",
+     "setDigest": "ef6c36e2955779ac",
      "columnDigests": {
-      "getColor": "f9234a2b0926dc81",
-      "getPixelOffset": "acef183a58e2f279",
-      "getPosition": "4c28149854a8aaae",
-      "getSize": "6ce1eef277c5d932",
-      "getText": "080f2ca85d9a009d"
+      "getColor": "b3dafaf041cf7ec5",
+      "getPixelOffset": "e89e8a12955eae4f",
+      "getPosition": "e44e283c85c7a145",
+      "getSize": "36c58f9f15a007da",
+      "getText": "c0870a9575aff1f7"
      },
      "stats": {
       "getColor": [
@@ -900,7 +866,7 @@
        0
       ],
       "getPosition": [
-       9.18,
+       9.19,
        9.2
       ],
       "getSize": [
@@ -913,24 +879,8 @@
        [
         255,
         255,
-        255
-       ],
-       [
-        0,
-        -5.614114
-       ],
-       [
-        9.18,
-        45.45
-       ],
-       224.564562,
-       "5"
-      ],
-      [
-       [
         255,
-        255,
-        255
+        51
        ],
        [
         0,
@@ -1465,7 +1415,7 @@
     {
      "id": "ix-pie-inline-pie",
      "type": "TextLayer",
-     "count": 3,
+     "count": 1,
      "constants": {
       "characterSet": "auto",
       "fontFamily": "arial",
@@ -1482,14 +1432,14 @@
       "getSize",
       "getText"
      ],
-     "digest": "bf6604fc71843ebf",
-     "setDigest": "bf6604fc71843ebf",
+     "digest": "694f5dba924747e5",
+     "setDigest": "694f5dba924747e5",
      "columnDigests": {
-      "getColor": "f9234a2b0926dc81",
-      "getPixelOffset": "96aa7c685898871d",
-      "getPosition": "4c28149854a8aaae",
-      "getSize": "dc80f7fc90575704",
-      "getText": "080f2ca85d9a009d"
+      "getColor": "44dd1902a6a8a6e4",
+      "getPixelOffset": "eab6d73f5f3796d6",
+      "getPosition": "011c18576d68da34",
+      "getSize": "cd1221dfa003df8e",
+      "getText": "046419ca5ecebeb3"
      },
      "stats": {
       "getColor": [
@@ -1501,7 +1451,7 @@
        0
       ],
       "getPosition": [
-       9.18,
+       9.2,
        9.2
       ],
       "getSize": [
@@ -1510,40 +1460,6 @@
       ]
      },
      "sample": [
-      [
-       [
-        255,
-        255,
-        255
-       ],
-       [
-        0,
-        -3.53667
-       ],
-       [
-        9.18,
-        45.45
-       ],
-       141.46681,
-       "5"
-      ],
-      [
-       [
-        255,
-        255,
-        255
-       ],
-       [
-        0,
-        -3.53667
-       ],
-       [
-        9.19,
-        45.46
-       ],
-       141.46681,
-       "10"
-      ],
       [
        [
         255,
