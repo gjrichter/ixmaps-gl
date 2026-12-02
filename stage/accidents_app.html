@@ -241,7 +241,7 @@
     ixmaps.layer("Mercator", layer => layer
       .data({ name: "themeDataObj", url: "https://s3.eu-west-1.amazonaws.com/data.ixmaps.com/AREU/ISTAT_2019_2023.topojson.gz", type: "topojson", cache: "true" })
       .binding({ position: "geometry", value: "ANNO", size: "FERITI" })
-      .type("CHART|SYMBOL|PLOT|LINES|AREA|SPLINE|LASTARROW|CATEGORICAL|BOX|XAXIS|FIXSIZE|GRIDSIZE|ZEROISVALUE|AGGREGATE|RECT|SUM|NOSORT|NOLEGEND")
+      .type("CHART|SYMBOL|PLOT|LINES|AREA|SPLINE|LASTARROW|CATEGORICAL|BOX|GRID|XAXIS|FIXSIZE|GRIDSIZE|ZEROISVALUE|AGGREGATE|RECT|SUM|NOSORT|NOLEGEND")
       .style({
         name: "curves_incidenti",
         colorscheme: ["#666666"],
@@ -279,7 +279,7 @@
         colorscheme: ["rgba(255,255,255,0.3)"],
         symbols: ["square"],
         linecolor: ["black"],
-        linewidth: ["0.2"],
+        linewidth: ["0.1"],
         gridwidthpx: "100"
       })
       .meta({ title: "Incidenti Bergamo 2002-2024", splash: "scaricando dati ..." })

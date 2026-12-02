@@ -150,7 +150,7 @@ window.GHS = (function () {
     var fromUrl = new URLSearchParams(location.search).get("projection");
     var projection = PROJECTIONS.some(function (p) { return p[0] === fromUrl; }) ? fromUrl
       : opts.projection || (opts.globe === false ? "mercator" : "orthographic");
-    plane = projection === "equalearth" || projection === "winkel";
+    plane = isPlane(projection);
     look = opts.look === "light" ? "light" : "dark";
     legendTheme = opts.legendTheme || null;
     tiles = !!opts.tiles;
