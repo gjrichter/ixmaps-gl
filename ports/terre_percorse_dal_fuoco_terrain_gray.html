@@ -182,7 +182,20 @@
 				if (t) { ml.setTerrain(null); ml.setTerrain(t); }
 			};
 			if (ml.isStyleLoaded()) gb(); else ml.once("idle", gb);
-			if (!_cameraSet) { _cameraSet = true; ml.jumpTo({ pitch: 60, bearing: -20 }); }
+			if (!_cameraSet) {
+				_cameraSet = true;
+				ml.jumpTo({ pitch: 60, bearing: -20 });
+				// opening shot: fly from the Sicily overview to Palermo once the data is in
+				var _flown = false;
+				var _fly = function () {
+					if (_flown) return; _flown = true;
+					ml.flyTo({ center: [13.36, 38.12], zoom: 11, pitch: 65, bearing: 25, duration: 7000, essential: true });
+				};
+				var _fw = setInterval(function () {
+					if (!ml.getSource("fire-areas") || !ml.isSourceLoaded("fire-areas")) return;
+					clearInterval(_fw); setTimeout(_fly, 1200);
+				}, 300);
+			}
 		}, 200);
 
 		// ---------------------------------------------------
