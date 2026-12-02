@@ -20730,7 +20730,9 @@ self.onmessage = e => {
         // matches that: the width is in the shader's device-pixel
         // space (pieAA = fwidth), so the CSS width is scaled by the
         // device pixel ratio first
-        getSliceLineWidth: d => (lineWidthOf(d.r) > 0 ? Math.max(lineWidthOf(d.r) * (global.devicePixelRatio || 1), 1) : 0)
+        // CSS px: the shader divides by fwidth (CSS px per device px) itself, so the width must not be scaled by the
+        // device pixel ratio here (it was, which doubled the hairline on a 2x screen); the floor is ONE device pixel
+        getSliceLineWidth: d => (lineWidthOf(d.r) > 0 ? Math.max(lineWidthOf(d.r), 1 / (global.devicePixelRatio || 1)) : 0)
       })));
       if (centers.length) {
         layers.push(new PieSliceLayer(Object.assign({}, discProps, { id: `ix-pie-center-${this.name}`, data: centers, pickable: true })));
@@ -20738,7 +20740,7 @@ self.onmessage = e => {
       if (glows.length) {
         layers.push(new PieSliceLayer(Object.assign({}, discProps, { id: `ix-pie-glow-${this.name}`, data: glows, pickable: false })));
       }
-      return layers.concat(this._buildPieTextLayers(charts, zoom, liveZoom, unit, sliceRgb, has));
+      return layers.concat(this._buildPieTextLayers(charts, zoom, liveZoom, unit, sliceRgb, has, globeCenter));
     }
 
     // the items of an AGGREGATE / CATEGORICAL pie within bbox: its records
@@ -20815,7 +20817,7 @@ self.onmessage = e => {
     }
 
     // the value texts of _buildPieLayers (see there)
-    _buildPieTextLayers(charts, zoom, liveZoom, unit, sliceRgb, has) {
+    _buildPieTextLayers(charts, zoom, liveZoom, unit, sliceRgb, has, globeCenter = null) {
       const st = this.style;
       const valueScale = styleNum(st.valuescale) || 1;
       const units = st.units ? String(st.units) : '';
@@ -20833,8 +20835,10 @@ self.onmessage = e => {
       };
       const valuesOn = has(/VALUES/) && !has(/STACKED/) && !valuesHiddenByScale(st, zoom);
       const textOverride = st.valuecolor || st.textcolor;
-      const inline = [], boxed = [], centerTexts = [], lines = [];
-      for (const ch of charts) {
+      let inline = [], boxed = [], centerTexts = [];
+      const lines = [];
+      for (let ci = 0; ci < charts.length; ci++) {
+        const ch = charts[ci];
         const o = ch.off;
         // CENTER: the center part's value (maptheme.js 20402-20410)
         if (ch.layout.center && (has(/CENTERVALUE/) || (has(/VALUES/) && !valuesHiddenByScale(st, zoom))) && ch.centerR > 0) {
@@ -20842,14 +20846,14 @@ self.onmessage = e => {
           const text = fmt(cv, dec != null ? dec : 0) + (unitText.length <= 5 ? unitText : '');
           const fontSize = Math.min(ch.centerR * 0.8, ch.centerR * (3.3 / Math.max(1, text.length))) * valueScale;
           const rgb = this.classRgb(ch.layout.center.i);
-          if (fontSize > VALUES_MIN_FONT_PX) centerTexts.push({ position: ch.c, text, fontSize, off: o, color: flatChartTextRgb(rgb), bold: true });
+          if (fontSize > VALUES_MIN_FONT_PX) centerTexts.push({ order: ci, position: ch.c, text, fontSize, off: o, color: flatChartTextRgb(rgb), bold: true });
         } else if (!ch.layout.center && has(/CENTERVALUE/) && (ch.count || (ch.size !== undefined && !isNaN(ch.size)))) {
           // flat prints String(nCount || nSize): a record's item has no
           // nCount, so its size value; an aggregated item its record count
           const text = String(ch.count || ch.size);
           const fontSize = Math.min(ch.r * 0.5, ch.r * (2 / Math.max(1, text.length)));
           if (fontSize > VALUES_MIN_FONT_PX) {
-            centerTexts.push({ position: ch.c, text, fontSize, off: o, bold: false,
+            centerTexts.push({ order: ci, position: ch.c, text, fontSize, off: o, bold: false,
               color: textOverride ? hexOrNamedToRgb(textOverride) : [0x88, 0x88, 0x88] });
           }
         }
@@ -20860,26 +20864,65 @@ self.onmessage = e => {
           for (const lab of pieValueLabelLayout(ch.layout.slices, ch.r, fontSize, unit, (this.partsA || []).length)) {
             const bg = has(/VALUEBACKGROUND/) ? sliceRgb(lab.slice) : [255, 255, 255];
             const textRgb = textOverride ? hexOrNamedToRgb(textOverride) : flatDerivateRgb(bg, bg[0] + bg[1] + bg[2] > 450 ? 0.6 : 3);
-            boxed.push({ position: ch.c, text: partText(lab.slice, ch), fontSize, anchor: lab.anchor,
+            boxed.push({ order: ci, position: ch.c, text: partText(lab.slice, ch), fontSize, anchor: lab.anchor,
               // the text's baseline → its center (arial: 0.35 font above)
               off: [o[0] + lab.x, o[1] + lab.y - 0.35 * fontSize], color: textRgb, bg: [...bg.slice(0, 3), 128] });
             lab.segments.forEach(sg => lines.push({ c: ch.c, o, sg }));
           }
         } else if (ch.layout.slices.length) {
-          const sl = ch.layout.slices[ch.layout.slices.length - 1];
+          // flat prints donut.partsA[0] (maptheme.js 20455): the first part, i.e. the value; with AUTOCOMPLETE
+          // the last slice is the no-data complement (100 - value), which flat does not label
+          const sl = ch.layout.slices.find(s => !s.complement) || ch.layout.slices[ch.layout.slices.length - 1];
           const text = partText(sl, ch);
           const fontSize = Math.min(ch.r * 0.8, ch.r * (3.4 / Math.max(1, text.length)));
           const color = textOverride ? hexOrNamedToRgb(textOverride) : flatChartTextRgb(sliceRgb(sl));
           // baseline at −0.6 R + R / 2 + 0.45 font (maptheme.js 20434)
-          if (fontSize > VALUES_MIN_FONT_PX) inline.push({ position: ch.c, text, fontSize, off: [o[0], o[1] - 0.1 * ch.r + 0.45 * fontSize - 0.35 * fontSize], color });
+          if (fontSize > VALUES_MIN_FONT_PX) inline.push({ order: ci, position: ch.c, text, fontSize, off: [o[0], o[1] - 0.1 * ch.r + 0.45 * fontSize - 0.35 * fontSize], color });
         }
+      }
+            // flat draws each pie as one group (slices, then its value text) in draw order, so a pie drawn later
+      // covers the texts of the pies beneath it; here the texts are TextLayers above every pie. The bubbles'
+      // CPU compositing (chartTextTransmittance) is applied: texts covered by later pies fade or drop out.
+      {
+        const pieAlpha = st.fillopacity != null && !isNaN(styleNum(st.fillopacity)) ? styleNum(st.fillopacity) : 1;
+        let screenOf;
+        if (globeCenter) {
+          // as _occludeChartTexts under the globe: a local equal-area frame around the view center
+          const toRad = Math.PI / 180, gs = 512 * Math.pow(2, liveZoom) / 360 / Math.cos(globeCenter.lat * toRad);
+          screenOf = c => [(((c[0] - globeCenter.lng) % 360 + 540) % 360 - 180) * Math.cos(c[1] * toRad) * gs, -c[1] * gs];
+        } else {
+          screenOf = c => { const q = lngLatToWorldPixel(c[0], c[1], liveZoom); return [q.x, q.y]; };
+        }
+        const occluders = charts.map(ch => {
+          const [x, y] = screenOf(ch.c);
+          return { x: x + (ch.off ? ch.off[0] : 0), y: y + (ch.off ? ch.off[1] : 0), parts: [{ dx: 0, dy: 0, r: ch.r, shape: 'circle', alpha: pieAlpha }] };
+        });
+        const occlude = list => {
+          if (!list.length || charts.length < 2) return list;
+          const boxes = list.map(t => {
+            const [x, y] = screenOf(t.position);
+            return { order: t.order, x: x + t.off[0], y: y + t.off[1], w: 0.56 * t.fontSize * String(t.text).length, h: 0.7 * t.fontSize };
+          });
+          const shown = chartTextTransmittance(occluders, boxes);
+          const kept = [];
+          list.forEach((t, i) => {
+            if (shown[i] < CHART_TEXT_MIN_TRANSMITTANCE) return;
+            if (shown[i] < 1) { const c = t.color || [0, 0, 0]; t.color = [c[0], c[1], c[2], Math.round((c[3] != null ? c[3] : 255) * shown[i])]; }
+            kept.push(t);
+          });
+          return kept;
+        };
+        inline = occlude(inline); boxed = occlude(boxed); centerTexts = occlude(centerTexts);
       }
       const layers = [];
       const textBase = {
         getPosition: d => d.position, getText: d => d.text, getSize: d => d.fontSize,
         getPixelOffset: d => d.off, getColor: d => d.color,
         sizeUnits: 'pixels', fontFamily: 'arial', characterSet: 'auto',
-        getAlignmentBaseline: 'center', pickable: false
+        getAlignmentBaseline: 'center', pickable: false,
+        // under the globe the texts are billboard quads like the pie icons: depth test off and no back-face culling,
+        // or they vanish (the pies carry the same parameters)
+        parameters: ICON_LAYER_GLOBE_PARAMETERS
       };
       if (lines.length) {
         const feature = d => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [
