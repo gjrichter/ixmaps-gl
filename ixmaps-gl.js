@@ -6002,6 +6002,8 @@ self.onmessage = e => {
         if (legendStack && legendStack.parentNode) return legendStack;
         legendStack = document.createElement('div');
         legendStack.className = 'ix-legend-stack';
+        // flat's legend is #map-legend: pages written for flat style / move it by that id
+        if (!document.getElementById('map-legend')) legendStack.id = 'map-legend';
         legendStack.style.cssText = legendCenter
           // flat's center legend: the full-width bar, the panel carries
           // the background (no stack-level radius or shadow)
@@ -6067,7 +6069,7 @@ self.onmessage = e => {
       // category rows: its panel is the text legend (title / snippet / description)
       const countOnlyLegend = rt => !rt.categoryLabels && rt.flags.has('CATEGORICAL') && !rt.binding.value;
       const legendApplies = rt => (countOnlyLegend(rt) || (rt.categoryLabels && rt.categoryLabels.length))
-        && (!(rt.flags.has('FEATURE') || rt.flags.has('FEATURES')) || rt.flags.has('CATEGORICAL')) && !rt.flags.has('NOLEGEND')
+        && (!(rt.flags.has('FEATURE') || rt.flags.has('FEATURES')) || rt.flags.has('CATEGORICAL') || rt.flags.has('CHOROPLETH')) && !rt.flags.has('NOLEGEND')
         // KDE and HEATMAP draw a density, not classes of the value: the range legend that a numeric
         // value would get is meaningless for them (no legend for these, as the fire pages)
         && !rt.flags.has('KDE') && !rt.flags.has('HEATMAP') && !rt.flags.has('MLHEATMAP');
@@ -6851,7 +6853,9 @@ self.onmessage = e => {
       this._viewZoom = null;
       this._engineOptions = {};
       this._locals = [];
-      this._attributionText = '';
+      // null until .attribution() / setAttribution() sets one: the Map option `attribution` (flat's opt.attribution,
+      // htmlgui_flat.js 522) then applies; '' here made the check below (!= null) ignore the option
+      this._attributionText = null;
       this._legendHtml = '';
       this._layerBuilders = [];
     }
