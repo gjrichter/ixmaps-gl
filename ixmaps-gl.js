@@ -4609,17 +4609,6 @@ self.onmessage = e => {
   }
   function showSplash(el, text, dark) {
     ensureSplashStyle();
-    // Checks the actual RENDERED position, not el.style (the inline
-    // attribute only) — every example page's own #map_div already sets
-    // position:absolute via a real stylesheet rule, not inline, so
-    // `el.style.position` reads as empty regardless and would always
-    // "win" the `||` fallback, overwriting that CSS rule with an inline
-    // position:relative. Confirmed live as a real, not hypothetical, bug:
-    // position:relative does NOT give top/bottom:0 the same "stretch to
-    // fill" meaning position:absolute does, so the container's computed
-    // height silently collapsed to 0 — invisible map, invisible splash,
-    // both zero-height. Only truly static (unpositioned) elements need
-    // this at all.
     anchorInside(el);
     const splash = document.createElement('div');
     splash.className = 'ixmaps-splash' + (dark ? ' ixmaps-splash-dark' : '');
@@ -5218,7 +5207,6 @@ self.onmessage = e => {
       return Math.abs(a[0] - b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9;
     }
 
-    // content lives in its own child so re-rendering (innerHTML) never
     // content lives in its own child so re-rendering (innerHTML) never
     // wipes out the unpin button below (a sibling, not a descendant of it).
     // The content child sits inside a scroll PANE (flat's own tooltip
@@ -12305,12 +12293,8 @@ self.onmessage = e => {
   function pieSliceLayout(values, t, opts = {}) {
     t = String(t || '');
     const has = re => re.test(t);
-    // flat's STARBURST (piechart.js realize 246, 324-355, 415-420): the
-    // parts get EQUAL angles — the value is the ray's radius, not its
-    // sweep — and every part is clamped to >= 0. The FLOWER/RAYS
-    // variants (flat maps XLFLOWER to XLRAYS & kin, maptheme.js
-    // 20169-20186) cap the ray angle and leave a gap between the rays.
-    // flat's `nRadInner = max(5, nRadInner)` for the ray variants is 5
+    // STARBURST: see the list above; flat maps XLFLOWER to XLRAYS & kin
+    // (maptheme.js 20169-20186). flat's `nRadInner = max(5, nRadInner)` for the ray variants is 5
     // units of the chart's INTERNAL coordinate system — measured on the
     // ISTAT story: 5 of the disc's 197 internal units, 0.28 screen px,
     // sub-pixel and invisible (the petals go to the center; an inner
@@ -13551,11 +13535,7 @@ self.onmessage = e => {
   // 7740-7801): a value that is no number counts as 0 — unless
   // UNDEFINEDISNOTVALUE —, and 0 is a value — unless ZEROISNOTVALUE
   function flatNumber(v, flags) {
-    // flat's own value scan (maptheme.js __scanValue 9265-9272): a
-    // value with a comma is EUROPEAN format — dots stripped as
-    // thousands separators, the comma is the decimal ("78,8" -> 78.8);
-    // a value without one is parsed plain, blanks stripped. Applied
-    // to every theme value in flat, so also here
+    // scanValue (European "78,8" format) applies to every theme value in flat, so also here
     let n = scanValue(v);
     if (isNaN(n)) n = flags && flags.has('UNDEFINEDISNOTVALUE') ? NaN : 0;
     if (n === 0 && flags && flags.has('ZEROISNOTVALUE')) return NaN;
@@ -18394,9 +18374,8 @@ self.onmessage = e => {
       // a raster far LARGER than needed just wastes texture atlas space.
       // Matching resolution keeps the stroke close to its true 1:1
       // thickness: a faint grid outline, as flat shows it.
-      // flat strokes the cell's outline centred ON the boundary, so the strokes of two neighbours coincide
-      // (one line, not two side by side): the icon is the cell plus half the stroke on every side, the
-      // fill covers exactly the cell. dispSize: its on-screen size (the layer's getSize)
+      // the stroke is centred ON the boundary (see _gridCellRingIcon): the icon is the cell plus half
+      // the stroke on every side, the fill covers exactly the cell. dispSize: its on-screen size (the layer's getSize)
       const stroked = borderColor && borderColor !== 'none' && borderWidth > 0;
       const sw = stroked ? borderWidth : 0;
       const dispSize = cellPx + sw;

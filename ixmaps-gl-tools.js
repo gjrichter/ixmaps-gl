@@ -622,8 +622,8 @@
   // ------------------------------------------------------------------ themes
 
   const themeIdOf = rt => (rt.style && rt.style.name) || (rt.meta && rt.meta.name) || rt.name;
-  // a blank title (" " hides the legend heading) is no label: fall back to the layer name, then the theme id
-  // the picker's label: the title as text (a title may hold HTML, "<h3>…</h3><hr>"), blank → the layer name, then the id
+  // the picker's label: the title as text (a title may hold HTML, "<h3>…</h3><hr>"); a blank title
+  // (" " hides the legend heading) is no label → the layer name, then the theme id
   const titleOf = rt => String((rt.meta && rt.meta.title) || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() || rt.name || themeIdOf(rt);
 
   // the themes a user can pick: not a theme's own sub theme
