@@ -108,6 +108,7 @@ page. It currently implements:
   sets the columns, else 10 for `WAFFLE100`/`AUTO100` (which stop at 100 cells), else
   max(5, round(√max)); the waffle sits on a faint square (`boxcolor`/`boxopacity`, `bordercolor`).
   `AUTOSIZE`, `CLIP`, `MORPH` and the value arithmetic flags are noted in the console, not drawn
+- **`freezeOnPan: true`** (map option, flat's name; default off): no theme is rebuilt while a zoom gesture runs — the charts keep the layers they last built (same screen size, layout and box stacking) until the gesture ends, then one rebuild. Off, a theme that is cheap to rebuild follows the zoom step by step and a heavy one waits for the end. (Flat also freezes pans; here the option covers zoom gestures.)
 - **CHART\|SYMBOL\|CATEGORICAL\|MULTIGRID** (also `MULTIFIX`) / **MULTIQUAD**, **MULTISQUARE** — one symbol per record
   (no `AGGREGATE`), the records at one position side by side: MULTIGRID in rows of `gridx` (default 7) going
   up, with `UP` in columns; MULTIQUAD / MULTISQUARE in growing squares. The step is the chart size

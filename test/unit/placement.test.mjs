@@ -26,6 +26,15 @@ test('MULTIGRID / MULTIFIX: items at one position in rows of gridx (7) going up;
   assert.deepEqual(cell(G.multiQuadOffsets(items, 10, 1, 0), 3), [1, 0], 'without grid: MULTIQUAD as before');
 });
 
+test('freezeOnPan (flat\'s map option): true / "true" holds the layers during a zoom gesture', () => {
+  assert.equal(G.freezeOnPanOn({ freezeOnPan: true }), true);
+  assert.equal(G.freezeOnPanOn({ freezeonpan: ' True ' }), true);
+  assert.equal(G.freezeOnPanOn({ freezeOnPan: false }), false);
+  assert.equal(G.freezeOnPanOn({ freezeOnPan: 'false' }), false);
+  assert.equal(G.freezeOnPanOn({}), false);
+  assert.equal(G.freezeOnPanOn(undefined), false);
+});
+
 test('backToFront: nearer to the viewer = lower on the SCREEN = later; a tie keeps its order', () => {
   const pts = [{ n: 's', y: 100 }, { n: 'n', y: 0 }, { n: 'm', y: 50 }, { n: 't', y: 50 }];
   assert.deepEqual(G.backToFront(pts).map(p => p.n), ['n', 'm', 't', 's']);

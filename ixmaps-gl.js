@@ -8478,6 +8478,7 @@ self.onmessage = e => {
           const now = Date.now();
           if (gestureAggZoom == null || now - gestureAggAt >= GESTURE_AGG_INTERVAL_MS) { gestureAggZoom = gridZoomOf(); gestureAggAt = now; }
         } else gestureAggZoom = null;
+        const holdOnGesture = gesture && freezeOnPanOn(builder._engineOptions);
         const viewMoving = map.isMoving();
         const bounds = map.getBounds();
         const bbox = [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()];
@@ -8521,6 +8522,13 @@ self.onmessage = e => {
           // USER charts are drawn once the map stands still (see
           // _buildUserChartLayers)
           rt._viewMoving = viewMoving;
+          // freezeOnPan — the layers of the last build stand until the gesture is over
+          if (holdOnGesture && rt._heldLayers) {
+            rt._gestureLive = true;
+            rt._heldLayers.forEach(l => layerOwner.set(l, rt));
+            layers.push(...rt._heldLayers);
+            return;
+          }
           try {
             // a theme whose last rebuild at a new zoom stayed within the
             // budget follows the zoom during the gesture too; a heavier one
@@ -8554,6 +8562,7 @@ self.onmessage = e => {
               rt._aggCostFeatures = rt.features;
             }
             built.forEach(l => { layerOwner.set(l, rt); if (scaled) scaleZoomOf.set(l, rtZoom); });
+            rt._heldLayers = !gesture && freezeOnPanOn(builder._engineOptions) ? built : null;
             layers.push(...built);
             rt._drawError = null;
           } catch (err) {
@@ -11153,6 +11162,15 @@ self.onmessage = e => {
   // a bare denominator, __scanScaleValue 2021)
   // a scale style value ("1:200000" or a bare denominator, flat's
   // __scanScaleValue, maptheme.js 2021) as its denominator; 0 when unset
+  // map option freezeOnPan (flat's name, htmlgui.js): true (or "true") — no theme is rebuilt while a zoom
+  // gesture runs: it keeps the layers it last built until 'moveend' (no re-layout / re-stacking at
+  // intermediate zooms). Unset / false: a theme cheap to rebuild follows the zoom step by step, a heavy
+  // one waits for the end. (Flat freezes every pan and zoom; here the option covers the zoom gesture.)
+  function freezeOnPanOn(mapOptions) {
+    const o = mapOptions || {};
+    const v = o.freezeOnPan != null ? o.freezeOnPan : o.freezeonpan;
+    return v === true || /^\s*true\s*$/i.test(String(v));
+  }
   function scaleDenom(v) {
     return (v == null || v === '' ? 0 : Number(String(v).includes(':') ? String(v).split(':')[1] : v)) || 0;
   }
@@ -22932,7 +22950,7 @@ self.onmessage = e => {
   // engine runs in a Node vm there); deliberately NOT on the ixmaps object
   global.__ixmapsGlInternals = {
     EE_PLANE, PLANES, planeOfName, planeGeometry, projectFeaturesToPlane, planeViewBounds, isEqualEarthName,
-    IXMAPS_GL_VERSION, applyFlatMaxCharts, flatSortCharts, flagsWithout, infoBubbleOffset, infoBubbleKey, infoBubbleRank, infoBubbleMax, youtubeClickToPlay, symbolsFlagCompat, tooltipTable, legendRowLabels, scaleDenom, cssColorAlpha, aggregatedCategoricalClass, dominantDopacityAlpha, isAggregatedCategoricalChoropleth, computeBubblePackLayout, isolatedBubblePackLayout, sequenceLayout, ringsLayout, pieSliceLayout, pieValueLabelLayout, isBarChart, flatBarLayout, isWaffleChart, flatWaffleLayout, gestureScaleProps, plotYAxis, flatValueRules, flatPieRecord, flatPartsAccumulate, flatPartsItemValues, flatVectorItems, orthographicPlane, vectorArcHeight, pathBackIndex, greatCircleMeters, cameraOptions, bezierVectorLayout, cubicBezierPoints, arrowMarkerTriangle, fadeGradientStops, flatToArray, hashUnit, flowDashPhase, multiQuadOffsets, stackTiers, backToFront, pixelOffsetLngLat, chartTextTransmittance, insideSymbolShape,
+    IXMAPS_GL_VERSION, applyFlatMaxCharts, flatSortCharts, flagsWithout, infoBubbleOffset, infoBubbleKey, infoBubbleRank, infoBubbleMax, youtubeClickToPlay, symbolsFlagCompat, tooltipTable, legendRowLabels, scaleDenom, cssColorAlpha, aggregatedCategoricalClass, dominantDopacityAlpha, isAggregatedCategoricalChoropleth, computeBubblePackLayout, isolatedBubblePackLayout, sequenceLayout, ringsLayout, pieSliceLayout, pieValueLabelLayout, isBarChart, flatBarLayout, isWaffleChart, flatWaffleLayout, gestureScaleProps, plotYAxis, flatValueRules, flatPieRecord, flatPartsAccumulate, flatPartsItemValues, flatVectorItems, orthographicPlane, vectorArcHeight, pathBackIndex, greatCircleMeters, cameraOptions, bezierVectorLayout, cubicBezierPoints, arrowMarkerTriangle, fadeGradientStops, flatToArray, hashUnit, flowDashPhase, multiQuadOffsets, stackTiers, backToFront, freezeOnPanOn, pixelOffsetLngLat, chartTextTransmittance, insideSymbolShape,
     splitMapEvents, getBounds, chartBoxLayout, createInfoBubbles, choroplethOutlineColor, normalizeTheme, projectThemeToDefinition, withoutProjectCode, groupRecordCount, resolveBasemapStyleUrl, resolveMapTypeColor, LayerBuilder, LayerRuntime, MapBuilder, typeStyleNumbers, styleNum,
     resolveScriptUrl, isTrustedScriptUrl, loadProcessingScript, loadBrokerData, applyBrokerThemePatch, makeBrokerTheme,
     dataSourceKey, themeDataSourceKey,
