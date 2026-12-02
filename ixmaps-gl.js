@@ -3302,24 +3302,24 @@ self.onmessage = e => {
     if (typeof opt === 'string' && opt.trim() && !/^(true|1|on|yes)$/i.test(opt.trim())) return opt.trim();
     return ENGINE_SRC ? ENGINE_SRC.replace(/[^/?#]*([?#].*)?$/, 'ixmaps-gl-tools.js') : null;
   }
-  function armThemeTools(opt, api) {
+  // map container -> openTools(x, y, theme): the way into the tools menu for a map's own buttons (the tools
+  // button among the map controls, the legend panels' ⋮), loading the add-on on first use
+  const _themeToolOpeners = new WeakMap();
+  const TOOLS_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">'
+    + '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
+  // ixmaps.Map(id, {toolsbutton: true}): the tools button among the map controls and the ⋮ of the legend panels
+  // (hidden by default: the right-click menu is the way in)
+  const toolsButtonOn = v => v === true || /^(true|1|on|yes)$/i.test(String(v == null ? '' : v).trim());
+  function armThemeTools(opt, api, buttons) {
     const url = themeToolsUrl(opt);
     if (!url || !api || !api.map) return;
     const box = api.map.getContainer();
     let down = null;
-    const onDown = e => { if (e.button === 2) down = { x: e.clientX, y: e.clientY }; };
-    box.addEventListener('mousedown', onDown, true);
-    const onMenu = e => {
-      const tools = global.ixmaps.themeTools;
-      if (api.__ixgtAttached) { box.removeEventListener('contextmenu', onMenu); return; } // the add-on has it
-      e.preventDefault();
-      // a right-DRAG rotates the map: no menu then
-      const moved = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4;
-      down = null;
-      if (moved) return;
-      const x = e.clientX, y = e.clientY;
-      const open = () => { const t = global.ixmaps.themeTools; if (t && t.menu) t.menu(api, x, y); };
-      if (tools) { open(); return; }
+    // the menu at a page position: now when the add-on is there, else once it has loaded
+    // theme: a runtime (the legend's own), null (the add-on's default theme), undefined (the theme drawn under x, y)
+    const openTools = (x, y, theme) => {
+      const open = () => { const t = global.ixmaps.themeTools; if (t && t.menu) t.menu(api, x, y, theme); };
+      if (global.ixmaps.themeTools) { open(); return; }
       if (!_themeToolsScripts.has(url)) {
         _themeToolsScripts.set(url, new Promise((resolve, reject) => {
           const s = document.createElement('script');
@@ -3332,10 +3332,37 @@ self.onmessage = e => {
       }
       _themeToolsScripts.get(url).then(open, () => {});
     };
+    _themeToolOpeners.set(box, openTools);
+    // a button among the map controls (below zoom and compass, in their group), with the option toolsbutton: the
+    // menu without a right-click, for a touch screen too; it opens for the add-on's default theme
+    let toolsBtn = null;
+    const group = toolsButtonOn(buttons) ? box.querySelector('.maplibregl-ctrl-top-left .maplibregl-ctrl-group') : null;
+    if (group) {
+      toolsBtn = document.createElement('button');
+      toolsBtn.type = 'button';
+      toolsBtn.className = 'maplibregl-ctrl-icon ixmaps-gl-toolsbtn';
+      toolsBtn.title = 'Tools: tune, edit, config, data table, save';
+      toolsBtn.setAttribute('aria-label', 'Tools');
+      toolsBtn.style.cssText = 'display:flex;align-items:center;justify-content:center;padding:0;';
+      toolsBtn.innerHTML = TOOLS_ICON;
+      toolsBtn.addEventListener('click', () => { const r = toolsBtn.getBoundingClientRect(); openTools(r.right + 6, r.top, null); });
+      group.appendChild(toolsBtn);
+    }
+    const onDown = e => { if (e.button === 2) down = { x: e.clientX, y: e.clientY }; };
+    box.addEventListener('mousedown', onDown, true);
+    const onMenu = e => {
+      if (api.__ixgtAttached) { box.removeEventListener('contextmenu', onMenu); return; } // the add-on has it
+      e.preventDefault();
+      // a right-DRAG rotates the map: no menu then
+      const moved = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4;
+      down = null;
+      if (moved) return;
+      openTools(e.clientX, e.clientY);
+    };
     box.addEventListener('contextmenu', onMenu);
     // the div is the page's own and outlives this map (ixmaps.Map() again in it, map.destroy()):
     // MapLibre fires 'remove' from map.remove(), which destroy() calls
-    api.map.once('remove', () => { box.removeEventListener('mousedown', onDown, true); box.removeEventListener('contextmenu', onMenu); });
+    api.map.once('remove', () => { box.removeEventListener('mousedown', onDown, true); box.removeEventListener('contextmenu', onMenu); _themeToolOpeners.delete(box); if (toolsBtn) toolsBtn.remove(); });
   }
 
   // ---- USER charts: a page's own chart function (style.userdraw) ----
@@ -6503,6 +6530,22 @@ self.onmessage = e => {
           if (rt.meta.snippet) headerHtml += '<div style="opacity:0.75;">' + rt.meta.snippet + '</div>';
           headerText.innerHTML = headerHtml;
           header.appendChild(headerText);
+          // ⋮ opens the tools menu for THIS theme (as flat's legend menu); not when the map has no tools (themetools:false)
+          if (toolsButtonOn(builder.mapOptions.toolsbutton) && themeToolsUrl(builder.mapOptions.themetools)) {
+            const toolsBtn = document.createElement('button');
+            toolsBtn.type = 'button';
+            toolsBtn.textContent = '\u22EE';
+            toolsBtn.title = 'Tools for this theme: tune, edit, config, data table, save';
+            toolsBtn.setAttribute('aria-label', 'Theme tools');
+            toolsBtn.style.cssText = 'flex:0 0 auto;background:transparent;border:none;color:inherit;'
+              + 'font-size:15px;line-height:1;cursor:pointer;padding:2px 4px;opacity:0.7;';
+            toolsBtn.addEventListener('click', ev => {
+              ev.stopPropagation();
+              const open = _themeToolOpeners.get(map.getContainer());
+              if (open) { const r = toolsBtn.getBoundingClientRect(); open(r.left, r.bottom + 4, rt); }
+            });
+            header.appendChild(toolsBtn);
+          }
           const collapseBtn = document.createElement('button');
           collapseBtn.type = 'button';
           collapseBtn.style.cssText = 'flex:0 0 auto;background:transparent;border:none;color:inherit;'
@@ -9176,7 +9219,7 @@ self.onmessage = e => {
       if (splash) hideSplash(splash);
       throw err;
     });
-    promise.then(api => armThemeTools(options && options.themetools, api), () => {});
+    promise.then(api => armThemeTools(options && options.themetools, api, options && options.toolsbutton), () => {});
 
     // GL-PORT COMPAT: real ixmaps-flat's ixmaps.Map(id, options) — no
     // third mapFn argument — returns a SYNCHRONOUSLY CHAINABLE object:

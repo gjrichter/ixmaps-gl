@@ -545,6 +545,10 @@ ixmaps.Map("map_div", { mapService: "leaflet_vt", themetools: false }, map => �
 ixmaps.Map("map_div", { themetools: "https://example.org/ixmaps-gl-tools.js" }, …) // the add-on from there
 ```
 
+The map option `toolsbutton: true` adds a Tools button among the map controls (below zoom and compass; a way into the
+menu on a touch screen) and a ⋮ on each legend panel that opens the menu for that theme. The menu's **Data table**
+shows the records of a theme as a sortable, filterable table (1000 rows drawn, the CSV download has every record).
+
 (MapLibre keeps the browser's own menu off the map either way, for right-drag rotation.) A page can also load
 the add-on itself, after the engine and before its own map script; the engine then loads nothing:
 

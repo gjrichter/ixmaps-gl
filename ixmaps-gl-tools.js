@@ -862,11 +862,25 @@
 .ixgt-save p { margin: 0 0 8px; color: #555; }
 .ixgt-warn { margin: 8px 0 4px; padding-left: 16px; color: #8a5300; font-size: 11px; }
 .ixgt-warn li { margin: 2px 0; }
+/* resizable: the browser's own corner handle (resize: both) sets the dialog's width and height, the table fills what is left */
+.ixgt-dialog.ixgt-table { width: 560px; height: min(560px, calc(100vh - 32px)); min-width: 320px; min-height: 220px; resize: both; overflow: hidden; }
+.ixgt-table .ixgt-body { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.ixgt-tfilter { width: 100%; box-sizing: border-box; margin: 0 0 6px; font: inherit; padding: 3px 6px; border: 1px solid #ccc; border-radius: 4px; }
+.ixgt-twrap { overflow: auto; flex: 1 1 auto; min-height: 0; border: 1px solid #ddd; border-radius: 4px; }
+.ixgt-twrap table { border-collapse: collapse; width: 100%; font-size: 11px; }
+.ixgt-twrap th { position: sticky; top: 0; background: #f4f6f9; text-align: left; cursor: pointer; white-space: nowrap; padding: 4px 8px;
+  border-bottom: 1px solid #ddd; user-select: none; }
+.ixgt-twrap th[data-sort=asc]::after { content: ' \\25B2'; color: #3b6fb6; font-size: 9px; }
+.ixgt-twrap th[data-sort=desc]::after { content: ' \\25BC'; color: #3b6fb6; font-size: 9px; }
+.ixgt-twrap td { padding: 3px 8px; border-bottom: 1px solid #f0f0f0; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ixgt-twrap td.ixgt-n { text-align: right; font-variant-numeric: tabular-nums; }
+.ixgt-twrap tr:hover td { background: #f7f9fc; }
 `;
   const ICONS = {
     tune: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
     edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg>',
     config: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
+    table: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg>',
     save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>'
   };
 
@@ -906,6 +920,7 @@
       edit: null, // the edit dialog: { dialog, themeId, editor, kept, shown, drafts }
       config: null, // the config dialog: { dialog, themeId, tab, models, dirty, first, added, invalid }
       save: null, // the save dialog
+      table: null, // the data table dialog
       // per theme id: the definition and style as first seen (for the
       // factor sliders and Reset), and the tuned values
       origin: new Map(),
@@ -945,6 +960,7 @@
     const first = btn('tune', 'tune', true, 'Tune the theme style', () => openTune(state, rt ? keyOf(state.api, rt) : null, x, y));
     btn('edit', 'edit', true, 'Edit the theme definition', () => openEdit(state, rt ? keyOf(state.api, rt) : null, x, y));
     btn('config', 'config', true, 'Configure the theme: type, style, binding, data, meta', () => openConfig(state, rt ? keyOf(state.api, rt) : null, x, y));
+    btn('table', 'table', true, 'Show the data of the theme as a table', () => openTable(state, rt ? keyOf(state.api, rt) : null, x, y));
     btn('save', 'save', true, 'Save the map as an HTML page', () => openSave(state, x, y));
     document.body.appendChild(menu);
     placeAt(menu, x - 10, y - 10);
@@ -1963,6 +1979,108 @@
     });
   }
 
+  // ---- data table: the records of a theme as a sortable, filterable table (CSV download)
+
+  const TABLE_MAX_ROWS = 1000; // rows drawn at once; the filter and the CSV use every record
+
+  function csvCell(v) {
+    const t = v == null ? '' : (typeof v === 'object' ? JSON.stringify(v) : String(v));
+    return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  }
+
+  function openTable(state, themeId, x, y) {
+    injectCss();
+    const rt0 = findTheme(state, themeId) || defaultTheme(state.api);
+    if (!rt0) { console.warn('[ixmaps-gl-tools] the map has no theme to show as a table'); return; }
+    if (state.table) { state.table.remove(); state.table = null; }
+    const d = state.table = makeDialog('Data table', 'ixgt-table', () => { state.table = null; });
+    const body = d.querySelector('.ixgt-body');
+    const foot = d.querySelector('.ixgt-foot');
+    let rt = rt0, cols = [], rows = [], sortKey = null, sortDir = 1;
+    const note = el('span', 'ixgt-note');
+    const btns = el('span', 'ixgt-btns');
+    const filter = el('input', 'ixgt-tfilter');
+    filter.type = 'search';
+    filter.placeholder = 'filter';
+    filter.setAttribute('aria-label', 'Filter the rows');
+    const wrap = el('div', 'ixgt-twrap');
+    body.appendChild(themePicker(state, keyOf(state.api, rt), id => { const r = findTheme(state, id); if (r) { rt = r; sortKey = null; load(); } }));
+    body.appendChild(filter);
+    body.appendChild(wrap);
+
+    const isNum = v => typeof v === 'number' || (typeof v === 'string' && v.trim() !== '' && isFinite(Number(v)));
+    const text = v => v == null ? '' : (typeof v === 'object' ? JSON.stringify(v) : String(v));
+    // the records of the theme: the properties of its features, without the engine's own "_" keys
+    function load() {
+      const feats = (rt.features || []).filter(f => f && f.properties);
+      const names = new Set();
+      feats.slice(0, 200).forEach(f => Object.keys(f.properties).forEach(k => { if (k[0] !== '_') names.add(k); }));
+      cols = [...names];
+      rows = feats.map(f => f.properties);
+      draw();
+    }
+    function visibleRows() {
+      const q = filter.value.trim().toLowerCase();
+      let out = q ? rows.filter(r => cols.some(c => text(r[c]).toLowerCase().includes(q))) : rows.slice();
+      if (sortKey) {
+        out.sort((a, b) => {
+          const x = a[sortKey], y = b[sortKey];
+          if (x == null || x === '') return y == null || y === '' ? 0 : 1; // empty values last
+          if (y == null || y === '') return -1;
+          return (isNum(x) && isNum(y) ? Number(x) - Number(y) : text(x).localeCompare(text(y), undefined, { numeric: true })) * sortDir;
+        });
+      }
+      return out;
+    }
+    function draw() {
+      const out = visibleRows();
+      const shown = out.slice(0, TABLE_MAX_ROWS);
+      const t = el('table');
+      const head = el('tr');
+      cols.forEach(c => {
+        const th = el('th', null, esc(c));
+        if (c === sortKey) th.dataset.sort = sortDir > 0 ? 'asc' : 'desc';
+        th.addEventListener('click', () => { if (sortKey === c) sortDir = -sortDir; else { sortKey = c; sortDir = 1; } draw(); });
+        head.appendChild(th);
+      });
+      const thead = el('thead'); thead.appendChild(head); t.appendChild(thead);
+      const tb = el('tbody');
+      shown.forEach(r => {
+        const tr = el('tr');
+        cols.forEach(c => {
+          const v = r[c], s = text(v);
+          const td = el('td', isNum(v) && typeof v === 'number' ? 'ixgt-n' : null, esc(s.length > 160 ? s.slice(0, 160) + '…' : s));
+          if (s.length > 40) td.title = s.length > 600 ? s.slice(0, 600) + '…' : s;
+          tr.appendChild(td);
+        });
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb);
+      wrap.innerHTML = '';
+      wrap.appendChild(t);
+      note.textContent = rows.length
+        ? out.length + (out.length !== rows.length ? ' of ' + rows.length : '') + ' rows' + (out.length > shown.length ? ', first ' + shown.length + ' shown' : '') + ' · ' + cols.length + ' columns'
+        : 'this theme has no records';
+    }
+    let timer = null;
+    filter.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(draw, 120); });
+    const csv = el('button', null, 'download CSV');
+    csv.type = 'button';
+    csv.addEventListener('click', () => {
+      const out = visibleRows();
+      const text0 = [cols.map(csvCell).join(',')].concat(out.map(r => cols.map(c => csvCell(r[c])).join(','))).join('\n');
+      const name = (titleOf(rt).replace(/[^\w.-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'data') + '.csv';
+      downloadText(text0, name, 'text/csv');
+      note.textContent = 'saved ' + name + ' (' + out.length + ' rows)';
+    });
+    btns.appendChild(csv);
+    foot.appendChild(note);
+    foot.appendChild(btns);
+    load();
+    placeAt(d, x != null ? x + 12 : 16, y != null ? y - 20 : 16);
+    filter.focus();
+  }
+
   function openSave(state, x, y) {
     injectCss();
     if (state.save) { state.save.remove(); state.save = null; }
@@ -2059,18 +2177,21 @@
     // opens the tool bar of a map at a page position (clientX / clientY), for
     // the theme drawn there; the engine calls it for the right-click that
     // loaded this file
-    menu: (api, x, y) => {
+    // theme: a runtime, null (the default theme), or undefined (the theme drawn under the point)
+    menu: (api, x, y, theme) => {
       attach(api);
       const s = maps.find(m => m.api === api);
       if (!s) return;
       const r = api.map.getContainer().getBoundingClientRect();
-      showMenu(s, x, y, themeAt(api, x - r.left, y - r.top));
+      showMenu(s, x, y, theme !== undefined ? theme : themeAt(api, x - r.left, y - r.top));
     },
     tune: (themeId) => { const s = lastState(); if (s) openTune(s, themeId == null ? null : themeId); },
     // opens the edit dialog of the last built map, for a theme id (default: the topmost theme)
     edit: (themeId) => { const s = lastState(); if (s) openEdit(s, themeId == null ? null : themeId); },
     // opens the config dialog of the last built map, for a theme id (default: the topmost theme)
     config: (themeId) => { const s = lastState(); if (s) openConfig(s, themeId == null ? null : themeId); },
+    // opens the data table of the last built map, for a theme id (default: the topmost theme)
+    table: (themeId) => { const s = lastState(); if (s) openTable(s, themeId == null ? null : themeId); },
     // opens the save dialog of the last built map
     save: () => { const s = lastState(); if (s) openSave(s); },
     // the last built map as a standalone HTML page (the text the save dialog downloads)
@@ -2082,6 +2203,7 @@
         if (s.edit) { if (s.edit.editor) s.edit.editor.destroy(); s.edit.dialog.remove(); s.edit = null; }
         if (s.config) { s.config.dialog.remove(); s.config = null; }
         if (s.save) { s.save.remove(); s.save = null; }
+        if (s.table) { s.table.remove(); s.table = null; }
       });
     },
     // the code editor's script (Ace); set before the first edit to use another copy
