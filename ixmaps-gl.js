@@ -50,8 +50,8 @@
 // id + position pairs and provides the id→position join that other themes
 // on the same .layer() name consume via binding.lookup — see
 // joinChartPositions. HEADTAIL breaks are flat's
-// (headTailBreaks); LOG/POW2/POW3 are recognized type flags but not
-// implemented, see KNOWN_INERT_FLAGS. CHART|USER draws a page's own chart
+// (headTailBreaks), LOG flat's log-scale classes; POW2/POW3 are recognized
+// type flags but not implemented, see KNOWN_INERT_FLAGS. CHART|USER draws a page's own chart
 // function (style.userdraw, _buildUserChartLayers), CHART|LABEL flat's
 // value label, boxed or TEXTONLY (_buildLabelChartLayers), INFOBUBBLE a
 // permanent info card per drawn item (alone: a DOT marker plus the card,
@@ -83,8 +83,11 @@
 // base types are dispatched by buildDeckLayers in the real engine's own
 // precedence order — DOT is checked first because the real engine's DOT
 // bypasses the whole drawChart/modifier pipeline rather than being
-// "BUBBLE with the size locked." Other real base types (QUAD, BUFFER,
-// and SYMBOL's own shape variants) are NOT
+// "BUBBLE with the size locked." Also implemented, each with its own
+// _buildXLayers() (see buildDeckLayers for the dispatch): SYMBOL shapes,
+// PIE, BAR, WAFFLE, VECTOR/BEZIER, PLOT, SEQUENCE, USER, LABEL, HEATMAP,
+// KDE, the grid mesh, and MLHEATMAP (drawn natively by MapLibre). Other
+// real base types (QUAD, BUFFER) are NOT
 // implemented yet — adding one means a new _buildXLayers() method plus a
 // dispatch line, not a rewrite, but each should be added deliberately
 // (checking, per real source, which modifiers it actually shares with
@@ -835,13 +838,10 @@ float barSegDist(vec2 p, vec2 a, vec2 b) {
     return { type: 'FeatureCollection', features };
   }
 
-  // Real ixmaps source CSV exports (confirmed live against
-  // data.ixmaps.com/DStatis/Unfallorte*.csv.gz) are semicolon-delimited,
-  // UTF-8-with-BOM, European-locale numbers (comma decimal separator,
-  // e.g. "9,389075627000068"). No embedded delimiters/quotes observed in
-  // these specific government exports, so a plain split is enough — this
-  // is NOT a general RFC4180 parser (no quoted-field support), matching
-  // only what this real data source actually needs.
+  // Real ixmaps source CSV exports (e.g. data.ixmaps.com/DStatis/
+  // Unfallorte*.csv.gz) are semicolon-delimited, UTF-8-with-BOM, with
+  // European-locale numbers (comma decimal separator, e.g.
+  // "9,389075627000068").
   //
   // Delimiter is sniffed from the header line, not hardcoded — confirmed
   // live that not every real CSV source uses ';': the ixmaps-data comuni
@@ -1135,9 +1135,10 @@ float barSegDist(vec2 p, vec2 a, vec2 b) {
   // "waiting" flags, and re-enters a synchronous theme-rendering
   // pipeline (confirmed by reading maptheme.js:2559-2583 directly: real
   // ixmaps-flat dev tree, Themes.prototype.setExternalData). This engine
-  // has no such pipeline to resume, so the bridge only needs to do the
-  // ONE thing fetchLayerData actually needs: resolve the promise a
-  // query()-mode fetch is awaiting. Queries run in parallel (several
+  // has no such pipeline to resume: the bridge resolves the promise a
+  // query()-mode fetch is awaiting, or, with opt.name and no pending
+  // query, publishes named data to the themes waiting for it (see
+  // setExternalDataBridge). Queries run in parallel (several
   // layers, a later map.layer()), so every pending one has its own entry,
   // keyed by the options object its query function received — real pages
   // hand that same object back: query(themeObj, options) …
@@ -1242,8 +1243,8 @@ float barSegDist(vec2 p, vec2 a, vec2 b) {
   // .data({query}) runs the real page's own literal query() function
   // body verbatim (a stringified function, matching the real config's
   // own .data({query: queryData.toString()}) convention) against the
-  // REAL data.js library (window.Data — must be loaded via <script
-  // src=".../data.js"> before ixmaps-gl.js, same as a real page) —
+  // REAL data.js library (window.Data — loaded by the engine, see
+  // ensureDataJs, unless the page has it or sets .options({datajs:false})) —
   // Data.provider()/.addSource()/.realize()/.subtable()/.append()/
   // .column().map() all run as their real implementations, not a
   // reimplementation. Only the FINAL hand-off (ixmaps.setExternalData)
@@ -1266,7 +1267,7 @@ float barSegDist(vec2 p, vec2 a, vec2 b) {
   // htmlgui.js:3646/3774): a page-written function (or its toString())
   // that receives the loaded data as a data.js Table and may change it —
   // add computed columns (addColumn), filter, … . Run against the REAL
-  // data.js (window.Data, loaded by the page like for .data({query})),
+  // data.js (window.Data, loaded as for .data({query}), see ensureDataJs),
   // with the CSV parsed by data.js too (Data.import, flat's own parser),
   // so the function sees exactly the Table flat gives it. Only a page's
   // own .data() runs one; loadProject strips it from project files.
@@ -1611,8 +1612,9 @@ float barSegDist(vec2 p, vec2 a, vec2 b) {
     if (!dataConfig || (!dataConfig.url && !dataConfig.urls && !dataConfig.query && !dataConfig.obj)) {
       throw new Error('[ixmaps-gl] layer .data() needs a url, urls, query, or obj');
     }
-    // processing scripts run on csv files only (loadProcessingScript) — say
-    // so instead of silently using the data unprocessed
+    // processing scripts run on tables (csv and the data.js formats), not on
+    // geojson/topojson features — say so instead of silently using the data
+    // unprocessed
     if (dataConfig.ext && /^(geojson|topojson)$/.test(dataConfig.type) && !_warnedUntrustedScripts.has('type:' + dataConfig.ext)) {
       _warnedUntrustedScripts.add('type:' + dataConfig.ext);
       console.warn(`[ixmaps-gl] data.ext script ${dataConfig.ext} not run — processing scripts work on tables (csv and the data.js formats), not on ${dataConfig.type} features`);
@@ -3148,13 +3150,10 @@ self.onmessage = e => {
     return rgb;
   }
 
-  // resolveColorScheme can now return either hex strings (plain array /
-  // colorscheme-function paths) or already-RGB triplets (the diverging
-  // sweep above) — every caller needs actual RGB arrays for deck.gl, so
-  // this is the one place that normalizes either shape, instead of each
-  // of the three call sites (_prepare's CATEGORICAL branch, _buildPartsA,
-  // _prepareDominant) doing its own `.map(hexToRgb)` that would break on
-  // the diverging sweep's own output.
+  // resolveColorScheme returns either hex/CSS strings (plain array /
+  // colorscheme-function paths) or RGB triplets (flatColorSweep) — deck.gl
+  // needs RGB arrays, so this is the one place that normalizes either
+  // shape; callers must not `.map(hexToRgb)` the scheme themselves.
   function resolveClassColors(colorscheme, labels, classes) {
     // flat's colorscheme ["none"] is an explicit NO-FILL (a chart of
     // unfilled symbols, only its values/boxes/titles drawn — the fire
@@ -3928,8 +3927,8 @@ self.onmessage = e => {
     //   field/field100 → def.field/def.field100 (a .binding() value wins)
     //   lookup/geo     → def.style.lookupfield (see resolveGeometryBinding)
     //   query/process  → def.data.query/process (process: a function is kept
-    //                    as its source text, as flat does; this engine can't
-    //                    run it yet — the validator reports it)
+    //                    as its source text, as flat does; fetchLayerData
+    //                    runs it, see runDataProcess)
     //   encoding       → merged into binding: {k: {field: f}} or {k: f}
     //   json           → the definition, like definition()
     field(name) { this._field = name; return this; }
@@ -3956,13 +3955,6 @@ self.onmessage = e => {
     // already set one). Consumed by the native legend renderer in build()
     // via rt.meta.title.
     title(fieldName) { this._titleField = fieldName; return this; }
-    // GL-PORT COMPAT: real ixmaps-flat's map.layer(name).data()...define()
-    // chain ends with an explicit .define() call that commits the theme.
-    // This engine's own build pipeline doesn't need an explicit commit —
-    // simply being attached via .layer() (see MapBuilder.layer, both the
-    // ixmaps.layer(name, cb) factory path and the real-flat map.layer(name)
-    // compat path) is already enough — so .define() is a harmless no-op,
-    // not a crash, for a page that calls it out of real-engine habit.
     // The theme definition in real ixmaps-flat's own shape (its
     // themeConstruct.definition() — also a project-JSON theme, schema v1.2):
     // type, filter and title live INSIDE style there. Built fresh from this
@@ -3992,6 +3984,13 @@ self.onmessage = e => {
       if (this._field100 != null) def.field100 = this._field100;
       return def;
     }
+    // GL-PORT COMPAT: real ixmaps-flat's map.layer(name).data()...define()
+    // chain ends with an explicit .define() call that commits the theme.
+    // This engine's own build pipeline doesn't need an explicit commit —
+    // simply being attached via .layer() (see MapBuilder.layer, both the
+    // ixmaps.layer(name, cb) factory path and the real-flat map.layer(name)
+    // compat path) is already enough — so .define() is a harmless no-op,
+    // not a crash, for a page that calls it out of real-engine habit.
     define() { return this; }
   }
 
@@ -4111,9 +4110,10 @@ self.onmessage = e => {
   // </grammar:meta-keys>
 
   // Which of those flat targets this engine implements, and under which name
-  // its renderers read it. Targets missing here (style.colorfield, style.timefield, ...) are still resolved into
-  // spec.targets, just not used yet — the validator reports them as
-  // gl-unsupported. style.lookupfield (geo/position/lookup/georef/... — ONE
+  // its renderers read it. Targets missing here are still resolved into
+  // spec.targets and stay where flat puts them (style.colorfield, e.g., is
+  // read straight from style by the renderer that supports it); the
+  // validator reports the ones gl doesn't support as gl-unsupported. style.lookupfield (geo/position/lookup/georef/... — ONE
   // target in flat) has no fixed name here: resolveGeometryBinding decides,
   // by flat's own rule, whether it means points or a join key.
   const GL_BINDING_TARGETS = {
@@ -4692,9 +4692,11 @@ self.onmessage = e => {
     return named || null;
   }
   // A basemap NAME (flat's mapType: "VT_TONER_LITE", "VT_DATAVIZ_DARK",
-  // "CartoDB - Dark matter", ...) picks one of two keyless CARTO vector
-  // styles: dark for a name reading dark/black/night/matter, otherwise
-  // light (Positron, gl's default). A color mapType (resolveMapTypeColor)
+  // "CartoDB - Dark matter", ...) is resolved by resolveBasemapStyleUrl:
+  // a flat raster basemap, else a keyless vector style by name, else a
+  // flat VT_* alias, else one of two keyless CARTO vector styles — dark
+  // for a name reading dark/black/night/matter, otherwise light (Positron,
+  // gl's default). A color mapType (resolveMapTypeColor)
   // is a plain background instead and wins, so "dark" alone stays the
   // #1a1a1a background it always was.
   const BASEMAP_STYLE_URLS = {
@@ -5837,8 +5839,8 @@ self.onmessage = e => {
   // gl's four corners, else flat's own values (htmlgui_flat.js 421-470):
   // "…left" → left (the part before "left", else 55px), 12px from the top;
   // "…right" → right (else 25px); "center" / "top" → top center.
-  // Default "top-right" per explicit request (real engine's own fallback is
-  // right-anchored too, just without an opinion on vertical placement).
+  // Default "top-right" (flat's own fallback is right-anchored too, just
+  // without an opinion on vertical placement).
   function legendAlignCssFor(mapOptions) {
     const ALIGN_CSS = {
       'top-left': 'left:10px;top:10px;',
@@ -5874,11 +5876,9 @@ self.onmessage = e => {
     // (ui/js/tools/legend.js:594-1037/3196-3393, ui/js/htmlgui.js:2196/
     // 2208 for markThemeClass/unmarkThemeClass, ui/css/legend.css for
     // the selected-row highlight) rather than guessed from the
-    // screenshot alone. Gated on `legend:"open"` — the one real map
-    // option this engine's own createMap already threads through as
-    // builder.mapOptions (see mapOptions.legend below) — since there's no
-    // toolbar toggle button here to open/close it later the way the
-    // real engine's own chrome does.
+    // screenshot alone. Shown per the `legend` map option (see
+    // legendIsOn: any truthy value, folded for "closed"),
+    // switchable at runtime via map.setLegend.
     //
     // Deliberate divergences from the real implementation, both
     // reasoned rather than accidental:
@@ -5886,8 +5886,7 @@ self.onmessage = e => {
     //     theme redraw (even a bare click-toggle). renderRows() below
     //     only rebuilds the ROWS (swatch/bar/value/highlight) — cheap,
     //     and the only part that can actually change post-load (marks,
-    //     or an AGGREGATE theme's dataset-wide totals, which this port
-    //     doesn't yet let change post-load anyway) — rather than
+    //     and the viewport-scoped totals, see computeTotals) — rather than
     //     tearing down and rebuilding title/snippet/description/slider
     //     too, which never change. Same visible result, less DOM churn.
     //   - Real "isolate_gray" mode dims non-marked SVG paths via a CSS
@@ -5907,22 +5906,8 @@ self.onmessage = e => {
     if (builder._legendHtml) legendOn = false;
     let legendFolded = legendOpt === 'closed';
     {
-      // Map-level `align` option positions the legend panel — a map-
-      // wide placement choice, not per-theme (unlike legendtheme/
-      // legendfilter above), so read once from builder.mapOptions rather
-      // than per-runtime. Real ixmaps-flat ALSO has an `align` map
-      // option (ui/js/htmlgui_flat.js) controlling legend position, but
-      // its value shape is a free-form regex-matched left/right/center/
-      // top/bottom/pixel-prefixed string tied to a static in-page DOM
-      // panel — a different layout model from this panel's own
-      // position:absolute floating-overlay-over-the-map-canvas
-      // approach. This port reuses the real OPTION NAME but adapts the
-      // VALUE SHAPE to plain four-corner tokens matching how this panel
-      // is actually positioned — a deliberate divergence, same
-      // reasoning already applied to style.legendfilter's own name/
-      // shape choice earlier this session. Default "top-right" per
-      // explicit request (real engine's own fallback is right-anchored
-      // too, just without an opinion on vertical placement).
+      // Map-level `align` option (map-wide, read once): see
+      // legendAlignCssFor.
       const legendAlignCss = legendAlignCssFor(builder.mapOptions);
       // flat's align:"center"/"top" legend realizing (htmlgui_flat.js
       // 445-480, legend.css 516-550): not a floating corner panel but a
@@ -6087,25 +6072,17 @@ self.onmessage = e => {
         // token: opts a theme OUT of the legend entirely (real engine's
         // own per-layer "skip this one" flag, distinct from the map-
         // level legend:"open"/"closed" option gating the whole panel).
-        // Same free-parsing story as SIMPLELEGEND/COMPACTLEGEND above —
+        // Same free-parsing story as SIMPLELEGEND/COMPACTLEGEND below —
         // just one more flag to exclude on, no new plumbing.
           const panel = document.createElement('div');
           rt._legendPanel = panel;
           panel.className = 'ix-native-legend';
-          // Opt-in via .style({legendtheme:"light"}) — a NEW, ixmaps-gl-
-          // only convention (same naming pattern as the sibling
-          // legendfilter/legendunits keys added earlier this session):
-          // real ixmaps-flat's legend.js has no such switch, this panel
-          // is entirely this port's own construction. Default ("dark")
-          // preserves the original always-dark panel exactly; "light" is
-          // for pages using a light basemap (e.g. CARTO Positron) where
-          // a dark semi-transparent panel reads as a mismatched dark
-          // patch rather than legend chrome. Every other hardcoded panel
-          // color below (rows, bar track, filter <select>) is expressed
-          // in terms of this one palette so the two variants stay in
-          // sync — no separate light/dark branch anywhere else.
-          // flat's look (flatLegendLook) unless the page picks one with
-          // this engine's own legendtheme
+          // The panel follows flat's look (flatLegendLook: light, dark on
+          // an effectively dark map) unless the page overrides it with
+          // .style({legendtheme:"light"|"dark"}) — a gl-only key, flat's
+          // legend.js has no such switch. Every panel color below (rows,
+          // bar track, filter <select>) derives from this one palette, so
+          // there is no separate light/dark branch anywhere else.
           // The look is decided again once the basemap style exists (see
           // rt._relookLegend below): a panel built before the style loads
           // can only get effectiveMapDark's name-heuristic fallback, which
@@ -6776,8 +6753,8 @@ self.onmessage = e => {
           // CHOROPLETH themes get an OPACITY slider instead, as in flat
           // (legend.js ~3190: 0-100%, fillopacity·100, default 90;
           // changeThemeStyle("fillopacity:"+pct/100,"set") + redraw).
-          // (flat labels a VECTOR theme's size slider "Line width" — gl has
-          // no VECTOR themes.)
+          // (flat labels a VECTOR theme's size slider "Line width"; gl
+          // labels it "Chart size" — a known gap.)
           // Flat tests the words (legend.js 2533-2535): a "CHOROPLETHE"
           // theme has neither slider.
           const typeWords = rt.flags.typeString != null ? rt.flags.typeString : [...rt.flags].join('|');
@@ -6910,8 +6887,8 @@ self.onmessage = e => {
     }
     // .Layer() — alias of .layer()
     Layer(nameOrBuilder) { return this.layer(nameOrBuilder); }
-    // flat's mapApi.on(events, cb) (htmlgui_flat.js 1631), "a b" for several names; see MAP_EVENTS for the
-    // ones wired here. Any other name is accepted (never throws) but never fires, and says so once on the console.
+    // flat's mapApi.on(events, cb) (htmlgui_flat.js 1631), "a b" for several names; see MAP_EVENTS_WIRED for
+    // the ones wired here. Any other name is accepted (never throws) but never fires, and says so once on the console.
     // Registered before the map is built, they are attached by build().
     on(event, cb) {
       this._pendingEvents = this._pendingEvents || [];
@@ -7776,13 +7753,11 @@ self.onmessage = e => {
         // patch API (confirmed used by real ported pages, e.g. a school-
         // type filter dropdown calling changeThemeStyle(id,'filter:WHERE
         // "tipo" == "X"', "set") / changeThemeStyle(id,"filter","remove")).
-        // Only the "filter" key is implemented — the one real page found
-        // using this only ever patches filter, and this engine's own
-        // setThemeStyle(patch) already covers arbitrary OBJECT-shaped
-        // style patches for everything else a page would reach for. A
-        // "filter:WHERE ..." value reuses rt.setRuntimeFilter, the SAME
+        // A "filter:WHERE ..." value reuses rt.setRuntimeFilter, the SAME
         // applyWhereFilter grammar the layer's own load-time .filter()
-        // already parses — just invoked again at runtime.
+        // already parses — just invoked again at runtime. "type" is
+        // refused; any other key is set / removed as in flat (numeric
+        // keys via flatChangedStyleValue, below).
         //
         // themeId null: every theme but the FEATURE ones (flat's
         // Themes.changeThemeStyle, maptheme.js 4464: `szFlag.match(/FEATURE/)`
@@ -7875,21 +7850,12 @@ self.onmessage = e => {
         // that needs to add a theme dynamically after the map exists (a
         // wizard/loader UI letting the user pick a dataset/viz AFTER the
         // map is already on screen, rather than a page whose layers are
-        // all known upfront) previously had no way to do that at all.
-        // Deliberately PURELY ADDITIVE — it does not remove any existing
-        // runtime sharing the new one's name, even though the real
-        // engine's own convention is "defining a theme with the same name
-        // replaces the old one". Two real layers can legitimately share
-        // one name on purpose here (a CHOROPLETH's FEATURE geometry donor
-        // — see joinChoroplethFeatures — is looked up by exact name
-        // match), so silently auto-removing on name collision would
-        // delete a donor the very next line's overlay still needs. The
-        // caller (which knows whether a name collision means "replace"
-        // or "these are meant to coexist") is expected to call
-        // removeTheme() itself first when it actually wants a replace —
-        // exactly how this engine's own facet-filter/style setters below
-        // already push responsibility for "what should happen" to the
-        // caller rather than guessing.
+        // all known upfront), via defineFromDefinition. Several themes may
+        // share one .layer() NAME and coexist (a CHOROPLETH's FEATURE
+        // geometry donor — see joinChoroplethFeatures — is looked up by
+        // exact name match), so nothing is removed by layer name; a
+        // re-defined THEME ID (meta.name / style.name) replaces its
+        // previous theme in place, keeping its stack slot.
         defineLayer: (layerBuilder, slot) => defineFromDefinition(unwrapLayer(layerBuilder).definition(), slot),
         // GL-PORT COMPAT: real ixmaps-flat's map handle, as a page gets it
         // from `myMap.then(map => map.view(...).options(...).layer(a)
@@ -8448,8 +8414,9 @@ self.onmessage = e => {
       // Rebuilds the deck.gl layers only — measured at ~5ms even fully
       // zoomed out over the whole dataset, cheap enough to run on every
       // throttled pan/zoom tick AT A SETTLED zoom. During an ACTIVE zoom
-      // gesture, every runtime is instead built against the last SETTLED
-      // zoom (stableGridZoom, frozen while isZooming, updated at
+      // gesture, a theme whose aggregation costs more than
+      // GESTURE_AGG_BUDGET_MS (see below) is instead built against the
+      // last SETTLED zoom (stableGridZoom, frozen while isZooming, updated at
       // 'zoomend') rather than the live one — for two independent, both
       // real, reasons:
       //   - GRIDSIZE's world-pixel grid math round-trips through this
@@ -8460,10 +8427,10 @@ self.onmessage = e => {
       //     while still mid-gesture, visibly swimming; it also uses fixed
       //     on-screen pixel sizes (getSize: cellPx), so those boxes stay
       //     a constant screen size while the basemap scales beneath them
-      //     mid-gesture — floating and misaligned. GRIDSIZE layers are
-      //     hidden outright (not just frozen) for the gesture's duration,
-      //     below, and pop back in once zoomend snaps everything to the
-      //     new level.
+      //     mid-gesture — floating and misaligned. GRIDSIZE plot/grid themes
+      //     therefore keep their gesture-start layers and are grown with
+      //     the live zoom (scaleGestureLayers, below), re-aggregated
+      //     debounced.
       //   - BUBBLE/DOT aggregation (grid, per zoom) re-aggregates on every
       //     distinct zoom it's queried at, each producing its own new set
       //     of aggregated group icons through _buildBubbleIcon. A smooth
@@ -8803,9 +8770,8 @@ self.onmessage = e => {
       // and a scroll-wheel or trackpad zoom fires MANY such pairs per
       // second (one per wheel tick, not one for the whole gesture), not
       // just a single pair for a whole drag-to-zoom gesture. Calling
-      // refreshLayers() directly from 'zoomstart' (an earlier version of
-      // this code did, to hide GRIDSIZE layers instantly) bypassed the
-      // 150ms throttle entirely — on a fast scroll-wheel zoom that meant
+      // refreshLayers() directly from 'zoomstart' would bypass the
+      // 150ms throttle entirely — on a fast scroll-wheel zoom that means
       // dozens of full, UNTHROTTLED layer rebuilds per second, each
       // re-running the grid aggregation (_computeAggregatedItems) and
       // regenerating bubble icons for every visible runtime, not just the
@@ -8813,10 +8779,10 @@ self.onmessage = e => {
       // blocking, and the resulting churn of rapid, closely-spaced
       // reclustering could throw more distinct icons at deck.gl's atlas
       // in a shorter window than before, undermining the icon-cache
-      // fixes above. 'zoomstart' now only flips the flag (free); the
+      // fixes above. 'zoomstart' only flips the flag (free); the
       // already-throttled 'move' handler (fired continuously during any
-      // zoom too) picks up the hide/show within one 150ms tick — still
-      // effectively instant, without the unthrottled rebuild storm.
+      // zoom too) picks up the gesture state within one 150ms tick —
+      // still effectively instant, without the unthrottled rebuild storm.
       let isZooming = false;
       let stableGridZoom = gridZoomOf();
       // Mid-gesture re-aggregation: freezing every theme at the gesture's
@@ -9347,15 +9313,8 @@ self.onmessage = e => {
           // runs again, so queuing into it here would silently do
           // nothing (confirmed live: exactly this, switching years on a
           // real ported page — the map just kept showing the old data).
-          // Routed through defineLayer() instead, with any EXISTING
-          // theme of the SAME name removed first — matching real
-          // ixmaps-flat's own "defining a theme with the same name
-          // replaces it in place" convention. Scoped to only this
-          // specific calling pattern rather than changing defineLayer()
-          // itself, which stays purely additive for every other caller —
-          // see its own comment for why (the CHOROPLETH/FEATURE-donor
-          // pairing needs two runtimes sharing one name to coexist).
-          // NO same-LAYER-name auto-remove (see engineApi.layer's own
+          // Routed through defineLayer() instead. NO same-LAYER-name
+          // auto-remove (see engineApi.layer's own
           // comment — several themes legitimately share one layer name);
           // a re-defined THEME ID replaces its own previous theme inside
           // defineFromDefinition instead
@@ -9443,7 +9402,7 @@ self.onmessage = e => {
   const DEFAULT_RANGE_CLASSES = 5;
 
   // NATURAL/Jenks classification's O(n^2*k) DP is only run on at most this
-  // many sampled values — see _naturalBreaks for why the real engine's own
+  // many sampled values — see naturalBreaks for why the real engine's own
   // uncapped version is infeasible at this project's actual data scale.
   const NATURAL_BREAKS_MAX_SAMPLE = 2000;
 
@@ -9840,8 +9799,6 @@ self.onmessage = e => {
   const flatOrthographicByOptions = new WeakMap();
   const flatViewCenterByOptions = new WeakMap();
   function isFlatOrthographicName(v) { return /^orth?ographic$/i.test(String(v || '').trim()); }
-  // MapLibre's zoom at which a Mercator map of the same pixel scale shows the globe: its
-  // radius is 512 · 2^zoom / 2π / cos(center latitude)
   // MapLibre's globe is seen in perspective (vertical field of view 36.87°, so a focal length
   // of 1.5 · the map height, in the px the surface is drawn at in the center): a globe of
   // radius R (px per radian at its center) fills a disc of radius R / sqrt(1 + 2R / f) on
@@ -9913,9 +9870,9 @@ self.onmessage = e => {
     const options = engineOptionsByMap.get(map);
     return (options && flatSvgProjectionByOptions.get(options)) || null;
   }
-  // a live map's center as real {lat, lng} (a plane map's center is a pseudo position)
   function planeOf(map) { const o = engineOptionsByMap.get(map); return (o && equalEarthByOptions.get(o)) || null; }
   function isPlaneMap(map) { return !!planeOf(map); }
+  // a live map's center as real {lat, lng} (a plane map's center is a pseudo position)
   function realCenterOf(map) {
     const c = map.getCenter();
     if (!isPlaneMap(map)) return c;
@@ -10441,14 +10398,13 @@ self.onmessage = e => {
     return styleNum(style.fillopacity) || 1;
   }
 
-  // .style({sizepow}) — power-law exponent applied to value BEFORE scaling:
-  // sizepow=1 (default) is the plain linear relation; sizepow=0.5 gives
-  // area-proportional (sqrt) sizing; sizepow>1 exaggerates differences.
-  // Applied as (value/normalsizevalue)^sizepow rather than value^sizepow
-  // directly so the theme's own calibration point still holds exactly —
-  // value===normalsizevalue always maps to NORMAL_RADIUS_PX (times
-  // scale/zoom) no matter what exponent is in play, since
-  // (normalsizevalue/normalsizevalue)^sizepow = 1^sizepow = 1 always.
+  // .style({sizepow}) — the symbol size exponent. Real formula (maptheme.js,
+  // see valueRadius): radius = normalRadius * (value/normalsizevalue)
+  // ^(1/sizepow) — the exponent is 1/sizepow, so a LARGER sizepow
+  // COMPRESSES size differences: 1 linear, 2 (default) area/sqrt-like,
+  // 3 volume/cube-root-like. Relative to normalsizevalue so the theme's
+  // calibration point holds exactly: value===normalsizevalue always maps
+  // to NORMAL_RADIUS_PX (times scale/zoom), whatever the exponent.
   // .type() flags that set nSizePow, read verbatim from the real ixmaps
   // engine (maps/svg/js/maptheme.js, ~line 16451) — a matching flag
   // OVERRIDES an explicit style.sizepow (that's the real engine's own
@@ -10465,10 +10421,6 @@ self.onmessage = e => {
     return isNaN(parsed) ? 2 : parsed;
   }
 
-  // Real formula (maptheme.js): radius = normalRadius * (value/normalValue)
-  // ^(1/nSizePow) — note the exponent is 1/sizePow, not sizePow itself, so
-  // a LARGER sizepow COMPRESSES size differences (2 ~ area/sqrt-like, 3 ~
-  // volume/cube-root-like), the opposite of a naive reading of "power".
   // .options({objectscaling}) — "dynamic": symbols grow with the zoom by
   // 2^((zoom − reference) / dynamicScalePow); otherwise fixed
   function objectZoomFactor(zoom, mapOptions) {
@@ -10586,7 +10538,8 @@ self.onmessage = e => {
   //     value" concept exists on this call path, so `fallbackPx` (the
   //     caller's own default) stands in for that case, matching this
   //     function's existing contract.
-  // Returns { px, isMeters } — isMeters lets the caller (_ensureClusterIndices)
+  // Returns { px, isMeters, field, matched } (field: a non-numeric size
+  // value groups by that field instead of a grid) — isMeters lets the caller (_ensureClusterIndices)
   // decide whether the QUERY-time zoom must also be pinned to the fixed
   // reference zoom (see _computeAggregatedItems' own comment) for
   // whichever bracket happens to be active right now — a theme mixing
@@ -11005,22 +10958,6 @@ self.onmessage = e => {
     return Number.isFinite(vMin) && Number.isFinite(vMax) && vMin > 999 && vMax < 3000;
   }
 
-  // flat's chart position (maptheme.js 24441-24530 and 24603, the non-PLOT,
-  // non-grid case), measured on flat: the chart group is moved by −ptNull.
-  //   ptNull = (offsetx, −offsety) · unit · symbolScale — unit is flat's
-  //   normalX(1) on screen (object zoom × style.scale), symbolScale the
-  //   SYMBOL branch's r / chart size (21993), 1 for BUBBLE/LABEL
-  //   then align overwrites/adds: o is the chart's own ptNull.y as its
-  //   branch left it (ptNullOrig — BUBBLE/LABEL and SYMBOL: r + 5 units,
-  //   TEXTONLY: r; 21111, 23204), h half the chart size (BUBBLE/LABEL:
-  //   the item's radius, SYMBOL: the theme's normal radius)
-  // So "left" puts the chart's left edge o to the right of the point (and
-  // drops offsetx), "2left" one more h. Returns deck.gl's pixel offset.
-  // flat's maxcharts (maptheme.js 16879-16885): chartMap sorts the charts
-  // ascending (the biggest drawn last, on top) and skips the first
-  // nToDraw − nMaxCharts, so only the biggest maxcharts are drawn — for
-  // every chart type (symbols, pies, bars, VECTOR/BEZIER). In place, on the
-  // already sorted list of charts to draw
   // flat's draw-order sort of a theme's charts (maptheme.js 16774-16870),
   // in place: only charts with a numeric key take part, since flat builds
   // its draw list from them (a blank size or value is left out); ascending,
@@ -11036,6 +10973,11 @@ self.onmessage = e => {
     for (const x of keyed) list.push(x.d);
     return list;
   }
+  // flat's maxcharts (maptheme.js 16879-16885): chartMap sorts the charts
+  // ascending (the biggest drawn last, on top) and skips the first
+  // nToDraw − nMaxCharts, so only the biggest maxcharts are drawn — for
+  // every chart type (symbols, pies, bars, VECTOR/BEZIER). In place, on the
+  // already sorted list of charts to draw
   function applyFlatMaxCharts(list, style) {
     const n = Math.round(styleNum(style && style.maxcharts)) || 0;
     if (n > 0 && list.length > n) list.splice(0, list.length - n);
@@ -11079,6 +11021,17 @@ self.onmessage = e => {
     return name + '::' + anchor[0].toFixed(6) + ',' + anchor[1].toFixed(6);
   }
 
+  // flat's chart position (maptheme.js 24441-24530 and 24603, the non-PLOT,
+  // non-grid case), measured on flat: the chart group is moved by −ptNull.
+  //   ptNull = (offsetx, −offsety) · unit · symbolScale — unit is flat's
+  //   normalX(1) on screen (object zoom × style.scale), symbolScale the
+  //   SYMBOL branch's r / chart size (21993), 1 for BUBBLE/LABEL
+  //   then align overwrites/adds: o is the chart's own ptNull.y as its
+  //   branch left it (ptNullOrig — BUBBLE/LABEL and SYMBOL: r + 5 units,
+  //   TEXTONLY: r; 21111, 23204), h half the chart size (BUBBLE/LABEL:
+  //   the item's radius, SYMBOL: the theme's normal radius)
+  // So "left" puts the chart's left edge o to the right of the point (and
+  // drops offsetx), "2left" one more h. Returns deck.gl's pixel offset.
   function flatChartAlignOffset(style, g) {
     const num = v => (isNaN(styleNum(v)) ? 0 : styleNum(v));
     const plot = g.kind === 'plot';
@@ -11194,16 +11147,6 @@ self.onmessage = e => {
     return flatDerivateRgb(rgb, rgb[0] + rgb[1] + rgb[2] > 450 ? 0.6 : 3);
   }
 
-  // a chart's VALUES text (maptheme.js 20979-21017): an explicit valuefield
-  // prints that field of the record ($title$: the title; a non-number as
-  // is), else the value; numbers formatted with valuedecimals when set
-  // (explicitValueDecimals: a given "0" counts), else 1 decimal below 1 —
-  // or when the max value is at most 1 — else none, plus the unit, which flat stores with a leading space unless
-  // it starts with "." (9675) and appends only up to 5 characters.
-  // A CATEGORICAL bubble prints its size value when size is bound to a
-  // field (its value, see resolveAggregateValue), as flat does; with
-  // valuefield set to its categorical field, the class name
-  // (_categoryValueRecord for an aggregated part).
   // pure: the record an aggregated part of category i stands for in its
   // value text — with style.valuefield the theme's CATEGORICAL field, flat
   // prints the class name (the records' own valuefield value); else none
@@ -11230,6 +11173,16 @@ self.onmessage = e => {
     const n = v == null || v === '' ? NaN : Number(v);
     return Number.isFinite(n) ? n : 2;
   }
+  // a chart's VALUES text (maptheme.js 20979-21017): an explicit valuefield
+  // prints that field of the record ($title$: the title; a non-number as
+  // is), else the value; numbers formatted with valuedecimals when set
+  // (explicitValueDecimals: a given "0" counts), else 1 decimal below 1 —
+  // or when the max value is at most 1 — else none, plus the unit, which flat stores with a leading space unless
+  // it starts with "." (9675) and appends only up to 5 characters.
+  // A CATEGORICAL bubble prints its size value when size is bound to a
+  // field (its value, see resolveAggregateValue), as flat does; with
+  // valuefield set to its categorical field, the class name
+  // (_categoryValueRecord for an aggregated part).
   function flatValueText(raw, title, value, style, flags, opts = {}) {
     const units = style.units ? String(style.units) : '';
     const unit = units ? (units[0] === '.' ? '' : ' ') + units : '';
@@ -11253,17 +11206,6 @@ self.onmessage = e => {
     return signed(value, flatGroupedValue(value, dec(value), opts.noBreaks) + unitText);
   }
 
-  // .style({valueupper: "1:200000"}) — the real engine's fHideValues gate
-  // (maptheme.js ~line 16969/19542): value LABELS (not the whole layer,
-  // that's clipupper, out of scope) hide once the map is zoomed out past
-  // this scale-denominator threshold, since at that scale the bubbles are
-  // too small/numerous for a value label to be legible or useful anyway.
-  // .style({featureupper, featurelower}) on a FEATURE theme — flat's
-  // scale gate (maptheme.js 2609-2611, 8250-8260): the theme is hidden at
-  // scales above featureupper and at or below featurelower ("1:200000" or
-  // a bare denominator, __scanScaleValue 2021)
-  // a scale style value ("1:200000" or a bare denominator, flat's
-  // __scanScaleValue, maptheme.js 2021) as its denominator; 0 when unset
   // map option freezeOnPan (flat's name, htmlgui.js): true (or "true") — no theme is rebuilt while a zoom
   // gesture runs: it keeps the layers it last built until 'moveend' (no re-layout / re-stacking at
   // intermediate zooms). Unset / false: a theme cheap to rebuild follows the zoom step by step, a heavy
@@ -11283,9 +11225,15 @@ self.onmessage = e => {
       return [p[0], p[1], z == null ? 0 : z];
     };
   }
+  // a scale style value ("1:200000" or a bare denominator, flat's
+  // __scanScaleValue, maptheme.js 2021) as its denominator; 0 when unset
   function scaleDenom(v) {
     return (v == null || v === '' ? 0 : Number(String(v).includes(':') ? String(v).split(':')[1] : v)) || 0;
   }
+  // .style({featureupper, featurelower}) on a FEATURE theme — flat's
+  // scale gate (maptheme.js 2609-2611, 8250-8260): the theme is hidden at
+  // scales above featureupper and at or below featurelower ("1:200000" or
+  // a bare denominator, __scanScaleValue 2021)
   function featuresHiddenByScale(style, zoom) {
     const upper = scaleDenom(style.featureupper), lower = scaleDenom(style.featurelower);
     if (!upper && !lower) return false;
@@ -11381,6 +11329,11 @@ self.onmessage = e => {
     return lines.join('\n');
   }
 
+  // .style({valueupper: "1:200000"}) — the real engine's fHideValues gate
+  // (maptheme.js ~line 16969/19542): value LABELS (not the whole layer,
+  // that's clipupper, out of scope) hide once the map is zoomed out past
+  // this scale-denominator threshold, since at that scale the bubbles are
+  // too small/numerous for a value label to be legible or useful anyway.
   function valuesHiddenByScale(style, zoom) {
     // flat accepts both 'valueupper' and 'valuesupper' (maptheme.js 1710,
     // "GR 15.03.2017 accept also 'valuesupper'"), same for the lower pair;
@@ -11829,6 +11782,14 @@ self.onmessage = e => {
     };
   }
 
+  // The draw order of positions on the screen: the nearer to the viewer, the later. A position
+  // lower on the screen is nearer — on the ground plane also with a tilted or turned camera
+  // (depth grows with the screen row) — so: ascending SCREEN y (map.project, which has the
+  // bearing, the pitch and the perspective in it). Ties keep their order.
+  // items: [{ y }] screen px; returns the items, back to front.
+  function backToFront(items) {
+    return items.map((it, i) => ({ it, i })).sort((p, q) => p.it.y - q.it.y || p.i - q.i).map(p => p.it);
+  }
   // Flat draws every position of a MULTIGRID / MULTIQUAD theme as ONE group (its box and all
   // its symbols), group after group, so a later position's box (boxopacity 1) covers the
   // squares of an earlier one it overlaps. deck.gl draws layer after layer, so the boxes and
@@ -11839,14 +11800,6 @@ self.onmessage = e => {
   //   boxes: [{ key, rect: [x0, y0, x1, y1] }] in draw order — BACK TO FRONT, see
   //   backToFront — rect in screen px
   //   returns Map(key -> tier, 0-based); tiers above maxTiers - 1 are drawn in the last one
-  // The draw order of positions on the screen: the nearer to the viewer, the later. A position
-  // lower on the screen is nearer — on the ground plane also with a tilted or turned camera
-  // (depth grows with the screen row) — so: ascending SCREEN y (map.project, which has the
-  // bearing, the pitch and the perspective in it). Ties keep their order.
-  // items: [{ y }] screen px; returns the items, back to front.
-  function backToFront(items) {
-    return items.map((it, i) => ({ it, i })).sort((p, q) => p.it.y - q.it.y || p.i - q.i).map(p => p.it);
-  }
   function stackTiers(boxes, maxTiers) {
     const CELL = 256, cap = (maxTiers || 32) - 1;
     const cells = new Map(), tier = new Map();
@@ -12098,6 +12051,10 @@ self.onmessage = e => {
     return { cells, back, extent };
   }
 
+  // a style list (xaxis, label): an array, or a '|'-separated string
+  function styleList(v) {
+    return Array.isArray(v) ? v : typeof v === 'string' && v ? v.split('|') : undefined;
+  }
   // One item's bar chart as real ixmaps-flat draws it — maptheme.js
   // drawChart's BAR branch (23283-24425) — in flat's normal units (u:
   // normalX(1), the chart size is 30 u; px = u · the object zoom factor ×
@@ -12136,10 +12093,6 @@ self.onmessage = e => {
   // mean/median marks, CLIP / MORPH frames, showparts / clipparts, ZOOM /
   // NORMSIZE / MENUSIZE, INVERT, DIAGLEFT / DIAGRIGHT — bars are drawn
   // plain instead (see BAR_INERT_FLAGS).
-  // a style list (xaxis, label): an array, or a '|'-separated string
-  function styleList(v) {
-    return Array.isArray(v) ? v : typeof v === 'string' && v ? v.split('|') : undefined;
-  }
   function flatBarLayout(values, t, o) {
     t = String(t || '');
     const has = re => re.test(t);
@@ -13197,22 +13150,6 @@ self.onmessage = e => {
     });
   }
 
-  // CHART|SYMBOL|SEQUENCE (flat maptheme.js 21184-21300, 21790-21925,
-  // 22296-22395): one symbol per category part of a chart, in category
-  // order or sorted (SORT: DOWN biggest first, UP smallest first), parts
-  // of value 0 left out. radiusOf(v) is the part's radius (flat: max radius
-  // · (v / max value)^(1/sizepow)). Placement:
-  //  - STAR: the first part is the center (star radius R = its radius); each
-  //    further part (with UP every part) sits on a circle around it, at
-  //    R + r (×1.5 EXPAND, ×2 EXPANDMAX, ×rangescale), stepping the angle
-  //    by f = 90° − asin(√((R+r)² − r²) / (R+r)) before and after it, so
-  //    neighbours touch; UP: radius R·(1 + parts/5), the angle step of the
-  //    7th part on divided by 1 + 2r/maxRadius; with EXPAND|SORT|UP,
-  //    R = (EXPANDMAX ? 2 : 0.5) · maxRadius · √(biggest / max value)
-  //    (LINEAR/SIZEP1: linear), COMPRESS halves it (COMPRESSMAX quarter)
-  //  - HORZ: side by side from the center to the right
-  //  - otherwise (or CENTER): all on the center
-  // Returns the parts in drawing order: { i, v, r, x, y } (pixels, y down).
   // the flag tests sequenceLayout makes, resolved once per flag set: it runs for
   // every chart on every redraw, and scanning the flags (and compiling a RegExp
   // per word) each time cost ~135 ms per redraw on the accidents demo
@@ -13247,6 +13184,22 @@ self.onmessage = e => {
     });
     return parts;
   }
+  // CHART|SYMBOL|SEQUENCE (flat maptheme.js 21184-21300, 21790-21925,
+  // 22296-22395): one symbol per category part of a chart, in category
+  // order or sorted (SORT: DOWN biggest first, UP smallest first), parts
+  // of value 0 left out. radiusOf(v) is the part's radius (flat: max radius
+  // · (v / max value)^(1/sizepow)). Placement:
+  //  - STAR: the first part is the center (star radius R = its radius); each
+  //    further part (with UP every part) sits on a circle around it, at
+  //    R + r (×1.5 EXPAND, ×2 EXPANDMAX, ×rangescale), stepping the angle
+  //    by f = 90° − asin(√((R+r)² − r²) / (R+r)) before and after it, so
+  //    neighbours touch; UP: radius R·(1 + parts/5), the angle step of the
+  //    7th part on divided by 1 + 2r/maxRadius; with EXPAND|SORT|UP,
+  //    R = (EXPANDMAX ? 2 : 0.5) · maxRadius · √(biggest / max value)
+  //    (LINEAR/SIZEP1: linear), COMPRESS halves it (COMPRESSMAX quarter)
+  //  - HORZ: side by side from the center to the right
+  //  - otherwise (or CENTER): all on the center
+  // Returns the parts in drawing order: { i, v, r, x, y } (pixels, y down).
   function sequenceLayout(counts, flags, radiusOf, opts = {}) {
     const fl = sequenceFlags(flags);
     let order = counts.map((v, i) => ({ i, v }));
@@ -13328,7 +13281,7 @@ self.onmessage = e => {
   // ---------------------------------------------------------------
   // Classification — pure functions (no LayerRuntime state): class
   // breaks for a numeric field, and which class a value falls in.
-  // LayerRuntime keeps thin _method delegations to these.
+  // LayerRuntime._resolvePartsClass delegates to resolvePartsClass.
   // ---------------------------------------------------------------
   function equalIntervalBreaks(nMin, nMax, nParts) {
     const nStep = (nMax - nMin) / nParts || 1; // guard a zero-range dataset (all values equal)
@@ -13339,7 +13292,7 @@ self.onmessage = e => {
   }
 
   // .type("QUANTILE") — equal-COUNT classes (as opposed to
-  // _equalIntervalBreaks's equal-WIDTH ranges). The real engine
+  // the equal-WIDTH ranges of equal-interval classing, see flatRangeParts). The real engine
   // (maptheme.js:13024-13032, getMeanMedianQuantile + distributeValues'
   // QUANTILE branch) sorts every value ascending and computes a FIXED
   // stride ONCE (nMaxMember = round(N/nParts)), then reuses it for every
@@ -13493,12 +13446,12 @@ self.onmessage = e => {
     }));
   }
 
-  // partsA override param: lets a caller classify against a DIFFERENT,
-  // dynamically-computed breaks array (e.g. the AGGREGATE reclassify
-  // step in _buildChartLayers, which needs to bucket a post-aggregation
-  // cell TOTAL, not this runtime's own static this.partsA built from
-  // raw per-record values) without disturbing this.partsA itself,
-  // which every other caller here still relies on unchanged.
+  // partsA: the breaks to test against. LayerRuntime._resolvePartsClass
+  // defaults it to the runtime's own this.partsA; a caller may pass a
+  // DIFFERENT, dynamically-computed breaks array (e.g. the AGGREGATE
+  // reclassify step in _buildChartLayers, which buckets a
+  // post-aggregation cell TOTAL, not raw per-record values). null → no
+  // class.
   function resolvePartsClass(value, partsA) {
     if (!partsA || isNaN(value)) return null;
     // explicit ranges: a value below the first break is class 0, as flat's
@@ -13788,26 +13741,25 @@ self.onmessage = e => {
   }
 
   // .style({classes: N}) numeric range/class buckets — real engine's
-  // "distributeValues" (maptheme.js ~12817-13166). Four classification
+  // "distributeValues" (maptheme.js ~12817-13166). Classification
   // methods implemented: equal-interval/"EQUIDISTANT" (the DEFAULT when
   // no method flag is present, ~line 12983), QUANTILE (~line 13024),
-  // NATURAL/Jenks (~line 13017) and HEADTAIL (13031-13038). Other real
-  // methods (LOG, POW2, POW3) aren't implemented yet (documented gap, not
-  // silently guessed). Class count
+  // NATURAL/Jenks (~line 13017), HEADTAIL (13031-13038), LOG, and
+  // explicit ranges. POW2/POW3 are recognized but inert (see
+  // KNOWN_INERT_FLAGS). Class count
   // defaults to 5 (colorScheme.length in the real engine's own hardcoded
   // default palette), overridable via style.classes; colors resolve
   // through the SAME resolveColorScheme used for CATEGORICAL (literal
   // array / "none" / stringified fn / the diverging N-step sweep — see
   // resolveClassColors), sliced positionally per class.
   //
-  // One deliberate correction vs. the literal source, shared by both
-  // methods: the real engine's bucket test is `value >= min && value <
-  // max` for EVERY class including the last, which (for breaks ending
-  // exactly at the data's own max) excludes the single highest-valued
-  // record from every bucket. The real source actually patches this the
-  // same way for every method (`partsA[last].max += 0.001`, line 13166)
-  // — this engine achieves the same effect via an inclusive last-bucket
-  // comparison in _resolvePartsClass instead of a literal epsilon bump.
+  // The real engine's bucket test is `value >= min && value < max` for
+  // EVERY class including the last, which (for breaks ending exactly at
+  // the data's own max) would exclude the highest-valued record; flat
+  // patches this for every method with `partsA[last].max += 0.001` (line
+  // 13166), and flatRangeParts does the same. resolvePartsClass's
+  // inclusive last-class test is an additional guard (e.g. for breaks
+  // computed elsewhere).
   // Real ixmaps-flat's class count: the number of classes IS the number of
   // colors in the theme's color scheme (maptheme.js: `var nParts =
   // this.colorScheme.length;` — and style.classes works by rewriting the
@@ -13822,26 +13774,6 @@ self.onmessage = e => {
     return colorscheme.length;
   }
 
-  // Real ixmaps-flat's range classes (maptheme.js distributeValues,
-  // 12850-12887, 13006-13062, 13193-13196), around the break algorithms
-  // above:
-  //  - the range is clipped to a precision nPreClip (1, ×10 while the
-  //    range exceeds nPreClip·1000): above 1 the min/max round outward to
-  //    it, otherwise the max is nudged by max/100000;
-  //  - equal-interval steps are floored to nPreClip (0-81 in 5 classes →
-  //    steps of 16, not 16.2);
-  //  - QUANTILE/NATURAL classes take their bounds from the data, the last
-  //    class max is the adjusted max;
-  //  - all values equal → one class;
-  //  - finally the last class max grows by 0.001 ("we test for < max").
-  //  - with rangecentervalue c the range is made symmetric around it
-  //    first: c ± max(|c − min|, |max − c|) (maptheme.js 12857-12861), so
-  //    an even class count splits at c.
-  // Not ported, as gl supports neither: INTEGER, and the 0.01 precision of
-  // a 100-field theme.
-  // flat's reading of a value field (maptheme.js 9776-9800, defaults
-  // 7740-7801): a value that is no number counts as 0 — unless
-  // UNDEFINEDISNOTVALUE —, and 0 is a value — unless ZEROISNOTVALUE
   // flat's __scanValue (maptheme.js 9266): a value with a comma is EUROPEAN format (dots are thousands separators, the comma
   // the decimal: "1.234,5" -> 1234.5, "0,0637" -> 0.0637); a value without one is parsed plain, blanks stripped. Used wherever a
   // theme reads a value / size / alpha / value100 field from a record — the same strings plain parseFloat would cut at the comma
@@ -13849,6 +13781,9 @@ self.onmessage = e => {
     const s = String(v);
     return s.includes(',') ? parseFloat(s.replace(/\./g, '').replace(/,/g, '.')) : parseFloat(s.replace(/ /g, ''));
   }
+  // flat's reading of a value field (maptheme.js 9776-9800, defaults
+  // 7740-7801): a value that is no number counts as 0 — unless
+  // UNDEFINEDISNOTVALUE —, and 0 is a value — unless ZEROISNOTVALUE
   function flatNumber(v, flags) {
     // flat's own value scan (maptheme.js __scanValue 9265-9272): a
     // value with a comma is EUROPEAN format — dots stripped as
@@ -13897,6 +13832,23 @@ self.onmessage = e => {
     return parts;
   }
 
+  // Real ixmaps-flat's range classes (maptheme.js distributeValues,
+  // 12850-12887, 13006-13062, 13193-13196), around the break algorithms
+  // above:
+  //  - the range is clipped to a precision nPreClip (1, ×10 while the
+  //    range exceeds nPreClip·1000): above 1 the min/max round outward to
+  //    it, otherwise the max is nudged by max/100000;
+  //  - equal-interval steps are floored to nPreClip (0-81 in 5 classes →
+  //    steps of 16, not 16.2);
+  //  - QUANTILE/NATURAL classes take their bounds from the data, the last
+  //    class max is the adjusted max;
+  //  - all values equal → one class;
+  //  - finally the last class max grows by 0.001 ("we test for < max").
+  //  - with rangecentervalue c the range is made symmetric around it
+  //    first: c ± max(|c − min|, |max − c|) (maptheme.js 12857-12861), so
+  //    an even class count splits at c.
+  // Not ported, as gl supports neither: INTEGER, and the 0.01 precision of
+  // a 100-field theme.
   function flatRangeParts(values, nMin, nMax, nParts, flags, centerValue) {
     const rawMin = nMin, rawMax = nMax;
     if (centerValue != null && !isNaN(centerValue)) {
@@ -14012,25 +13964,6 @@ self.onmessage = e => {
     return out;
   }
 
-  // .binding({value100}) / field100 and the per-item value arithmetic —
-  // real ixmaps-flat's loadValuesOfTheme (maptheme.js 9013-9023, 9044-9112),
-  // applied at load; everything after (classes, colors, DOMINANT/
-  // COMPOSECOLOR, DOPACITY, labels) uses the result. With a field100 value
-  // v100 (several field100 fields "a|b" pair with the value fields, the last
-  // one repeated; AUTO100 without AGGREGATE: v100 = the item's value sum),
-  // in flat's order:
-  //   0 stays 0 (unless ZEROISVALUE); a field named "!name" → v100 − v;
-  //   CALCVAL/CALC100 → round(v × v100 / 100); PRODUCT → v × v100 (both: v
-  //   when v100 is 0); DIFFERENCE with ONE value field (not RELATIVE) →
-  //   v − v100; otherwise v / v100 (v100 missing or 0 → 1) × fractionscale
-  //   (FRACTION), × 1000 (PERMILLE) or × 100, then RELATIVE − 100 / INVERT
-  //   100 − v for positive values.
-  // Then DIFFERENCE with several value fields: each value becomes the next
-  // minus it (RELATIVE: in % of it; 0 → 100 or 0), and the last one is
-  // dropped — field100Binding() takes it out of binding.value.
-  // On copies of the features' properties — the page's data is not changed.
-  // AGGREGATE themes: not here — flat computes field100 on the aggregated
-  // sums (aggregateField100).
   // .style({weights}) — flat's weighted values: every record's per-field
   // value × its field's weight, BEFORE the field100 arithmetic (the
   // per-record multiply in addItemValues, maptheme.js 9007-9009; the
@@ -14069,6 +14002,25 @@ self.onmessage = e => {
     if (Array.isArray(p.parts)) p.parts = p.parts.map((v, i) => (isNaN(v) ? v : v * weightOf(i)));
     return Object.assign({}, f, { properties: p });
   }
+  // .binding({value100}) / field100 and the per-item value arithmetic —
+  // real ixmaps-flat's loadValuesOfTheme (maptheme.js 9013-9023, 9044-9112),
+  // applied at load; everything after (classes, colors, DOMINANT/
+  // COMPOSECOLOR, DOPACITY, labels) uses the result. With a field100 value
+  // v100 (several field100 fields "a|b" pair with the value fields, the last
+  // one repeated; AUTO100 without AGGREGATE: v100 = the item's value sum),
+  // in flat's order:
+  //   0 stays 0 (unless ZEROISVALUE); a field named "!name" → v100 − v;
+  //   CALCVAL/CALC100 → round(v × v100 / 100); PRODUCT → v × v100 (both: v
+  //   when v100 is 0); DIFFERENCE with ONE value field (not RELATIVE) →
+  //   v − v100; otherwise v / v100 (v100 missing or 0 → 1) × fractionscale
+  //   (FRACTION), × 1000 (PERMILLE) or × 100, then RELATIVE − 100 / INVERT
+  //   100 − v for positive values.
+  // Then DIFFERENCE with several value fields: each value becomes the next
+  // minus it (RELATIVE: in % of it; 0 → 100 or 0), and the last one is
+  // dropped — field100Binding() takes it out of binding.value.
+  // On copies of the features' properties — the page's data is not changed.
+  // AGGREGATE themes: not here — flat computes field100 on the aggregated
+  // sums (aggregateField100).
   function applyField100(features, binding, flags, style) {
     if (!binding || !binding.value || !Array.isArray(features)) return features;
     // AGGREGATE: flat applies field100 to the aggregated sums
@@ -14717,9 +14669,7 @@ self.onmessage = e => {
   // runtime it replaces — if its deck.gl layer kept the SAME id, deck would
   // update the old layer's state in place, and under the interleaved overlay
   // those in-place updates can leave the PREVIOUS generation's geometry on
-  // screen (the exact failure _dataLayerId's own comment documents for
-  // replaceFeatures: "updates in place, arriving over each other, left
-  // triangles across sections"). A unique -dN suffix per runtime forces deck
+  // screen (the failure described at _dataLayerId). A unique -dN suffix per runtime forces deck
   // to build a genuinely new layer and dispose the old one.
   let LAYER_DATA_GENERATION = 0;
 
@@ -14740,11 +14690,11 @@ self.onmessage = e => {
       this._hidden = vis === false || String(vis).trim().toLowerCase() === 'false';
       // see LAYER_DATA_GENERATION above — unique per runtime, see _dataLayerId
       this._dataGen = ++LAYER_DATA_GENERATION;
-      // GL-PORT COMPAT: retained only for ixmaps.getThemeObj()'s szFilter
-      // (real ixmaps-flat global compat shim, see _globalThemeRegistry) —
-      // this engine's own filtering is fully static/load-time (see
-      // applyWhereFilter in MapBuilder.build()), so nothing else here ever
-      // reads it back off the runtime.
+      // The theme's .filter() WHERE expression: re-applied when the theme's
+      // data is reloaded (filterAndJoin / namedThemeFeatures), and exposed
+      // as ixmaps.getThemeObj()'s szFilter (see _globalThemeRegistry).
+      // Runtime filters (facets, setRuntimeFilter, time frame) are
+      // separate.
       this._filterExpr = spec.filter || '';
       this.mapOptions = mapOptions || {};
       this._specBinding = spec.binding;
@@ -15065,13 +15015,9 @@ self.onmessage = e => {
     // same bubble. symbolvalues[i] maps to symbols[i] by position, the
     // SAME parallel-array convention .style({values, colorscheme}) already
     // uses for the primary color channel. This is the real engine's own
-    // SYMBOL type (used WITHOUT BUBBLE) — MapBuilder#type's own comment
-    // flagged this as "a DIFFERENT, still-unimplemented real type for
-    // non-circle marker shapes" before this method existed; see
-    // drawSymbolPath for the actual shape rendering. Only wired into the
-    // individual (non-AGGREGATE) rendering path — no ported page combines
-    // this with AGGREGATE clustering yet, so a clustered GROUP bubble
-    // always stays circular (_buildBubbleIcon, untouched).
+    // SYMBOL type (used WITHOUT BUBBLE); see drawSymbolPath for the
+    // shape rendering (_buildBubbleIcon draws an aggregated group's
+    // parts in their classes' shapes too).
     _resolveSymbolShape(props) {
       // flat's class→symbol mapping (maptheme.js 1417, 2074-2077, 12937):
       // `symbols` WITHOUT a symbolfield names the shape per COLOR class —
@@ -15924,10 +15870,7 @@ self.onmessage = e => {
     // shape (default 'circle'), borderColorRgb/borderWidth (default none)
     // — .style({symbolfield, symbolvalues, symbols}) and
     // .style({linecolor, linewidth}) on an individual (non-AGGREGATE)
-    // CHART|SYMBOL theme, see _resolveSymbolShape's own comment for the
-    // real feature this implements ("SYMBOL... a DIFFERENT, still-
-    // unimplemented real type for non-circle marker shapes", per
-    // MapBuilder#type's own comment — this is that implementation).
+    // CHART|SYMBOL theme, see _resolveSymbolShape.
     // Border width is a canvas-pixel value in this icon's OWN fixed
     // BUBBLE_ICON_SIZE raster, not a calibrated real display-pixel width
     // — this icon gets rasterized once and reused (scaled) at every
@@ -16446,10 +16389,9 @@ self.onmessage = e => {
       return !isNaN(parseFloat(v)) && isFinite(v);
     }
 
-    // Real tooltip formatting default is `nValueDecimals || 2` — note the
-    // real `||`, not a null check: a theme with valuedecimals:0 (falsy)
-    // still gets 2 decimals in tooltip text, only an explicit non-zero
-    // value overrides it. Thousands grouped with spaces, matching the real
+    // Tooltip decimals: style.valuedecimals when set, else 2. Here an
+    // explicit 0 is honoured; flat's `nValueDecimals || 2` turns a numeric
+    // 0 into 2 (a known divergence, not yet decided which way to go). Thousands grouped with spaces, matching the real
     // formatValue()'s own convention (not comma/dot grouping).
     _formatTooltipValue(value) {
       const num = Number(value);
@@ -17932,28 +17874,10 @@ self.onmessage = e => {
     // pure: cellAggregatedValues → see the pure-function sections above the class
     _cellAggregatedValues(cell) { return cellAggregatedValues(cell, this.flags, this.style); }
 
-    // .type("GRIDSIZE|PLOT|LINES|AREA|...") — the per-year curves chart:
-    // one small multi-point line/area chart per grid cell, rendered to a
-    // canvas icon (same technique as GLOW/_buildBubbleIcon) and placed via
-    // IconLayer at each cell's fixed geo center. FIXSIZE means every
-    // cell's icon is the SAME SIZE regardless of data — that footprint is
-    // set by GRIDSIZE to the full grid cell width (matching the grid-mesh
-    // companion layer's own square, times .style({scale})).
-    //
-    // normalsizevalue does NOT control this chart-box size, and does NOT
-    // control the Y-axis scale either — corrected per explicit user
-    // clarification: it calibrates the size of a single SYMBOL, which on
-    // a PLOT chart is each individual curve point's own marker dot (the
-    // exact same role it plays for BUBBLE, just applied to a different
-    // symbol). The Y-axis scale is a separate concern — style.minvalue/
-    // maxvalue if explicitly set (fixed range), otherwise AUTOMATIC
-    // per-cell (each cell's own local min/max, not a shared reference),
-    // optionally stretched/compressed by style.rangescale. This config
-    // sets neither minvalue nor maxvalue, so scaling here is automatic.
-    // .type("GRIDSIZE") without PLOT — the real engine's plain grid-mesh
+    // .type("GRIDSIZE") without PLOT (PLOT charts: _buildPlotLayers) — the real engine's plain grid-mesh
     // companion layer: every cell renders as a uniform square at the FULL
     // cell pitch (SIZE/QUANTILE/MEAN have no visible effect here in the
-    // real source either, confirmed — not a gap in this port), one flat
+    // real source either), one flat
     // style.colorscheme fill.
     _buildGridMeshLayers(zoom) {
       this._ensureGridIndex(zoom);
@@ -19145,8 +19069,7 @@ self.onmessage = e => {
         totals = totals.filter(v => Math.abs(v - mean) <= threshold);
       }
 
-      // NORMALIZE — see the block this replaces for the full real-source
-      // citation (maptheme.js:12764-12780). Runs on the OUTLIER-survivors,
+      // NORMALIZE — see the dataset-wide statistics note above (maptheme.js:12764-12780). Runs on the OUTLIER-survivors,
       // same order as the real source.
       let normalize = null;
       if (this.flags.has('NORMALIZE') && totals.length) {
@@ -19157,8 +19080,8 @@ self.onmessage = e => {
         totals = totals.map(v => (range ? (v - nMin) / range : (v ? 1 : 0)));
       }
 
-      // Range-classed AGGREGATE color breaks — see the block this replaces
-      // for the full real-source citation. Computed on whatever the
+      // Range-classed AGGREGATE color breaks — see the dataset-wide
+      // statistics note above. Computed on whatever the
       // rendering step will actually classify (post-NORMALIZE values, if
       // set), same as the real engine's own order of operations.
       let breaks = null;
@@ -19294,8 +19217,7 @@ self.onmessage = e => {
           groups.forEach(d => {
             d.properties.total = normalize(d.properties.total);
             // per-category sub-bubble breakdown (this engine's OWN multi-
-            // category cluster rendering, see the "Known divergence" note
-            // in every port using this pipeline) isn't part of the real
+            // category cluster rendering, _buildBubbleIcon) isn't part of the real
             // engine's NORMALIZE at all, but VALUES prints these numbers
             // too — leaving them as raw sums while the outer bubble's own
             // size/label read a [0,1] fraction would show wildly
@@ -19332,8 +19254,8 @@ self.onmessage = e => {
       // pre-draw sort (maptheme.js:16742-16848) only gets SKIPPED for
       // DOT/NOSRT/NOSIZE themes or bare CATEGORICAL without AGGREGATE —
       // none of which apply to this pipeline (DOT dispatches elsewhere
-      // entirely, and this engine's CHART/SYMBOL runtimes always carry
-      // AGGREGATE). The default comparator (no SORT+UP together) is
+      // entirely, and this engine's CHART/SYMBOL runtimes are sorted
+      // whether or not they carry AGGREGATE). The default comparator (no SORT+UP together) is
       // sortUpChartObjectsCompare — ASCENDING by size (maptheme.js:19104-
       // 19106) — confirmed as ixmaps' own default draw order: BIGGER
       // symbols on top. SVG paints later document-order elements on top,
@@ -19357,16 +19279,13 @@ self.onmessage = e => {
       // flickered mid-gesture AND rendered non-deterministically even
       // once settled.
       //
-      // Fix: render individual points and cluster bubbles through ONE
-      // shared IconLayer (and one shared GLOW IconLayer), combined into a
-      // single array and sorted together — the same array-order mechanism
-      // already proven reliable for same-type ordering now covers the
-      // individual/cluster split too, with no elevation and no ties.
-      // Individual points render as a plain flat-circle icon
-      // (_buildSingleIcon) instead of a ScatterplotLayer — same look (no
-      // stroke, same fill opacity baked into the icon instead of applied
-      // as a layer-wide opacity), just an icon so it can share a layer
-      // with cluster bubbles. A grouped item is detected by
+      // Fix: individual points and cluster bubbles are combined into a
+      // single array, sorted together, and drawn by ONE layer (plus one
+      // shared GLOW IconLayer) — array order, no elevation, no ties. That
+      // layer is a ScatterplotLayer when every item is a single plain
+      // circle (see the -circles layer below), else one IconLayer
+      // (_buildSingleIcon for individual points, _buildBubbleIcon for
+      // groups). A grouped item is detected by
       // `properties.counts` (present only on groups — same convention
       // _buildTooltipContext's own `isGroup` check already uses).
       const sizeValueOf = d => d.properties.counts ? d.properties.total : d.properties.value;
@@ -19895,8 +19814,8 @@ self.onmessage = e => {
     //    normalsizevalue, else the biggest part of any chart (21793)
     //  - circle in the category color at fillopacity, stroked in linecolor
     //    linewidth · unit · min(2r / max radius, 0.2) wide (21966)
-    //  - GLOW (and AURA): with SORT only around the first part, else around
-    //    every part (22009)
+    //  - GLOW (and AURA): sorted, around the biggest part (deliberately
+    //    not flat's first part, see below), else around every part (22009)
     //  - marked legend classes: the other parts hidden, the marked ones
     //    back on the center (14339-14420, evidence "isolate"); with
     //    "isolate_gray" the others dimmed
@@ -19921,7 +19840,7 @@ self.onmessage = e => {
       if (ladder) this._multiFieldSymbolScale(zoom);
       // AGGREGATE + AUTO100 (flat normalizes the aggregated item's
       // nValuesA to % of their own sum, maptheme.js 12166-12176): every
-      // item's parts in % of that item. Without AGGLEARATE, applyField100
+      // item's parts in % of that item. Without AGGREGATE, applyField100
       // already normalized the records' field values (auto100 there) —
       // this must not run twice
       const auto100 = multi && this.flags.has('AUTO100') && this.flags.has('AGGREGATE');
@@ -20041,8 +19960,7 @@ self.onmessage = e => {
             : sequenceLayout(counts, this.flags, partRadius, { maxRadius: normalR, maxValue: seqMax, nParts: nCats, rangeScale: styleNum(st.rangescale) || 0 });
         }
         if (!layout.length) continue;
-        // GLOW belongs to the first part (sorted) or to every part, and
-        // hides with it when its class is not marked
+        // a glow hides with its part when its class is not marked;
         // every chart glows (deliberately NOT flat's rule, which gives the glow to
         // the part at sorted order index 0 — a zero, skipped, whenever a category
         // below the highest is missing — so only about a quarter of flat's charts
@@ -22087,15 +22005,8 @@ self.onmessage = e => {
   }
 
   // Traces a symbol shape's outline into an already-`ctx.beginPath()`'d
-  // canvas context, centered at (cx, cy) with "radius" r (each shape's
-  // own natural half-extent, chosen so all four read as roughly
-  // comparable in size to a circle of that same radius — a reasoned
-  // visual approximation, not verified against the real engine's own
-  // exact proportions, since maptheme.js's SVG symbol drawing wasn't
-  // part of this feature's source-verification pass). Triangle points
-  // DOWN, confirmed against a real ported page's own comment ("il motore
-  // disegna il triangolo con la punta in basso" — "the engine draws the
-  // triangle with the tip at the bottom").
+  // canvas context, centered at (cx, cy) with "radius" r (the shape's
+  // half-extent). Triangle points DOWN, as flat draws it.
   // flat's symbol shapes (maptheme.js 21625-21680). Geometry follows flat
   // where GL didn't have an established shape already (square, diamond,
   // triangle keep GL's own proportions — pages already shipped with them):
@@ -22257,8 +22168,6 @@ self.onmessage = e => {
   // The object itself is assembled at the end of this section (global.ixmaps).
   // ===============================================================
 
-  // flat's page hook ixmaps.htmlgui_onNewTheme(szId), called when a theme
-  // is created (maptheme.js 927) — with the theme's id (its name)
   // flat's tooltip for a theme without its own template (ui/js/tools/
   // tooltip_mustache.js 394)
   // tooltip_mustache.js 394) — the same parts, structured: the theme title
@@ -22291,6 +22200,8 @@ self.onmessage = e => {
   function themeIdOf(rt) {
     return (rt.style && rt.style.name) || (rt.meta && rt.meta.name) || rt.name;
   }
+  // flat's page hook ixmaps.htmlgui_onNewTheme(szId), called when a theme
+  // is created (maptheme.js 927) — with the theme's id (its name)
   function notifyNewTheme(rt) {
     const hook = pageIxmaps() && pageIxmaps().htmlgui_onNewTheme;
     if (typeof hook !== 'function') return;
@@ -22714,10 +22625,9 @@ self.onmessage = e => {
   // callers use is the STYLE name, "chart", not the layer name) plus a
   // SEPARATE second runtime sharing that same .layer("AREU") name (e.g.
   // a companion grid/curves overlay) broke exactly this way: looking up
-  // "chart" in _globalThemeRegistry (keyed only by .layer() name) found
-  // nothing, and even looking up "AREU" would have returned whichever of
-  // the two same-named runtimes was registered LAST — the wrong one —
-  // not the one actually named "chart". _lastMapApi's own findRuntime
+  // "AREU" in _globalThemeRegistry returns whichever of the two
+  // same-named runtimes was registered LAST (last definition wins on a
+  // shared name) — possibly the wrong one. _lastMapApi's own findRuntime
   // already handles both cases correctly.
   const ixmapsData = {
     fShowFacetValues: true,
@@ -23101,8 +23011,10 @@ self.onmessage = e => {
   // directly on window for inline-HTML/onclick callers, not only via a
   // library object.
   global.__setFacetFilter = __setFacetFilter;
-  // test-only: lets test/unit/*.test.mjs call pure internals directly (the
-  // engine runs in a Node vm there); deliberately NOT on the ixmaps object
+  // lets test/unit/*.test.mjs call pure internals directly (the engine runs
+  // in a Node vm there); deliberately NOT on the ixmaps object. Not only for
+  // tests: ixmaps-gl-tools.js reads flatColorSweep and IXMAPS_GL_VERSION
+  // from it — keep those two.
   global.__ixmapsGlInternals = {
     EE_PLANE, PLANES, planeOfName, planeGeometry, projectFeaturesToPlane, planeViewBounds, isEqualEarthName,
     IXMAPS_GL_VERSION, applyFlatMaxCharts, flatSortCharts, flagsWithout, infoBubbleOffset, infoBubbleKey, infoBubbleRank, infoBubbleMax, youtubeClickToPlay, symbolsFlagCompat, tooltipTable, legendRowLabels, scaleDenom, cssColorAlpha, aggregatedCategoricalClass, dominantDopacityAlpha, isAggregatedCategoricalChoropleth, computeBubblePackLayout, isolatedBubblePackLayout, sequenceLayout, ringsLayout, pieSliceLayout, pieValueLabelLayout, isBarChart, flatBarLayout, isWaffleChart, flatWaffleLayout, gestureScaleProps, plotYAxis, flatValueRules, flatPieRecord, flatPartsAccumulate, flatPartsItemValues, flatVectorItems, orthographicPlane, vectorArcHeight, pathBackIndex, greatCircleMeters, cameraOptions, bezierVectorLayout, cubicBezierPoints, arrowMarkerTriangle, fadeGradientStops, flatToArray, hashUnit, flowDashPhase, multiQuadOffsets, stackTiers, backToFront, freezeOnPanOn, liftedPosition, pixelOffsetLngLat, chartTextTransmittance, insideSymbolShape,

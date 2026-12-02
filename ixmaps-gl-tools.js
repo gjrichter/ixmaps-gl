@@ -13,8 +13,9 @@
  *
  * Every map the page then creates with ixmaps.Map() gets a context menu: a
  * right-click (without dragging — right-drag still rotates the map) opens a
- * small tool bar with three tools for the theme under the cursor (or the
- * topmost theme):
+ * small tool bar with five tools for the theme under the cursor (or the
+ * topmost theme). The engine's toolsbutton map option and a legend panel's
+ * ⋮ open the same tool bar:
  *
  *   tune    sliders and switches that change the theme's style live: size,
  *           opacity, line width, value label size, glow strength, the
@@ -30,9 +31,17 @@
  *           sliders, field-name lists), plus every other key and flag of the
  *           ixmaps-grammar registry (loaded from jsDelivr the first time);
  *           Apply rebuilds the theme
+ *   table   the theme's records as a sortable, filterable table, with a
+ *           CSV download
+ *   save    the map (basemap, view, every theme as it is now) as a
+ *           standalone HTML page
  *
- * The engine itself is unchanged: this file only uses what ixmaps.Map()'s
- * promise resolves to (the map's engine API: runtimes, refresh, replace).
+ * The engine loads this file itself (themeToolsUrl / armThemeTools in
+ * ixmaps-gl.js). This file uses the map API that ixmaps.Map()'s promise
+ * resolves to (runtimes, refresh, replace, overlay, getMapOptions, …), the
+ * runtimes' _definition / _styleSet / _subTheme, and ixmaps-gl's
+ * __ixmapsGlInternals (flatColorSweep, IXMAPS_GL_VERSION) — keep those
+ * stable in the engine.
  * It also defines flat's ixmaps.popupTools(), ixmaps.popupThemeEditor() and
  * ixmaps.popupThemeConfigurator(), unless the page has its own.
  *
@@ -917,8 +926,8 @@
       api,
       dialog: null,
       themeId: null,
-      edit: null, // the edit dialog: { dialog, themeId, editor, kept, shown, drafts }
-      config: null, // the config dialog: { dialog, themeId, tab, models, dirty, first, added, invalid }
+      edit: null, // the edit dialog: { dialog, themeId, editor, kept, shown, drafts, first, applying }
+      config: null, // the config dialog: see openConfig (… models, dirty, first, added, invalid, applying, stashes, noGrammar)
       save: null, // the save dialog
       table: null, // the data table dialog
       // per theme id: the definition and style as first seen (for the
@@ -1001,8 +1010,9 @@
     pending = (global.requestAnimationFrame || (f => setTimeout(f, 16)))(() => { pending = null; state.api.refresh(); });
   }
 
-  // rebuilds the theme from its definition (a flag change, or Reset); the
-  // dialog follows the new runtime once it is there
+  // rebuilds the theme from a definition (tune's flags / Reset, edit and
+  // config Apply / Revert); the open dialogs follow the new runtime once it
+  // is there
   // newId: the rebuilt theme's id, when the definition renames it
   function rebuild(state, rt, def, newId, onTimeout) {
     const id = keyOf(state.api, rt);
@@ -1656,7 +1666,7 @@
     };
   }
 
-  // style keys the Visual tab's sliders change live (as tune does); the rest wait for Apply
+  // not referenced: which Visual-tab sliders change live is set by slider()'s `live` argument
   const VISUAL_LIVE = ['fillopacity', 'scale', 'linewidth'];
 
   function renderVisualPanel(panel, state, c, model, rt, changed) {
@@ -1981,7 +1991,7 @@
 
   // ---- data table: the records of a theme as a sortable, filterable table (CSV download)
 
-  const TABLE_MAX_ROWS = 1000; // rows drawn at once; the filter and the CSV use every record
+  const TABLE_MAX_ROWS = 1000; // rows drawn at once; the filter and the CSV are not capped (the CSV has the filtered, sorted rows)
 
   function csvCell(v) {
     const t = v == null ? '' : (typeof v === 'object' ? JSON.stringify(v) : String(v));
@@ -2145,7 +2155,7 @@
   };
   ixmaps.Map = wrappedMap;
 
-  // flat's ixmaps.popupTools(position): the tools of the last built map
+  // flat's ixmaps.popupTools(): the tune dialog of the last built map (flat's position argument is ignored)
   const lastState = () => maps[maps.length - 1] || null;
   if (typeof ixmaps.popupTools !== 'function') {
     ixmaps.popupTools = function () {
@@ -2170,13 +2180,13 @@
 
   ixmaps.themeTools = {
     version: VERSION,
-    // opens the tune dialog of the last built map, for a theme id (default: the topmost theme)
-    // gives a map built before this file loaded its context menu (the engine
-    // calls it for ixmaps.Map(id, {themetools: true})); idempotent
+    // attaches the context menu to a map built before this file loaded;
+    // idempotent; returns whether the map is attached
     attach: api => { attach(api); return !!(api && api.__ixgtAttached); },
     // opens the tool bar of a map at a page position (clientX / clientY), for
-    // the theme drawn there; the engine calls it for the right-click that
-    // loaded this file
+    // the theme drawn there; the engine calls it on the right-click that
+    // loaded this file, from the toolsbutton control (theme null) and from a
+    // legend panel's ⋮ (that theme's runtime)
     // theme: a runtime, null (the default theme), or undefined (the theme drawn under the point)
     menu: (api, x, y, theme) => {
       attach(api);
@@ -2185,6 +2195,7 @@
       const r = api.map.getContainer().getBoundingClientRect();
       showMenu(s, x, y, theme !== undefined ? theme : themeAt(api, x - r.left, y - r.top));
     },
+    // opens the tune dialog of the last built map, for a theme id (default: the topmost theme)
     tune: (themeId) => { const s = lastState(); if (s) openTune(s, themeId == null ? null : themeId); },
     // opens the edit dialog of the last built map, for a theme id (default: the topmost theme)
     edit: (themeId) => { const s = lastState(); if (s) openEdit(s, themeId == null ? null : themeId); },
