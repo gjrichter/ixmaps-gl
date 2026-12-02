@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>theme tools by map option</title>
-<!-- only the engine: it loads ixmaps-gl-tools.js on the first right-click; ?tools=false|url sets the ixmaps.Map option themetools -->
+<!-- only the engine: it loads ixmaps-gl-tools.js on the first right-click; ?tools=false|url sets the ixmaps.Map option themetools, ?toolsbutton=true the option toolsbutton -->
 <script src="../../ixmaps-gl.js"></script>
 <style>html, body { margin: 0; height: 100%; } #map_div { position: absolute; inset: 0; }</style>
 </head>
@@ -18,6 +18,8 @@
   var tools = new URLSearchParams(location.search).get("tools");
   var opts = { mapService: "leaflet_vt", mapType: "#f4f4f4" };
   if (tools != null) opts.themetools = tools;
+  var toolsbutton = new URLSearchParams(location.search).get("toolsbutton");
+  if (toolsbutton != null) opts.toolsbutton = toolsbutton;
   window.myMap = ixmaps.Map("map_div", opts, function (map) {
     return map.view([45.46, 9.19], 12)
       .layer(ixmaps.layer("bubbles", function (l) {

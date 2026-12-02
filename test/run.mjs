@@ -170,7 +170,7 @@ async function runPage(browser, localOrigin, pagePath) {
   await context.route('**/*', route => handleRoute(route, localOrigin));
   const page = await context.newPage();
   const consoleMsgs = new Set();
-  page.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && consoleRelevant(m.text())) consoleMsgs.add(`${m.type()}: ${m.text().slice(0, 300)}`); });
+  page.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && consoleRelevant(m.text())) consoleMsgs.add(`${m.type()}: ${m.text().replace(/127\.0\.0\.1:\d+/g, '127.0.0.1:PORT').slice(0, 300)}`); });
   page.on('pageerror', e => consoleMsgs.add(`pageerror: ${String(e.message).slice(0, 300)}`));
   try {
     await page.goto(localOrigin + REPO_URL_PREFIX + pagePath, { waitUntil: 'load', timeout: PAGE_TIMEOUT_MS });

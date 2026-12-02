@@ -34,7 +34,7 @@ try {
   check('a right-drag opens no menu', () => assert.equal(afterDrag, 0));
   await page.mouse.click(box.x + 40, box.y + 40, { button: 'right' });
   const menu = await page.evaluate(() => [...document.querySelectorAll('.ixgt-menu button')].map(b => b.textContent.trim() + (b.disabled ? ':off' : ':on')).join(','));
-  check('a right-click opens the tool bar: tune, edit, config, save', () => assert.equal(menu, 'tune:on,edit:on,config:on,save:on'));
+  check('a right-click opens the tool bar: tune, edit, config, table, save', () => assert.equal(menu, 'tune:on,edit:on,config:on,table:on,save:on'));
   await page.keyboard.press('Escape');
   const afterEsc = await page.locator('.ixgt-menu').count();
   check('Escape closes the tool bar', () => assert.equal(afterEsc, 0));
@@ -263,8 +263,22 @@ try {
   await setRange('scale', 1.5); await settle();
   await page.evaluate(() => ixmaps.themeTools.close());
   await page.waitForTimeout(500);
+  // table: the data of the theme as a table
   await page.mouse.click(box.x + 40, box.y + 40, { button: 'right' });
   await page.click('.ixgt-menu button:nth-child(4)');
+  const tbl = await page.evaluate(() => { const d = document.querySelector('.ixgt-table'); return d && { cols: d.querySelectorAll('th').length, rows: d.querySelectorAll('tbody tr').length, resize: getComputedStyle(d).resize }; });
+  check('table opens the data table of the theme: columns, rows, a corner to resize', () => { assert.ok(tbl && tbl.cols > 0 && tbl.rows > 0, JSON.stringify(tbl)); assert.equal(tbl.resize, 'both'); });
+  await page.fill('.ixgt-tfilter', '\u0001no such value\u0001'); await page.waitForTimeout(300);
+  const noRows = await page.evaluate(() => document.querySelectorAll('.ixgt-table tbody tr').length);
+  check('table: the filter keeps only the matching rows', () => assert.equal(noRows, 0));
+  await page.fill('.ixgt-tfilter', ''); await page.waitForTimeout(300);
+  const [csvDl] = await Promise.all([page.waitForEvent('download'), page.click('.ixgt-table button:has-text("download CSV")')]);
+  check('table: download CSV saves a .csv file', () => assert.match(csvDl.suggestedFilename(), /\.csv$/));
+  await page.evaluate(() => ixmaps.themeTools.close());
+  const tblLeft = await page.evaluate(() => document.querySelectorAll('.ixgt-table').length);
+  check('themeTools.close(): no table dialog is left', () => assert.equal(tblLeft, 0));
+  await page.mouse.click(box.x + 40, box.y + 40, { button: 'right' });
+  await page.click('.ixgt-menu button:nth-child(5)');
   const saveDlg = await page.evaluate(() => { const d = document.querySelector('.ixgt-save'); return d && { title: d.querySelector('#ixgt-save-title').value, file: d.querySelector('#ixgt-save-file').value, warn: d.querySelectorAll('.ixgt-warn li').length, note: d.querySelector('.ixgt-foot .ixgt-note').textContent }; });
   check('save opens the save dialog: the page title, a file name from it', () => { assert.equal(saveDlg.title, 'theme tools'); assert.equal(saveDlg.file, 'theme_tools.html'); });
   check('save: both themes go in, nothing to warn about', () => { assert.equal(saveDlg.note, '2 of 2 themes'); assert.equal(saveDlg.warn, 0); });
@@ -329,6 +343,13 @@ try {
       r.again = await p.evaluate(() => document.querySelectorAll('.ixgt-menu').length);
       r.afterAgain = await toolScripts();
     }
+    r.toolsBtn = await p.evaluate(() => !!document.querySelector('.ixmaps-gl-toolsbtn'));
+    if (r.toolsBtn) {
+      await p.evaluate(() => window.ixmaps.themeTools.close());
+      await p.click('.ixmaps-gl-toolsbtn');
+      await p.waitForTimeout(500);
+      r.btnMenu = await p.evaluate(() => [...document.querySelectorAll('.ixgt-menu button')].map(x => x.textContent.trim()).join(','));
+    }
     r.errors = errs;
     await p.close();
     return r;
@@ -336,16 +357,19 @@ try {
   const byDefault = await optionPage('');
   check('default: nothing of the add-on is loaded with the map', () => assert.deepEqual(byDefault.before, []));
   check('default: the first right-click loads ixmaps-gl-tools.js from next to ixmaps-gl.js', () => assert.deepEqual(byDefault.after, ['/ixmaps-gl-tools.js']));
-  check('default: that right-click opens the tool bar', () => assert.equal(byDefault.menu, 'tune,edit,config,save'));
+  check('default: that right-click opens the tool bar', () => assert.equal(byDefault.menu, 'tune,edit,config,table,save'));
   check('default: tune opens on the map\'s theme', () => assert.equal(byDefault.tune, 'Bubbles'));
   check('default: later right-clicks open the menu, the script is not loaded again', () => { assert.equal(byDefault.again, 1); assert.deepEqual(byDefault.afterAgain, ['/ixmaps-gl-tools.js']); });
   const withTrue = await optionPage('?tools=true');
-  check('themetools: true — the same as the default', () => { assert.deepEqual(withTrue.before, []); assert.equal(withTrue.menu, 'tune,edit,config,save'); });
+  check('themetools: true — the same as the default', () => { assert.deepEqual(withTrue.before, []); assert.equal(withTrue.menu, 'tune,edit,config,table,save'); });
   const withUrl = await optionPage('?tools=' + encodeURIComponent('/ixmaps-gl-tools.js?from=option'));
-  check('themetools: "<url>" — the add-on comes from that URL', () => { assert.deepEqual(withUrl.after, ['/ixmaps-gl-tools.js?from=option']); assert.equal(withUrl.menu, 'tune,edit,config,save'); });
+  check('themetools: "<url>" — the add-on comes from that URL', () => { assert.deepEqual(withUrl.after, ['/ixmaps-gl-tools.js?from=option']); assert.equal(withUrl.menu, 'tune,edit,config,table,save'); });
+  check('default: no tools button among the map controls', () => { assert.equal(byDefault.toolsBtn, false); });
+  const withBtn = await optionPage('?toolsbutton=true');
+  check('toolsbutton: true — the tools button is there, and opens the menu', () => { assert.equal(withBtn.toolsBtn, true); assert.equal(withBtn.btnMenu, 'tune,edit,config,table,save'); });
   const off = await optionPage('?tools=false');
   check('themetools: false — no tool bar, nothing loaded', () => { assert.deepEqual(off.after, []); assert.equal(off.menu, ''); assert.equal(off.version, undefined); });
-  check('option pages: no page errors', () => assert.deepEqual([...byDefault.errors, ...withTrue.errors, ...withUrl.errors, ...off.errors], []));
+  check('option pages: no page errors', () => assert.deepEqual([...byDefault.errors, ...withTrue.errors, ...withBtn.errors, ...withUrl.errors, ...off.errors], []));
 
   // themes sharing one id (one layer, no style.name / meta.name): each can be picked, a rebuild takes only that one
   {
