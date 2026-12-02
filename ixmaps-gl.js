@@ -910,10 +910,10 @@ float barSegDist(vec2 p, vec2 a, vec2 b) {
   // GL-PORT COMPAT: a real ixmaps-flat page's GeoJSON can carry a geometry
   // type deck.gl's GeoJsonLayer can't draw (it throws "Unknown GeoJSON
   // type"), e.g. flat's {type:"Sphere"} ocean backdrop (no coordinates:
-  // the full visible globe disc). Such features are dropped with a
-  // one-time console note per type; the rest of the FeatureCollection
-  // still draws. A Sphere is instead flagged for applySphereBackdrop
-  // (see below), which colors the globe's own surface.
+  // the full visible globe disc). Such features are dropped from the
+  // FeatureCollection; the rest still draws. A Sphere is flagged for
+  // applySphereBackdrop (see below), which colors the globe's own surface
+  // (no console note); any other unknown type gets a one-time note.
   const KNOWN_GEOMETRY_TYPES = new Set(['Point', 'MultiPoint', 'LineString', 'MultiLineString', 'Polygon', 'MultiPolygon']);
   const _warnedGeometryTypes = new Set();
   function sanitizeGeoJSON(fc) {
@@ -921,9 +921,9 @@ float barSegDist(vec2 p, vec2 a, vec2 b) {
     const features = fc.features.filter(f => {
       const t = f && f.geometry && f.geometry.type;
       if (!t || KNOWN_GEOMETRY_TYPES.has(t)) return true;
-      if (!_warnedGeometryTypes.has(t)) {
+      if (t !== 'Sphere' && !_warnedGeometryTypes.has(t)) {
         _warnedGeometryTypes.add(t);
-        console.info(`[ixmaps-gl] geometry type "${t}" recognized (real ixmaps-flat convention), no renderer implemented yet — features of this type are skipped`);
+        console.info(`[ixmaps-gl] geometry type "${t}" is not drawn by ixmaps-gl — features of this type are skipped`);
       }
       return false;
     });
