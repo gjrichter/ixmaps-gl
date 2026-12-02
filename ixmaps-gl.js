@@ -88,12 +88,12 @@
 // PIE, BAR, WAFFLE, VECTOR/BEZIER, PLOT, SEQUENCE, USER, LABEL, HEATMAP,
 // KDE, the grid mesh, and MLHEATMAP (drawn natively by MapLibre). Other
 // real base types (QUAD, BUFFER) are NOT
-// implemented yet — adding one means a new _buildXLayers() method plus a
+// implemented — adding one means a new _buildXLayers() method plus a
 // dispatch line, not a rewrite, but each should be added deliberately
 // (checking, per real source, which modifiers it actually shares with
 // BUBBLE) rather than forced through a shared "modifier pipeline"
-// abstraction that doesn't exist yet. Flags with no distinct rendering
-// behavior yet (see KNOWN_INERT_FLAGS) are recognized and stored, not
+// abstraction that doesn't exist. Flags with no distinct rendering
+// behavior (see KNOWN_INERT_FLAGS) are recognized and stored, not
 // silently dropped, but produce a one-time console note rather than a
 // fabricated effect — this is not full coverage of ixmaps' entire theme
 // grammar.
@@ -4856,7 +4856,7 @@ self.onmessage = e => {
     const base = styleBackgroundColorOf(map);
     const rgb = base && base.color != null ? parseCssColor(String(base.color)) : null;
     if (!rgb) {
-      // no style (yet): the name heuristic, exactly as before
+      // no style (yet): flatLegendLook's name heuristic
       return flatLegendLook(mapType, basemapOpacity, legendBackground).dark;
     }
     const o = isNaN(basemapOpacity) ? 1 : Math.max(0, Math.min(1, basemapOpacity));
@@ -10305,7 +10305,7 @@ self.onmessage = e => {
   // the reference the auto-opacity approximation below was tuned against:
   // the zoom showing normalSizeScale at the true Web Mercator scale, else
   // flat zoom 10 (independent of resolveZoomReference); flat's real rule (maptheme.js 13408,
-  // 0.3 + 0.7 / ln(nZoom / dx)) is not ported yet
+  // 0.3 + 0.7 / ln(nZoom / dx)) is deliberately not ported (see above)
   function autoOpacityZoomReference(mapOptions) {
     const scaleDenominator = parseFloat(normalSizeScaleOf(mapOptions));
     if (!scaleDenominator) return flatToMapLibreZoom(DEFAULT_ZOOM_REFERENCE);
@@ -18799,8 +18799,9 @@ self.onmessage = e => {
     //
     // RELOCATE only ever changes WHERE an aggregated item is drawn, never
     // which records share a cell (aggregateOnGrid, per category). Without
-    // RELOCATE an item sits at the center of its RECT/hexbin cell ("aggre-
-    // gation by field" is a separate, not-yet-implemented mode); with
+    // RELOCATE an item sits at the center of its RECT/hexbin cell
+    // (style.aggregationfield groups by field value instead, each group
+    // at its records' center — see aggField); with
     // RELOCATE at the mean of its records' positions, and _groupCoLocated
     // additionally merges same-cell items across categories.
     _computeAggregatedItems(bbox, zoom) {
