@@ -59,11 +59,12 @@ test('bubble look: OUTLINE width unit · min(1, r / normal radius)', () => {
   assert.equal(flatBubbleLook([1, 1, 1], 90, 2, { linewidth: 5 }, flags('OUTLINE')).width, 2);
 });
 
-test('bubble icon look: canvas width in quarter-octave steps, zoom-independent, capped at the radius', () => {
+test('bubble icon look: canvas width in whole-octave steps, zoom-independent, capped at the radius', () => {
   const st = { linewidth: 5, fillopacity: 0.1 };
-  // UNHCR's largest bubble: 1.4286 canvas px exactly → step 2^(1/2)
+  // UNHCR's largest bubble: 1.4286 canvas px exactly → the nearest whole octave, 2 (quarter octaves made
+  // 4.5x the icons during a zoom: every distinct width is another icon raster)
   const a = bubbleIconLook(24.096, 0.0512162, st, flags(), 48);
-  assert.equal(a.width, 1.414);
+  assert.equal(a.width, 2);
   // the same value at another zoom: r and unit scale together
   assert.equal(bubbleIconLook(24.096 * 3, 0.0512162 * 3, st, flags(), 48).width, a.width);
   assert.equal(bubbleIconLook(0.1, 1, st, flags(), 48).width, 24, 'a sub-pixel bubble: at most the icon radius');
@@ -74,6 +75,14 @@ test('bubble icon look: canvas width in quarter-octave steps, zoom-independent, 
   assert.equal(bubbleIconLook(10, 1, {}, flags(), 48).outlineRatio, undefined);
   assert.equal(bubbleIconLook(60, 1, {}, flags('OUTLINE'), 48).outlineRatio, 1, 'OUTLINE stops growing from the normal radius up');
   assert.equal(bubbleIconLook(7.5, 1, {}, flags('OUTLINE'), 48).outlineRatio, 0.5);
+});
+
+test('bubble icon look, fast (many bubbles): one width for every radius and zoom', () => {
+  const st = { linewidth: 5, fillopacity: 0.1 };
+  const f = (r, unit) => bubbleIconLook(r, unit, st, flags(), 48, true).width;
+  assert.equal(f(3, 1), f(40, 1), 'the radius no longer matters');
+  assert.equal(f(3, 1), f(3, 7), 'nor the zoom (object zoom factor)');
+  assert.equal(f(3, 1), 8, 'the width of a normal-radius bubble: linewidth 5 · icon size 48 / (2 · 15) = 8, already a whole octave');
 });
 
 // a chart LABEL (labelfield) is read as flat reads it (__scanValue,

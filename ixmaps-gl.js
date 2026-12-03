@@ -10955,9 +10955,15 @@ self.onmessage = e => {
   // see _buildBubbleIcon), noStroke for NOLINES / linecolor "none";
   // outlineRatio (OUTLINE): r / normal radius, also stepped, as 1 from 1 up
   // (where flat's OUTLINE width stops growing).
-  function bubbleIconLook(r, unit, style, flags, size) {
-    const look = flatBubbleLook([0, 0, 0], r, unit, style, flags);
-    const step = v => (v > 0 ? Math.round(Math.pow(2, Math.round(Math.log2(v) * 4) / 4) * 1000) / 1000 : 0);
+  // fast (many bubbles, FAST_BUBBLE_ITEMS): ONE stroke width for the theme — the width a bubble of the normal
+  // radius gets — so the icons differ by their parts only, not by size and zoom; speed before fidelity
+  function bubbleIconLook(r, unit, style, flags, size, fast = false) {
+    const look = flatBubbleLook([0, 0, 0], fast ? NORMAL_RADIUS_PX * unit : r, unit, style, flags);
+    if (fast) r = NORMAL_RADIUS_PX * unit;
+    // whole octaves: every distinct width is another icon raster (canvas, data URL, atlas upload), and the
+    // radius changes with every zoom frame — quarter octaves made ~4.5x the icons of the plain look during a
+    // zoom (netzero_poligons: 4 fps vs 11); the stroke is a faint hairline, a 41 % step in it is not seen
+    const step = v => (v > 0 ? Math.round(Math.pow(2, Math.round(Math.log2(v))) * 1000) / 1000 : 0);
     const out = {
       fillOpacity: look.fillOpacity,
       strokeOpacity: look.strokeOpacity,
@@ -11412,6 +11418,13 @@ self.onmessage = e => {
   }
 
   const BUBBLE_ICON_SIZE = 48;
+  // an individual bubble's icon is drawn at this multiple of BUBBLE_ICON_SIZE (the canvas is scaled, so every
+  // width stays in the 48-unit space): deck.gl stretches the raster to the bubble's on-screen size, and a 48 px
+  // raster went soft once a bubble was ~50+ px across (Chart size 200%, retina). A theme has only a few such
+  // icons (class colours), so the atlas area stays small.
+  // above this many drawn bubbles a CATEGORICAL BUBBLE theme takes the fast look (bubbleIconLook, _singleIconSS)
+  const FAST_BUBBLE_ITEMS = 1500;
+  const SINGLE_ICON_SS = 3;
 
   // IconLayer parameters under the MapLibre globe (deck.gl interleaving
   // draws each icon as a billboard quad in 3D):
@@ -15697,12 +15710,17 @@ self.onmessage = e => {
       if (!colorRgb) { colorRgb = [128, 128, 128]; opacity = 0; } // no class colour (["none"]): unfilled
       shape = shape || 'circle';
       borderWidth = borderWidth || 0;
-      const key = `single-${shape}-${colorRgb.join(',')}-${opacity}-${borderColorRgb ? borderColorRgb.join(',') : 'none'}-${borderWidth}${borderOpacity !== 1 ? `-so${borderOpacity}` : ''}`;
+      // supersampling only for a theme whose biggest bubble is drawn larger than the icon (see
+      // _buildChartLayers): extra raster pixels fill deck.gl's icon atlas (ICON_ATLAS_AREA_RESET_AFTER) —
+      // 2-3x the pixels halved the pan speed of netzero_poligons
+      const SS = this._singleIconSS || 1;
+      const key = `single-${shape}-${colorRgb.join(',')}-${opacity}-${borderColorRgb ? borderColorRgb.join(',') : 'none'}-${borderWidth}${borderOpacity !== 1 ? `-so${borderOpacity}` : ''}${SS > 1 ? `-ss${SS}` : ''}`;
       if (this._iconCache.has(key)) return this._iconCache.get(key);
       const size = BUBBLE_ICON_SIZE;
       const canvas = document.createElement('canvas');
-      canvas.width = size; canvas.height = size;
+      canvas.width = size * SS; canvas.height = size * SS;
       const ctx = canvas.getContext('2d');
+      ctx.scale(SS, SS);
       const c = size / 2;
       // Inset by half the border width so a thick stroke doesn't get
       // clipped at the canvas edge (same reasoning as _buildGridSquareIcon's
@@ -15729,7 +15747,8 @@ self.onmessage = e => {
         ctx.lineWidth = 1;
         ctx.stroke();
       }
-      const icon = { url: canvas.toDataURL(), width: size, height: size, anchorX: size / 2, anchorY: size / 2, id: key };
+      const px = size * SS;
+      const icon = { url: canvas.toDataURL(), width: px, height: px, anchorX: px / 2, anchorY: px / 2, id: key };
       return this._cacheIcon(key, icon);
     }
 
@@ -18966,6 +18985,13 @@ self.onmessage = e => {
       // _buildTooltipContext's own `isGroup` check already uses).
       const sizeValueOf = d => d.properties.counts ? d.properties.total : d.properties.value;
       const combined = individual.concat(groups).sort((a, b) => sizeValueOf(a) - sizeValueOf(b));
+      // the icon raster's supersampling: the biggest bubble's diameter over the icon size, 1 up to SINGLE_ICON_SS
+      // many bubbles: speed is the priority — one stroke width, no supersampling (FAST_BUBBLE_ITEMS)
+      this._fastLook = combined.length > FAST_BUBBLE_ITEMS;
+      if (glDebug()) console.info(`[ixmaps-gl debug] ${themeIdOf(this)}: ${combined.length} bubbles${this._fastLook ? ', fast look' : ''}`);
+      this._singleIconSS = this._fastLook ? 1 : combined.length
+        ? Math.max(1, Math.min(SINGLE_ICON_SS, Math.ceil(2 * vRadius(sizeValueOf(combined[combined.length - 1])) / (BUBBLE_ICON_SIZE * 1.15))))
+        : 1;
       // .style({minvalue}) on a bubble: flat skips an item whose size value is below it
       // (maptheme.js 19826 / 20698, `this.nMinValue && nSizeValue < this.nMinValue`).
       // combined is ascending, so the items below it are a prefix.
@@ -19164,15 +19190,30 @@ self.onmessage = e => {
       // one and each part of a packed one — filled and stroked as flat's,
       // see flatBubbleLook; the icon carries both opacities
       const flatLook = flatChartBranch(this.flags) === 'bubble' && this.flags.has('CATEGORICAL')
-        ? d => bubbleIconLook(radiusOf(d), objectZoomFactor(liveZoom, this.mapOptions) * (styleNum(this.style.scale) || 1), this.style, this.flags, BUBBLE_ICON_SIZE)
+        ? (() => {
+          const lookUnit = objectZoomFactor(liveZoom, this.mapOptions) * (styleNum(this.style.scale) || 1);
+          // the fast look is the same for every bubble: once per build, not per item and frame (the per-item
+          // look cost ~27 ms of every pan frame on 8000 bubbles)
+          if (this._fastLook) { const L = bubbleIconLook(0, lookUnit, this.style, this.flags, BUBBLE_ICON_SIZE, true); return () => L; }
+          return d => bubbleIconLook(radiusOf(d), lookUnit, this.style, this.flags, BUBBLE_ICON_SIZE, false);
+        })()
         : null;
       const singleIcon = d => {
         const rgb = (this.categoryColorsRgb || [])[d.properties.cat];
         if (!flatLook) return this._buildSingleIcon(rgb, fillOpacity, shapeOf(d.properties), singleBorderColorRgb, singleBorderWidthPx);
         const look = flatLook(d);
-        return this._buildSingleIcon(rgb, look.fillOpacity, shapeOf(d.properties),
-          bubbleStrokeRgb(look, rgb), look.width, look.strokeOpacity);
+        const shape = shapeOf(d.properties);
+        // the fast look is the same for every bubble: one icon per class and shape, looked up, not rebuilt
+        // (key string, stroke colour) for each of thousands of bubbles every frame
+        if (this._fastLook) {
+          const k = d.properties.cat + '|' + shape;
+          let icon = fastSingleIcons.get(k);
+          if (!icon) fastSingleIcons.set(k, icon = this._buildSingleIcon(rgb, look.fillOpacity, shape, bubbleStrokeRgb(look, rgb), look.width, look.strokeOpacity));
+          return icon;
+        }
+        return this._buildSingleIcon(rgb, look.fillOpacity, shape, bubbleStrokeRgb(look, rgb), look.width, look.strokeOpacity);
       };
+      const fastSingleIcons = new Map();
       // flat's symbol outline (maptheme.js 21595-21610 and 21950-21997,
       // drawn 21625-21634 / 21995-22035): every SYMBOL shape is stroked,
       // (linewidth || 1) · normalX(min(2r / rMax, 0.2)) with rMax the
