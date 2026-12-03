@@ -3139,13 +3139,18 @@ function colorRawToScheme(raw) {
 }
 
 // the colors of a scheme as hex, for swatches: the sweep the engine generates for a flat definition
+// flat's color sweep from the map handle's public colorSweep (null before the map is ready)
+function glColorSweep() {
+  return STATE.glApi && typeof STATE.glApi.colorSweep === 'function' ? STATE.glApi.colorSweep : null;
+}
+
 function schemeSwatchColors(raw, n) {
   var t = colorRawTokens(raw);
   if (!isFlatGradient(raw)) return t.filter(function(c) { return /^#|^rgb/i.test(c); });
-  var gl = window.__ixmapsGlInternals;
-  if (gl && gl.flatColorSweep) {
+  var sweep = glColorSweep();
+  if (sweep) {
     try {
-      var rgb = gl.flatColorSweep(t[0], t[1], n || 7, t[2], t[3]);
+      var rgb = sweep(t[0], t[1], n || 7, t[2], t[3]);
       if (rgb) return rgb.map(function(c) { return typeof c === 'string' ? c : 'rgb(' + c.join(',') + ')'; });
     } catch (e) { /* no swatches */ }
   }
@@ -3279,8 +3284,8 @@ function buildColorEditSwatches() {
 function categoryHexColors(vals) {
   var cs = categoricalColorscheme(vals);
   if (!cs.length || isNaN(Number(cs[0])) || String(cs[0]).trim() === '') return cs;
-  var gl = window.__ixmapsGlInternals, rgb = null;
-  try { rgb = gl && gl.flatColorSweep ? gl.flatColorSweep(cs[1], cs[2], vals.length, cs[3], cs[4]) : null; } catch (e) { rgb = null; }
+  var sweep = glColorSweep(), rgb = null;
+  try { rgb = sweep ? sweep(cs[1], cs[2], vals.length, cs[3], cs[4]) : null; } catch (e) { rgb = null; }
   if (!rgb) return vals.map(function(v, i) { return TABLEAU_PALETTE[i % TABLEAU_PALETTE.length]; });
   return vals.map(function(v, i) {
     var c = rgb[i % rgb.length];
@@ -3920,7 +3925,7 @@ function initMapEarly() {
   });
 
   STATE.myMap = mapPromise;
-  mapPromise.then(function() { STATE.mapReady = true; });
+  mapPromise.then(function(api) { STATE.mapReady = true; STATE.glApi = api; });
 }
 initMapEarly();
 

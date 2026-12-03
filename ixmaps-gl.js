@@ -22616,10 +22616,9 @@ self.onmessage = e => {
   // library object.
   global.__setFacetFilter = __setFacetFilter;
   // lets test/unit/*.test.mjs call pure internals directly (the engine runs
-  // in a Node vm there); deliberately NOT on the ixmaps object. The tools
-  // add-on does not use it (it takes ixmaps.glVersion and the map handle's
-  // colorSweep); app/ixmaps-loader_70.html still reads flatColorSweep from
-  // it — keep that one until the loader moves to a public API.
+  // in a Node vm there); deliberately NOT on the ixmaps object. No page or
+  // add-on reads it at runtime: the tools add-on and the loader page take
+  // ixmaps.glVersion and the map handle's colorSweep instead.
   global.__ixmapsGlInternals = {
     EE_PLANE, PLANES, planeOfName, planeGeometry, projectFeaturesToPlane, planeViewBounds, isEqualEarthName,
     IXMAPS_GL_VERSION, applyFlatMaxCharts, flatSortCharts, flagsWithout, infoBubbleOffset, infoBubbleKey, infoBubbleRank, infoBubbleMax, youtubeClickToPlay, symbolsFlagCompat, tooltipTable, legendRowLabels, scaleDenom, cssColorAlpha, aggregatedCategoricalClass, dominantDopacityAlpha, isAggregatedCategoricalChoropleth, computeBubblePackLayout, isolatedBubblePackLayout, sequenceLayout, ringsLayout, pieSliceLayout, pieValueLabelLayout, isBarChart, flatBarLayout, isWaffleChart, flatWaffleLayout, gestureScaleProps, plotYAxis, flatValueRules, flatPieRecord, flatPartsAccumulate, flatPartsItemValues, flatVectorItems, orthographicPlane, vectorArcHeight, pathBackIndex, greatCircleMeters, cameraOptions, bezierVectorLayout, cubicBezierPoints, arrowMarkerTriangle, fadeGradientStops, flatToArray, hashUnit, flowDashPhase, multiQuadOffsets, stackTiers, backToFront, freezeOnPanOn, liftedPosition, pixelOffsetLngLat, chartTextTransmittance, insideSymbolShape,
