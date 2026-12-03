@@ -16094,10 +16094,14 @@ self.onmessage = e => {
       return !isNaN(parseFloat(v)) && isFinite(v);
     }
 
-    // Tooltip decimals: style.valuedecimals when set, else 2. Here an
-    // explicit 0 is honoured; flat's `nValueDecimals || 2` turns a numeric
-    // 0 into 2 (a known divergence, not yet decided which way to go). Thousands grouped with spaces, matching the real
-    // formatValue()'s own convention (not comma/dot grouping).
+    // Tooltip decimals: style.valuedecimals when set, else 2. A deliberate
+    // divergence from flat: an explicit 0 is honoured here, while flat's
+    // tooltip (tooltip_mustache.js 428, 442: `nValueDecimals || 2`) turns a
+    // numeric 0 into 2. gl also keeps its own number format here rather than
+    // flat's tooltip formatter (ui/js/tools/format.js, which drops the
+    // decimals of whole results: "1" where gl prints "1.00"). Thousands
+    // grouped with spaces, matching the real formatValue()'s own convention
+    // (not comma/dot grouping).
     _formatTooltipValue(value) {
       const num = Number(value);
       if (isNaN(num)) return String(value);
