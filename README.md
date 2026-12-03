@@ -108,7 +108,7 @@ page. It currently implements:
   sets the columns, else 10 for `WAFFLE100`/`AUTO100` (which stop at 100 cells), else
   max(5, round(√max)); the waffle sits on a faint square (`boxcolor`/`boxopacity`, `bordercolor`).
   `AUTOSIZE`, `CLIP`, `MORPH` and the value arithmetic flags are noted in the console, not drawn
-- **3D terrain:** on a map with `setTerrain` active, the symbols, boxes and texts of the point themes (deck.gl `IconLayer` / `TextLayer`) stand on the terrain — their anchor's z is the terrain's exaggerated elevation (`map.queryTerrainElevation`). Polygon, line and path layers are not lifted.
+- **3D terrain:** on a map with `setTerrain` active, the symbols, boxes and texts of the point themes (deck.gl `IconLayer` / `TextLayer`) stand on the terrain — their anchor's z is the terrain's exaggerated elevation (`map.queryTerrainElevation`). The bubble discs (ScatterplotLayer) are lifted with them, so on a tilted terrain map labels and discs stay together. Polygon, line and path layers are not lifted.
 - **`freezeOnPan: true`** (map option, flat's name; default off): no theme is rebuilt while a zoom gesture runs — the charts keep the layers they last built (same screen size, layout and box stacking) until the gesture ends, then one rebuild. Off, a theme that is cheap to rebuild follows the zoom step by step and a heavy one waits for the end. (Flat also freezes pans; here the option covers zoom gestures.)
 - **CHART\|SYMBOL\|CATEGORICAL\|MULTIGRID** (also `MULTIFIX`) / **MULTIQUAD**, **MULTISQUARE** — one symbol per record
   (no `AGGREGATE`), the records at one position side by side: MULTIGRID in rows of `gridx` (default 7) going
@@ -696,7 +696,7 @@ configurable yet.
 Load the engine from jsDelivr, pinned to a release tag (or `@main` for the latest commit):
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/gjrichter/ixmaps-gl@v0.2.61/ixmaps-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/gjrichter/ixmaps-gl@v0.2.62/ixmaps-gl.js"></script>
 ```
 
 or from unpkg, the npm package [`ixmaps-gl`](https://www.npmjs.com/package/ixmaps-gl)
@@ -704,13 +704,13 @@ or from unpkg, the npm package [`ixmaps-gl`](https://www.npmjs.com/package/ixmap
 browser script, which defines the global `ixmaps`):
 
 ```html
-<script src="https://unpkg.com/ixmaps-gl@0.2.61/ixmaps-gl.js"></script>
+<script src="https://unpkg.com/ixmaps-gl@0.2.62/ixmaps-gl.js"></script>
 ```
 
 or use a local copy (`<script src="ixmaps-gl.js"></script>`). A minimal page:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/gjrichter/ixmaps-gl@v0.2.61/ixmaps-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/gjrichter/ixmaps-gl@v0.2.62/ixmaps-gl.js"></script>
 <div id="map_div" style="position:absolute;inset:0;"></div>
 
 <script>

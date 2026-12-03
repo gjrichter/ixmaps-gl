@@ -120,7 +120,7 @@
   // ---------------------------------------------------------------
   // this engine's release (= package.json "version", checked by
   // test/unit/version.test.mjs); ixmaps.glVersion, and logged once at start
-  const IXMAPS_GL_VERSION = '0.2.61';
+  const IXMAPS_GL_VERSION = '0.2.62';
 
   const LIB_URLS = {
     // Native globe projection (map.setProjection({type:'globe'})) needs
@@ -8429,7 +8429,10 @@ self.onmessage = e => {
       });
       function liftOnTerrain(l) {
         const name = l.constructor.layerName;
-        if (!(name === 'IconLayer' || name === 'TextLayer') || typeof l.props.getPosition !== 'function') return l;
+        // the bubble discs are ScatterplotLayers (or subclasses: pie slices, bar shapes): lifted with the texts and icons,
+        // else on a tilted terrain map the labels stand on the terrain while their discs stay on the ground plane
+        const pointLayer = name === 'IconLayer' || name === 'TextLayer' || name === 'ScatterplotLayer' || (ScatterplotLayer && l instanceof ScatterplotLayer);
+        if (!pointLayer || typeof l.props.getPosition !== 'function') return l;
         if (!(map.getTerrain && map.getTerrain())) return l;
         const base = l.props.getPosition;
         const getPosition = liftedPosition(base, (lng, lat) => {
