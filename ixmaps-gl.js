@@ -120,7 +120,7 @@
   // ---------------------------------------------------------------
   // this engine's release (= package.json "version", checked by
   // test/unit/version.test.mjs); ixmaps.glVersion, and logged once at start
-  const IXMAPS_GL_VERSION = '0.2.62';
+  const IXMAPS_GL_VERSION = '0.2.63';
 
   const LIB_URLS = {
     // Native globe projection (map.setProjection({type:'globe'})) needs
