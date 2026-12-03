@@ -30,9 +30,15 @@ $Log:ion_only_map_embed.html,v $
 	<style>
 		#year_slider{position:absolute;bottom:calc(1em + 5px);left:50%;transform:translateX(-50%);z-index:1000;
 			width:min(640px,80vw);font-family:sans-serif;color:#999999;text-align:center;
-			background:rgba(0,0,0,0.55);padding:0.5em 1em 0.7em;border-radius:0.5em}
-		#year_slider .year{font-size:22px;font-weight:600;margin-bottom:0.2em}
-		#year_slider input{width:100%;accent-color:#777777;cursor:pointer;opacity:0.75}
+			background:linear-gradient(135deg,rgba(20,20,26,0.38),rgba(0,0,0,0.22));backdrop-filter:blur(12px) saturate(140%);-webkit-backdrop-filter:blur(12px) saturate(140%);border:1px solid rgba(0,0,0,0.55);box-shadow:0 4px 24px rgba(0,0,0,0.35),inset 0 1px 0 rgba(255,255,255,0.06);padding:0.3em 1em 0.4em;border-radius:0.5em}
+		#year_slider canvas{display:block;width:100%;height:36px;cursor:pointer;margin-bottom:0.1em}
+		#year_slider .year{font-size:17px;font-weight:600;margin-bottom:0;color:#eeeeee}
+		#year_slider input{width:100%;accent-color:#4d4d4d;cursor:pointer;opacity:0.75}
+		#year_slider input{-webkit-appearance:none;appearance:none;background:transparent;height:16px;margin:0}
+		#year_slider input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#2b2b2b}
+		#year_slider input::-moz-range-track{height:4px;border-radius:2px;background:#2b2b2b}
+		#year_slider input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#4d4d4d;border:0;margin-top:-6px}
+		#year_slider input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#4d4d4d;border:0}
 		#year_slider .ends{display:flex;justify-content:space-between;font-size:11px;opacity:0.6}
 		#info_btn{position:absolute;top:112px;left:18px;z-index:1001;width:29px;height:29px;border-radius:50%;border:1px solid #666;background:#222;color:#bbb;
 			font:italic bold 16px Georgia,serif;cursor:pointer;padding:0}
@@ -286,7 +292,8 @@ $Log:ion_only_map_embed.html,v $
 				.view([12, 15], 2)
 				.attribution(attribution)
 				.legend("<h1 style='color:#bbbbbb'>UNHCR::people of concern</h1><h5 style='margin-top:-1.5em;color:#888888'>Data from: <a style='color:#8899bb' href='http://popstats.unhcr.org/en/persons_of_concern' target='_blank'>http://popstats.unhcr.org/en/persons_of_concern</a></h5>")
-				.options({
+				.on("click", function(detail){ selectItem(detail); })
+					.options({
 					scrollSafeSilent: "true",
 					objectscaling: "dynamic",
 					normalSizeScale: "5000",
@@ -351,7 +358,7 @@ $Log:ion_only_map_embed.html,v $
 					.meta({
 						title: "Refugees in motion",
 						splash: "loading and aggregating data ...<br>this may take a bit <br>so please give me some time ...",
-						tooltip: "<div style='color:#888888'>{{theme.title}}<h1 style='white-space:pre'>{{Refugees under UNHCR's mandate}} people</h1><h2 style='white-space:pre'>{{Country of origin}} &rarr;<br>{{Country of asylum}}</h2></div>"
+						tooltip: "<div style='color:#888888'>{{theme.title}}<h1 style='white-space:pre'>{{Refugees under UNHCR's mandate}} people</h1><h2 style='white-space:pre'>{{Country of origin}} &rarr;<br>{{Country of asylum}}</h2><ul style='color:#666666;margin:0.3em 0 0;padding-left:1em;font-size:11px'><li>click to select</li><li>click on map background to undo the selection</li></ul></div>"
 					})
 					.define()
 				)
@@ -390,7 +397,7 @@ $Log:ion_only_map_embed.html,v $
 					.meta({
 						title: "Internally displaced people within",
 						splash: "loading and aggregating data ...<br>this may take a bit <br>so please give me some time ...",
-						tooltip: "<div style='color:#888888'>{{theme.title}}<h2 style='white-space:pre'>{{Country of origin}}</h2>{{theme.item.chart}}</div>"
+						tooltip: "<div style='color:#888888'>{{theme.title}}<h2 style='white-space:pre'>{{Country of origin}}</h2>{{theme.item.chart}}<ul style='color:#666666;margin:0.3em 0 0;padding-left:1em;font-size:11px'><li>click to select</li><li>click on map background to undo the selection</li></ul></div>"
 					})
 					.define()
 				)
@@ -431,7 +438,7 @@ $Log:ion_only_map_embed.html,v $
 					.meta({
 						title: "Refugees by country of origin present in",
 						splash: "loading and aggregating data ...<br>this may take a bit <br>so please give me some time ...",
-						tooltip: "<div style='color:#888888'>{{theme.title}}<h2 style='white-space:pre'>{{Country of asylum}}</h2>{{theme.item.chart}}{{theme.item.value}}{{theme.item.data}}</div>"
+						tooltip: "<div style='color:#888888'>{{theme.title}}<h2 style='white-space:pre'>{{Country of asylum}}</h2>{{theme.item.chart}}{{theme.item.value}}{{theme.item.data}}<ul style='color:#666666;margin:0.3em 0 0;padding-left:1em;font-size:11px'><li>click to select</li><li>click on map background to undo the selection</li></ul></div>"
 					})
 					.define()
 				)
@@ -440,16 +447,48 @@ $Log:ion_only_map_embed.html,v $
 	// U S E R   I N T E R F A C E
 	// ----------------------------
 		
-	var setYear = function(year){
-		ixmaps.map().theme(1).changeStyle("filter:WHERE Year = "+year,"set");
-		ixmaps.map().theme(2).changeStyle("filter:WHERE Year = "+year,"set");
-		ixmaps.map().theme(3).changeStyle("filter:WHERE Year = "+year,"set");
+	// click2filter: a click on a symbol selects its country (arrows: country of origin; pies and
+	// circles: country of asylum). All themes then show only the records where that country is
+	// origin or asylum. A click on the map background undoes the selection.
+	// The selection is kept when the year changes.
+	// The filter grammar has no OR: '"*" like regex' tests all cells joined with "|", so the regex
+	// matches a cell that is exactly the ISO code (origin or asylum), not a substring of another.
+	var nYear = 2023, szSelection = null;
+
+	var applyFilter = function(){
+		var szF = "WHERE Year = " + nYear + (szSelection ? " AND \"*\" like \"(^|\\|)" + szSelection + "(\\||$)\"" : "");
+		ixmaps.map().theme("moving").changeStyle("filter:" + szF, "set");
+		ixmaps.map().theme("in countries").changeStyle("filter:" + szF, "set");
+		ixmaps.map().theme("idp").changeStyle("filter:" + szF, "set");
 	}
+
+	var setYear = function(year){
+		nYear = year;
+		applyFilter();
+	}
+
+	// the item the click selects (the record is the item's (first) data row, so it is right for aggregated pies too)
+	var selectItem = function(detail){
+		var rec = detail && detail.record;
+		var field = (detail && detail.theme == "moving") ? "Country of origin (ISO)" : "Country of asylum (ISO)";
+		var sel = rec && rec[field] ? String(rec[field]) : null;
+		if (!sel || sel === szSelection) return;
+		szSelection = sel;
+		applyFilter();
+	};
+
+	// engine hook (flat: tooltip_to_action.js): called with (null, null) on a click on the map background
+	ixmaps.onItemAction = function(szId, item){
+		if (szId || !szSelection) return;
+		szSelection = null;
+		applyFilter();
+	};
 
 	</script>	
 	
 	<div id="year_slider">
-		<div class="year" id="year_label">2023</div>
+		<canvas id="year_hist" title="refugees worldwide per year (click or drag to select a year)"></canvas>
+			<div class="year" id="year_label">2023</div>
 		<input type="range" id="year_range" min="1951" max="2023" step="1" value="2023">
 		<div class="ends"><span>1951</span><span>2023</span></div>
 	</div>
@@ -459,9 +498,37 @@ $Log:ion_only_map_embed.html,v $
 		(function () {
 			var range = document.getElementById("year_range"), label = document.getElementById("year_label");
 			var timer = null, last = 0;
+			// total refugees worldwide per year, 1951-2023 (sum of "Refugees under UNHCR's mandate")
+			var yearTotals = [2116011,1952928,1847304,1749628,1717966,1767975,1742514,1698310,1674185,1656664,1789067,1765622,1682403,3079949,3531615,3501013,2356991,2463736,2531177,2464730,3279710,3251850,2901335,2994463,3529434,4270631,4518659,5065844,6279912,8454917,9714297,10319353,10620784,10728307,11864046,12633964,13128334,14347031,14732885,17395914,16854762,17838020,16325299,15753494,14895916,13356861,12014967,11480438,11686760,12129079,12116301,10593526,9592247,9572719,8661293,9876879,11390082,10488915,10395713,10548835,10403937,10497017,11698233,14384289,16110276,17184286,19940566,20359553,20414669,20661846,21327285,29429078,30510633];
+			var Y0 = 1951, canvas = document.getElementById("year_hist"), PAD = 8; // PAD = half range-thumb width
+			function drawHist() {
+				var dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+				if (!w) return;
+				canvas.width = w * dpr; canvas.height = h * dpr;
+				var c = canvas.getContext("2d"); c.scale(dpr, dpr);
+				var n = yearTotals.length, max = Math.max.apply(null, yearTotals), step = (w - 2 * PAD) / (n - 1), bw = Math.max(1, step * 0.8), sel = +range.value - Y0;
+				for (var i = 0; i < n; i++) {
+					var bh = Math.max(1, yearTotals[i] / max * (h - 2));
+					c.fillStyle = i === sel ? "#aaaaaa" : (i < sel ? "#4d4d4d" : "#2b2b2b");
+					c.fillRect(PAD + i * step - bw / 2, h - bh, bw, bh);
+				}
+			}
+			function pick(e) {
+				var r = canvas.getBoundingClientRect(), n = yearTotals.length;
+				var i = Math.round((e.clientX - r.left - PAD) / (r.width - 2 * PAD) * (n - 1));
+				range.value = Y0 + Math.max(0, Math.min(n - 1, i));
+				range.dispatchEvent(new Event("input"));
+			}
+			var dragging = false;
+			canvas.addEventListener("pointerdown", function (e) { dragging = true; canvas.setPointerCapture(e.pointerId); pick(e); });
+			canvas.addEventListener("pointermove", function (e) { if (dragging) pick(e); });
+			canvas.addEventListener("pointerup", function () { dragging = false; });
+			window.addEventListener("resize", drawHist);
+			drawHist();
 			function apply() { timer = null; last = Date.now(); setYear(range.value); }
 			range.addEventListener("input", function () {
 				label.textContent = range.value;
+				drawHist();
 				if (timer) return;
 				timer = setTimeout(apply, Math.max(0, 150 - (Date.now() - last)));
 			});
@@ -493,6 +560,7 @@ $Log:ion_only_map_embed.html,v $
 		<p><b>Pies</b> (<i>numbers</i>) &ndash; refugees present in a country of asylum; the pie size is the total, the slices are the countries of origin.</p>
 		<p><b>Arrows</b> (<i>vectors</i>) &ndash; refugees in motion, from the country of origin to the country of asylum; the arrow width is the number of people.</p>
 		<p><b>Open circles</b> (outline only, no fill) &ndash; people displaced inside their own country (IDPs); the circle size is the number of people.</p>
+		<p><b>Click</b> a symbol to select its country: all movements from and to that country stay on the map. Click the map background to undo the selection.</p>
 		<p>Colours identify the country of origin. Hover a symbol for the exact figures. The <i>vectors</i> and <i>numbers</i> buttons switch the arrows and the pies on and off.</p>
 		<h4>Timeline</h4>
 		<p>Move the year slider (1951&ndash;2023) to see the situation in that year; all symbols are recomputed for the selected year.</p>
