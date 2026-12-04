@@ -403,7 +403,7 @@
     }
    ],
    "legend": [
-    "seq ▾ red 9 green 8 blue 5 Chart size: 40%"
+    "seq ▾ red 9 green 8 blue 5 Chart size: 100%"
    ],
    "tooltips": {
     "seq": [
@@ -766,7 +766,7 @@
     }
    ],
    "legend": [
-    "seq ▾ green 8 red 6 blue 5 Chart size: 40%"
+    "seq ▾ green 8 red 6 blue 5 Chart size: 100%"
    ],
    "tooltips": {
     "seq": [
@@ -1179,7 +1179,7 @@
     }
    ],
    "legend": [
-    "seq ▾ red 9 green 8 blue 5 Chart size: 40%"
+    "seq ▾ red 9 green 8 blue 5 Chart size: 100%"
    ],
    "tooltips": {
     "seq": [

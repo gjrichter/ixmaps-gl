@@ -5821,7 +5821,7 @@ self.onmessage = e => {
     // title/snippet header, one row per category (color swatch + a bar
     // proportional to that category's own total + right-aligned
     // formatted value), a description/source footer, and a per-theme
-    // "Chart size" 25-200% slider — all read directly off source
+    // "Chart size" slider (25-200% of the theme's scale, 100% = scale) — all read directly off source
     // (ui/js/tools/legend.js:594-1037/3196-3393, ui/js/htmlgui.js:2196/
     // 2208 for markThemeClass/unmarkThemeClass, ui/css/legend.css for
     // the selected-row highlight) rather than guessed from the
@@ -6712,7 +6712,8 @@ self.onmessage = e => {
           const fillPct = Math.round(styleNum(rt.style.fillopacity) * 100);
           const initialPct = isOpacitySlider
             ? (Number.isFinite(fillPct) ? Math.max(0, Math.min(100, fillPct)) : 90)
-            : Math.round((styleNum(rt.style.scale) || 1) * 100);
+            : 100;   // Chart size is RELATIVE: 100% = the theme's own style.scale (baseScale below)
+          const baseScale = styleNum(rt.style.scale) || 1;   // the theme's scale = 100% of the Chart size slider
           const sliderLabel = isOpacitySlider ? 'Opacity' : 'Chart size';
           sliderRow.innerHTML = sliderLabel + ': <span class="ix-legend-scale-val">' + initialPct + '</span>%';
           // flat's center legend: the slider is INLINE in the chips row
@@ -6726,6 +6727,8 @@ self.onmessage = e => {
           sliderHost.appendChild(sliderRow);
           const slider = document.createElement('input');
           slider.type = 'range';
+          // Chart size: 100% = the theme's own scale, range 25..200% of it (flat's range, but relative:
+          // a theme with scale 0.2 runs from scale 0.05 to 0.4).
           slider.min = isOpacitySlider ? '0' : '25';
           slider.max = isOpacitySlider ? '100' : '200';
           slider.value = String(initialPct);
@@ -6735,7 +6738,7 @@ self.onmessage = e => {
           slider.addEventListener('input', () => {
             const pct = parseInt(slider.value, 10);
             sliderRow.querySelector('.ix-legend-scale-val').textContent = pct;
-            rt.setStyle(isOpacitySlider ? { fillopacity: pct / 100 } : { scale: pct / 100 });
+            rt.setStyle(isOpacitySlider ? { fillopacity: pct / 100 } : { scale: baseScale * pct / 100 });
             quietRefresh();
           });
           sliderHost.appendChild(slider);

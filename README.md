@@ -149,7 +149,8 @@ page. It currently implements:
   the themes' legends one after the other in theme order, leaving out a theme hidden or out of scale;
   a range theme of 5 classes or more without `label` gets flat's one-line color bar (with DOPACITY and an
   alpha field, flat's three-row opacity grid); `style.label` names the classes; the opacity slider comes
-  with the type word `CHOROPLETH`, the size slider with `CHART`/`BUBBLE`/`DOT`, as in flat
+  with the type word `CHOROPLETH`, the size slider with `CHART`/`BUBBLE`/`DOT` (as in flat, 25-200 %, but relative: 100 % is the theme's own `scale`,
+  so a theme with `scale: 0.2` runs from 0.05 to 0.4)
 - A standard facets API (`ixmaps.data.getFacets`/`showFacets`,
   `window.__setFacetFilter`) for building filterable sidebars
 - Globe (orthographic) projection alongside flat Mercator
