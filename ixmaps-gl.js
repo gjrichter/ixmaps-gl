@@ -8506,11 +8506,23 @@ self.onmessage = e => {
           // USER charts are drawn once the map stands still (see
           // _buildUserChartLayers)
           rt._viewMoving = viewMoving;
+          rt._requestRefresh = scheduleRefresh;   // for a worker's statistics arriving later
           // freezeOnPan — the layers of the last build stand until the gesture is over
           if (holdOnGesture && rt._heldLayers) {
             rt._gestureLive = true;
             rt._heldLayers.forEach(l => layerOwner.set(l, rt));
             layers.push(...rt._heldLayers);
+            return;
+          }
+          // a PAN (no zoom change) of a heavy theme: its layers stand, they are geographic and move with the map;
+          // rebuilt once at 'moveend'. Only for a theme whose last build took longer than PAN_HOLD_MS (a light
+          // one follows the pan live) and only at the zoom it was built at (measured: Germany accidents, ~1 s
+          // per frame at the full view)
+          const panKey = `${zoom}|${liveZoom}`;
+          if (panHoldApplies(rt, gesture, viewMoving, panKey)) {
+            rt._gestureLive = false;
+            rt._panBuilt.layers.forEach(l => layerOwner.set(l, rt));
+            layers.push(...rt._panBuilt.layers);
             return;
           }
           try {
@@ -8536,8 +8548,17 @@ self.onmessage = e => {
             rt._gestureLive = live;
             // the camera the themes order and overlap their stacked boxes by (MULTIGRID / MULTIQUAD, stackTiers)
             rt._camera = { project: (lng, lat) => map.project([lng, lat]) };
+            // the cells of a big dataset at a new zoom come from a worker: what was drawn stands until they are there
+            if (rt._lastBuilt && rt._cellsWait(rtZoom, bbox)) {
+              rt._lastBuilt.forEach(l => layerOwner.set(l, rt));
+              layers.push(...rt._lastBuilt);
+              return;
+            }
             const t0 = performance.now();
             const built = rt.buildDeckLayers(rtZoom, bbox, liveZoom, globeCenter);
+            rt._lastBuilt = built;
+            rt._lastBuildMs = performance.now() - t0;
+            rt._panBuilt = gesture || scaled ? null : { key: panKey, features: rt.features, layers: built };
             // the cost of a rebuild at a new zoom (or on new data): what a
             // mid-gesture step would cost this theme
             if (rtZoom !== rt._aggCostZoom || rt.features !== rt._aggCostFeatures) {
@@ -11424,6 +11445,9 @@ self.onmessage = e => {
   // icons (class colours), so the atlas area stays small.
   // above this many drawn bubbles a CATEGORICAL BUBBLE theme takes the fast look (bubbleIconLook, _singleIconSS)
   const FAST_BUBBLE_ITEMS = 1500;
+  // the world query of the aggregation cache (_computeAggregatedItems) and the rebuild time from which a theme caches its cells
+  const WORLD_AGG_BBOX = [-180, -85, 180, 85];
+  const AGG_CACHE_HEAVY_MS = 120;
   const SINGLE_ICON_SS = 3;
 
   // IconLayer parameters under the MapLibre globe (deck.gl interleaving
@@ -14237,20 +14261,252 @@ self.onmessage = e => {
   // Supercluster gives cells up to ~2x flat's — see --flat-oracle) behind
   // a load()/getClusters(bbox, zoom) surface, aggregating the whole dataset
   // once per zoom (cached) and filtering by bbox.
+  // The dataset-wide statistics of a plain value sum (sizeMax, class breaks, NORMALIZE ...) need every record's cell at
+  // the new grid zoom: with a grid in screen pixels every zoom step is one such pass (100-360 ms at 400 k - 1.5 M
+  // records), which blocked the zoom. A worker counts the cells' totals from the records' positions and values (typed
+  // arrays, sent once); the theme keeps drawing with the last statistics until the new ones arrive.
+  const STATS_WORKER_MIN_FEATURES = 100000;   // below this the pass is quicker than the round trip
+  let statsWorker = null, statsWorkerDisabled = false, statsWorkerKeys = 0, statsWorkerIds = 0;
+  const statsWorkerWaiting = new Map();
+  function statsWorkerSource() {
+    return `const FLAT_GRID_ORIGIN_LON = ${FLAT_GRID_ORIGIN_LON};
+${lngLatToWorldPixel.toString()}
+${snapToAggregationGrid.toString()}
+${worldPixelToLngLat.toString()}
+const data = new Map();
+onmessage = function (e) {
+  const m = e.data;
+  if (m.op === 'load') { data.set(m.key, m); return; }
+  if (m.op === 'drop') { data.delete(m.key); return; }
+  if (m.op === 'cells') { cells(m); return; }
+  const d = data.get(m.key);
+  if (!d) { postMessage({ id: m.id, error: 'no data' }); return; }
+  const flags = new Set(m.flags), cellPx = m.cellPx, max = flags.has('MAX'), min = flags.has('MIN');
+  const idx = new Map(), vals = [], cnt = [];
+  for (let i = 0; i < d.val.length; i++) {
+    const p = lngLatToWorldPixel(d.lng[i], d.lat[i], m.zoom);
+    const s = cellPx ? snapToAggregationGrid(p.x, p.y, cellPx, flags, m.zoom) : p;
+    const key = s.x + ':' + s.y, v = d.val[i], k = idx.get(key);
+    if (k === undefined) { idx.set(key, vals.length); vals.push(v); cnt.push(1); }
+    else { vals[k] = max ? Math.max(vals[k] || 0, v) : min ? Math.min(vals[k] || 0, v) : vals[k] + v; cnt[k]++; }
+  }
+  // the cells as _computeAggregatedItems lists them: the single records first, then the groups
+  const out = new Float64Array(vals.length);
+  let o = 0;
+  for (let k = 0; k < vals.length; k++) if (cnt[k] === 1) out[o++] = vals[k];
+  for (let k = 0; k < vals.length; k++) if (cnt[k] !== 1) out[o++] = vals[k];
+  postMessage({ id: m.id, totals: out }, [out.buffer]);
+};
+// the whole dataset's cells at a zoom, as aggregateOnGrid builds them (a plain value sum): position, value, record
+// count, the first record, and for a cell of several records its first records' indices (the tooltip's raws)
+function cells(m) {
+  const d = data.get(m.key);
+  if (!d) { postMessage({ id: m.id, error: 'no data' }); return; }
+  const flags = new Set(m.flags), cellPx = m.cellPx, relocate = flags.has('RELOCATE'), n = d.val.length;
+  const idx = new Map(), cellOf = new Int32Array(n), vals = [], cnt = [], first = [], sx = [], sy = [], px = [], py = [];
+  for (let i = 0; i < n; i++) {
+    const p = lngLatToWorldPixel(d.lng[i], d.lat[i], m.zoom);
+    const s = cellPx ? snapToAggregationGrid(p.x, p.y, cellPx, flags, m.zoom) : p;
+    const key = s.x + ':' + s.y, v = d.val[i];
+    let k = idx.get(key);
+    if (k === undefined) { k = vals.length; idx.set(key, k); vals.push(v); cnt.push(1); first.push(i); sx.push(s.x); sy.push(s.y); px.push(p.x); py.push(p.y); }
+    else { vals[k] = vals[k] + v; cnt[k]++; px[k] += p.x; py[k] += p.y; }
+    cellOf[i] = k;
+  }
+  const nc = vals.length, lng = new Float64Array(nc), lat = new Float64Array(nc), val = new Float64Array(nc), count = new Int32Array(nc), firstI = new Int32Array(nc), off = new Int32Array(nc + 1);
+  for (let k = 0; k < nc; k++) {
+    const x = relocate ? px[k] / cnt[k] : sx[k], y = relocate ? py[k] / cnt[k] : sy[k];
+    const ll = worldPixelToLngLat(x, y, m.zoom);
+    lng[k] = ll.lng; lat[k] = ll.lat; val[k] = vals[k]; count[k] = cnt[k]; firstI[k] = first[k];
+    off[k + 1] = off[k] + (m.rawAll && cnt[k] > 1 ? Math.min(50, cnt[k]) : 0);
+  }
+  const rawIdx = new Int32Array(off[nc]), fill = new Int32Array(nc);
+  if (off[nc]) for (let i = 0; i < n; i++) { const k = cellOf[i], c = off[k + 1] - off[k]; if (fill[k] < c) rawIdx[off[k] + fill[k]++] = i; }
+  postMessage({ id: m.id, cells: { nc, lng, lat, val, cnt: count, first: firstI, off, rawIdx } }, [lng.buffer, lat.buffer, val.buffer, count.buffer, firstI.buffer, off.buffer, rawIdx.buffer]);
+}`;
+  }
+  function getStatsWorker() {
+    if (statsWorkerDisabled) return null;
+    if (statsWorker) return statsWorker;
+    try {
+      if (typeof Worker === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined') throw new Error('no worker');
+      statsWorker = new Worker(URL.createObjectURL(new Blob([statsWorkerSource()], { type: 'text/javascript' })));
+      statsWorker.onmessage = e => {
+        const cb = statsWorkerWaiting.get(e.data.id);
+        if (!cb) return;
+        if (e.data.error) { statsWorkerDisabled = true; statsWorkerWaiting.delete(e.data.id); return; }
+        cb(e.data.totals || e.data.cells);
+      };
+      statsWorker.onerror = () => { statsWorkerDisabled = true; statsWorker = null; statsWorkerWaiting.clear(); };
+    } catch (err) { statsWorkerDisabled = true; statsWorker = null; }
+    return statsWorker;
+  }
+  const GRID_RESTRICT_MIN_FEATURES = 20000;   // below this the whole dataset is aggregated at once, as before
+  const GRID_RESTRICT_MAX_SHARE = 0.3;        // a viewport holding more of the records than this: aggregate them all (cached)
+  const WORKER_CELLS_MIN_RECORDS = 150000;   // a viewport holding fewer records than this is aggregated on the spot
+  // A pan (no zoom change, no gesture) of a heavy theme keeps the layers of its last build: they are geographic and
+  // move with the map; they are rebuilt once at 'moveend'. Only for a theme whose last build took longer than
+  // PAN_HOLD_MS (a light one follows the pan live), at the zoom (key) and with the data it was built at.
+  const PAN_HOLD_MS = 150;
+  function panHoldApplies(rt, gesture, viewMoving, key) {
+    return !gesture && !!viewMoving && !!rt._panBuilt && rt._panBuilt.key === key && rt._panBuilt.features === rt.features
+      && rt._lastBuildMs > PAN_HOLD_MS;
+  }
   class GridAggregateIndex {
-    constructor(cellPx, flags, post, field, titleField) { this.cellPx = cellPx; this.flags = flags; this.post = post; this.field = field || null; this.titleField = titleField || null; this.features = []; this._byZoom = new Map(); }
-    load(features) { this.features = features; this._byZoom.clear(); return this; }
+    constructor(cellPx, flags, post, field, titleField) { this.cellPx = cellPx; this.flags = flags; this.post = post; this.field = field || null; this.titleField = titleField || null; this.features = []; this._byZoom = new Map(); this._buckets = null; this._tables = null; this._cellReq = null; this._used = false; this.wkey = 0; this._wkSent = false; this.onCells = null; }
+    load(features) {
+      if (this._wkSent && statsWorker) statsWorker.postMessage({ op: 'drop', key: this.wkey });
+      this.features = features; this._byZoom.clear(); this._cols = null; this._buckets = null; this._tables = null; this._cellReq = null; this._used = false; this._wkSent = false; this.wkey = 0;
+      return this;
+    }
+    // the records' positions and values as typed arrays (for the worker), and whether the cells can be built
+    // there: every record only a position and a value (no series, size, class, pie parts), its tooltip data
+    // `raw` either on all of them or on none
+    columns() {
+      if (this._cols) return this._cols;
+      const F = this.features, n = F.length, lng = new Float64Array(n), lat = new Float64Array(n), val = new Float64Array(n);
+      let plain = true, raws = 0;
+      for (let i = 0; i < n; i++) {
+        const f = F[i], c = f.geometry.coordinates, pr = f.properties;
+        lng[i] = c[0]; lat[i] = c[1]; val[i] = pr.value;
+        if (pr.agg !== undefined || pr.series !== undefined || pr.series100 !== undefined || pr.size !== undefined || pr.classValue !== undefined) plain = false;
+        if (pr.raw) raws++;
+      }
+      const f = this.flags;
+      const cellOK = plain && (raws === 0 || raws === n) && !this.field && !this.post && !this.titleField && !f.has('MAX') && !f.has('MIN');
+      return (this._cols = { lng, lat, val, cellOK, rawAll: raws === n && n > 0 });
+    }
+    // sends the records to the worker, once
+    wkLoad(w) {
+      if (this._wkSent) return;
+      if (!this.wkey) this.wkey = ++statsWorkerKeys;
+      const c = this.columns();
+      w.postMessage({ op: 'load', key: this.wkey, lng: c.lng, lat: c.lat, val: c.val });
+      this._wkSent = true;
+    }
+    // `start`: also make sure there is a worker (the first use creates it)
+    _cellsViaWorker(start) {
+      if (statsWorkerDisabled || this.features.length < STATS_WORKER_MIN_FEATURES) return false;
+      return this.columns().cellOK && (!start || !!getStatsWorker());
+    }
+    // how a viewport query at this zoom is answered: from cells already built ('cached' = the whole dataset on
+    // the main thread, 'table' = from the worker), by aggregating the records around the viewport
+    // ('restricted'), by the worker ('wait', when canWait: the caller keeps what it drew until the cells
+    // arrive), or the whole dataset on the main thread ('full')
+    _plan(bbox, zoom, canWait) {
+      if (this._byZoom.has(zoom)) return { mode: 'cached' };
+      if (this._tables && this._tables.has(zoom)) return { mode: 'table' };
+      const world = bbox[0] <= -180 && bbox[2] >= 180;
+      let idx = null;
+      if (!this.field && !world && this.features.length >= GRID_RESTRICT_MIN_FEATURES) {
+        // the cells inside bbox are complete when every record within 3 cell widths of it is taken
+        const pad = this.cellPx ? 3 * this.cellPx : 0;
+        const a = lngLatToWorldPixel(bbox[0], Math.min(85.05, bbox[1]), zoom), b = lngLatToWorldPixel(bbox[2], Math.min(85.05, bbox[3]), zoom);
+        const lo = worldPixelToLngLat(a.x - pad, a.y + pad, zoom), hi = worldPixelToLngLat(b.x + pad, b.y - pad, zoom);
+        idx = this._recordsIn([lo.lng, lo.lat, hi.lng, hi.lat]);
+      }
+      this._viewportOnly = !!idx;
+      const viaWorker = canWait && this._used && !world && this._cellsViaWorker(true);
+      this._wkCells = this._cellsViaWorker(false);
+      if (idx && !(viaWorker && idx.length >= WORKER_CELLS_MIN_RECORDS)) return { mode: 'restricted', idx };
+      if (viaWorker) return { mode: 'wait' };
+      return { mode: 'full' };
+    }
+    // true when this viewport's cells are not ready and the worker is building them (a request is sent)
+    needsWorker(bbox, zoom) {
+      if (this._plan(bbox, zoom, true).mode !== 'wait') return false;
+      this._requestCells(zoom);
+      return true;
+    }
+    _requestCells(zoom) {
+      if (this._cellReq) { this._cellReq.wanted = zoom; return; }
+      const w = getStatsWorker();
+      if (!w) return;
+      this.wkLoad(w);
+      const id = ++statsWorkerIds, req = { id, zoom, wanted: null }, features = this.features;
+      this._cellReq = req;
+      statsWorkerWaiting.set(id, T => {
+        statsWorkerWaiting.delete(id);
+        if (this._cellReq !== req || this.features !== features) return;
+        this._cellReq = null;
+        if (!this._tables) this._tables = new Map();
+        if (this._tables.size >= 3) this._tables.delete(this._tables.keys().next().value);
+        this._tables.set(zoom, T);
+        if (req.wanted != null && req.wanted !== zoom && !this._tables.has(req.wanted)) this._requestCells(req.wanted);
+        if (typeof this.onCells === 'function') this.onCells();
+      });
+      w.postMessage({ op: 'cells', key: this.wkey, id, zoom, cellPx: this.cellPx, flags: Array.from(this.flags), rawAll: this.columns().rawAll });
+    }
+    // the cells of a worker table inside bbox, as aggregateOnGrid builds them
+    _featuresFromTable(T, bbox) {
+      const F = this.features, out = [];
+      for (let k = 0; k < T.nc; k++) {
+        const lng = T.lng[k], lat = T.lat[k];
+        if (!(lng >= bbox[0] && lng <= bbox[2] && lat >= bbox[1] && lat <= bbox[3])) continue;
+        const first = F[T.first[k]], n = T.cnt[k];
+        let props;
+        if (n > 1) {
+          const fp = first.properties;
+          props = { cluster: true, point_count: n, value: T.val[k], titleRaw: fp.raw || fp };
+          const a = T.off[k], b = T.off[k + 1];
+          if (b > a) { const raws = new Array(b - a); for (let i = a; i < b; i++) raws[i - a] = F[T.rawIdx[i]].properties.raw; props.raws = raws; }
+        } else props = first.properties;
+        out.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [lng, lat] }, properties: props });
+      }
+      return out;
+    }
+    // The records in a coarse lng/lat bucket grid (built on first use), so a viewport query at a NEW zoom can
+    // aggregate just the records around the viewport instead of the whole dataset: with a grid in screen
+    // pixels every zoom step is a new aggregation, and zoomed in only a few cells are in view
+    // (measured: 1.5 M records, 360 ms per zoom step for a handful of visible cells)
+    _bucketIndex() {
+      if (this._buckets) return this._buckets;
+      const F = this.features, n = F.length;
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (let i = 0; i < n; i++) { const c = F[i].geometry.coordinates; if (c[0] < x0) x0 = c[0]; if (c[0] > x1) x1 = c[0]; if (c[1] < y0) y0 = c[1]; if (c[1] > y1) y1 = c[1]; }
+      const G = 256, sx = (x1 - x0) || 1, sy = (y1 - y0) || 1;
+      const bx = c => Math.min(G - 1, Math.max(0, Math.floor((c - x0) / sx * G)));
+      const by = c => Math.min(G - 1, Math.max(0, Math.floor((c - y0) / sy * G)));
+      const start = new Int32Array(G * G + 1), cellOf = new Int32Array(n);
+      for (let i = 0; i < n; i++) { const c = F[i].geometry.coordinates; const k = by(c[1]) * G + bx(c[0]); cellOf[i] = k; start[k + 1]++; }
+      for (let k = 0; k < G * G; k++) start[k + 1] += start[k];
+      const fill = start.slice(0, G * G), order = new Int32Array(n);
+      for (let i = 0; i < n; i++) order[fill[cellOf[i]]++] = i;   // ascending i inside a bucket
+      return (this._buckets = { G, x0, y0, sx, sy, start, order, bx, by });
+    }
+    // indices (ascending, so cells keep their order of first record) of the records within bbox, or null
+    // when they are too many to be worth it
+    _recordsIn(bbox) {
+      const B = this._bucketIndex(), { G, start, order } = B;
+      const ix0 = B.bx(bbox[0]), ix1 = B.bx(bbox[2]), iy0 = B.by(bbox[1]), iy1 = B.by(bbox[3]);
+      if (bbox[2] < B.x0 || bbox[0] > B.x0 + B.sx || bbox[3] < B.y0 || bbox[1] > B.y0 + B.sy) return new Int32Array(0);
+      let total = 0;
+      for (let y = iy0; y <= iy1; y++) total += start[y * G + ix1 + 1] - start[y * G + ix0];
+      if (total > this.features.length * GRID_RESTRICT_MAX_SHARE) return null;
+      const out = new Int32Array(total);
+      let o = 0;
+      for (let y = iy0; y <= iy1; y++) { const a = start[y * G + ix0], b = start[y * G + ix1 + 1]; for (let k = a; k < b; k++) out[o++] = order[k]; }
+      return out.sort();
+    }
     getClusters(bbox, zoom) {
+      this._used = true;
+      const plan = this._plan(bbox, zoom, false), inBox = f => {
+        const [lng, lat] = f.geometry.coordinates;
+        return lng >= bbox[0] && lng <= bbox[2] && lat >= bbox[1] && lat <= bbox[3];
+      };
+      if (plan.mode === 'table') return this._featuresFromTable(this._tables.get(zoom), bbox);
+      if (plan.mode === 'restricted') {
+        const idx = plan.idx, F = this.features, sel = new Array(idx.length);
+        for (let i = 0; i < idx.length; i++) sel[i] = F[idx[i]];
+        return aggregateOnGrid(sel, zoom, this.cellPx, this.flags, this.post, this.field, this.titleField).filter(inBox);
+      }
       let items = this._byZoom.get(zoom);
       if (!items) {
         if (this._byZoom.size >= 8) this._byZoom.delete(this._byZoom.keys().next().value);
         items = aggregateOnGrid(this.features, zoom, this.cellPx, this.flags, this.post, this.field, this.titleField);
         this._byZoom.set(zoom, items);
       }
-      return items.filter(f => {
-        const [lng, lat] = f.geometry.coordinates;
-        return lng >= bbox[0] && lng <= bbox[2] && lat >= bbox[1] && lat <= bbox[3];
-      });
+      return items.filter(inBox);
     }
   }
 
@@ -14914,7 +15170,7 @@ self.onmessage = e => {
         this._featuresByCategory = [feats];
         this._clusterIndices = null;
         this._clusterRadiusPx = null;
-        this._aggregateStatsCache = null;
+        this._aggregateStatsCache = null; this._worldAggCache = null;
         this._partsStatsCache = null;
         return;
       }
@@ -14945,7 +15201,7 @@ self.onmessage = e => {
         })];
         this._clusterIndices = null;
         this._clusterRadiusPx = null;
-        this._aggregateStatsCache = null;
+        this._aggregateStatsCache = null; this._worldAggCache = null;
         return;
       }
       if (this._rangeClassed) {
@@ -14990,7 +15246,7 @@ self.onmessage = e => {
         }))];
         this._clusterIndices = null;
         this._clusterRadiusPx = null;
-        this._aggregateStatsCache = null;
+        this._aggregateStatsCache = null; this._worldAggCache = null;
         return;
       }
 
@@ -15011,7 +15267,7 @@ self.onmessage = e => {
       });
       this._clusterIndices = null;
       this._clusterRadiusPx = null;
-      this._aggregateStatsCache = null;
+      this._aggregateStatsCache = null; this._worldAggCache = null;
     }
 
     // ---------------------------------------------------------------
@@ -15423,7 +15679,7 @@ self.onmessage = e => {
       if (this._clusterIndices && this._clusterRadiusPx === radiusPx && this._clusterField === aggField) return;
       // new cells (e.g. a runtime gridwidth): the zoom-keyed stats of the
       // old ones (breaks, NORMALIZE, NOOUTLIER, sizeMax) no longer apply
-      this._aggregateStatsCache = null;
+      this._aggregateStatsCache = null; this._worldAggCache = null;
       this._clusterRadiusPx = radiusPx;
       this._clusterField = aggField;
       // after aggregation, on the cell sums: field100 of a value-based
@@ -15438,8 +15694,11 @@ self.onmessage = e => {
       // accumulated (maptheme.js 10506-10508), before the sums' field100
       // arithmetic above — a weighted SUM, not a sum weighted afterward
       const weightOf = fieldWeightOf(this.style, (this._multiFields || [this.binding && this.binding.value]).length, true);
-      this._clusterIndices = this._featuresByCategory.map(feats =>
-        new GridAggregateIndex(radiusPx, this.flags, post, aggField, this.binding.title).load(weightOf ? feats.map(f => weightedRecord(f, weightOf)) : feats));
+      this._clusterIndices = this._featuresByCategory.map(feats => {
+        const ix = new GridAggregateIndex(radiusPx, this.flags, post, aggField, this.binding.title).load(weightOf ? feats.map(f => weightedRecord(f, weightOf)) : feats);
+        ix.onCells = () => { if (typeof this._requestRefresh === 'function') this._requestRefresh(); };   // cells built by the worker
+        return ix;
+      });
     }
 
     // A gradient-texture approximation of flat's two-flat-circle GLOW
@@ -18645,6 +18904,14 @@ self.onmessage = e => {
     // RELOCATE at the mean of its records' positions, and _groupCoLocated
     // additionally merges same-cell items across categories.
     _computeAggregatedItems(bbox, zoom) {
+      const out = this._computeAggregatedItemsRaw(bbox, zoom);
+      if (!this._domCellsOnly && this.flags.has('AGGREGATE') && bbox[0] === WORLD_AGG_BBOX[0] && bbox[1] === WORLD_AGG_BBOX[1] && bbox[2] === WORLD_AGG_BBOX[2] && bbox[3] === WORLD_AGG_BBOX[3]) {
+        this._worldAggCache = { zoom: this._clusterUsesFixedZoom ? GRIDWIDTH_METERS_REFERENCE_ZOOM : zoom, radius: this._clusterRadiusPx, field: this._clusterField, individual: out.individual, groups: out.groups };
+      }
+      return out;
+    }
+
+    _computeAggregatedItemsRaw(bbox, zoom) {
       // Real ixmaps-flat's plain CHART/BUBBLE theme — no explicit
       // AGGREGATE in the type string — draws exactly one icon per
       // record, full stop. It does NOT merge nearby or even perfectly
@@ -18673,6 +18940,32 @@ self.onmessage = e => {
       // is unaffected — that scales with the always-live `liveZoom`
       // passed through valueRadius(), not this.
       const effectiveZoom = this._clusterUsesFixedZoom ? GRIDWIDTH_METERS_REFERENCE_ZOOM : zoom;
+
+      // The aggregated cells of the WHOLE dataset at this zoom, kept while the zoom (and the cells) stay: a
+      // pan, or the frames of a gesture that holds a heavy theme at its start zoom, re-aggregated the same
+      // cells every frame (germany_accidents: 800 000 records, 2-5 s per frame). A world bbox query fills the
+      // cache (_ensureAggregateStats does too); a heavy theme (its last rebuild took > AGG_CACHE_HEAVY_MS) fills
+      // it for a viewport query; the viewport then takes the cells inside it, as fresh item objects — the callers
+      // set properties on them. Not for a bbox past the world's edge (antimeridian, globe poles).
+      const isWorld = bbox[0] === WORLD_AGG_BBOX[0] && bbox[1] === WORLD_AGG_BBOX[1] && bbox[2] === WORLD_AGG_BBOX[2] && bbox[3] === WORLD_AGG_BBOX[3];
+      const inWorld = bbox[0] >= -180 && bbox[2] <= 180 && bbox[1] >= WORLD_AGG_BBOX[1] && bbox[3] <= WORLD_AGG_BBOX[3];
+      if (!isWorld && inWorld && !this._domCellsOnly) {
+        let w = this._worldAggCache;
+        const fresh = w && w.zoom === effectiveZoom && w.radius === this._clusterRadiusPx && w.field === this._clusterField;
+        // only on the SECOND viewport query at a zoom (a pan or a held gesture): the first one, right after a zoom
+        // change, costs what the viewport holds — zoomed in a few cells — while the world fill costs every record
+        const repeat = this._vpAggZoom === effectiveZoom;
+        this._vpAggZoom = effectiveZoom;
+        // not when the viewport is aggregated alone (a few records of many, GridAggregateIndex): the world fill would
+        // aggregate every record for nothing
+        const viewportOnly = this._clusterIndices && this._clusterIndices.some(ix => ix._viewportOnly || ix._wkCells);
+        if (!fresh && repeat && !viewportOnly && this._aggCostMs > AGG_CACHE_HEAVY_MS) { this._computeAggregatedItems(WORLD_AGG_BBOX, zoom); w = this._worldAggCache; }
+        if (w && w.zoom === effectiveZoom && w.radius === this._clusterRadiusPx && w.field === this._clusterField) {
+          const take = d => { const c = d.geometry.coordinates; return c[0] >= bbox[0] && c[0] <= bbox[2] && c[1] >= bbox[1] && c[1] <= bbox[3]; };
+          const copy = d => ({ geometry: d.geometry, properties: { ...d.properties } });
+          return { individual: w.individual.filter(take).map(copy), groups: w.groups.filter(take).map(copy) };
+        }
+      }
 
       const individual = [];
       const clusterFeatures = [];
@@ -18758,10 +19051,23 @@ self.onmessage = e => {
     // split real ixmaps' own NORMALIZE (maptheme.js:12764-12780) has:
     // computed once per theme redraw, not per viewport.
     _ensureAggregateStats(zoom) {
+      // a grid in meters (gridwidth) aggregates at one fixed reference zoom: its cells, and so these statistics, do
+      // not change with the map's zoom — keyed by that zoom, a zoom step recomputed all of them for nothing
+      if (this._clusterUsesFixedZoom) zoom = GRIDWIDTH_METERS_REFERENCE_ZOOM;
       if (this._aggregateStatsCache && this._aggregateStatsCache.zoom === zoom) return this._aggregateStatsCache;
 
-      const WORLD_BBOX = [-180, -85, 180, 85];
-      const { individual, groups } = this._computeAggregatedItems(WORLD_BBOX, zoom);
+      // a big plain value sum: the statistics of a NEW zoom are counted in a worker (see statsWorker) while the
+      // theme keeps drawing with the last ones, and arrive in a moment (a redraw follows)
+      const wkIndex = this._statsWorkerIndex();
+      if (wkIndex) {
+        const last = this._statsLast;
+        // (no worker available — a page without Worker support, a blocked Blob URL: the statistics are counted here)
+        if (last && last.features === wkIndex.features && last.radius === this._clusterRadiusPx && last.field === this._clusterField && getStatsWorker()) {
+          this._requestStatsFromWorker(zoom, wkIndex);
+          return last.cache;
+        }
+      }
+      const { individual, groups } = this._computeAggregatedItems(WORLD_AGG_BBOX, zoom);
       let totals = individual.map(d => d.properties.value).concat(groups.map(d => d.properties.total));
       const rawSizeTotals = totals;
       // A separate class value (see _buildAggregationIndex) is what flat's
@@ -18770,7 +19076,11 @@ self.onmessage = e => {
       if (this._rangeClassed && this._classSeparate) {
         totals = individual.map(d => d.properties.classValue).concat(groups.map(d => d.properties.classTotal));
       }
+      return this._statsFromTotals(zoom, totals, rawSizeTotals);
+    }
 
+    // the dataset-wide statistics from the cells' totals (see _ensureAggregateStats)
+    _statsFromTotals(zoom, totals, rawSizeTotals) {
       // NOOUTLIER — flat's rule, see flatOutlierStats
       let outlier = null;
       if (this.flags.has('NOOUTLIER') && totals.length) {
@@ -18832,7 +19142,54 @@ self.onmessage = e => {
       for (const v of rawSizeTotals) if (Math.abs(v) > sizeMax) sizeMax = Math.abs(v);
 
       this._aggregateStatsCache = { zoom, outlier, normalize, breaks, sizeMax };
+      const ci = this._clusterIndices;
+      if (ci && ci.length === 1) this._statsLast = { features: ci[0].features, radius: this._clusterRadiusPx, field: this._clusterField, cache: this._aggregateStatsCache };
       return this._aggregateStatsCache;
+    }
+
+    // true when a worker is still building the grid cells this view needs (a big dataset at a new zoom): the caller
+    // keeps what it drew until they arrive (a redraw follows)
+    _cellsWait(zoom, bbox) {
+      if (!this._featuresByCategory || !this.flags.has('AGGREGATE')) return false;
+      this._ensureClusterIndices(zoom);
+      const ez = this._clusterUsesFixedZoom ? GRIDWIDTH_METERS_REFERENCE_ZOOM : zoom;
+      let wait = false;
+      for (const ix of this._clusterIndices || []) if (ix instanceof GridAggregateIndex && ix.needsWorker(bbox, ez)) wait = true;
+      return wait;
+    }
+
+    // the one grid index whose statistics a worker can count: a plain value sum over many records (the cells'
+    // totals are then just the sums of the records' values, nothing per-record besides position and value)
+    _statsWorkerIndex() {
+      if (statsWorkerDisabled) return null;
+      const ci = this._clusterIndices, f = this.flags;
+      if (!(ci && ci.length === 1 && ci[0] instanceof GridAggregateIndex)) return null;
+      const x = ci[0];
+      if (x.field || x.post || x.features.length < STATS_WORKER_MIN_FEATURES) return null;
+      if (!f.has('AGGREGATE') || f.has('CATEGORICAL') || f.has('MEAN') || f.has('SEQUENCE') || this._domCellsOnly || this._classSeparate
+          || this._seriesDifference || this._aggregateField100 || (this._multiFields && this._multiFields.length > 1)) return null;
+      return x;
+    }
+
+    _requestStatsFromWorker(zoom, index) {
+      if (this._statsPending && this._statsPending.zoom === zoom && this._statsPending.features === index.features) return;
+      const w = getStatsWorker();
+      if (!w) return;
+      index.wkLoad(w);
+      const id = ++statsWorkerIds;
+      const req = { id, zoom, features: index.features, radius: this._clusterRadiusPx, field: this._clusterField };
+      this._statsPending = req;
+      statsWorkerWaiting.set(id, totals => {
+        statsWorkerWaiting.delete(id);
+        if (this._statsPending !== req) return;
+        this._statsPending = null;
+        const ci = this._clusterIndices;
+        // the data, filter or grid changed meanwhile: these totals belong to cells that are gone
+        if (!ci || ci.length !== 1 || ci[0].features !== req.features || this._clusterRadiusPx !== req.radius || this._clusterField !== req.field) return;
+        this._statsFromTotals(req.zoom, totals, totals);
+        if (typeof this._requestRefresh === 'function') this._requestRefresh();
+      });
+      w.postMessage({ op: 'stats', key: index.wkey, id, zoom, cellPx: this._clusterRadiusPx, flags: Array.from(this.flags) });
     }
 
     // liveZoom (defaults to `zoom` for callers that don't distinguish,
@@ -22665,6 +23022,7 @@ self.onmessage = e => {
   // ixmaps.glVersion and the map handle's colorSweep instead.
   global.__ixmapsGlInternals = {
     EE_PLANE, PLANES, planeOfName, planeGeometry, projectFeaturesToPlane, planeViewBounds, isEqualEarthName,
+    GridAggregateIndex, aggregateOnGrid, statsWorkerSource, panHoldApplies, GRID_RESTRICT_MIN_FEATURES, STATS_WORKER_MIN_FEATURES, WORKER_CELLS_MIN_RECORDS, PAN_HOLD_MS,
     IXMAPS_GL_VERSION, applyFlatMaxCharts, flatSortCharts, flagsWithout, infoBubbleOffset, infoBubbleKey, infoBubbleRank, infoBubbleMax, youtubeClickToPlay, symbolsFlagCompat, tooltipTable, legendRowLabels, scaleDenom, cssColorAlpha, aggregatedCategoricalClass, dominantDopacityAlpha, isAggregatedCategoricalChoropleth, computeBubblePackLayout, isolatedBubblePackLayout, sequenceLayout, ringsLayout, pieSliceLayout, pieValueLabelLayout, isBarChart, flatBarLayout, isWaffleChart, flatWaffleLayout, gestureScaleProps, plotYAxis, flatValueRules, flatPieRecord, flatPartsAccumulate, flatPartsItemValues, flatVectorItems, orthographicPlane, vectorArcHeight, pathBackIndex, greatCircleMeters, cameraOptions, bezierVectorLayout, cubicBezierPoints, arrowMarkerTriangle, fadeGradientStops, flatToArray, hashUnit, flowDashPhase, multiQuadOffsets, stackTiers, backToFront, freezeOnPanOn, liftedPosition, pixelOffsetLngLat, chartTextTransmittance, insideSymbolShape,
     splitMapEvents, getBounds, chartBoxLayout, createInfoBubbles, choroplethOutlineColor, normalizeTheme, projectThemeToDefinition, withoutProjectCode, groupRecordCount, resolveBasemapStyleUrl, resolveMapTypeColor, LayerBuilder, LayerRuntime, MapBuilder, typeStyleNumbers, styleNum,
     resolveScriptUrl, isTrustedScriptUrl, loadProcessingScript, loadBrokerData, applyBrokerThemePatch, makeBrokerTheme,
