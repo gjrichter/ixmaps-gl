@@ -33,7 +33,16 @@
     .yr-btn.yr-active{background:#333;color:#fff;border-color:#333;font-weight:bold}
     #hdr .row{display:flex;align-items:center;gap:12px;pointer-events:none}
     #hdr .stats span{margin-right:14px;font-size:12px}
-    .f{color:#cc1010}.r{color:#cc6600}.b{color:#2255cc}.g{color:#888}
+    .f{color:#111}.r{color:#cc1010}.b{color:#cc6600}.g{color:#888}
+    #hdr .stats span.tg{pointer-events:auto;cursor:pointer;user-select:none;padding:1px 4px;border-radius:4px}
+    #hdr .stats span.tg:hover{background:rgba(0,0,0,.07)}
+    #hdr .stats span.tg.off{opacity:.35;text-decoration:line-through}
+    #hdr .size-row{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:11px;color:#555}
+    /* same look as the native legend's sliders: thin light track, round green thumb */
+    #hdr .size-row input{flex:1;min-width:0;height:4px;margin:0;border-radius:2px;outline:none;cursor:pointer;
+      -webkit-appearance:none;appearance:none;background:rgba(0,0,0,.12)}
+    #hdr .size-row input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;background:#4CAF50;border:0}
+    #hdr .size-row input::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#4CAF50;border:0}
     #hdr .sub{font-size:10px;color:#aaa;margin-top:2px;pointer-events:none}
   </style>
 </head>
@@ -49,12 +58,16 @@
   </div>
   <div class="row">
     <div class="stats">
-      <span class="f">&#11044; Fatal <b id="cnt-fatal">—</b></span>
-      <span class="r">&#11044; Serious <b id="cnt-serious">—</b></span>
-      <span class="b">&#11044; Slight <b id="cnt-slight">—</b></span>
+      <span class="f tg" data-layer="fatal" title="Show / hide fatal">&#11044; Fatal <b id="cnt-fatal">—</b></span>
+      <span class="r tg" data-layer="serious" title="Show / hide serious">&#11044; Serious <b id="cnt-serious">—</b></span>
+      <span class="b tg" data-layer="slight" title="Show / hide slight">&#11044; Slight <b id="cnt-slight">—</b></span>
       <span class="g">Total <b id="cnt-total">—</b></span>
     </div>
     <svg id="pie" viewBox="0 0 100 100" width="54" height="54" style="flex-shrink:0"></svg>
+  </div>
+  <div class="size-row">Size
+    <input type="range" id="size-slider" min="25" max="200" value="100">
+    <span><b id="size-val">100</b>%</span>
   </div>
   <div class="sub">STATS19 &middot; DfT &middot; 3 px grid &middot; pan &amp; zoom to filter</div>
 </div>
@@ -73,17 +86,43 @@ function set(id, val) {
     if (el) el.textContent = val;
 }
 
+var LAYERS = ["slight", "serious", "fatal"];
+var _vis = { slight: true, serious: true, fatal: true };
+var _sizePct = 100;
+
+document.querySelectorAll("#hdr .tg").forEach(function(el) {
+    el.addEventListener("click", function() {
+        var n = el.dataset.layer;
+        _vis[n] = !_vis[n];
+        el.classList.toggle("off", !_vis[n]);
+        ixmaps.switchLayer(n, _vis[n]);
+        updateTotals();
+    });
+});
+document.getElementById("size-slider").addEventListener("input", function(e) {
+    _sizePct = +e.target.value;
+    set("size-val", _sizePct);
+    LAYERS.forEach(function(n) { ixmaps.changeThemeStyle(n, "scale:" + (_sizePct / 100), "set"); });
+});
+
 var _counts = { fatal: 0, serious: 0, slight: 0 };
+
+// pie and total cover the categories switched on in the legend
+function visCount(n) { return _vis[n] ? _counts[n] : 0; }
+function updateTotals() {
+    set("cnt-total", (visCount("fatal") + visCount("serious") + visCount("slight")).toLocaleString());
+    drawPie();
+}
 
 function drawPie() {
     var el = document.getElementById("pie");
     if (!el) return;
-    var total = _counts.fatal + _counts.serious + _counts.slight;
-    if (!total) return;
+    var total = visCount("fatal") + visCount("serious") + visCount("slight");
+    if (!total) { el.innerHTML = ""; return; }
     var slices = [
-        { v: _counts.fatal,   c: "#ff2020", o: 0.95 },
-        { v: _counts.serious, c: "#ff8800", o: 0.80 },
-        { v: _counts.slight,  c: "#4488ff", o: 0.65 }
+        { v: visCount("fatal"),   c: "#111111", o: 0.95 },
+        { v: visCount("serious"), c: "#ff2020", o: 0.80 },
+        { v: visCount("slight"),  c: "#ff8800", o: 0.65 }
     ];
     var cx = 50, cy = 50, r = 46, start = -Math.PI / 2, paths = "";
     slices.forEach(function(s) {
@@ -118,14 +157,13 @@ ixmaps.statistics = function(szId) {
     _counts[name] = vc[sValue] || 0;
     set({ slight: "cnt-slight", serious: "cnt-serious", fatal: "cnt-fatal" }[name],
         _counts[name].toLocaleString());
-    set("cnt-total", (_counts.fatal + _counts.serious + _counts.slight).toLocaleString());
-    drawPie();
+    updateTotals();
 };
 
 var myMap = ixmaps.Map("map", {
     mapType:  "VT_DATAVIZ",
     mode:     "pan",
-    legend:   "open",
+    legend:   "closed",   // native legends shown folded; the left panel holds the size + category controls
     tools:    false
 })
 .view({ center: { lat: 54.0, lng: -2.0 }, zoom: 6 })
@@ -142,8 +180,8 @@ function buildLayers(url) {
         .binding({ geo: "la|lo", value: "n" })
         .filter('WHERE s == "3"')
         .type("CHART|BUBBLE|SIZE|AGGREGATE|SUM|GLOW")
-        .style({ colorscheme:["#4488ff"], fillopacity:0.55, gridwidth:"3px",
-                 normalsizevalue:"5000", scale:"1", showdata:"true" })
+        .style({ colorscheme:["#ff8800"], fillopacity:0.55, gridwidth:"3px",
+                 normalsizevalue:"3333", scale:"1", showdata:"true" })
         .meta({ name: "slight", tooltip: "{{theme.item.chart}}{{theme.item.data}}" })
         .title("Slight").define();
 
@@ -152,8 +190,8 @@ function buildLayers(url) {
         .binding({ geo: "la|lo", value: "n" })
         .filter('WHERE s == "2"')
         .type("CHART|BUBBLE|SIZE|AGGREGATE|SUM|GLOW")
-        .style({ colorscheme:["#ff8800"], fillopacity:0.75, gridwidth:"3px",
-                 normalsizevalue:"1200", scale:"1", showdata:"true" })
+        .style({ colorscheme:["#ff2020"], fillopacity:0.75, gridwidth:"3px",
+                 normalsizevalue:"1481", scale:"1", showdata:"true" })
         .meta({ name: "serious", tooltip: "{{theme.item.chart}}{{theme.item.data}}" })
         .title("Serious").define();
 
@@ -162,8 +200,8 @@ function buildLayers(url) {
         .binding({ geo: "la|lo", value: "n" })
         .filter('WHERE s == "1"')
         .type("CHART|BUBBLE|SIZE|AGGREGATE|SUM|GLOW")
-        .style({ colorscheme:["#ff2020"], fillopacity:0.95, gridwidth:"3px",
-                 normalsizevalue:"300", scale:"1", showdata:"true" })
+        .style({ colorscheme:["#000000"], fillopacity:0.95, gridwidth:"3px",
+                 normalsizevalue:"833", scale:"1", showdata:"true" })
         .meta({ name: "fatal", tooltip: "{{theme.item.chart}}{{theme.item.data}}" })
         .title("Fatal").define();
 }
@@ -189,6 +227,14 @@ function switchYear(year) {
 myMap.on("layerdraw", function(e) {
     var themeObj = ixmaps.getThemeObj(e.id);
     if (!themeObj) return;
+    var nm = themeObj.szName;
+    if (_vis[nm] !== undefined) {
+        // a freshly built layer (year switch) starts at defaults: re-apply the legend's size / on-off state
+        if (Math.abs((themeObj.nScale || 1) - _sizePct / 100) > 0.005) {
+            ixmaps.changeThemeStyle(nm, "scale:" + (_sizePct / 100), "set");
+        }
+        if (!!themeObj.fVisible !== _vis[nm]) { ixmaps.switchLayer(nm, _vis[nm]); return; }
+    }
     if (themeObj.szFlag && themeObj.szFlag.match(/NOLEGEND|SILENT/)) return;
     if (!themeObj.fVisible) return;
     ixmaps.statistics(e.id);
