@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>DECLUTTER · pies and bars</title>
+<script src="../ixmaps-gl.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; font-family: -apple-system, sans-serif; }
+  #map_div { position: absolute; inset: 0; }
+  #caption { position: absolute; top: 1em; left: 1em; z-index: 10; max-width: 340px; background: rgba(255,255,255,0.92);
+    padding: 0.6em 1em; border-radius: 6px; font-size: 0.9em; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+  #back { display: inline-block; margin-top: 0.5em; font-size: 0.85em; }
+</style>
+</head>
+<body>
+<div id="map_div"></div>
+<div id="caption"><b>DECLUTTER · pies and bars</b><br>
+  <span style="opacity:.75">Residents 2016 and 2026 as a pie (<code>?chart=pie</code>, the default) or as bars (<code>?chart=bar</code>) with the DECLUTTER flag: charts that overlap are moved apart, each with a leader line to its real position.</span><br>
+  <a id="back" href="index.html">&larr; all examples</a></div>
+<script>
+  var ROWS = [["Norcia", 4950, 4399, 13.1218, 42.7870], ["Camerino", 6986, 5935, 13.0748, 43.1357], ["Matelica", 9996, 9026, 13.0244, 43.2718],
+    ["Sarnano", 3234, 3058, 13.2832, 43.0226], ["Acquasanta Terme", 2935, 2411, 13.4076, 42.7603], ["Arquata del Tronto", 1187, 910, 13.2823, 42.7625],
+    ["Roccafluvione", 2015, 1816, 13.4396, 42.8492], ["Amandola", 3600, 3206, 13.3504, 42.9896], ["Accumoli", 655, 493, 13.2448, 42.6951],
+    ["Amatrice", 2639, 2146, 13.2924, 42.6262], ["Valle Castellana", 966, 818, 13.5022, 42.7285]];
+  var DATA = { type: "FeatureCollection", features: ROWS.map(function (r) { return { type: "Feature",
+    properties: { comune: r[0], p2016: r[1], p2026: r[2] }, geometry: { type: "Point", coordinates: [r[3], r[4]] } }; }) };
+  var BAR = /chart=bar/.test(location.search);
+  ixmaps.Map("map_div", { mapService: "leaflet_vt", mapType: "VT_BRIGHT_LIGHT" }, function (map) {
+    map.view([42.9, 13.25], 8.6)
+      .layer(ixmaps.layer("residenti", function (layer) {
+        return layer.data({ obj: DATA, type: "geojson" })
+          .binding({ geo: "geometry", value: "p2016|p2026", title: "comune" })
+          .type(BAR ? "CHART|BAR|NOLEGEND|DECLUTTER" : "CHART|PIE|SIZE|NOLEGEND|DECLUTTER")
+          .style({ colorscheme: ["#9a9298", "#e8392f"], scale: BAR ? "0.6" : "0.5", showdata: "true" })
+          .meta({ title: "Residenti 2016 e 2026", tooltip: "<b>{{comune}}</b><br>2016: {{p2016}}<br>2026: {{p2026}}" });
+      }));
+  });
+</script>
+</body>
+</html>

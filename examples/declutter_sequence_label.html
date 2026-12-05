@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>DECLUTTER · sequence and label</title>
+<script src="../ixmaps-gl.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; font-family: -apple-system, sans-serif; }
+  #map_div { position: absolute; inset: 0; }
+  #caption { position: absolute; top: 1em; left: 1em; z-index: 10; max-width: 340px; background: rgba(255,255,255,0.92);
+    padding: 0.6em 1em; border-radius: 6px; font-size: 0.9em; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+  #back { display: inline-block; margin-top: 0.5em; font-size: 0.85em; }
+</style>
+</head>
+<body>
+<div id="map_div"></div>
+<div id="caption"><b>DECLUTTER · sequence and label</b><br>
+  <span style="opacity:.75">North: SEQUENCE charts, south: LABEL charts, both with the DECLUTTER flag: charts that overlap on the screen are moved apart with a leader line to the real position. Zoom in and they come back to their places. (VECTOR charts do not take the flag.)</span><br>
+  <a id="back" href="index.html">&larr; all examples</a></div>
+<script>
+  // sequence: four sites close together, 2-3 categories each (red = 0, green = 1, blue = 2)
+  var sites = [[0, 1], [0, 1, 2], [1, 2], [0, 2]], sf = [];
+  sites.forEach(function (cats, s) {
+    cats.forEach(function (c, k) {
+      for (var n = 0; n < 3 + 2 * k; n++) sf.push({ type: "Feature", properties: { cat: ["red", "green", "blue"][c] },
+        geometry: { type: "Point", coordinates: [9.0 + s * 0.03, 45.52 + (s % 2) * 0.01] } });
+    });
+  });
+  // label: values at five close places
+  var LROWS = [["A", 120, 9.00, 45.25], ["B", 87, 9.03, 45.26], ["C", 240, 9.06, 45.25], ["D", 56, 9.02, 45.24], ["E", 310, 9.05, 45.24]];
+  var lf = LROWS.map(function (r) { return { type: "Feature", properties: { name: r[0], value: r[1] }, geometry: { type: "Point", coordinates: [r[2], r[3]] } }; });
+  ixmaps.Map("map_div", { mapService: "leaflet_vt", mapType: "VT_BRIGHT_LIGHT" }, function (map) {
+    map.view([45.4, 9.05], 10.3)
+      .layer(ixmaps.layer("seq", function (layer) { return layer
+        .data({ obj: { type: "FeatureCollection", features: sf }, type: "geojson" })
+        .binding({ geo: "geometry", value: "cat" })
+        .type("CHART|SYMBOL|SIZEP3|SEQUENCE|STAR|SORT|DOWN|EXPAND|AGGREGATE|RELOCATE|CATEGORICAL|COUNT|DECLUTTER|NOLEGEND")
+        .style({ colorscheme: ["#d9534f", "#5cb85c", "#428bca"], values: ["red", "green", "blue"], normalsizevalue: "30", gridwidthpx: "3", scale: "0.5" })
+        .meta({ title: "seq", tooltip: "{{cat}}" }); }))
+      .layer(ixmaps.layer("lab", function (layer) { return layer
+        .data({ obj: { type: "FeatureCollection", features: lf }, type: "geojson" })
+        .binding({ geo: "geometry", value: "value", title: "name" })
+        .type("CHART|SYMBOL|SIZE|VALUES|DECLUTTER|NOLEGEND")
+        .style({ colorscheme: ["#3d8be8"], symbols: ["label"], scale: "0.35", fillopacity: 0.8, showdata: "true" })
+        .meta({ title: "lab", tooltip: "{{name}}: {{value}}" }); }));
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>USER · paired bars (home price to income)</title>
+<script src="../ixmaps-gl.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; font-family: -apple-system, sans-serif; background: #f7f5f5; }
+  #map_div { position: absolute; inset: 0; }
+  #legend {
+    position: absolute; left: 1em; bottom: 1em; z-index: 10; background: rgba(255,255,255,0.92);
+    padding: 0.5em 0.9em; border-radius: 6px; font-size: 0.85em; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  #legend i { display: inline-block; width: 8px; height: 16px; border-radius: 4px; vertical-align: middle; margin: 0 0.3em 0 0.8em; }
+  #legend i:first-child { margin-left: 0; }
+  #back { position: absolute; right: 1em; top: 1em; z-index: 10; font-size: 0.85em; }
+</style>
+</head>
+<body>
+<div id="map_div"></div>
+<div id="legend"><i style="background:#9a9298"></i>2019, before COVID<i style="background:#e8392f"></i>2025, harder to buy<i style="background:#2fa36b"></i>2025, easier to buy</div>
+<a id="back" href="index.html">&larr; all examples</a>
+<script>
+  // Illustrative data read off a published chart: years of household income a typical home costs.
+  var ROWS = [
+    ["Seattle", 5.3, 6.1, -122.33, 47.61], ["Denver", 4.9, 5.3, -104.99, 39.74],
+    ["Chicago", 3.2, 3.6, -87.63, 41.88], ["Detroit", 2.7, 3.2, -83.05, 42.33],
+    ["Los Angeles", 8.3, 9.4, -118.24, 34.05], ["Phoenix", 4.2, 4.9, -112.07, 33.45],
+    ["Dallas", 3.5, 3.9, -96.80, 32.78], ["Atlanta", 3.4, 4.1, -84.39, 33.75],
+    ["Austin", 3.9, 4.2, -97.74, 30.27], ["New Orleans", 4.2, 3.7, -90.07, 29.95]
+  ];
+  var DATA = { type: "FeatureCollection", features: ROWS.map(function (r) { return {
+    type: "Feature", properties: { city: r[0], y2019: r[1], y2025: r[2] },
+    geometry: { type: "Point", coordinates: [r[3], r[4]] } }; }) };
+
+  // the one scale for all bars: the largest value of BOTH fields (theme.nMax only sees the first)
+  var MAXV = Math.max.apply(null, ROWS.map(function (r) { return Math.max(r[1], r[2]); }));
+  var GREY = "#9a9298", RED = "#e8392f", GREEN = "#2fa36b";
+
+  // the page's own chart: two rounded bars standing on the city, label below. Chart units: 300 = normal radius.
+  ixmaps.dumbbellBars = function (doc, a) {
+    var NS = "http://www.w3.org/2000/svg", g = a.target;
+    var v0 = a.values[0], v1 = a.values[1], H = 300, W = 26, GAP = 8;
+    function el(tag, attrs, text) {
+      var e = doc.createElementNS(NS, tag);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      if (text != null) e.textContent = text;
+      g.appendChild(e); return e;
+    }
+    function bar(x, v, fill) {
+      var h = v / MAXV * H;
+      el("rect", { x: x, y: -h, width: W, height: h, rx: W / 2, fill: fill });
+    }
+    var worse = v1 > v0, c1 = worse ? RED : GREEN;
+    bar(-W - GAP / 2, v0, GREY);
+    bar(GAP / 2, v1, c1);
+    el("circle", { cx: 0, cy: 0, r: 5, fill: "#2b2326" });
+    el("text", { x: 0, y: 52, "text-anchor": "middle", "font-family": "Helvetica, Arial, sans-serif", "font-size": 46, "font-weight": 700, fill: "#2b2326",
+      stroke: "#f7f5f5", "stroke-width": 8, "paint-order": "stroke" }, a.item.szTitle || "");
+    var t = el("text", { x: 0, y: 100, "text-anchor": "middle", "font-family": "Helvetica, Arial, sans-serif", "font-size": 40, fill: "#6b6266",
+      stroke: "#f7f5f5", "stroke-width": 8, "paint-order": "stroke" }, v0.toFixed(1) + " → ");
+    var s = doc.createElementNS(NS, "tspan");
+    s.setAttribute("fill", c1); s.setAttribute("font-weight", 700); s.textContent = v1.toFixed(1);
+    t.appendChild(s);
+    return {};
+  };
+
+  ixmaps.Map("map_div", { mapService: "leaflet_vt", mapType: "VT_BRIGHT_LIGHT" }, function (map) {
+    map.view([38.3, -97], 4.6)
+      .layer(ixmaps.layer("home_price_to_income", function (layer) {
+        return layer
+          .data({ obj: DATA, type: "geojson" })
+          .binding({ geo: "geometry", value: "y2019|y2025", title: "city" })
+          .type("CHART|USER|NOLEGEND|DECLUTTER")
+          .style({ userdraw: "dumbbellBars", colorscheme: [GREY, RED], scale: "1.8", showdata: "true" })
+          .meta({ title: "Home price to income", tooltip: "<b>{{city}}</b><br>2019: {{y2019}} years<br>2025: {{y2025}} years" });
+      }));
+  });
+</script>
+</body>
+</html>

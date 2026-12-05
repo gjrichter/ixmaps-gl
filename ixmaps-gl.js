@@ -2418,11 +2418,40 @@ self.onmessage = e => {
     return ['interpolate', ['exponential', Math.pow(2, 1 / p)], ['zoom'], zLow, clamp(radiusAt(zLow)), zCap, clamp(radiusAt(zCap))];
   }
 
+  // a style value given as zoom stops — "12:10,15:24,18:48" (zoom:value pairs) — as a MapLibre zoom
+  // interpolation, each value × mult; null for anything else (a plain number keeps its old meaning)
+  function mlZoomStops(v, mult) {
+    if (typeof v !== 'string' || !/^\s*[\d.]+\s*:/.test(v)) return null;
+    const pairs = v.split(',').map(p => p.split(':').map(x => parseFloat(x))).filter(p => p.length === 2 && isFinite(p[0]) && isFinite(p[1]) && p[1] > 0).sort((a, b) => a[0] - b[0]);
+    if (!pairs.length) return null;
+    const m = mult > 0 ? mult : 1;
+    if (pairs.length === 1) return pairs[0][1] * m;
+    return ['interpolate', ['linear'], ['zoom']].concat(...pairs.map(p => [p[0], p[1] * m]));
+  }
+
   // the paint of the native heatmap layer. Colors: the colorscheme as a ramp over the densities
   // 0.2 … 1 (transparent at 0, like MapLibre's own example, so the tails fade out); a scheme of one
   // color fades in by alpha instead. style: intensity (default 1), fillopacity (default 1).
   function mlHeatmapPaint(style, weightMax, radius) {
     const st = style || {};
+    // a colorscheme list whose entries carry their own alpha (rgba(...) / #rrggbbaa) is taken as it
+    // is, evenly spaced over the densities 1/n … 1 — the tails then fade by the scheme's own alpha
+    // instead of ending in solid color (any other scheme: the opaque ramp below)
+    const cs = st.colorscheme;
+    const listed = Array.isArray(cs) && !isGeneratedColorScheme(cs) && cs.length > 1
+      ? cs.map(c => ({ rgb: parseCssColor(String(c)), a: cssColorAlpha(String(c)) })) : null;
+    if (listed && listed.every(c => c.rgb) && listed.some(c => c.a < 1)) {
+      const color = ['interpolate', ['linear'], ['heatmap-density'], 0, `rgba(${listed[0].rgb.slice(0, 3).join(',')},0)`];
+      listed.forEach((c, i) => color.push((i + 1) / listed.length, `rgba(${c.rgb.slice(0, 3).join(',')},${c.a})`));
+      const intensity = styleNum(st.intensity), opacity = styleNum(st.fillopacity), intensityStops = mlZoomStops(st.intensity, 1);
+      return {
+        'heatmap-weight': ['interpolate', ['linear'], ['get', 'w'], 0, 0, weightMax > 0 ? weightMax : 1, 1],
+        'heatmap-intensity': intensityStops != null ? intensityStops : intensity > 0 ? intensity : 1,
+        'heatmap-color': color,
+        'heatmap-radius': radius,
+        'heatmap-opacity': opacity > 0 ? Math.min(opacity, 1) : 1
+      };
+    }
     const ramp = colorRampRgb(st.colorscheme, 5, [229, 57, 53]);
     const single = ramp.every(c => c.join() === ramp[0].join());
     const color = ['interpolate', ['linear'], ['heatmap-density'], 0, `rgba(${ramp[0].join(',')},0)`];
@@ -2430,10 +2459,10 @@ self.onmessage = e => {
       const d = (i + 1) / 5;
       color.push(d, single ? `rgba(${c.join(',')},${d})` : `rgb(${c.join(',')})`);
     });
-    const intensity = styleNum(st.intensity), opacity = styleNum(st.fillopacity);
+    const intensity = styleNum(st.intensity), opacity = styleNum(st.fillopacity), intensityStops = mlZoomStops(st.intensity, 1);
     return {
       'heatmap-weight': ['interpolate', ['linear'], ['get', 'w'], 0, 0, weightMax > 0 ? weightMax : 1, 1],
-      'heatmap-intensity': intensity > 0 ? intensity : 1,
+      'heatmap-intensity': intensityStops != null ? intensityStops : intensity > 0 ? intensity : 1,
       'heatmap-color': color,
       'heatmap-radius': radius,
       'heatmap-opacity': opacity > 0 ? Math.min(opacity, 1) : 1
@@ -2632,7 +2661,7 @@ self.onmessage = e => {
         owned.add(id);
         // the radius follows the zoom like every object (objectscaling), from `radiuspx` at the reference zoom
         const mo = rt.mapOptions || {};
-        const radius = mlHeatmapRadius((styleNum(style.radiuspx) || 30) * (styleNum(style.scale) || 1),
+        const radius = mlZoomStops(style.radiuspx, styleNum(style.scale) || 1) ?? mlHeatmapRadius((styleNum(style.radiuspx) || 30) * (styleNum(style.scale) || 1),
           resolveZoomReference(mo), resolveDynamicScalePow(mo), String(mo.objectscaling || 'dynamic') === 'dynamic');
         const paint = mlHeatmapPaint(style, st.weightMax, radius);
         const paintKey = JSON.stringify(paint);
@@ -3386,6 +3415,8 @@ self.onmessage = e => {
   // every ~270 ms, 58–60 fps (factor 8: 52 fps, frames up to 80 ms; frozen
   // 65); uncached ~870 ms → frozen.
   const USER_CHART_MOVE_MAX_MS = 100;
+  // DECLUTTER gives up above this many charts in view (the sweep is cheap, the picture would not be readable)
+  const DECLUTTER_MAX_CHARTS = 2000;
   const USER_CHART_MOVE_LOAD = 16;
   // ---- the pane USER charts render into: one per map, live over the canvas ----
   // flat draws its user charts as LIVE SVG over the map — vector-crisp at
@@ -4674,7 +4705,18 @@ self.onmessage = e => {
   // name, so the same name is the SAME style object and setMapType's
   // "same style: nothing to reload" identity test keeps working.
   const ESRI_ATTRIBUTION = 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ, TomTom, Intermap, iPC, USGS, FAO, NPS, NRCAN, GeoBase, Kadaster NL, Ordnance Survey, Esri Japan, METI, Esri China (Hong Kong), and the GIS User Community';
+  const STADIA_ATTRIBUTION = '&copy; <a href="https://www.stadiamaps.com/" target="_blank">Stadia Maps</a> &copy; <a href="https://stamen.com/" target="_blank">Stamen Design</a> &copy; <a href="https://openmaptiles.org/" target="_blank">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors';
   const FLAT_RASTER_BASEMAPS = [
+    // Stamen styles, hosted by Stadia Maps. Free tier = non-commercial; the page's domain must be
+    // registered in the Stadia client dashboard (no key in the engine). localhost needs no registration.
+    { name: 'Stamen - Toner', maxzoom: 20,
+      tiles: 'https://tiles.stadiamaps.com/tiles/stamen_toner/{z}/{x}/{y}.png', attribution: STADIA_ATTRIBUTION },
+    { name: 'Stamen - Toner Lite', maxzoom: 20,
+      tiles: 'https://tiles.stadiamaps.com/tiles/stamen_toner_lite/{z}/{x}/{y}.png', attribution: STADIA_ATTRIBUTION },
+    { name: 'Stamen - Terrain', maxzoom: 18,
+      tiles: 'https://tiles.stadiamaps.com/tiles/stamen_terrain/{z}/{x}/{y}.png', attribution: STADIA_ATTRIBUTION },
+    { name: 'Stamen - Watercolor', maxzoom: 16,
+      tiles: 'https://tiles.stadiamaps.com/tiles/stamen_watercolor/{z}/{x}/{y}.jpg', attribution: STADIA_ATTRIBUTION },
     { name: 'ArcGIS - Topo', aliases: ['terrain'], maxzoom: 19,
       tiles: 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}.png' },
     { name: 'ArcGIS - Light Gray Base', maxzoom: 19,
@@ -7467,6 +7509,95 @@ self.onmessage = e => {
           });
         });
       }
+      // Basemap gray / white — same interleaving-safe approach as the opacity fade: rewrite the COLOR paint props of
+      // every non-custom style layer (deck.gl's 'custom' layers keep their colors). Originals are remembered
+      // per layer so switching both off restores them exactly; a new style (basemap switch) forgets them and re-applies.
+      // basemapgray: every color to its gray. basemapwhite: a contrast boost that whitens
+      // (see basemapwhite below). They combine: gray first, then the white step.
+      let _basemapGray = ['true', '1', 'yes'].includes(String(this._engineOptions.basemapgray).toLowerCase());
+      // basemapwhite 0..0.95 = a contrast boost: every channel pivots around mid-gray with gain k = 1/(1-w) (MapLibre's own
+      // raster-contrast curve), so light areas (sea, pale land) clip to white while dark lines and text get darker.
+      // true / "true" / "yes" = 0.3. Gray (when on) is applied first.
+      const whiteOf = v => {
+        if (v === true || /^(true|yes)$/i.test(String(v))) return 0.3;
+        const w = parseFloat(v); return isNaN(w) ? 0 : Math.max(0, Math.min(0.95, w));
+      };
+      let _basemapWhite = whiteOf(this._engineOptions.basemapwhite);
+      const _lookActive = () => _basemapGray || _basemapWhite > 0;
+      const _grayOriginals = new Map(); // layer id → { prop: original value }
+      const GRAY_COLOR_PROPS = {
+        background: ['background-color'], fill: ['fill-color', 'fill-outline-color'], line: ['line-color'],
+        'fill-extrusion': ['fill-extrusion-color'], circle: ['circle-color', 'circle-stroke-color'],
+        symbol: ['text-color', 'text-halo-color', 'icon-color', 'icon-halo-color'],
+        hillshade: ['hillshade-shadow-color', 'hillshade-highlight-color', 'hillshade-accent-color']
+      };
+      // CSS grayscale() luminance weights; only #hex / rgb() / rgba() / hsl() / hsla() strings are touched
+      // (never a match label or operator name), numbers and other expression parts pass through.
+      function mixRgb(r, g, b, w) {
+        if (_basemapGray) r = g = b = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        return [r, g, b].map(c => Math.max(0, Math.min(255, Math.round(127.5 + (c - 127.5) / (1 - w)))));
+      }
+      function lookOf(v, w) {
+        if (typeof v === 'string') {
+          let m, r, g, b, a = 1;
+          if ((m = /^#([0-9a-f]{3,8})$/i.exec(v)) && [3, 4, 6, 8].includes(m[1].length)) {
+            let h = m[1]; if (h.length < 6) h = h.split('').map(c => c + c).join('');
+            r = parseInt(h.slice(0, 2), 16); g = parseInt(h.slice(2, 4), 16); b = parseInt(h.slice(4, 6), 16);
+            if (h.length === 8) a = parseInt(h.slice(6, 8), 16) / 255;
+          } else if ((m = /^rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+%?))?\s*\)$/i.exec(v))) {
+            r = +m[1]; g = +m[2]; b = +m[3]; if (m[4]) a = m[4].endsWith('%') ? parseFloat(m[4]) / 100 : +m[4];
+          } else if ((m = /^(hsla?)\(\s*([^,)\s]+)[ ,]+([^,)\s]+)[ ,]+([^,)\s/]+)(.*)\)$/i.exec(v))) {
+            const l = parseFloat(m[4]);
+            if (isNaN(l)) return v;
+            return `${m[1]}(${m[2]}, ${_basemapGray ? '0%' : m[3]}, ${Math.round(Math.max(0, Math.min(100, 50 + (l - 50) / (1 - w))) * 10) / 10}%${m[5]})`;
+          } else return v;
+          const c = mixRgb(r, g, b, w);
+          return `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${a})`;
+        }
+        if (Array.isArray(v)) {
+          if (v[0] === 'literal') return v;
+          if ((v[0] === 'rgb' || v[0] === 'rgba') && v.slice(1, 4).every(n => typeof n === 'number')) {
+            return [v[0]].concat(mixRgb(v[1], v[2], v[3], w), v.slice(4));
+          }
+          return v.map(x => lookOf(x, w));
+        }
+        if (v && typeof v === 'object' && Array.isArray(v.stops)) { // legacy zoom functions
+          return Object.assign({}, v, { stops: v.stops.map(s => [s[0], lookOf(s[1], w)]) });
+        }
+        return v;
+      }
+      function applyBasemapLook() {
+        const style = map.getStyle && map.getStyle();
+        if (!style || !style.layers) return;
+        const active = _lookActive();
+        style.layers.forEach(layer => {
+          if (layer.id === BLANK_BACKGROUND_LAYER_ID || layer.id.indexOf('ixmaps-pmt:') === 0) return;
+          if (layer.type === 'raster') {
+            try {
+              map.setPaintProperty(layer.id, 'raster-saturation', _basemapGray ? -1 : null);
+              map.setPaintProperty(layer.id, 'raster-contrast', _basemapWhite > 0 ? _basemapWhite : null);
+            } catch (e) { /* no such property */ }
+            return;
+          }
+          const props = GRAY_COLOR_PROPS[layer.type];
+          if (!props) return; // includes 'custom' (deck.gl's own interleaved layers)
+          const paint = layer.paint || {};
+          let orig = _grayOriginals.get(layer.id);
+          props.forEach(prop => {
+            if (active) {
+              if (paint[prop] === undefined) return;
+              if (!orig) { orig = {}; _grayOriginals.set(layer.id, orig); }
+              if (!(prop in orig)) orig[prop] = paint[prop];
+              try { map.setPaintProperty(layer.id, prop, lookOf(orig[prop], _basemapWhite)); } catch (e) { /* layer may not define this paint property */ }
+            } else if (orig && prop in orig) {
+              try { map.setPaintProperty(layer.id, prop, orig[prop]); } catch (e) { /* layer may not define this paint property */ }
+            }
+          });
+        });
+        if (!active) _grayOriginals.clear();
+      }
+      map.on('style.load', () => { _grayOriginals.clear(); if (_lookActive()) applyBasemapLook(); });
+      if (_lookActive() && map.isStyleLoaded()) applyBasemapLook();
       // the page's basemapopacity holds from the first painted frame: set
       // as soon as the style is read ('style.load', before any tile is
       // drawn), and again on every later style (a basemap switch). Applied
@@ -7629,6 +7760,12 @@ self.onmessage = e => {
         // flat's map handle ixmaps.map().attribution(text) (htmlgui_flat.js 1381)
         attribution: (text) => engineApi.setAttribution(text),
         getAttribution: () => attributionBox.get(),
+        setBasemapGray: (on) => {
+          _basemapGray = on === undefined ? true : (on === true || on === 1 || /^(true|1|yes)$/i.test(String(on)));
+          applyBasemapLook();
+          return _basemapGray;
+        },
+        setBasemapWhite: (v) => { _basemapWhite = whiteOf(v); applyBasemapLook(); return _basemapWhite; },
         setBasemapOpacity: (delta, mode) => {
           _basemapOpacity = mode === 'relative'
             ? Math.max(0, Math.min(1, _basemapOpacity + (parseFloat(delta) || 0)))
@@ -7821,6 +7958,8 @@ self.onmessage = e => {
             Object.assign(builder._engineOptions, o);
             // read only when the MapLibre map is created — switched here at runtime
             if ('basemapopacity' in o && builder._refreshControlLook) builder._refreshControlLook();
+            if ('basemapgray' in o) engineApi.setBasemapGray(o.basemapgray);
+            if ('basemapwhite' in o) engineApi.setBasemapWhite(o.basemapwhite);
             if ('themecopies' in o) { applyThemeCopies(map, o.themecopies); map.triggerRepaint(); }
             if ('worldcopies' in o) map.setRenderWorldCopies(o.worldcopies !== false && o.worldcopies !== 'false');
             refresh();
@@ -8903,6 +9042,7 @@ self.onmessage = e => {
         hideSplash(splash);
         const initialOpacity = parseFloat(this._engineOptions.basemapopacity);
         if (!isNaN(initialOpacity)) { _basemapOpacity = Math.max(0, Math.min(1, initialOpacity)); applyBasemapOpacity(); }
+        if (_lookActive()) applyBasemapLook(); // the options, when the style was read before the listener above attached
       });
 
       // throttle with a trailing call, not a plain debounce — a pure
@@ -9089,7 +9229,7 @@ self.onmessage = e => {
   // semantics — layer, view, options, require, attribution, on — keep
   // theirs and are not overridden.
   for (const m of ['replace', 'add', 'newTheme', 'remove', 'removeTheme', 'replaceTheme', 'changeThemeStyle', 'setThemeStyle',
-    'refreshTheme', 'redrawTheme', 'setBasemapOpacity', 'setMapType', 'setMapTypeId', 'mapType', 'setProjection', 'resize',
+    'refreshTheme', 'redrawTheme', 'setBasemapOpacity', 'setBasemapGray', 'setBasemapWhite', 'setMapType', 'setMapTypeId', 'mapType', 'setProjection', 'resize',
     'loadProject', 'project', 'setThemeVisible', 'switchLayer', 'setThemeTimeFrame', 'show', 'hide', 'getZoom', 'getThemeObj',
     'getThemes', 'theme', 'setView', 'destroy']) {
     if (!MapBuilder.prototype[m]) {
@@ -11789,6 +11929,58 @@ self.onmessage = e => {
     const out = ring.map(([x, y]) => [lng + x * kx, lat - y * ky]);
     out.push(out[0]);
     return out;
+  }
+
+  // the DECLUTTER type flag on a USER chart theme (CHART|USER|DECLUTTER): the charts that would overlap on the
+  // screen are moved apart, each with a leader line back to its real position (see _buildUserChartLayers)
+  function declutterOn(flags) {
+    return !!flags && typeof flags.has === 'function' && flags.has('DECLUTTER');
+  }
+  // a position in Web Mercator world pixels at a zoom (512 px tiles): only the differences between positions are
+  // used, for the overlap tests of themes that have no map handle at hand (_declutterAlign)
+  function worldPixel(lngLat, zoom) {
+    const k = 512 * Math.pow(2, zoom), sin = Math.max(-0.9999, Math.min(0.9999, Math.sin(lngLat[1] * Math.PI / 180)));
+    return [(lngLat[0] + 180) / 360 * k, (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * k];
+  }
+  // Decluttering of screen boxes. boxes: [{ x, y (the item's screen position, px), l, t, r, b (the chart's box
+  // around it, px, as drawn) }]. Overlapping boxes are pushed apart along their smaller overlap (half each), with
+  // a weak pull back toward the real position; returns one [dx, dy] px per box, [0, 0] where nothing moved.
+  // Sweep over the boxes sorted by their left edge (no all-pairs test), a fixed number of rounds at most.
+  // opts.right (flag DECLUTTERRIGHT): move only sideways, the right-hand one of two overlapping boxes to the right.
+  const RIGHT_BIAS = 3;
+  function declutterBoxes(boxes, opts) {
+    const pad = opts && opts.pad != null ? opts.pad : 2, rounds = (opts && opts.rounds) || 60, n = boxes.length;
+    const d = boxes.map(() => [0, 0]);
+    for (let round = 0; round < rounds; round++) {
+      const R = boxes.map((b, i) => [b.x + d[i][0] + b.l - pad, b.y + d[i][1] + b.t - pad, b.x + d[i][0] + b.r + pad, b.y + d[i][1] + b.b + pad]);
+      const order = R.map((_, i) => i).sort((a, b) => R[a][0] - R[b][0] || a - b);
+      let moved = false;
+      for (let a = 0; a < n; a++) {
+        const i = order[a];
+        for (let c = a + 1; c < n; c++) {
+          const j = order[c];
+          if (R[j][0] >= R[i][2]) break;
+          const ox = Math.min(R[i][2], R[j][2]) - Math.max(R[i][0], R[j][0]);
+          const oy = Math.min(R[i][3], R[j][3]) - Math.max(R[i][1], R[j][1]);
+          if (!(ox > 0 && oy > 0)) continue;
+          moved = true;
+          if (opts && opts.right && ox < oy * RIGHT_BIAS) {
+            // DECLUTTERRIGHT: sideways is preferred (up to RIGHT_BIAS times the other way's distance), and only
+            // the chart further right (i is the left one) moves, to the right, until clear
+            d[j][0] += R[i][2] - R[j][0];
+          } else if (ox < oy && !(opts && opts.right)) {
+            const cx = (R[i][0] + R[i][2]) - (R[j][0] + R[j][2]), sx = cx < 0 ? -1 : cx > 0 ? 1 : (i < j ? -1 : 1);
+            d[i][0] += sx * ox / 2; d[j][0] -= sx * ox / 2;
+          } else {
+            const cy = (R[i][1] + R[i][3]) - (R[j][1] + R[j][3]), sy = cy < 0 ? -1 : cy > 0 ? 1 : (i < j ? -1 : 1);
+            d[i][1] += sy * oy / 2; d[j][1] -= sy * oy / 2;
+          }
+        }
+      }
+      if (!moved) break;
+      for (const v of d) { v[0] *= 0.995; v[1] *= 0.995; }
+    }
+    return d.map(v => [Math.round(v[0]), Math.round(v[1])]);
   }
 
   // CHART|BAR / BARS: which flat draws as a bar chart — drawChart's BAR
@@ -17098,7 +17290,10 @@ function cells(m) {
     //    the winning field's, in its color and sized by its value
     _isMultiFieldSymbol() {
       return this.flags.has('CHART') && this.flags.has('SYMBOL') && !flatFlag(this.flags, 'SEQUENCE')
-        && !this.flags.has('CATEGORICAL') && !this.flags.has('PLOT') && !this.flags.has('GRIDSIZE')
+        && !this.flags.has('CATEGORICAL') && !this.flags.has('PLOT')
+        // GRIDSIZE: one cell-sized symbol per grid cell in the cell's blended colour (COMPOSECOLOR) — the
+        // per-pixel / per-cell mixture map; without COMPOSECOLOR a GRIDSIZE chart keeps its class colour
+        && (!this.flags.has('GRIDSIZE') || this.flags.has('COMPOSECOLOR'))
         && !this.flags.has('USER') && !this.flags.has('LABEL') && !this.flags.has('BUBBLE')
         && String(this.binding.value || '').includes('|');
     }
@@ -17150,6 +17345,9 @@ function cells(m) {
         return { properties: Object.fromEntries(fields.map((k, i) => [k, vals[i]])) };
       });
       if (items.length) this._prepareMultiFieldSymbol(items);
+      // COMPOSECOLOR|GRIDSIZE|DOPACITY: a cell's brightness follows its total count — measured against the biggest cell
+      this._composeCellTotalMax = this.flags.has('GRIDSIZE') && this.flags.has('COMPOSECOLOR')
+        ? items.reduce((m, it) => Math.max(m, fields.reduce((t, k) => t + (scanValue(it.properties[k]) || 0), 0)), 0) : 0;
       // PERCENTOFMEAN classes the cells but sizes by the records' max (flat: its AGGREGATE
       // sizes are √(cell max / record max) larger than the other modes', legend on the cells)
       if (this.flags.has('PERCENTOFMEAN')) this._multiFieldPartMax = this._mfsRecordMax;
@@ -17452,6 +17650,14 @@ function cells(m) {
       const boxRows = this._boxRows(visible, { unit: step / 30, liveZoom,
         square: flatFlag(this.flags, 'GRIDSIZE') || flatFlag(this.flags, 'AUTOSIZE'),
         extentOf: d => { const g = geomOf(d), b = g.axesExt || g.bbox; return [b.x0 * step, -b.y1 * step, b.x1 * step, -b.y0 * step]; } });
+      // DECLUTTER (item charts; a grid chart is as large as its cell): overlapping charts part, each its extent;
+      // the move is added to the chart's px offset (y down: the SVG pane and the icon layer both read it so)
+      const dcPlot = grid ? { moves: new Map(), leaders: [] } : this._declutterMoves(visible, d => d.geometry.coordinates, d => {
+        const g = geomOf(d), b = g.axesExt || g.bbox;
+        return [b.x0 * step + off[0], -b.y1 * step + off[1], b.x1 * step + off[0], -b.y0 * step + off[1]];
+      }, liveZoom);
+      const offOf = d => { const m = dcPlot.moves.get(d); return m ? [off[0] + m[0], off[1] + m[1]] : off; };
+      const leaderLayers = this._declutterLeaderLayers(dcPlot.leaders, liveZoom, `ix-leaders-${this.name}`);
       const ids = grid
         ? { layer: `ix-plot-${this.name}`, circle: `ix-plot-box-${this.name}`, icon: `ix-plot-box-${this.name}`, polygons: `ix-plot-box-polygons-${this.name}`, titles: `ix-plot-titles-${this.name}` }
         : { layer: `ix-itemplot-${this.name}`, circle: `ix-itemplot-box-${this.name}`, icon: `ix-itemplot-box-${this.name}`, polygons: `ix-itemplot-box-polygons-${this.name}`, titles: `ix-itemplot-titles-${this.name}` };
@@ -17461,27 +17667,27 @@ function cells(m) {
         const pick = this._svgPlotLayers(liveZoom, () => {
           const sig = svgStyleSig(this.style, this.flags);
           const zRef = liveZoom, mo = this.mapOptions;
-          const boxes = this._svgBoxCharts(boxRows, step / 30, () => off);
+          const boxes = this._svgBoxCharts(boxRows, step / 30, b => offOf(b.d));
           return this._mountSvgCharts(visible.flatMap(d => [].concat(boxes.has(d) ? [boxes.get(d)] : [], [{
             d, chart: this._buildPlotChart(d.properties.values, rangeFor(d.properties.values), sizeMax, look, SVG_PLOT_UNIT, sig),
-            s: step / SVG_PLOT_UNIT, off }])),
+            s: step / SVG_PLOT_UNIT, off: offOf(d) }])),
           liveZoom, grid ? dz => Math.pow(2, dz) : dz => objectZoomFactor(zRef + dz, mo) / objectZoomFactor(zRef, mo), ids.layer);
         });
-        if (pick) return [pick];
+        if (pick) return [...leaderLayers, pick];
       } else this._clearUserChartPane();
-      const boxLayers = boxRows ? this._boxTitleLayers(boxRows, { unit: step / 30, liveZoom, positionOf: b => b.d.geometry.coordinates, offsetOf: () => off, ids }) : { box: [], titles: [] };
+      const boxLayers = boxRows ? this._boxTitleLayers(boxRows, { unit: step / 30, liveZoom, positionOf: b => b.d.geometry.coordinates, offsetOf: b => offOf(b.d), ids }) : { box: [], titles: [] };
       const raster = plotRasterPx(step, global.devicePixelRatio);
       const iconOf = d => this._buildPlotChart(d.properties.values, rangeFor(d.properties.values), sizeMax, look, raster);
-      return [...boxLayers.box, new IconLayer({
+      return [...boxLayers.box, ...leaderLayers, new IconLayer({
         id: `${ids.layer}-g${this._iconGeneration}`,
         data: visible, pickable: true,
         getPosition: d => d.geometry.coordinates,
         getIcon: iconOf,
         // the icon is drawn in chart units (_buildPlotChart): its height in units × step px
         getSize: d => iconOf(d).heightUnits * step,
-        ...(off[0] || off[1] ? { getPixelOffset: off } : {}),
+        ...(dcPlot.moves.size ? { getPixelOffset: offOf } : off[0] || off[1] ? { getPixelOffset: off } : {}),
         sizeUnits: 'pixels',
-        updateTriggers: { getSize: [step, raster], getIcon: [raster] },
+        updateTriggers: { getSize: [step, raster], getIcon: [raster], getPixelOffset: [dcPlot.moves.size, liveZoom] },
         // globe: MapLibre's sphere surface would otherwise hide the icons
         parameters: ICON_LAYER_GLOBE_PARAMETERS
       }), ...boxLayers.titles];
@@ -17985,6 +18191,92 @@ function cells(m) {
       this._userChartLastLayers = null;
       this._userChartLayersKey = null;
     }
+    // DECLUTTER leader lines: from a chart's real position (a dot) to where it stands, drawn under the charts.
+    // leaders: [{ coords, from: [px, px], to: [px, px] }]
+    _declutterLeaderLayers(leaders, liveZoom, id) {
+      if (!leaders.length) return [];
+      // line and dot follow the charts' size (zoom-dependent object scaling × style.scale)
+      // (line and dot are about 1/20 of a chart's size: 1.5 px / 3 px on a 60 px chart, as measured on the crismat bars)
+      const k = Math.max(0.3, objectZoomFactor(liveZoom, this.mapOptions) * (styleNum(this.style.scale) || 1) / 8);
+      const lw = Math.max(1, 1.5 * k), rad = Math.max(2, 3 * k);
+      // Both are drawn in SCREEN px like the charts (billboards), so they stay right on a tilted map: the dot is a
+      // px-sized circle at the real position, the line a stretched rectangle icon, centred between the two
+      // ends and rotated (GeoJson lines would be projected onto the tilted ground, away from the charts).
+      // one icon per leader, the line drawn diagonally across its own bounding box (no rotation: a rotated
+      // billboard drew the lines at the wrong angle on a tilted, rotated map)
+      const lineIcon = (dx, dy) => {
+        const pad = Math.ceil(lw) + 1, q = v => Math.round(v * 2) / 2;
+        const w = q(Math.abs(dx)) + 2 * pad, h = q(Math.abs(dy)) + 2 * pad;
+        const key = `leader|${q(dx)}|${q(dy)}|${lw}`;
+        if (this._iconCache.has(key)) return this._iconCache.get(key);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.ceil(w * 2); canvas.height = Math.ceil(h * 2);
+        const ctx = canvas.getContext('2d');
+        ctx.strokeStyle = 'rgba(43,35,38,0.8)'; ctx.lineWidth = lw * 2; ctx.lineCap = 'round';
+        const x0 = (dx >= 0 ? pad : w - pad) * 2, y0 = (dy >= 0 ? pad : h - pad) * 2;
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(canvas.width - x0, canvas.height - y0); ctx.stroke();
+        return this._cacheIcon(key, { url: canvas.toDataURL(), width: canvas.width, height: canvas.height, anchorX: canvas.width / 2, anchorY: canvas.height / 2, id: key, size: h });
+      };
+      const lines = leaders.map(l => {
+        const dx = l.to[0] - l.from[0], dy = l.to[1] - l.from[1];
+        return { coords: l.coords, len: Math.hypot(dx, dy), icon: lineIcon(dx, dy), off: [(l.from[0] + l.to[0]) / 2, (l.from[1] + l.to[1]) / 2] };
+      }).filter(l => l.len > 0.5);
+      return [
+        new IconLayer({
+          id: `${id}-line`, data: lines, pickable: false,
+          getPosition: d => d.coords, getIcon: d => d.icon, getSize: d => d.icon.size,
+          getPixelOffset: d => d.off, getColor: [255, 255, 255, 255],
+          sizeUnits: 'pixels', billboard: true, parameters: ICON_LAYER_GLOBE_PARAMETERS
+        }),
+        new ScatterplotLayer({
+          id: `${id}-dot`, data: leaders, pickable: false,
+          getPosition: d => d.coords, getRadius: rad, radiusUnits: 'pixels', billboard: true,
+          getFillColor: [43, 35, 38, 230], parameters: ICON_LAYER_GLOBE_PARAMETERS
+        })
+      ];
+    }
+    // DECLUTTER of the charts drawn by deck.gl layers (symbols, bubbles, pies, bars): `boxOf(item)` is the item's
+    // box [l, t, r, b] in px around its map position, as drawn (its own px offset included). Overlapping boxes are
+    // parted; returns { moves: Map(item → [dx, dy] px), leaders } — a leader line from the real position to the
+    // moved box's centre. Nothing moves when the flag is off, with fewer than two items or above
+    // DECLUTTER_MAX_CHARTS (one console warning); the positions are measured in Web Mercator pixels.
+    _declutterMoves(items, coordsOf, boxOf, liveZoom) {
+      const none = { moves: new Map(), leaders: [] };
+      if (!declutterOn(this.flags) || items.length < 2) return none;
+      if (items.length > DECLUTTER_MAX_CHARTS) {
+        if (!this._declutterWarned) { this._declutterWarned = true; console.warn(`[ixmaps-gl] "${this.name}": DECLUTTER skipped, ${items.length} charts in view (more than ${DECLUTTER_MAX_CHARTS})`); }
+        return none;
+      }
+      const rects = items.map(boxOf);
+      // a BOX (and its TITLE above it) is larger than the chart: ASSUMPTION, a tenth of the chart's size all round
+      // plus a few px, and a title line on top — not measured from the box layout
+      const boxed = this.flags.has('BOX'), titled = boxed && this.flags.has('TITLE');
+      const boxes = items.map((it, i) => {
+        const w = worldPixel(coordsOf(it), liveZoom), r = rects[i];
+        const mx = boxed ? 0.1 * (r[2] - r[0]) + 4 : 0, my = boxed ? 0.1 * (r[3] - r[1]) + 4 : 0;
+        return { x: w[0], y: w[1], l: r[0] - mx, t: r[1] - my - (titled ? 18 : 0), r: r[2] + mx, b: r[3] + my };
+      });
+      const moves = declutterBoxes(boxes, { pad: 1, right: this.flags.has('DECLUTTERRIGHT') });
+      const out = { moves: new Map(), leaders: [] };
+      items.forEach((it, i) => {
+        const [dx, dy] = moves[i];
+        if (!dx && !dy) return;
+        out.moves.set(it, [dx, dy]);
+        out.leaders.push({ coords: coordsOf(it), from: [0, 0], to: [(rects[i][0] + rects[i][2]) / 2 + dx, (rects[i][1] + rects[i][3]) / 2 + dy] });
+      });
+      return out;
+    }
+    // the symbol / bubble family: the charts' px offset (alignOf) gets the move; each chart is a square of its
+    // radius. The leader lines go to `layers` (the charts are pushed after them). alignOf unchanged without the flag.
+    _declutterAlign(alignOf, items, radiusOf, liveZoom, layers) {
+      const dc = this._declutterMoves(items, d => d.geometry.coordinates, d => {
+        const a = alignOf(d), r = radiusOf(d) || 0;
+        return [a[0] - r, a[1] - r, a[0] + r, a[1] + r];
+      }, liveZoom);
+      if (!dc.moves.size) return alignOf;
+      layers.push(...this._declutterLeaderLayers(dc.leaders, liveZoom, `ix-leaders-${this.name}`));
+      return Object.assign(d => { const m = dc.moves.get(d), a = alignOf(d); return m ? [a[0] + m[0], a[1] + m[1]] : a; }, { active: true });
+    }
     _buildUserChartLayers(combined, liveZoom, sizeValueOf) {
       // While the map moves the last drawing stays (as flat's freezeOnPan)
       // when drawing is expensive: the charts change with every step of a
@@ -18127,13 +18419,34 @@ function cells(m) {
         this._clearUserChartPane();
         return (this._userChartLastLayers = []);
       }
+      // DECLUTTER: charts that overlap on the screen are moved apart (their px offset, it.off — what the
+      // pane and the picking outlines already follow), each with a leader line to its real position. Done at the
+      // zoom of this drawing, so a zoom lays them out again.
+      const leaders = [];
+      if (declutterOn(this.flags) && chartHost.map) {
+        if (items.length > DECLUTTER_MAX_CHARTS) {
+          if (!this._declutterWarned) { this._declutterWarned = true; console.warn(`[ixmaps-gl] USER chart "${name}": DECLUTTER skipped, ${items.length} charts in view (more than ${DECLUTTER_MAX_CHARTS})`); }
+        } else {
+          const boxes = items.map(it => {
+            const p = chartHost.map.project(it.coords), e = it.ext, m = 0.06 * Math.max(e[2] - e[0], e[3] - e[1]);
+            return { x: p.x, y: p.y, l: e[0] - m + userOff[0], t: e[1] - m + userOff[1], r: e[2] + m + userOff[0], b: e[3] + m + userOff[1] };
+          });
+          const moves = declutterBoxes(boxes, { right: this.flags.has('DECLUTTERRIGHT') });
+          items.forEach((it, i) => {
+            const [dx, dy] = moves[i];
+            if (!dx && !dy) return;
+            it.off = [userOff[0] + dx, userOff[1] + dy];
+            leaders.push({ coords: it.coords, from: userOff, to: it.off });
+          });
+        }
+      }
       // in the theme's draw order (ascending size, see buildDeckLayers)
       this._mountPaneCharts(chartHost, items, pane);
       // the same charts at the same zoom and style as the last drawing (a
       // camera orbit over a view that shows them all): its picking, box and
       // title layers stand — new ones made deck.gl re-tessellate thousands of
       // chart outlines on the next frame (all Italy, referendum peaks page)
-      const layersKey = liveZoom + '|' + JSON.stringify(this.style) + '|' + items.map(it => it.key).join('\n');
+      const layersKey = liveZoom + '|' + JSON.stringify(this.style) + '|' + items.map(it => it.key + (it.off ? '@' + it.off.map(v => Math.round(v * 2)).join(',') : '')).join('\n');
       if (layersKey === this._userChartLayersKey && this._userChartLastLayers) return this._userChartLastLayers;
       this._userChartLayersKey = layersKey;
       // picking: a transparent circle per chart — the VISIBLE chart is the
@@ -18144,11 +18457,12 @@ function cells(m) {
       // the pane above the deck canvas, so the box lies under it and the title
       // (outside the box) beside it
       const extOf = new Map(items.map(it => [it.d, it.ext]));
+      const offOf = new Map(items.map(it => [it.d, it.off || userOff]));
       const boxRows = this._boxRows(items.map(it => it.d), {
         unit: objectZoomFactor(liveZoom, this.mapOptions) * (styleNum(this.style.scale) || 1), liveZoom, extentOf: d => extOf.get(d) });
       const boxLayers = boxRows ? this._boxTitleLayers(boxRows, {
         unit: objectZoomFactor(liveZoom, this.mapOptions) * (styleNum(this.style.scale) || 1), liveZoom,
-        positionOf: b => b.d.geometry.coordinates, offsetOf: () => userOff,
+        positionOf: b => b.d.geometry.coordinates, offsetOf: b => (offOf.get(b.d) || userOff),
         ids: { circle: `ix-user-box-${this.name}`, icon: `ix-user-box-${this.name}`, polygons: `ix-user-box-polygons-${this.name}`, titles: `ix-user-titles-${this.name}` }
       }) : { box: [], titles: [] };
       // each chart answers to its own outline: the polygons sampled from its drawing (else its box), in px
@@ -18158,11 +18472,13 @@ function cells(m) {
         const [l, t, r, b] = it.ext;
         const rings = it.pick && it.pick.length ? it.pick.map(ring => ring.map(([x, y]) => [x * it.s, y * it.s]))
           : [[[l, t], [r, t], [r, b], [l, b]]];
-        const polys = rings.map(ring => [pxRingToLngLat(it.coords, ring.map(([x, y]) => [x + userOff[0], y + userOff[1]]), liveZoom)]);
+        const polys = rings.map(ring => [pxRingToLngLat(it.coords, ring.map(([x, y]) => [x + (it.off || userOff)[0], y + (it.off || userOff)[1]]), liveZoom)]);
         // icon + d: what pickedFeature unwraps to the item
         return { type: 'Feature', geometry: { type: 'MultiPolygon', coordinates: polys }, properties: {}, icon: true, d: it.d };
       });
-      this._userChartLastLayers = [...boxLayers.box, new GeoJsonLayer({
+      // declutter leader lines: from the real position (a dot) to where the chart stands, under the charts
+      const leaderLayers = this._declutterLeaderLayers(leaders, liveZoom, `ix-user-leaders-${this.name}`);
+      this._userChartLastLayers = [...boxLayers.box, ...leaderLayers, new GeoJsonLayer({
         id: `ix-bubbles-${this.name}`,
         data: { type: 'FeatureCollection', features: pickFeatures },
         pickable: true,
@@ -19403,9 +19719,11 @@ function cells(m) {
           styleNum(this.style.rangescale) || 1, styleNum(this.style.gridx) || 0,
           multiGrid ? (this.flags.has('UP') ? 'gridUp' : 'grid') : null)
         : null;
-      const alignOf = multi
+      const alignOf0 = multi
         ? Object.assign(d => { const a = baseAlign(d), m = multi.offset.get(d) || [0, 0]; return [a[0] + m[0], a[1] + m[1]]; }, { active: true })
         : baseAlign;
+      // DECLUTTER: overlapping charts part (the symbol / bubble family; the leader lines are pushed to layers)
+      const alignOf = this._declutterAlign(alignOf0, combined, radiusOf, liveZoom, layers);
 
       // SHADOW (style.shadow, flat's gate: maxshadow, shadowupper/lower — flatShadowOn): a soft
       // drop shadow under each symbol, see _getShadowIcon
@@ -20026,7 +20344,25 @@ function cells(m) {
             layout = w ? [{ i: w.index, v: w.value, r: partRadius(w.value), x: 0, y: 0 }] : stackLayout(counts, partRadius);
           } else {
             const rgb = composed ? resolveComposedColor(this, byField) : null;
-            layout = stackLayout(counts, partRadius).map(p => ({ ...p, rgb: rgb || this.classRgb(this._resolvePartsClass(p.v)) }));
+            const cellR = composed && this.flags.has('GRIDSIZE') ? this._gridChartRadiusPx(zoom, liveZoom) : null;
+            if (cellR != null) {
+              // one symbol per grid cell, the size of the cell (flat's nGridSize / 2), whatever the counts;
+              // the counts only mix the colour. An empty cell draws nothing
+              let top = 0, topV = 0;
+              counts.forEach((v, i) => { if (v > topV) { topV = v; top = i; } });
+              // (a floor of 1 px: a symbol under 2 px across is lost to texture sampling and the colour fades out)
+              // DOPACITY: count-based brightness — flat's COMPOSECOLOR formula scale · (total / biggest total)^(1/dopacitypow)
+              // on the cell's total, lifted by a floor (style.dopacitymin, default 0.2) so a lone collision stays visible
+              let a = 1;
+              if (this.flags.has('DOPACITY') && this._composeCellTotalMax > 0) {
+                const total = counts.reduce((t, v) => t + (v || 0), 0);
+                const floor = isNaN(styleNum(st.dopacitymin)) ? 0.2 : styleNum(st.dopacitymin);
+                a = floor + (1 - floor) * composedDopacityAlpha(st, this.flags, total, this._composeCellTotalMax);
+              }
+              layout = topV > 0 ? [{ i: top, v: topV, r: Math.max(cellR, 1), x: 0, y: 0, rgb, a }] : [];
+            } else {
+              layout = stackLayout(counts, partRadius).map(p => ({ ...p, rgb: rgb || this.classRgb(this._resolvePartsClass(p.v)) }));
+            }
           }
         } else {
           layout = rings ? ringsLayout(counts, partRadius)
@@ -20064,10 +20400,18 @@ function cells(m) {
         if (star && items.length > 1) items.push(items.shift());
         allParts.push(...items);
       }
-      const alignOf = this._chartAlignFn(liveZoom, d => (d.chart || d)._seqLast || 0);
+      const alignOf0 = this._chartAlignFn(liveZoom, d => (d.chart || d)._seqLast || 0);
+      // DECLUTTER: overlapping charts (their parts' extent) are parted by a px move added to the align offset
+      const dcSeq = this._declutterMoves(charts.filter(d => d._seqExtent), d => d.geometry.coordinates, d => {
+        const a = alignOf0(d), e = d._seqExtent;
+        return [a[0] + e[0], a[1] + e[1], a[0] + e[2], a[1] + e[3]];
+      }, liveZoom);
+      const alignOf = dcSeq.moves.size
+        ? Object.assign(d => { const m = dcSeq.moves.get(d), a = alignOf0(d); return m ? [a[0] + m[0], a[1] + m[1]] : a; }, { active: true })
+        : alignOf0;
       const offsetOf = item => { const o = alignOf(item.chart); return [o[0] + item.part.x, o[1] + item.part.y]; };
-      const alphaOf = item => (gray && !this._markedClasses.has(item.part.i) ? DIMMED_ICON_ALPHA : 255);
-      const layers = [];
+      const alphaOf = item => Math.round((gray && !this._markedClasses.has(item.part.i) ? DIMMED_ICON_ALPHA : 255) * (item.part.a == null ? 1 : item.part.a));
+      const layers = [...this._declutterLeaderLayers(dcSeq.leaders, liveZoom, `ix-leaders-${this.name}`)];
       // BOX / CIRCULARBOX with TITLE / BOTTOMTITLE — flat's own box block
       // (maptheme.js 18757-18925) on a SEQUENCE chart's extent: the star
       // cluster of parts (d._seqExtent), not one bubble's radius.
@@ -20548,6 +20892,10 @@ function cells(m) {
       charts.forEach(ch => {
         ch.off = aligned ? flatChartAlignOffset(st, { unit, symbolScale: 1, half: ch.r, orig: ch.r + 5 * unit }) : [0, 0];
       });
+      // DECLUTTER: overlapping pies part (each a square of its radius); the leader lines are returned with the layers
+      // (the pie layers' px offset has y UP, the overlap test and the leader lines are in screen px, y down)
+      const dcPie = this._declutterMoves(charts, ch => ch.c, ch => [ch.off[0] - ch.r, -ch.off[1] - ch.r, ch.off[0] + ch.r, -ch.off[1] + ch.r], liveZoom);
+      dcPie.moves.forEach((m, ch) => { ch.off = [ch.off[0] + m[0], ch.off[1] - m[1]]; });
 
       const TAU = 2 * Math.PI;
       const slices = [], centers = [], glows = [], polar = [], polarDashes = [];
@@ -20730,7 +21078,9 @@ function cells(m) {
       if (glows.length) {
         layers.push(new PieSliceLayer(Object.assign({}, discProps, { id: `ix-pie-glow-${this.name}`, data: glows, pickable: false })));
       }
-      return layers.concat(this._buildPieTextLayers(charts, zoom, liveZoom, unit, sliceRgb, has, globeCenter));
+      // the DECLUTTER leader lines on top of the pies, so a real position under its own pie stays visible
+      return layers.concat(this._buildPieTextLayers(charts, zoom, liveZoom, unit, sliceRgb, has, globeCenter),
+        this._declutterLeaderLayers(dcPie.leaders, liveZoom, `ix-leaders-${this.name}`));
     }
 
     // the items of an AGGREGATE / CATEGORICAL pie within bbox: its records
@@ -21100,6 +21450,12 @@ function cells(m) {
           shape2: [s.head * unit, s.dir + (noPick ? 4 : 0), lw, L * unit / 2]
         });
       };
+      // DECLUTTER: overlapping bar charts part (each its measured extent, y down like the screen, plus a margin); the move is added
+      // to the chart's px offset below (a chart's own align offset is not part of the overlap test)
+      const dcBar = this._declutterMoves(charts, ch => ch.c, ch => {
+        const e = ch.layout.extent, m = 4 * unit;
+        return [e[0] * unit - m, e[1] * unit - m, e[2] * unit + m, e[3] * unit + m];
+      }, liveZoom);
       for (const ch of charts) {
         const L = ch.layout;
         let box = null;
@@ -21117,6 +21473,8 @@ function cells(m) {
         const gridx = has(/ZOOM/) ? 0 : (num(st.gridx) || 0);
         ch.off = align ? flatChartAlignOffset(st, { unit, symbolScale: 1, half: (ext[3] - ext[1]) / 2 * unit, gridx,
           width: gridx ? 30 * (L.sizer || 1) * ch.parts / ((this.partsA || []).length || ch.parts) / gridx * unit : 0 }) : [0, 0];
+        const dcMove = dcBar.moves.get(ch);
+        if (dcMove) ch.off = [ch.off[0] + dcMove[0], ch.off[1] + dcMove[1]];
         if (box && box.rect) {
           const r = box.rect;
           shape(ch, { base: [(r[0] + r[2]) / 2, r[3]], dir: 0, len: r[3] - r[1], w2: (r[2] - r[0]) / 2, sw: (r[2] - r[0]) / 2, band: 0, head: 0 },
@@ -21154,7 +21512,7 @@ function cells(m) {
         for (const l of L.lines) lines.push({ c: ch.c, o: ch.off, sg: [l.x0 * unit, l.y0 * unit, l.x1 * unit, l.y1 * unit] });
       }
 
-      const layers = [this._barShapeLayer(`ix-bar-${this.name}`, shapes)];
+      const layers = [...this._declutterLeaderLayers(dcBar.leaders, liveZoom, `ix-leaders-${this.name}`), this._barShapeLayer(`ix-bar-${this.name}`, shapes)];
       if (lines.length) {
         const feature = d => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [
           pixelOffsetLngLat(d.c, [d.o[0] + d.sg[0], d.o[1] + d.sg[1]], liveZoom),
@@ -21241,12 +21599,13 @@ function cells(m) {
       const shapes = [];
       const charts = [];
       let cells = 0;
-      const rect = (ch, r, fill, line, lineWidth, props, noPick) => {
+      const rect = (ch, r, fill, line, lineWidth, props, noPick, mv) => {
         const hw = (r[2] - r[0]) / 2, hh = r[3] - r[1];
         const cx = ((r[0] + r[2]) / 2) * unit, cy = (r[3] - hh / 2) * unit;
         const lw = line[3] > 0 ? lineWidth * unit : 0;
         shapes.push({
-          position: ch, off: [cx, -cy], properties: props, fill, line,
+          // mv: the DECLUTTER move of the chart, screen px (y down); this layer's offset has y up
+          position: ch, off: mv ? [cx + mv[0], -cy - mv[1]] : [cx, -cy], properties: props, fill, line,
           r: Math.hypot(hw * unit, hh * unit / 2) + lw + 2,
           shape: [hw * unit, hw * unit, hh * unit, 0],
           shape2: [0, 0 + (noPick ? 4 : 0), lw, hh * unit / 2]
@@ -21260,15 +21619,25 @@ function cells(m) {
         if (!layout) continue;
         const properties = this._partsProperties(f, values, agg, agg ? values.reduce((a, v) => a + (isFinite(v) ? v : 0), 0) : undefined);
         charts.push({ c, layout, properties, off: [0, 0] });
-        rect(c, layout.back, [...backRgb, Math.round(255 * backOpacity)], backLine, borderWidth, properties, true);
+      }
+      // DECLUTTER: overlapping waffles part (each its measured extent, y down like the screen); the move is the
+      // chart's px offset (box and title follow it) and shifts its squares below
+      const dcWaffle = this._declutterMoves(charts, ch => ch.c, ch => {
+        const e = ch.layout.extent;
+        return [e[0] * unit, e[1] * unit, e[2] * unit, e[3] * unit];
+      }, liveZoom);
+      dcWaffle.moves.forEach((m, ch) => { ch.off = m; });
+      for (const ch of charts) {
+        const { c, layout, properties } = ch, mv = dcWaffle.moves.get(ch);
+        rect(c, layout.back, [...backRgb, Math.round(255 * backOpacity)], backLine, borderWidth, properties, true, mv);
         for (const cell of layout.cells) {
           if (noFill.has(cell.part)) continue;
           if (marking && !this._markedClasses.has(cell.part)) {
             // ASSUMPTION: flat's 10 / nScale stroke width is 0.5 u at nScale 1
-            if (grayMarks) rect(c, cell.r, [0, 0, 0, 0], [0x88, 0x88, 0x88, Math.round(fillAlpha * 0.9)], 0.5, properties, false);
+            if (grayMarks) rect(c, cell.r, [0, 0, 0, 0], [0x88, 0x88, 0x88, Math.round(fillAlpha * 0.9)], 0.5, properties, false, mv);
             continue;
           }
-          rect(c, cell.r, [...this.classRgb(cell.part).slice(0, 3), fillAlpha], [0, 0, 0, 0], 0, properties, false);
+          rect(c, cell.r, [...this.classRgb(cell.part).slice(0, 3), fillAlpha], [0, 0, 0, 0], 0, properties, false, mv);
           cells++;
         }
       }
@@ -21284,7 +21653,7 @@ function cells(m) {
         ids: { circle: `ix-waffle-box-${this.name}`, icon: `ix-waffle-box-${this.name}`,
           polygons: `ix-waffle-box-polygons-${this.name}`, titles: `ix-waffle-titles-${this.name}` }
       }) : { box: [], titles: [] };
-      return [...boxL.box, this._barShapeLayer(`ix-waffle-${this.name}`, shapes), ...boxL.titles];
+      return [...boxL.box, ...this._declutterLeaderLayers(dcWaffle.leaders, liveZoom, `ix-leaders-${this.name}`), this._barShapeLayer(`ix-waffle-${this.name}`, shapes), ...boxL.titles];
     }
 
     // CHART|VECTOR / CHART|BEZIER — the theme's classes as flat has them:
@@ -21933,7 +22302,27 @@ function cells(m) {
       const showValues = this.flags.has('VALUES') && !valuesHiddenByScale(this.style, zoom);
       if (textOnly && !showValues) return [];
       const radiusOf = d => valueRadius(sizeValueOf(d), liveZoom, this.style, this.mapOptions, this.flags, this._maxSizeValue, this._sizeBound());
-      const alignOf = this._chartAlignFn(liveZoom, radiusOf, textOnly);
+      const alignOf0 = this._chartAlignFn(liveZoom, radiusOf, textOnly);
+      // DECLUTTER: a label chart is its box (x −r…1.05r, y −0.83f…0.77f, f = font size); text-only: the text's
+      // width (about 0.6 em per character) and height around its centre. Leader lines go under the labels.
+      const dcLabelBox = d => {
+        const r = radiusOf(d) || 0, a = alignOf0(d);
+        if (textOnly) {
+          const f = r * 0.8 * (styleNum(this.style.valuescale) || 1);
+          const w = 0.3 * f * String(flatValueText(d.properties.counts ? this._categoryValueRecord(dominant(d.properties.counts)) : d.properties.raw,
+            this.binding.title && d.properties.raw ? d.properties.raw[this.binding.title] : undefined,
+            d.properties.counts ? d.properties.total : (d.properties.classValue !== undefined ? d.properties.classValue : d.properties.value),
+            this.style, this.flags, this._valueTextOpts())).length;
+          return [a[0] - w, a[1] - 0.6 * f, a[0] + w, a[1] + 0.6 * f];
+        }
+        const f = Math.min(r * 0.8, r * 3.4 / 3);
+        return [a[0] - r, a[1] - 0.83 * f, a[0] + 1.05 * r, a[1] + 0.77 * f];
+      };
+      const dcLabel = this._declutterMoves(combined.filter(d => radiusOf(d) > 0), d => d.geometry.coordinates, dcLabelBox, liveZoom);
+      const alignOf = dcLabel.moves.size
+        ? Object.assign(d => { const m = dcLabel.moves.get(d), a = alignOf0(d); return m ? [a[0] + m[0], a[1] + m[1]] : a; }, { active: true })
+        : alignOf0;
+      const dcLeaders = this._declutterLeaderLayers(dcLabel.leaders, liveZoom, `ix-leaders-${this.name}`);
       const valueScale = styleNum(this.style.valuescale) || 1;
       const textOverride = this.style.valuecolor || this.style.textcolor;
       const opts = this._valueTextOpts();
@@ -21959,7 +22348,7 @@ function cells(m) {
           if (!byHalo.has(key)) byHalo.set(key, []);
           byHalo.get(key).push(l);
         }
-        return [...byHalo.values()].map((data, i) => new TextLayer({
+        return [...dcLeaders, ...[...byHalo.values()].map((data, i) => new TextLayer({
           // the ix-bubbles- id (generation-like suffix) routes hover/click to this theme
           id: `ix-bubbles-${this.name}-g${i}`,
           data, pickable: true,
@@ -21978,7 +22367,7 @@ function cells(m) {
           getTextAnchor: 'middle',
           getAlignmentBaseline: 'center',
           parameters: ICON_LAYER_GLOBE_PARAMETERS
-        }));
+        }))];
       }
 
       const unit = objectZoomFactor(liveZoom, this.mapOptions) * (styleNum(this.style.scale) || 1);
@@ -22025,7 +22414,7 @@ function cells(m) {
         unit, liveZoom, positionOf: b => b.d.geometry.coordinates, offsetOf: b => alignOf(b.d),
         ids: { circle: `ix-label-box-${this.name}`, icon: `ix-label-box-${this.name}`, polygons: `ix-label-box-polygons-${this.name}`, titles: `ix-label-titles-${this.name}` }
       }) : null;
-      const layers = boxLayers ? [...boxLayers.box] : [];
+      const layers = [...dcLeaders, ...(boxLayers ? boxLayers.box : [])];
       if (boxes.length) {
         layers.push(new IconLayer({
           id: `ix-bubbles-${this.name}-g${this._iconGeneration}`,
@@ -22314,7 +22703,7 @@ function cells(m) {
   // last built map; called while the map is still building, they run once
   // it is ready.
   const MAP_HANDLE_METHODS = ['replace', 'add', 'newTheme', 'remove', 'removeTheme', 'replaceTheme', 'changeThemeStyle', 'setThemeStyle',
-    'refreshTheme', 'setBasemapOpacity', 'setMapType', 'setMapTypeId', 'mapType', 'setProjection', 'resize', 'view', 'options', 'layer', 'loadProject', 'require', 'setThemeVisible', 'switchLayer', 'setThemeTimeFrame', 'attribution', 'on', 'off', 'destroy'];
+    'refreshTheme', 'setBasemapOpacity', 'setBasemapGray', 'setBasemapWhite', 'setMapType', 'setMapTypeId', 'mapType', 'setProjection', 'resize', 'view', 'options', 'layer', 'loadProject', 'require', 'setThemeVisible', 'switchLayer', 'setThemeTimeFrame', 'attribution', 'on', 'off', 'destroy'];
   const _mapHandles = Object.create(null);
   function makeMapHandle(szMap) {
     const h = {};
@@ -23026,7 +23415,7 @@ function cells(m) {
   global.__ixmapsGlInternals = {
     EE_PLANE, PLANES, planeOfName, planeGeometry, projectFeaturesToPlane, planeViewBounds, isEqualEarthName,
     GridAggregateIndex, aggregateOnGrid, statsWorkerSource, panHoldApplies, GRID_RESTRICT_MIN_FEATURES, STATS_WORKER_MIN_FEATURES, WORKER_CELLS_MIN_RECORDS, PAN_HOLD_MS,
-    IXMAPS_GL_VERSION, applyFlatMaxCharts, flatSortCharts, flagsWithout, infoBubbleOffset, infoBubbleKey, infoBubbleRank, infoBubbleMax, youtubeClickToPlay, symbolsFlagCompat, tooltipTable, legendRowLabels, scaleDenom, cssColorAlpha, aggregatedCategoricalClass, dominantDopacityAlpha, isAggregatedCategoricalChoropleth, computeBubblePackLayout, isolatedBubblePackLayout, sequenceLayout, ringsLayout, pieSliceLayout, pieValueLabelLayout, isBarChart, flatBarLayout, isWaffleChart, flatWaffleLayout, gestureScaleProps, plotYAxis, flatValueRules, flatPieRecord, flatPartsAccumulate, flatPartsItemValues, flatVectorItems, orthographicPlane, vectorArcHeight, pathBackIndex, greatCircleMeters, cameraOptions, bezierVectorLayout, cubicBezierPoints, arrowMarkerTriangle, fadeGradientStops, flatToArray, hashUnit, flowDashPhase, multiQuadOffsets, stackTiers, backToFront, freezeOnPanOn, liftedPosition, pixelOffsetLngLat, chartTextTransmittance, insideSymbolShape,
+    IXMAPS_GL_VERSION, applyFlatMaxCharts, flatSortCharts, flagsWithout, infoBubbleOffset, infoBubbleKey, infoBubbleRank, infoBubbleMax, youtubeClickToPlay, symbolsFlagCompat, tooltipTable, legendRowLabels, scaleDenom, cssColorAlpha, aggregatedCategoricalClass, dominantDopacityAlpha, isAggregatedCategoricalChoropleth, computeBubblePackLayout, isolatedBubblePackLayout, sequenceLayout, ringsLayout, pieSliceLayout, pieValueLabelLayout, isBarChart, flatBarLayout, isWaffleChart, flatWaffleLayout, gestureScaleProps, plotYAxis, flatValueRules, flatPieRecord, flatPartsAccumulate, flatPartsItemValues, flatVectorItems, orthographicPlane, vectorArcHeight, pathBackIndex, greatCircleMeters, cameraOptions, bezierVectorLayout, cubicBezierPoints, arrowMarkerTriangle, fadeGradientStops, flatToArray, hashUnit, flowDashPhase, multiQuadOffsets, declutterBoxes, declutterOn, worldPixel, stackTiers, backToFront, freezeOnPanOn, liftedPosition, pixelOffsetLngLat, chartTextTransmittance, insideSymbolShape,
     splitMapEvents, getBounds, chartBoxLayout, createInfoBubbles, choroplethOutlineColor, normalizeTheme, projectThemeToDefinition, withoutProjectCode, groupRecordCount, resolveBasemapStyleUrl, resolveMapTypeColor, LayerBuilder, LayerRuntime, MapBuilder, typeStyleNumbers, styleNum,
     resolveScriptUrl, isTrustedScriptUrl, loadProcessingScript, loadBrokerData, applyBrokerThemePatch, makeBrokerTheme,
     dataSourceKey, themeDataSourceKey,

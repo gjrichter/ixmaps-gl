@@ -525,10 +525,15 @@ unknown flat name draws CARTO Positron (the console says so once per name):
 | `CARTO - Voyager` (`VT_VOYAGER`), `CARTO - Voyager (no labels)` (`VT_VOYAGER_LIGHT`), `CARTO - Positron (no labels)`, `CARTO - Dark Matter (no labels)` | CARTO vector styles |
 | `OpenFreeMap - Liberty`, `OpenFreeMap - Bright`, `OpenFreeMap - Positron`, `OpenFreeMap - Dark` | OpenFreeMap vector styles |
 | `OpenTopoMap` (`VT_TOPO`, `VT_TOPO_SHINY`, `VT_TOPO_TOPOGRAPHIQUE`) | OpenTopoMap raster tiles (community server, fair use) |
+| `Stamen - Toner`, `Stamen - Toner Lite`, `Stamen - Terrain`, `Stamen - Watercolor` | Stamen styles as raster tiles from Stadia Maps. Free for non-commercial use; the page's domain must be registered in the Stadia dashboard (`localhost` works as is). No key in the engine |
 | flat's MapTiler names `VT_OPENSTREETMAP`, `VT_BRIGHT` | OpenFreeMap Liberty / Bright (`VT_BRIGHT_LIGHT` stays CARTO Positron) |
 | `VT_BASIC*`, `VT_TONER*`, `VT_DATAVIZ`, `VT_DATAVIZ_LIGHT` | CARTO Positron |
 | any name containing `dark`, `black`, `night` or `matter` | CARTO Dark Matter |
 | everything else | CARTO Positron |
+
+**Gray basemap (gl only):** `.options({ basemapgray: true })` or `map.setBasemapGray(true|false)` turns the basemap gray: every color of the basemap style becomes its gray equivalent (raster basemaps get `raster-saturation: -1`), while thematic layers keep their colors. `false` restores the original colors; a basemap switch (`setMapType`) stays gray. Sprite icons (POI symbols, road shields) keep their colors. Same layers and mechanism as `basemapopacity`.
+
+**Whiter basemap (gl only):** `.options({ basemapwhite: true })` or `map.setBasemapWhite(0.3)` boosts the basemap contrast around mid-gray (gain 1/(1-w), MapLibre's own `raster-contrast` curve): light areas such as sea and pale land clip to white, dark lines and labels stay dark or get darker. `true` = 0.3 (with `basemapgray` the sea of ArcGIS Topo is white, relief and labels stay visible; 0.7 and up whitens nearly everything on pale basemaps), numbers go from 0 to 0.95, `0` restores the original colors. A saturated blue sea can keep a faint cyan tint; combine with `basemapgray` for a neutral white. Works on vector and raster basemaps, on any page background, and survives `setMapType`.
 
 ### Adding and replacing themes at runtime
 
@@ -682,6 +687,13 @@ How the calls of a flat page map to gl; "tested" means `test/runtime.mjs` runs i
 `class`, `flag`, `ccolor`, `item` (`{szColor, szLabel, szTitle, nCount, nSize}`) and `dbRecord` (the item's data
 record, also the place to read the category). `size` is in flat's chart units, `maxSize` (300) being the
 normal radius: one unit is `15 px × scale × zoom factor / 300`. The chart is drawn around 0,0.
+
+The `DECLUTTER` type flag (`CHART|USER|DECLUTTER`, `CHART|BUBBLE|DECLUTTER`, `CHART|SYMBOL|DECLUTTER`, `CHART|PIE|DECLUTTER`, `CHART|BAR|DECLUTTER`, `CHART|WAFFLE|DECLUTTER`, `CHART|PLOT|DECLUTTER`, `CHART|SEQUENCE|DECLUTTER`, `CHART|LABEL|DECLUTTER`) moves charts that
+overlap on the screen apart (a sweep over their boxes, at most 2000 charts in view; above that it is skipped with a
+console warning). Each moved chart keeps a dot at its real position and a thin leader line to where it stands; for USER
+charts picking, `BOX` and `TITLE` follow the moved chart. The layout is made again at every zoom, never while the map
+moves. VECTOR charts do not take the flag. `DECLUTTERRIGHT` (in addition to `DECLUTTER`) moves only sideways: the right-hand chart of two overlapping ones goes to the right, unless they overlap mostly sideways, then vertically, half each way; it suits side-by-side bar charts. A SEQUENCE chart is parted by its parts' extent; a LABEL chart by its box (text-only: by the text's estimated width). Charts of different themes are not parted from each other. A grid PLOT (GRIDSIZE, a chart as large as its cell) is left where it is. With `BOX` the overlap test grows each chart by a tenth of its size (and a title line with `TITLE`), an estimate, not the measured box; a bar chart's own `align` offset is not part of its overlap test. `examples/declutter_bubble.html`, `examples/declutter_pie_bar.html`, `examples/declutter_waffle_plot.html`, `examples/declutter_sequence_label.html`,
+`examples/dumbbell_bars_user.html` use it.
 
 ### Headless, CI and offline
 
