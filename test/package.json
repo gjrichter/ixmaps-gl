@@ -11,7 +11,8 @@
     "runtime": "node runtime.mjs",
     "tools": "node tools.mjs",
     "teardown": "node teardown.mjs",
-    "userchart": "node userchart.mjs"
+    "userchart": "node userchart.mjs",
+    "userchart-resize": "node userchart_resize.mjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>USER chart resize</title>
+<script src="../../ixmaps-gl.js"></script>
+<style>html, body { margin: 0; height: 100%; } #map_div { position: absolute; inset: 0; }</style>
+</head>
+<body>
+<div id="map_div"></div>
+<script>
+  // twelve points with six distinct sizes 6..11 (equal charts share one drawing, so six calls draw them all)
+  // (normalsizevalue 12) every chart well inside the radius limits, so a resize
+  // changes nothing in a chart's own markup
+  window.calls = 0;
+  ixmaps.countchart = function (doc, a) {
+    window.calls++;
+    var c = doc.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("r", a.size / 2); c.setAttribute("fill", a.color); a.target.appendChild(c);
+    var t = doc.createElementNS("http://www.w3.org/2000/svg", "text");
+    t.setAttribute("font-size", a.size / 4); t.textContent = String(a.value); a.target.appendChild(t);
+    return {};
+  };
+  var feats = [];
+  for (var i = 0; i < 12; i++) feats.push({ type: "Feature", properties: { name: "u" + i, n: 6 + (i % 6) },
+    geometry: { type: "Point", coordinates: [9.14 + (i % 4) * 0.04, 45.43 + Math.floor(i / 4) * 0.03] } });
+  window.myMap = ixmaps.Map("map_div", { mapService: "leaflet_vt", mapType: "VT_BRIGHT_LIGHT", name: "uc" }).view([45.46, 9.2], 12);
+  window.myMap.layer(ixmaps.layer("users", function (l) {
+    return l.data({ obj: { type: "FeatureCollection", features: feats }, type: "geojson" })
+      .binding({ geo: "geometry", value: "n", size: "n" }).type("CHART|USER|SIZE|NOLEGEND")
+      .style({ userdraw: "countchart", colorscheme: ["#3d8be8"], scale: 1, normalsizevalue: 12, textscale: 1 }).meta({ name: "users" });
+  }));
+</script>
+</body>
+</html>

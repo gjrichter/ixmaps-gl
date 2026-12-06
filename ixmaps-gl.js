@@ -18355,7 +18355,11 @@ function cells(m) {
       // them — kept, a chart's VALUES label stayed as first decided, and
       // zooming in (a lower minvaluesize) never added labels. The data
       // range (nMin/nMax, every pan) is left out of the key, as before.
-      const themeKey = JSON.stringify(Object.assign({}, theme, { nMin: undefined, nMax: undefined }));
+      // nScale is left out too: a chart's markup is drawn at size = radiusPx / pxPerUnit, and both carry the
+      // scale, so a resize leaves every chart's markup as it is — the pane only changes its px-per-unit
+      // transform (it.s). Keyed on it, every changeThemeStyle "scale" (the size slider) dropped the whole
+      // cache and redrew + re-rasterized every chart (7888 chart-function calls, ~1.8 s on the referendum page)
+      const themeKey = JSON.stringify(Object.assign({}, theme, { nMin: undefined, nMax: undefined, nScale: undefined }));
       const themeChanged = themeKey !== this._userChartThemeKey;
       if (this._userChartSvgs && themeChanged) this._userChartSvgs.clear();
       if (themeChanged) this._paneGen = (this._paneGen || 0) + 1;   // the canvas pane's bitmaps of the old look go

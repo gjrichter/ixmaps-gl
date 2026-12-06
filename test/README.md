@@ -19,6 +19,7 @@ npm run runtime                  # live check of adding themes to a built map an
 npm run tools                    # live check of the theme tools add-on (ixmaps-gl-tools.js)
 npm run teardown                 # live check of a map built again in the same div, and of map.destroy()
 npm run userchart                # live check of the value a USER chart gets over DIFFERENCE|RELATIVE|AGGREGATE fields
+npm run userchart-resize         # live check that resizing USER charts (changeThemeStyle "scale") draws none of them again
 ```
 
 The first run needs network access: it records remote data into `.cache/` (see below).
