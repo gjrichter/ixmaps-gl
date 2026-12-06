@@ -3791,6 +3791,19 @@ self.onmessage = e => {
     for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
     return (h >>> 0).toString(36);
   }
+  // deck.gl layer id of a chart pane's pick outlines: the id carries a hash of the outlines' geometry. With one
+  // fixed id deck.gl kept the picking geometry of an earlier drawing (hover areas of the old zoom, picked
+  // indices past the new data: no tooltip, and the shapes below blocked); a new geometry is a new layer. The
+  // same drawing gets the same id (the regression snapshots stay stable). "-hXXXX": not a "-gN" generation.
+  function pickLayerId(base, features) {
+    let sig = String(features.length);
+    for (const f of features) {
+      let c = f.geometry.coordinates;
+      while (Array.isArray(c[0])) c = c[0];
+      sig += ';' + (+c[0]).toFixed(5) + ',' + (+c[1]).toFixed(5);
+    }
+    return `${base}-h${svgHash(sig)}`;
+  }
   // the theme's style and flags as a short key: a cached SVG chart is drawn with them
   function svgStyleSig(style, flags) {
     return svgHash(JSON.stringify(style || {}) + '|' + [...(flags || [])].sort().join('|'));
@@ -7320,7 +7333,7 @@ self.onmessage = e => {
         // carry the suffix; stripping a pattern that isn't there is a
         // no-op. A theme's single circles (ix-bubbles-<name>-circles-gN,
         // a ScatterplotLayer) route like its bubbles.
-        const base = layerId.replace(/-g\d+$/, '').replace(/-t\d+$/, '').replace(/-circles$/, '').replace(/^(ix-vector-heads-.*)-n\d+$/, '$1');
+        const base = layerId.replace(/-g\d+$/, '').replace(/-h[0-9a-z]+$/, '').replace(/-t\d+$/, '').replace(/-circles$/, '').replace(/^(ix-vector-heads-.*)-n\d+$/, '$1');
         return runtimes.find(r => {
           if (base === `ix-bubbles-${r.name}`) return isSymbolChart(r.flags);
           if (base === `ix-pie-${r.name}`) return r._isPieChart();
@@ -18029,7 +18042,8 @@ function cells(m) {
         return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] }, properties: {}, icon: true, d: it.d };
       });
       return new GeoJsonLayer({
-        id: layerId, data: { type: 'FeatureCollection', features }, pickable: true,
+        id: pickLayerId(layerId, features),
+        data: { type: 'FeatureCollection', features }, pickable: true,
         pickOnly: true, filled: true, stroked: false,
         getFillColor: [0, 0, 0, 1],
         parameters: ICON_LAYER_GLOBE_PARAMETERS
@@ -18479,7 +18493,7 @@ function cells(m) {
       // declutter leader lines: from the real position (a dot) to where the chart stands, under the charts
       const leaderLayers = this._declutterLeaderLayers(leaders, liveZoom, `ix-user-leaders-${this.name}`);
       this._userChartLastLayers = [...boxLayers.box, ...leaderLayers, new GeoJsonLayer({
-        id: `ix-bubbles-${this.name}`,
+        id: pickLayerId(`ix-bubbles-${this.name}`, pickFeatures),
         data: { type: 'FeatureCollection', features: pickFeatures },
         pickable: true,
         // picking only (the overlay's layerFilter): never drawn on the map. These
