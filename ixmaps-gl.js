@@ -120,7 +120,7 @@
   // ---------------------------------------------------------------
   // this engine's release (= package.json "version", checked by
   // test/unit/version.test.mjs); ixmaps.glVersion, and logged once at start
-  const IXMAPS_GL_VERSION = '0.2.68';
+  const IXMAPS_GL_VERSION = '0.2.69';
 
   const LIB_URLS = {
     // Native globe projection (map.setProjection({type:'globe'})) needs
@@ -4363,7 +4363,7 @@ self.onmessage = e => {
   // Not valuedecimals: flat's `nValueDecimals || default` depends on the raw
   // type (a string "0" counts, a number 0 doesn't) — read it through
   // explicitValueDecimals / legendDecimals.
-  const STYLE_NUMBER_KEYS = ['linewidth', 'fillopacity', 'scale', 'classes', 'normalsizevalue',
+  const STYLE_NUMBER_KEYS = ['linewidth', 'fillopacity', 'autoopacityzoom', 'autoopacityfloor', 'autoopacityhalf', 'scale', 'classes', 'normalsizevalue',
     'sizepow', 'rangescale', 'minvalue', 'maxvalue', 'markersize', 'boxopacity', 'outlierscale', 'valuescale',
     'brightness', 'fractionscale', 'dopacityscale', 'dopacitypow', 'gridwidthpx', 'textscale', 'rangecentervalue',
     'shadowblur', 'shadowdx', 'shadowdy', 'maxshadow', 'offsetx', 'offsety', 'gridx', 'boxmargin', 'borderwidth',
@@ -10405,11 +10405,22 @@ self.onmessage = e => {
     return flatToMapLibreZoom(Math.log2(WEBMERCATOR_SCALE_CONSTANT / scaleDenominator));
   }
 
-  function resolveAutoFillOpacity(zoom, mapOptions) {
-    const zoomReference = autoOpacityZoomReference(mapOptions) - AUTO_OPACITY_EARLY_START_ZOOM;
+  // Optional tuning knobs (style, all numbers; defaults = the behaviour above):
+  //   autoopacityzoom   map zoom (0-22) where the fade starts (full opacity
+  //                     at/below it); default = reference - 4
+  //   autoopacityfloor  opacity reached at close zoom; default 0.1
+  //   autoopacityhalf   zoom levels per halving of the remaining opacity; default 1
+  function resolveAutoFillOpacity(zoom, mapOptions, style) {
+    const num = k => { const v = parseFloat(style && style[k]); return isNaN(v) ? null : v; };
+    const start = num('autoopacityzoom');
+    const floor = num('autoopacityfloor');
+    const half = num('autoopacityhalf');
+    const f = floor == null ? AUTO_OPACITY_FLOOR : Math.min(1, Math.max(0, floor));
+    const h = half > 0 ? half : AUTO_OPACITY_HALF_LIFE_ZOOM;
+    const zoomReference = start != null ? start : autoOpacityZoomReference(mapOptions) - AUTO_OPACITY_EARLY_START_ZOOM;
     const z = zoom == null ? zoomReference : zoom;
     const zoomsPastNormal = Math.max(0, z - zoomReference);
-    return AUTO_OPACITY_FLOOR + (1 - AUTO_OPACITY_FLOOR) * Math.pow(0.5, zoomsPastNormal / AUTO_OPACITY_HALF_LIFE_ZOOM);
+    return f + (1 - f) * Math.pow(0.5, zoomsPastNormal / h);
   }
 
   // Shared by every renderer's `opacity` prop: resolves style.fillopacity,
@@ -10417,7 +10428,7 @@ self.onmessage = e => {
   // callers that don't have one in scope (auto then falls back to full
   // opacity, same as being at/below the normal reference view).
   function resolveFillOpacity(style, mapOptions, zoom) {
-    if (style.fillopacity === 'auto') return resolveAutoFillOpacity(zoom, mapOptions);
+    if (style.fillopacity === 'auto') return resolveAutoFillOpacity(zoom, mapOptions, style);
     return styleNum(style.fillopacity) || 1;
   }
 
