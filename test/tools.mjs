@@ -289,7 +289,11 @@ try {
   check('the saved page loads ixmaps-gl from the CDN at this version', () => assert.match(savedHtml, /<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/ixmaps-gl@\d+\.\d+\.\d+\/ixmaps-gl\.js"><\/script>/));
   check('the saved page embeds the inline data', () => assert.ok(savedHtml.includes('"p119"'), 'the last point'));
   check('the saved page has the size tuned live (no rebuild)', () => assert.match(savedHtml, /ixmaps\.layer\("bubbles"[\s\S]*?\.style\([^\n]*scale: 1\.5/));
-  check('the saved page turns the map as it was turned', () => assert.ok(savedHtml.includes('api.map.jumpTo({ bearing: 20, pitch: 0 });')));
+  // the camera's tilt and rotation travel in .view() (setCamera/getCamera engines); no raw MapLibre jumpTo after load
+  check('the saved page turns the map as it was turned', () => {
+    assert.match(savedHtml, /\.view\(\{ center: \{ lat: [-\d.]+, lng: [-\d.]+ \}, zoom: [\d.]+, bearing: 20 \}\)/);
+    assert.ok(!savedHtml.includes('jumpTo'));
+  });
   // the same view of both pages, through the engine's flat globals: themes in stack order with their flags and style
   const viewOf = p => p.evaluate(() => ({
     themes: ixmaps.getThemes().map(t => t.szId + ':' + t.szFlag.split('|').sort().join('|') + ':' + JSON.stringify(ixmaps.getThemeDefinitionObj(t.szId).style.colorscheme) + ':' + ixmaps.getThemeDefinitionObj(t.szId).style.scale),

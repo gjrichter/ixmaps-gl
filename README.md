@@ -336,7 +336,39 @@ field.
 the same box as `[{lat, lng} SW, {lat, lng} NE]`); `ixmaps.map().getMapLibre()` returns the MapLibre
 map itself, or `undefined` until it is built.
 
-### Camera paths (gl only)
+### Camera (gl only)
+
+One camera object, `{center: {lat, lng}, zoom, pitch, bearing}` (`zoom` a view zoom as in `.view()`), runs
+through all of these:
+
+| call | does |
+|---|---|
+| `getCamera()` | the live camera as such an object |
+| `setCamera(camera, {duration})` | sets it, a partial camera too; a jump, or one eased move with `duration` |
+| `view({center, zoom, pitch, bearing})` | the same at build time and live, as flat's `.view()` plus tilt and rotation |
+| `cameraPath(keyframes, options)` | a flight through camera keyframes |
+| `cameraOrbit(options)` | the orbit preset |
+| project string / `loadProject` | `map.pitch`, `map.bearing` besides `center`/`zoom` |
+| save (right-click tools) | the saved page's `.view({...})` |
+| `options({camerahash: true})` | the camera in the URL hash, see below |
+
+`.options({camerahash: true})` keeps the camera in the URL hash, `#cam=lat,lng,zoom,pitch,bearing` (pitch and
+bearing are left out when 0, and a missing one reads as 0), so a copied link reopens the view. It is off by
+default; a string value is the hash key to use instead of `cam` (other parts of the hash, `#a=1&cam=…`, are
+kept). The hash is written when the camera comes to rest (`history.replaceState`: no history entries, nothing
+while it moves), read when the map is built (it wins over `.view()` and `.options({pitch, bearing})`) and
+when the hash changes (back button, a pasted hash). The hash belongs to the page: enable it on one map only.
+Frames that refuse `replaceState` (sandboxes) just keep the hash untouched. Also switchable at runtime with
+`map.options({camerahash: …})`.
+
+`ixmaps.map().setCamera(camera, {duration})` sets the camera from such an object, a partial one too (a channel
+left out keeps its value; `center` may also be `[lat, lng]`). Without `duration` the view jumps; with
+`duration` (ms) it is one eased movement. A `pitch` above the map's `maxPitch` raises it (to 85 at most).
+`.view({center, zoom, pitch, bearing})` takes the tilt and rotation too, at build time (they win over
+`.options({pitch, bearing})`) and on the live map. Also on the `Map()` promise (before the map is built it sets
+the initial view).
+
+#### Camera paths
 
 `ixmaps.map().cameraPath(keyframes, options)` flies the camera through keyframes on a smooth curve
 (also on the promise `ixmaps.Map()` returns; made before the map is built, it flies once it is). A
@@ -409,7 +441,8 @@ shows the classes without counts. pmtiles.js is loaded from unpkg on first use.
 
 `map.loadProject(src, flags)` (and the global `ixmaps.loadProject` / `ixmaps.setProjectJSON`)
 loads a real ixmaps-flat project — an object, a JSON string or a URL — the way flat's own
-`setProjectJSON` does: the map part (projection from flat's map file, `center`/`zoom`,
+`setProjectJSON` does: the map part (projection from flat's map file, `center`/`zoom`
+(gl also `pitch`/`bearing`, which `getProjectString()` writes when the map is tilted or turned),
 `options`) and then the themes, in order; without `add` the first theme clears the existing
 ones, `replace` swaps themes by `style.name`/`meta.name`, `themeonly`/`maponly`/`keepview`
 work as in flat. Themes in flat's older shape (data source in `style.dbtable*`, value field at
@@ -615,7 +648,7 @@ dialog shows the common keys only. Inline data and functions show as kept, not e
 
 **save** downloads the map as a standalone HTML page (or copies its HTML): `ixmaps-gl` from jsDelivr at the
 running version, `ixmaps.Map()` with the map's options (`getMapOptions()`: the `Map()` options with the current
-`mapType`, and those set with `.options()`), the current view (center, zoom; bearing, pitch and the globe
+`mapType`, and those set with `.options()`), the current view (center, zoom, bearing and pitch in `.view()`; the globe
 projection after load) and one `ixmaps.layer(name, l => l.data().binding().type().style().meta())` per theme,
 in stack order, as defined now — tune, edit and config changes included. Relative data URLs are made absolute
 against the page; inline data is embedded up to about 2 MB, and a theme with more (or with data a page cannot

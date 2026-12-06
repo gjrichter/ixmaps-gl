@@ -742,14 +742,17 @@
 
   // the HTML page of a saved map. m: { title, engineUrl, map (the Map()
   // options), options (.options()), center: {lat, lng}, zoom, bearing, pitch,
-  // globe, attribution, themes (themeCode results), notes, source, saved }
+  // globe, viewCamera (the engine takes pitch and bearing in .view()), attribution, themes (themeCode results), notes, source, saved }
   function pageHtml(m) {
     const r = (v, d) => Math.round(Number(v) * 10 ** d) / 10 ** d;
     const lit = (v, p) => { const s = jsLiteral(v || {}, true, p); return s.error ? '{}' : s.src; };
     let js = '  // saved with ixmaps-gl-tools ' + VERSION + (m.saved ? ' on ' + m.saved : '') + (m.source ? ' from ' + m.source : '') + '\n';
     (m.notes || []).forEach(n => { js += '  // ' + String(n).replace(/\s+/g, ' ') + '\n'; });
     js += '  ixmaps.Map("map", ' + lit(m.map, '  ') + ', map => map\n';
-    js += '    .view([' + r(m.center.lat, 6) + ', ' + r(m.center.lng, 6) + '], ' + r(m.zoom, 3) + ')\n';
+    // an engine with setCamera takes the tilt and rotation in .view(); an older one gets them by jumpTo after load
+    if (m.viewCamera) js += '    .view({ center: { lat: ' + r(m.center.lat, 6) + ', lng: ' + r(m.center.lng, 6) + ' }, zoom: ' + r(m.zoom, 3)
+      + (r(m.pitch, 1) ? ', pitch: ' + r(m.pitch, 1) : '') + (r(m.bearing, 1) ? ', bearing: ' + r(m.bearing, 1) : '') + ' })\n';
+    else js += '    .view([' + r(m.center.lat, 6) + ', ' + r(m.center.lng, 6) + '], ' + r(m.zoom, 3) + ')\n';
     if (m.options && Object.keys(m.options).length) js += '    .options(' + lit(m.options, '    ') + ')\n';
     if (m.attribution) js += '    .attribution(' + JSON.stringify(String(m.attribution)) + ')\n';
     m.themes.forEach(t => {
@@ -759,7 +762,7 @@
     js += '  )';
     const after = [];
     if (m.globe) after.push('    api.setProjection("globe");');
-    if (r(m.bearing, 1) || r(m.pitch, 1)) after.push('    api.map.jumpTo({ bearing: ' + r(m.bearing, 1) + ', pitch: ' + r(m.pitch, 1) + ' });');
+    if (!m.viewCamera && (r(m.bearing, 1) || r(m.pitch, 1))) after.push('    api.map.jumpTo({ bearing: ' + r(m.bearing, 1) + ', pitch: ' + r(m.pitch, 1) + ' });');
     if (after.length) js += '.then(api => {\n' + after.join('\n') + '\n  })';
     js += ';\n';
     // nothing in the script may end it or open an HTML comment
@@ -1938,7 +1941,10 @@
     const themes = themesOf(api).map(rt => rt._definition ? themeCode(patchedDefinition(rt._definition, rt._styleSet, null, typeWordsOf(rt.flags)), base)
       : { skipped: 'the engine holds no definition for it', label: titleOf(rt), warnings: [] });
     themes.forEach(t => t.warnings.forEach(w => notes.push(w)));
-    const c = map.getCenter();
+    // the camera as the engine reports it (real center and view zoom, also on a plane map, whose raw
+    // MapLibre center is a pseudo position); an engine without getCamera/setCamera: the raw reads
+    const cam = typeof api.getCamera === 'function' && typeof api.setCamera === 'function' ? api.getCamera() : null;
+    const c = cam ? cam.center : map.getCenter();
     const proj = typeof map.getProjection === 'function' ? map.getProjection() : null;
     const ver = global.ixmaps && global.ixmaps.glVersion;
     const attribution = api.getAttribution ? api.getAttribution() : '';
@@ -1948,9 +1954,10 @@
       map: mapOpts,
       options: got ? got.options : {},
       center: { lat: c.lat, lng: c.lng },
-      zoom: api.getZoom ? api.getZoom() : map.getZoom(),
-      bearing: map.getBearing ? map.getBearing() : 0,
-      pitch: map.getPitch ? map.getPitch() : 0,
+      zoom: cam ? cam.zoom : api.getZoom ? api.getZoom() : map.getZoom(),
+      bearing: cam ? cam.bearing : map.getBearing ? map.getBearing() : 0,
+      pitch: cam ? cam.pitch : map.getPitch ? map.getPitch() : 0,
+      viewCamera: !!cam,
       globe: !!(proj && proj.type === 'globe'),
       attribution: attribution && attribution !== mapOpts.attribution ? attribution : '',
       themes,
