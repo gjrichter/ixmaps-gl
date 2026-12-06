@@ -4146,7 +4146,9 @@ async function generateMapCode(options) {
     '<script>',
     STATE.localFile ? '// data: the local file "' + STATE.localFile.name.replace(/[\r\n"]/g, '') + '" — put it next to this page (or replace the url with where it is published)' : null,
     'ixmaps.Map("map", ' + codeLiteral(cfg.map || {}, '') + ', map => {',
-    '  map.view(' + JSON.stringify(center) + ', ' + zoom + ')',
+    '  map.view(' + (view.pitch || view.bearing
+      ? '{ center: { lat: ' + center[0] + ', lng: ' + center[1] + ' }, zoom: ' + zoom + (view.pitch ? ', pitch: ' + view.pitch : '') + (view.bearing ? ', bearing: ' + view.bearing : '') + ' }'
+      : JSON.stringify(center) + ', ' + zoom) + ')',
     '     .options(' + codeLiteral(cfg.options || {}, '     ') + ');',
     '}).then(map => {',
     '  ' + indentLines(layerCode, '  '),
@@ -4179,6 +4181,11 @@ function currentView() {
       var c = live.map.getCenter();
       // ixmaps zoom levels (map.view, the editor's "view"): flat's, one above MapLibre's
       STATE.lastView = { center: [Math.round(c.lat * 1e5) / 1e5, Math.round(c.lng * 1e5) / 1e5], zoom: Math.round((live.map.getZoom() + 1) * 100) / 100 };
+      // the camera's tilt and rotation (gl), kept only when there are any, so an untilted map's code is unchanged
+      var pitch = Math.round(live.map.getPitch() * 10) / 10;
+      var bearing = Math.round((((live.map.getBearing() % 360) + 540) % 360 - 180) * 10) / 10;
+      if (pitch) STATE.lastView.pitch = pitch;
+      if (bearing) STATE.lastView.bearing = bearing;
     } catch (e) {}
     return STATE.lastView;
   });
@@ -4951,7 +4958,10 @@ function applyCodeEditor(force, kind) {
       if (!sameValue(cloneMapConfig(nextCfg), cloneMapConfig(STATE.mapConfig))) applyMapConfig(nextCfg, 'editor');
       if (doc.view && Array.isArray(doc.view.center) && doc.view.zoom != null && !sameValue(doc.view, STATE.lastView)) {
         STATE.lastView = { center: doc.view.center.slice(0, 2), zoom: doc.view.zoom };
-        STATE.myMap.then(function(m) { m.map.jumpTo({ center: [doc.view.center[1], doc.view.center[0]], zoom: doc.view.zoom - 1 }); });
+        var jump = { center: [doc.view.center[1], doc.view.center[0]], zoom: doc.view.zoom - 1 };
+        if (isFinite(Number(doc.view.pitch)) && Number(doc.view.pitch)) STATE.lastView.pitch = jump.pitch = Number(doc.view.pitch);
+        if (isFinite(Number(doc.view.bearing)) && Number(doc.view.bearing)) STATE.lastView.bearing = jump.bearing = Number(doc.view.bearing);
+        STATE.myMap.then(function(m) { m.map.jumpTo(jump); });
       }
       setCodeEditorStatus('✓ applicato');
       return;

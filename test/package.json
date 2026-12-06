@@ -11,6 +11,7 @@
     "runtime": "node runtime.mjs",
     "tools": "node tools.mjs",
     "camera": "node camera.mjs",
+    "loader-camera": "node loader_camera.mjs",
     "teardown": "node teardown.mjs",
     "userchart": "node userchart.mjs",
     "userchart-resize": "node userchart_resize.mjs"
