@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>camera test</title>
+<script src="/ixmaps-gl.js"></script>
+<style>html,body{margin:0;height:100%}#map_div{position:absolute;inset:0}</style></head>
+<body><div id="map_div"></div>
+<script>
+// A map with no basemap and no themes, view() with a tilt. ?proj=equalearth: the plane map; ?hash=0: camerahash
+// off; ?key=name: a hash key other than cam. window.__ready resolves once the map has loaded.
+const q = new URLSearchParams(location.search);
+const opts = { mapService: 'leaflet_vt', mapType: '#e8e8e8' };
+if (q.get('proj')) opts.mapProjection = q.get('proj');
+window.__map = ixmaps.Map('map_div', opts, m => {
+  m.view({ center: { lat: 45, lng: 9 }, zoom: 5, pitch: 40, bearing: 20 });
+  if (q.get('hash') !== '0' && q.has('hash')) m.options({ camerahash: q.get('key') || true });
+});
+window.__ready = window.__map.then(() => new Promise(r => { const ml = ixmaps.map().getMapLibre(); ml.loaded() ? r() : ml.once('load', r); }));
+</script></body></html>

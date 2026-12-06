@@ -17,6 +17,7 @@ node run.mjs --jobs 4            # pages in parallel (default 2); a full run tak
 npm run events                   # live check of map.on/off events (headless Chromium, needs network)
 npm run runtime                  # live check of adding themes to a built map and of runtime filtering
 npm run tools                    # live check of the theme tools add-on (ixmaps-gl-tools.js)
+npm run camera                   # live check of the camera API: view / setCamera, project string, save page, camerahash
 npm run teardown                 # live check of a map built again in the same div, and of map.destroy()
 npm run userchart                # live check of the value a USER chart gets over DIFFERENCE|RELATIVE|AGGREGATE fields
 npm run userchart-resize         # live check that resizing USER charts (changeThemeStyle "scale") draws none of them again

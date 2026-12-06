@@ -6845,10 +6845,13 @@ self.onmessage = e => {
     // engine's own idiom, vs. an object carrying its own .center), so
     // either calling convention works unmodified.
     view(latlonOrOpts, zoom) {
-      if (latlonOrOpts && typeof latlonOrOpts === 'object' && !Array.isArray(latlonOrOpts) && latlonOrOpts.center) {
+      if (latlonOrOpts && typeof latlonOrOpts === 'object' && !Array.isArray(latlonOrOpts)
+          && (latlonOrOpts.center || latlonOrOpts.pitch != null || latlonOrOpts.bearing != null)) {
         const c = latlonOrOpts.center;
-        this._viewCenter = Array.isArray(c) ? c : [c.lat, c.lng];
-        this._viewZoom = latlonOrOpts.zoom;
+        if (c) this._viewCenter = Array.isArray(c) ? c : [c.lat, c.lng];
+        if (latlonOrOpts.zoom != null) this._viewZoom = latlonOrOpts.zoom;
+        // the camera's tilt and rotation: they win over .options({pitch, bearing})
+        this._viewCamera = Object.assign(this._viewCamera || {}, latlonOrOpts.pitch != null ? { pitch: latlonOrOpts.pitch } : {}, latlonOrOpts.bearing != null ? { bearing: latlonOrOpts.bearing } : {});
       } else {
         this._viewCenter = latlonOrOpts;
         this._viewZoom = zoom;
@@ -7196,7 +7199,7 @@ self.onmessage = e => {
                              : resolveBasemapStyleUrl(this.mapOptions.mapType),
         center: [lon, lat],
         zoom: initialZoom,
-        ...cameraOptions(this._engineOptions, this.mapOptions),
+        ...cameraOptions(this._engineOptions, this.mapOptions, this._viewCamera),
         // flat's orthographic globe can be centered anywhere (the mechanical-goods page: 70°N);
         // MapLibre's default keeps the world's Mercator edge out of view, which drags the
         // center south (64° at 1024×768) and forces a larger zoom (MapLibre >= 6)
@@ -7643,6 +7646,43 @@ self.onmessage = e => {
         if (!map.loaded()) map.once('load', () => map.fire('move'));
         else map.once('idle', () => map.fire('move'));
       };
+      // gl only: options({camerahash: true | "key"}) keeps the camera in the URL hash (#cam=lat,lng,zoom,pitch,bearing)
+      // so a copied link reopens the view. Written on 'moveend' with history.replaceState (no history entries,
+      // no hashchange, nothing while the camera moves); read at start (it wins over view() and options) and on
+      // hashchange (back button, a pasted hash). false / unset: the hash is never touched.
+      const cameraHash = (() => {
+        let key = null, onMove = null, onLoad = null, onHash = null;
+        const loc = () => global.location;
+        const write = () => {
+          if (!key || !loc() || !global.history) return;
+          try { global.history.replaceState(global.history.state, '', loc().pathname + loc().search + withHashPart(loc().hash, key, formatCameraHash(cameraOf(map)))); }
+          catch (e) { /* a sandboxed frame refuses it */ }
+        };
+        const off = () => {
+          if (onMove) map.off('moveend', onMove);
+          if (onLoad) map.off('load', onLoad);
+          if (onHash && global.removeEventListener) global.removeEventListener('hashchange', onHash);
+          onMove = onLoad = onHash = null; key = null;
+        };
+        const set = (value) => {
+          off();
+          if (!value || value === 'false' || !loc()) return;
+          key = typeof value === 'string' && value !== 'true' ? value : 'cam';
+          const first = parseCameraHash(loc().hash, key);
+          if (first) jumpLive(cameraSpec(map, first));
+          onMove = write; map.on('moveend', onMove);
+          // a link without a camera yet gets one once the map is up
+          if (!first) { onLoad = write; if (map.loaded()) write(); else map.once('load', onLoad); }
+          onHash = () => {
+            const cam = parseCameraHash(loc().hash, key);
+            if (!cam || formatCameraHash(cam) === formatCameraHash(cameraOf(map))) return;
+            jumpLive(cameraSpec(map, cam));
+          };
+          global.addEventListener('hashchange', onHash);
+        };
+        return { set };
+      })();
+      cameraHash.set(this._engineOptions.camerahash);
       let addLegendPanel = () => {}; // set up with the legend, below
       let setLegendOption = () => {}; // map.setLegend(value) — set up with the legend, below
       let updateSubTheme = () => {};
@@ -7664,6 +7704,14 @@ self.onmessage = e => {
         cameraPath: (keyframes, opts) => createCameraPath(map, keyframes, opts),
         cameraOrbit: (opts) => createCameraOrbit(map, opts),
         getCamera: () => cameraOf(map),
+        // gl only: set the camera from a (partial) camera as getCamera() returns it; channels left out keep
+        // their value. opts.duration (ms) > 0: one eased movement (map.isMoving() stays true), else a jump
+        setCamera: (cam, opts) => {
+          const spec = cameraSpec(map, cam);
+          const duration = Number(opts && opts.duration);
+          if (duration > 0) map.easeTo(Object.assign(spec, { duration })); else jumpLive(spec);
+          return engineApi;
+        },
         require: (url) => { loadRequiredScripts([url]); return engineApi; },
         // flat's theme-level calls by theme id (style.name / meta.name, else
         // the layer name): add(theme, flag) — "replace" swaps a theme of the
@@ -7673,9 +7721,18 @@ self.onmessage = e => {
           layerBuilder = unwrapLayer(layerBuilder);
           _chainedLayers = _chainedLayers.then(() => {
             let slot = null;
-            if (/replace/i.test(flag || '')) {
+            const f = String(flag || '');
+            if (/replace/i.test(f)) {
               const id = definitionThemeId(layerBuilder.definition());
               if (id) { slot = captureSlot(id); removeThemeById(id); }
+            } else if (/clearcharts|clear|clearall/i.test(f) && !/force/i.test(f)) {
+              // as newTheme: "clear" / "clearall" drops every theme but the LOCKED ones, "clearcharts" the CHART themes
+              // (censimenti's sidebar: map().add(__georef_sez2021(),'clear'))
+              const charts = /clearcharts/i.test(f);
+              const doomed = runtimes.filter(rt => !flatFlag(rt.flags, 'LOCKED') && (!charts || rt.flags.has('CHART')));
+              const byName = new Map();
+              doomed.forEach(rt => { if (!byName.has(rt.name)) byName.set(rt.name, []); byName.get(rt.name).push(rt); });
+              byName.forEach((list, name) => removeRuntimes(name, list));
             }
             return engineApi.defineLayer(layerBuilder, slot);
           }).catch(err => console.error('[ixmaps-gl] map.add():', err));
@@ -7860,13 +7917,13 @@ self.onmessage = e => {
           const targets = themeId == null
             ? runtimes.filter(r => ![...r.flags].some(f => /FEATURE/.test(f)))
             : [findRuntime(themeId)].filter(Boolean);
-          if (!targets.length) return;
+          if (!targets.length) return engineApi;
           const colonIdx = String(styleKeyValue).indexOf(':');
           const key = colonIdx === -1 ? String(styleKeyValue) : styleKeyValue.slice(0, colonIdx);
           const value = colonIdx === -1 ? '' : styleKeyValue.slice(colonIdx + 1);
           if (key === 'type') {
             console.warn(`[ixmaps-gl] changeThemeStyle: changing the type ("${value}") is not supported`);
-            return;
+            return engineApi;
           }
           let changed = false;
           targets.forEach(rt => {
@@ -7889,6 +7946,7 @@ self.onmessage = e => {
             changed = true;
           });
           if (changed) refresh();
+          return engineApi;   // chainable, as flat's map handle: map.add(a).changeThemeStyle(...).add(b)
         },
         // flat's ixmaps.setThemeTimeFrame(szId, min, max): show only the
         // records whose timefield lies in [min, max) (ms or Date-
@@ -7959,6 +8017,8 @@ self.onmessage = e => {
           const isOpts = latlonOrOpts && typeof latlonOrOpts === 'object' && !Array.isArray(latlonOrOpts) && latlonOrOpts.center;
           const c = isOpts ? latlonOrOpts.center : latlonOrOpts;
           const z = isOpts ? latlonOrOpts.zoom : zoom;
+          // the object form also carries the camera's pitch and bearing
+          if (isOpts && (latlonOrOpts.pitch != null || latlonOrOpts.bearing != null)) { jumpLive(cameraSpec(map, latlonOrOpts)); return engineApi; }
           if (c) {
             const real = Array.isArray(c) ? [c[1], c[0]] : [c.lng, c.lat];
             const lngLat = cameraLngLat(map, real[0], real[1]);
@@ -7974,6 +8034,7 @@ self.onmessage = e => {
             if ('basemapgray' in o) engineApi.setBasemapGray(o.basemapgray);
             if ('basemapwhite' in o) engineApi.setBasemapWhite(o.basemapwhite);
             if ('themecopies' in o) { applyThemeCopies(map, o.themecopies); map.triggerRepaint(); }
+            if ('camerahash' in o) cameraHash.set(o.camerahash);
             if ('worldcopies' in o) map.setRenderWorldCopies(o.worldcopies !== false && o.worldcopies !== 'false');
             refresh();
           }
@@ -8479,8 +8540,12 @@ self.onmessage = e => {
           const c = m.center || {};
           const lat = Number(c.lat), lng = Number(c.lng);
           const z = m.zoom != null && m.zoom !== '' ? Number(m.zoom) : NaN;
-          if (Number.isFinite(lat) && Number.isFinite(lng)) jumpLive(Object.assign({ center: cameraLngLat(map, lng, lat) }, Number.isFinite(z) ? { zoom: mapLibreZoomOfFlatView(map, z, lat, lng) } : {}));
-          else if (Number.isFinite(z)) jumpLive({ zoom: mapLibreZoomOfFlatView(map, z, realCenterOf(map).lat, realCenterOf(map).lng) });
+          const jump = {};
+          if (Number.isFinite(lat) && Number.isFinite(lng)) Object.assign(jump, { center: cameraLngLat(map, lng, lat) }, Number.isFinite(z) ? { zoom: mapLibreZoomOfFlatView(map, z, lat, lng) } : {});
+          else if (Number.isFinite(z)) jump.zoom = mapLibreZoomOfFlatView(map, z, realCenterOf(map).lat, realCenterOf(map).lng);
+          // gl only: the camera's tilt and rotation, as getProjectString writes them
+          Object.assign(jump, cameraSpec(map, { pitch: m.pitch, bearing: m.bearing }));
+          if (Object.keys(jump).length) jumpLive(jump);
         }
         // a project can't authorize its own scripts — trustedscripts is the page's
         if (m.options && typeof m.options === 'object') {
@@ -9340,6 +9405,8 @@ self.onmessage = e => {
       promise.cameraPath = (keyframes, opts) => createCameraPath(resolvedApi ? resolvedApi.map : promise.then(a => a.map), keyframes, opts);
       promise.cameraOrbit = (opts) => createCameraOrbit(resolvedApi ? resolvedApi.map : promise.then(a => a.map), opts);
       promise.getCamera = () => (resolvedApi ? resolvedApi.getCamera() : undefined);
+      // gl only: live once the map is built, else the build-time view (a duration then has no meaning)
+      promise.setCamera = (cam, opts) => { if (resolvedApi) resolvedApi.setCamera(cam, opts); else builder.view(cam); return promise; };
       promise.layer = (nameOrBuilder) => {
         if (typeof nameOrBuilder !== 'string') {
           // object form (a pre-built LayerBuilder, e.g. from the global
@@ -9978,6 +10045,53 @@ self.onmessage = e => {
     const r = (v, d) => Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
     return { center: { lat: r(c.lat, 5), lng: r(c.lng, 5) }, zoom: r(flatViewZoomOf(map), 2),
       pitch: r(map.getPitch(), 1), bearing: r((((map.getBearing() % 360) + 540) % 360) - 180, 1) };
+  }
+  // a (partial) camera {center: {lat, lng} | [lat, lng], zoom (flat view zoom), pitch, bearing} → the options
+  // MapLibre's jumpTo/easeTo take: only the channels the camera has (a missing center is the live one, which
+  // the zoom's conversion needs); a pitch above the map's maxPitch raises it (cap 85), as cameraOptions does
+  function cameraSpec(map, cam) {
+    const num = v => { const n = Number(v); return v == null || v === '' || !isFinite(n) ? undefined : n; };
+    const out = {};
+    if (!cam || typeof cam !== 'object') return out;
+    const c = cam.center;
+    let real = null;
+    if (c) { real = Array.isArray(c) ? [Number(c[1]), Number(c[0])] : [Number(c.lng), Number(c.lat)]; if (!real.every(isFinite)) real = null; }
+    const rc = real ? null : realCenterOf(map);
+    const lat = real ? real[1] : rc.lat, lng = real ? real[0] : rc.lng;
+    if (real) out.center = cameraLngLat(map, lng, lat);
+    const z = num(cam.zoom), pitch = num(cam.pitch), bearing = num(cam.bearing);
+    if (z !== undefined) out.zoom = mapLibreZoomOfFlatView(map, z, lat, lng);
+    if (pitch !== undefined) {
+      out.pitch = Math.max(0, Math.min(85, pitch));
+      if (typeof map.getMaxPitch === 'function' && out.pitch > map.getMaxPitch()) map.setMaxPitch(out.pitch);
+    }
+    if (bearing !== undefined) out.bearing = bearing;
+    return out;
+  }
+  // the camera in a URL hash: `cam=lat,lng,zoom[,pitch[,bearing]]` (see the camerahash option)
+  function formatCameraHash(cam) {
+    const v = [cam.center.lat, cam.center.lng, cam.zoom];
+    if (cam.pitch || cam.bearing) v.push(cam.pitch || 0);
+    if (cam.bearing) v.push(cam.bearing);
+    return v.join(',');
+  }
+  // the camera of `key` in a hash string ("#a=1&cam=..."), or null
+  function parseCameraHash(hash, key) {
+    const part = String(hash || '').replace(/^#/, '').split('&').find(p => p.slice(0, key.length + 1) === key + '=');
+    if (!part) return null;
+    const n = part.slice(key.length + 1).split(',').map(Number);
+    if (n.length < 3 || n.length > 5 || !n.every(isFinite)) return null;
+    if (Math.abs(n[0]) > 90 || Math.abs(n[1]) > 360) return null;
+    // the writer leaves out a pitch / bearing of 0, so a missing one is 0 (not the page's own)
+    return { center: { lat: n[0], lng: n[1] }, zoom: n[2], pitch: n[3] || 0, bearing: n[4] || 0 };
+  }
+  // the hash string with its `key` part set to value (other parts kept, in order)
+  function withHashPart(hash, key, value) {
+    const parts = String(hash || '').replace(/^#/, '').split('&').filter(Boolean);
+    const i = parts.findIndex(p => p.slice(0, key.length + 1) === key + '=');
+    const part = key + '=' + value;
+    if (i >= 0) parts[i] = part; else parts.push(part);
+    return '#' + parts.join('&');
   }
   // mapSource: the MapLibre map, or a promise of it (a map still building)
   // → { play, pause, stop, seek, setSpeed, destroy, playing, time, duration }
@@ -13118,8 +13232,8 @@ self.onmessage = e => {
   }
   // the map's initial camera tilt: .options({pitch, bearing}) or the Map() option
   // of that name (degrees); maxPitch is raised to the pitch asked for
-  function cameraOptions(engineOptions, mapOptions) {
-    const num = k => { const v = engineOptions && engineOptions[k] != null ? engineOptions[k] : mapOptions && mapOptions[k]; const n = Number(v); return v == null || v === '' || !isFinite(n) ? undefined : n; };
+  function cameraOptions(engineOptions, mapOptions, viewCamera) {
+    const num = k => { const v = viewCamera && viewCamera[k] != null ? viewCamera[k] : engineOptions && engineOptions[k] != null ? engineOptions[k] : mapOptions && mapOptions[k]; const n = Number(v); return v == null || v === '' || !isFinite(n) ? undefined : n; };
     const out = {};
     const pitch = num('pitch'), bearing = num('bearing');
     if (pitch !== undefined) { out.pitch = Math.max(0, Math.min(85, pitch)); out.maxPitch = Math.max(60, out.pitch); }
@@ -22763,6 +22877,7 @@ function cells(m) {
       return createCameraOrbit(a ? a.map : (declared() ? declared().promise : _mapReady).then(r => r.map), opts);
     };
     h.getCamera = () => { const a = api(); return a ? a.getCamera() : undefined; };
+    h.setCamera = (cam, opts) => { const a = api(); if (a) a.setCamera(cam, opts); return h; };
     // gl only: broker calls in flight (themes whose data comes by name) — a
     // page waits for 0 before it goes on (the Palermo flight before its orbit)
     h.pendingLoads = () => { const a = api(); return a ? a.pendingLoads() : undefined; };
@@ -23306,12 +23421,14 @@ function cells(m) {
     const center = realCenterOf(map);
     const proj = (typeof map.getProjection === 'function' && map.getProjection()) || { type: 'mercator' };
     const svgProjection = mapSvgProjection(map);
+    // gl only: the camera's tilt and rotation, when there are any (an untilted map's string stays as flat's)
+    const cam = cameraOf(map);
     return JSON.stringify({
-      map: {
+      map: Object.assign({
         map: proj.type === 'globe' ? 'maps/svg/maps/generic/orthographic.svg' : svgProjection ? svgProjection.svg : 'maps/svg/maps/generic/mercator.svg',
         center: { lat: center.lat, lng: center.lng },
         zoom: flatViewZoomOf(map)
-      }
+      }, cam.pitch ? { pitch: cam.pitch } : {}, cam.bearing ? { bearing: cam.bearing } : {})
     });
   }
   // Real ixmaps-flat's global project API — applied to the most recently
