@@ -23041,11 +23041,11 @@ function cells(m) {
   // the legend's own rows mark their theme directly: its .layer() name
   // may be shared with other themes of the page
   function markRuntimeClass(rt, index) {
-    // flat: a non-CHART theme (choropleth) marks ONE class at a time —
-    // MapTheme.markClass unmarks the previous class first (maptheme.js
-    // 14301-14305); chart themes can mark several
-    // (sub-theme choropleths — DOMINANT/COMPOSECOLOR — can mark several)
-    if (!rt.flags.has('CHART') && !rt._onMarksChanged) rt._markedClasses.clear();
+    // flat marks several classes of any theme, a choropleth included: the toggle
+    // in the legend click adds / removes ONE class and keeps the others
+    // (Themes.doMarkClass / doUnmarkClass collect markedClasses / markedClassesA,
+    // "GR 24.10.2017 mark multiple classes"; MapTheme.markClass's own unmarkClass()
+    // only clears the previous drawing before it re-applies all of them)
     rt._markedClasses.add(index);
     if (rt._onMarksChanged) rt._onMarksChanged();
     else if (rt._triggerRedraw) rt._triggerRedraw();
