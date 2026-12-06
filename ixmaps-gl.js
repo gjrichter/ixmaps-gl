@@ -7673,9 +7673,18 @@ self.onmessage = e => {
           layerBuilder = unwrapLayer(layerBuilder);
           _chainedLayers = _chainedLayers.then(() => {
             let slot = null;
-            if (/replace/i.test(flag || '')) {
+            const f = String(flag || '');
+            if (/replace/i.test(f)) {
               const id = definitionThemeId(layerBuilder.definition());
               if (id) { slot = captureSlot(id); removeThemeById(id); }
+            } else if (/clearcharts|clear|clearall/i.test(f) && !/force/i.test(f)) {
+              // as newTheme: "clear" / "clearall" drops every theme but the LOCKED ones, "clearcharts" the CHART themes
+              // (censimenti's sidebar: map().add(__georef_sez2021(),'clear'))
+              const charts = /clearcharts/i.test(f);
+              const doomed = runtimes.filter(rt => !flatFlag(rt.flags, 'LOCKED') && (!charts || rt.flags.has('CHART')));
+              const byName = new Map();
+              doomed.forEach(rt => { if (!byName.has(rt.name)) byName.set(rt.name, []); byName.get(rt.name).push(rt); });
+              byName.forEach((list, name) => removeRuntimes(name, list));
             }
             return engineApi.defineLayer(layerBuilder, slot);
           }).catch(err => console.error('[ixmaps-gl] map.add():', err));
