@@ -7860,13 +7860,13 @@ self.onmessage = e => {
           const targets = themeId == null
             ? runtimes.filter(r => ![...r.flags].some(f => /FEATURE/.test(f)))
             : [findRuntime(themeId)].filter(Boolean);
-          if (!targets.length) return;
+          if (!targets.length) return engineApi;
           const colonIdx = String(styleKeyValue).indexOf(':');
           const key = colonIdx === -1 ? String(styleKeyValue) : styleKeyValue.slice(0, colonIdx);
           const value = colonIdx === -1 ? '' : styleKeyValue.slice(colonIdx + 1);
           if (key === 'type') {
             console.warn(`[ixmaps-gl] changeThemeStyle: changing the type ("${value}") is not supported`);
-            return;
+            return engineApi;
           }
           let changed = false;
           targets.forEach(rt => {
@@ -7889,6 +7889,7 @@ self.onmessage = e => {
             changed = true;
           });
           if (changed) refresh();
+          return engineApi;   // chainable, as flat's map handle: map.add(a).changeThemeStyle(...).add(b)
         },
         // flat's ixmaps.setThemeTimeFrame(szId, min, max): show only the
         // records whose timefield lies in [min, max) (ms or Date-
