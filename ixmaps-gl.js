@@ -22464,7 +22464,11 @@ function cells(m) {
       const textOnly = this.flags.has('TEXTONLY');
       const showValues = this.flags.has('VALUES') && !valuesHiddenByScale(this.style, zoom);
       if (textOnly && !showValues) return [];
-      const radiusOf = d => valueRadius(sizeValueOf(d), liveZoom, this.style, this.mapOptions, this.flags, this._maxSizeValue, this._sizeBound());
+      // GRIDSIZE: every label is the size of its grid cell (flat's nGridSize / 2, as the symbol charts get it in
+      // _buildChartLayers), whatever its value — before, the label followed its value ((|v|/max)^(1/sizepow)), so a
+      // cell mean of exactly 0 shrank to the minimum radius and its text was drawn too small to see
+      const gridR = this._gridChartRadiusPx(zoom, liveZoom);
+      const radiusOf = d => gridR != null ? gridR : valueRadius(sizeValueOf(d), liveZoom, this.style, this.mapOptions, this.flags, this._maxSizeValue, this._sizeBound());
       const alignOf0 = this._chartAlignFn(liveZoom, radiusOf, textOnly);
       // DECLUTTER: a label chart is its box (x −r…1.05r, y −0.83f…0.77f, f = font size); text-only: the text's
       // width (about 0.6 em per character) and height around its centre. Leader lines go under the labels.
