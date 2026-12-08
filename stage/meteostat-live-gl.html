@@ -524,7 +524,7 @@ for (const k in PARAMS) {
   const b = document.createElement("button");
   b.className = "theme-item" + (k === CURRENT ? " active" : ""); b.type = "button"; b.dataset.key = k; b.textContent = PARAMS[k].label;
   b.onclick = () => {
-    CURRENT = k; drawTheme();
+    CURRENT = k; drawTheme(); syncUrl();
     grp.querySelectorAll(".theme-item").forEach(x => x.classList.toggle("active", x === b));
   };
   grp.appendChild(b);
@@ -551,6 +551,20 @@ segment("seg-theme", v => {
 document.querySelectorAll("#seg-proj button").forEach(b => b.classList.toggle("on", (b.dataset.v === "mercator") === EE));
 document.querySelectorAll("#seg-theme button").forEach(b => b.classList.toggle("on", (b.dataset.v === "light") === document.body.classList.contains("ghs-light")));
 document.querySelectorAll("#group-params .theme-item").forEach(b => b.classList.toggle("active", b.dataset.key === CURRENT));
+// keep the address bar in step with the state (parameter, light/dark, projection, centre + zoom), so the URL can always be shared
+let _lastUrl = "";
+function syncUrl() {
+  try {
+    const q = new URLSearchParams(location.search), c = ixmaps.getCenter(), z = ixmaps.getZoom();
+    q.set("p", CURRENT); q.set("t", document.body.classList.contains("ghs-light") ? "light" : "dark");
+    if (EE) q.set("proj", "ee"); else q.delete("proj");
+    if (c && isFinite(c.lat) && isFinite(z)) q.set("view", [c.lat.toFixed(3), c.lng.toFixed(3), (+z).toFixed(2)].join(","));
+    const u = location.pathname + "?" + q.toString();
+    if (u !== _lastUrl) { _lastUrl = u; history.replaceState(null, "", u); }
+  } catch (e) {}
+}
+setInterval(syncUrl, 700);
+
 function reloadWith(o) {
   const q = new URLSearchParams(location.search);
   q.set("p", CURRENT); q.set("t", document.body.classList.contains("ghs-light") ? "light" : "dark");
