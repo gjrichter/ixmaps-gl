@@ -4032,7 +4032,13 @@ self.onmessage = e => {
     }
     return construct;
   }
-  const unwrapLayer = x => (typeof x === 'function' && x.__ixLayer) ? x.__ixLayer : x;
+  // A plain function (not a layer construct) is a layer FACTORY — censimenti's layer.js defines
+  // `__georef_sez2021 = () => ixmaps.layer(...)` and its sidebar hands it over uncalled
+  // (map().add(__georef_sez2021,'clear')) as well as called: call it, then unwrap what it returns.
+  const unwrapLayer = x => {
+    if (typeof x === 'function' && !x.__ixLayer) x = x();
+    return (typeof x === 'function' && x.__ixLayer) ? x.__ixLayer : x;
+  };
   // flat's layer builder finalizers — definition(), define() AND json()
   // (htmlgui_flat.js 2056-2083) — all return the plain DEFINITION object,
   // so a real page's .layer(ixmaps.layer("x").data()...json()) hands
@@ -8775,6 +8781,12 @@ self.onmessage = e => {
               return;
             }
             const t0 = performance.now();
+            // flat-orthographic globe: liveZoom is the globe's disc zoom, which grows at about half the rate of the grid zoom
+            // (gridZoomOf), so a grid symbol sized by 2^(liveZoom − zoom) shrank against its cell on zoom — the same
+            // disc zoom taken at the grid zoom is the base where liveZoom == the grid zoom (see _gridChartRadiusPx)
+            rt._gridZoomBase = projNow && projNow.type === 'globe' && flatOrthographicByOptions.has(builder._engineOptions)
+              ? globeSizingZoom(rtZoom + Math.log2(Math.cos(globeCenterLat(map.getCenter().lat) * Math.PI / 180)), map.getCenter().lat, map.getContainer().clientHeight)
+              : null;
             const built = rt.buildDeckLayers(rtZoom, bbox, liveZoom, globeCenter);
             rt._lastBuilt = built;
             rt._lastBuildMs = performance.now() - t0;
@@ -16563,6 +16575,8 @@ function cells(m) {
       // not a category ramp), so just label: value per line.
       if (Array.isArray(props.values)) {
         const curve = this._plotTipChartHtml(props.values);
+        // style.tooltiptable "false": the curve alone, without the table of its values below it (default: both, as flat)
+        if (this.style.tooltiptable === false || String(this.style.tooltiptable).trim().toLowerCase() === 'false') return curve;
         const categories = this._plotTip && this._plotTip.labels ? this._plotTip.labels
           : this._isItemPlot() ? this._itemPlotLabels() : this._plotCategories();
         const labels = categories;
@@ -17346,7 +17360,7 @@ function cells(m) {
     // a GRIDSIZE chart or no grid at this scale.
     _gridChartRadiusPx(zoom, liveZoom) {
       if (!this.flags.has('GRIDSIZE') || this.flags.has('PLOT') || !this._clusterRadiusPx) return null;
-      const fromZoom = this._clusterUsesFixedZoom ? GRIDWIDTH_METERS_REFERENCE_ZOOM : zoom;
+      const fromZoom = this._clusterUsesFixedZoom ? GRIDWIDTH_METERS_REFERENCE_ZOOM : (this._gridZoomBase != null ? this._gridZoomBase : zoom);
       const cellPx = this._clusterRadiusPx * Math.pow(2, liveZoom - fromZoom);
       const rect = flatFlag(this.flags, 'RECT') || !this.flags.has('AGGREGATE');
       const gap = flatFlag(this.flags, 'GAP');
@@ -17360,7 +17374,7 @@ function cells(m) {
     // null without AUTOSIZE, without a grid, or on a GRIDSIZE/PLOT theme (those size themselves)
     _autoSizeMaxRadiusPx(zoom, liveZoom) {
       if (!this.flags.has('AUTOSIZE') || this.flags.has('GRIDSIZE') || this.flags.has('PLOT') || !this._clusterRadiusPx) return null;
-      const fromZoom = this._clusterUsesFixedZoom ? GRIDWIDTH_METERS_REFERENCE_ZOOM : zoom;
+      const fromZoom = this._clusterUsesFixedZoom ? GRIDWIDTH_METERS_REFERENCE_ZOOM : (this._gridZoomBase != null ? this._gridZoomBase : zoom);
       const cellPx = this._clusterRadiusPx * Math.pow(2, liveZoom - fromZoom);
       const rect = flatFlag(this.flags, 'RECT');
       const gap = flatFlag(this.flags, 'GAP');
@@ -19690,6 +19704,12 @@ function cells(m) {
       const vRadius = v => (gridR != null ? gridR
         : autoR != null ? Math.max(VALUE_RADIUS_MIN, autoR * Math.pow(Math.abs(v || 0) / autoMax, 1 / autoPow))
         : valueRadius(v, liveZoom, this.style, this.mapOptions, this.flags, this._maxSizeValue, this._sizeBound()));
+      // flat-orthographic globe, GRIDSIZE symbols: a cell is a square of the surface, so its width on screen follows the
+      // latitude (cos φ against the view center's, to the power 1.5: shrinks a little harder than the cell so symbols stay clear of each other) — the symbol, sized at the center's cell, shrinks with it like the grid
+      const latK = gridR != null && globeCenter
+        ? (d => Math.max(0.05, Math.min(1.5, Math.pow(Math.cos(d.geometry.coordinates[1] * Math.PI / 180) / Math.max(0.05, Math.cos(globeCenter.lat * Math.PI / 180)), 1.5))))
+        : null;
+      const rK = d => vRadius(sizeValueOf(d)) * (latK ? latK(d) : 1);
       // AGGREGATE sums without a normalsizevalue: flat's default is the
       // largest aggregated value (defaultNormalSizeValue leaves it unset, the
       // sizes depend on the aggregation)
@@ -19843,7 +19863,7 @@ function cells(m) {
       const singleBorderWidthPx = styleNum(this.style.linewidth) || 0;
 
       const itemRgb = d => this.classRgb(d.properties.counts ? dominant(d.properties.counts) : d.properties.cat);
-      const radiusOf = d => vRadius(sizeValueOf(d));
+      const radiusOf = d => rK(d);
       // DOPACITY on a dominant item (flat's SYMBOL DOPACITY, maptheme.js 22142-22146): only
       // the FILL fades — ((v − nMin) / (nMax − nMin))^(1/dopacitypow) · fillopacity ·
       // dopacityscale, v the dominant part, nMin / nMax the cells' totals; the outline keeps
@@ -19912,7 +19932,7 @@ function cells(m) {
           data: combined, pickable: false,
           getPosition: d => d.geometry.coordinates,
           getIcon: d => this._getGlowIcon((this.categoryColorsRgb || [])[d.properties.counts ? dominant(this._groupIsolation(d) ? d.properties.counts.map((c, i) => (this._markedClasses.has(i) ? c : 0)) : d.properties.counts) : d.properties.cat], haloShapeOf(d)),
-          getSize: d => vRadius(sizeValueOf(d)) * (d.properties.counts ? 9 : 11),
+          getSize: d => rK(d) * (d.properties.counts ? 9 : 11),
           getColor: d => [255, 255, 255, Math.round(this._iconAlpha(d) * glowOpacityOf(this.style))],
           ...(alignOf.active ? { getPixelOffset: alignOf } : {}),
           sizeUnits: 'pixels',
@@ -19977,9 +19997,9 @@ function cells(m) {
       // the circle sits on the anchor (0, 0), its base radius the symbol's
       const boxLayout = this._boxRows(() => combined.filter(d => !multi || multi.index.get(d) === 0), {
         unit: unitPx, liveZoom,
-        radiusOf: d => vRadius(sizeValueOf(d)), centerOf: () => [0, 0],
+        radiusOf: d => rK(d), centerOf: () => [0, 0],
         extentOf: d => {
-          const r = vRadius(sizeValueOf(d));
+          const r = rK(d);
           const ext = multi ? multi.extent.get(d) : [0, 0, 0, 0];
           const chart = [ext[0] - r, ext[1] - r, ext[2] + r, ext[3] + r];
           const grow = e => { if (!e) return; chart[0] = Math.min(chart[0], e[0]); chart[1] = Math.min(chart[1], e[1]); chart[2] = Math.max(chart[2], e[2]); chart[3] = Math.max(chart[3], e[3]); };
@@ -20077,7 +20097,7 @@ function cells(m) {
       // is centered on its radius (flat); BUBBLE's border keeps the
       // icon's look, inside the radius
       if (combined.length && !alignOf.active && combined.every(d => singleSymbol(d) && shapeOf(d.properties) === 'circle' && !this._resolveSymbolUrl(d.properties))) {
-        const radiusPx = d => vRadius(sizeValueOf(d));
+        const radiusPx = d => rK(d);
         // a CATEGORICAL BUBBLE: flat's look (flatBubbleLook) in screen px,
         // its stroke centered on the radius as flat's SVG circle
         const lookUnit = objectZoomFactor(liveZoom, this.mapOptions) * (styleNum(this.style.scale) || 1);
@@ -20113,11 +20133,11 @@ function cells(m) {
           // the outline in the icon's own pixels, inside its edge; quarter
           // pixel steps keep the icon cache small. flat's "empty" strokes
           // #888888 whatever the class color
-          const r = vRadius(sizeValueOf(d));
+          const r = rK(d);
           const w = Math.round(outlinePx(d, r) * BUBBLE_ICON_SIZE / Math.max(1e-6, 2 * r) * 4) / 4;
           return this._buildSingleIcon((this.categoryColorsRgb || [])[d.properties.cat], fillOf(d), shape, shape === 'empty' ? [136, 136, 136] : rgb, w);
         },
-        getSize: d => vRadius(sizeValueOf(d)) * 2,
+        getSize: d => rK(d) * 2,
         // group icons bake a fixed 0.9 alpha; an explicit fillopacity scales it
         // so a near-transparent theme doesn't show opaque 1-px-cell clusters
         // (a flat-look icon carries its own fill and stroke opacity)
@@ -20176,7 +20196,7 @@ function cells(m) {
         const orderOf = new Map(combined.map((d, k) => [d, k]));
         const pointLabels = individual.reduce((out, d) => {
           if (!orderOf.has(d)) return out;
-          const radius = vRadius(d.properties.value);
+          const radius = rK(d);
           // flat's VALUES label prints the value (nValuesA), not the size;
           // its font by flat's chart branch (_chartValueTextFn)
           const { text, fontSize, bold, baseline } = pointValueOf(d, radius);
@@ -20267,7 +20287,7 @@ function cells(m) {
           // on MapLibre 3D terrain the texts sit at sea level, under the
           // terrain surface: with the depth test they vanish while the
           // bubbles under them (also depthCompare 'always') stay
-          parameters: { depthCompare: 'always' }
+          parameters: ICON_LAYER_GLOBE_PARAMETERS
         };
         // flat's SYMBOL branch writes its values in normal weight
         if (shownPointLabels.length) layers.push(new TextLayer({ id: `ix-points-values-${this.name}`, data: shownPointLabels, getPixelOffset: d => d.pixelOffset, ...textLayerCommonProps,
