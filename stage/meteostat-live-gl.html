@@ -413,7 +413,7 @@ function removeGrid() {
     else ixmaps.map().theme(HT_NAME).remove();
   } catch (e) {}
 }
-function drawGrid(recs, field = "temp", units = "°", reloc = "RELOCATE|", txt = 1.2, px = "30") {
+function drawGrid(recs, field = "temp", units = "°", reloc = "RELOCATE|", txt = 0.8, px = "40") {
   const dark = !document.body.classList.contains("ghs-light");
   myMap.layer("tempgrid")
     .data({ obj: recs, type: "json" })
