@@ -413,7 +413,7 @@ function removeGrid() {
     else ixmaps.map().theme(HT_NAME).remove();
   } catch (e) {}
 }
-function drawGrid(recs, field = "temp", units = "°", reloc = "RELOCATE|", txt = 0.7, px = "30") {
+function drawGrid(recs, field = "temp", units = "°", reloc = "RELOCATE|", txt = 1.2, px = "30") {
   const dark = !document.body.classList.contains("ghs-light");
   myMap.layer("tempgrid")
     .data({ obj: recs, type: "json" })
@@ -497,7 +497,7 @@ function drawTheme() {
     .title(p.label)
     .define();
   if (CURRENT === "temp") drawGrid(recs);
-  if (CURRENT === "rhum") drawGrid(recs, "rhum", "%", "RELOCATE|", 0.5, "50");   // gridded mean label, as the temperature theme
+  if (CURRENT === "rhum") drawGrid(recs, "rhum", "%", "RELOCATE|", 0.6, "50");   // gridded mean label, as the temperature theme
   if (CURRENT === "pres") { drawIso(recs); drawHT(recs); }
   document.getElementById("app-status").textContent =
     recs.length + " stations · newest " + ageText(Math.max(...recs.map(d => d.time)));
