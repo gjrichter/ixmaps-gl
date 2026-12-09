@@ -585,7 +585,7 @@ ixmaps.Map("map", { mapType: EE ? (document.body.classList.contains("ghs-light")
   .view(START_VIEW)
   .options({ basemapopacity: 0.8, flushChartDraw: 1000000,
             dynamicScalePow: 3, normalSizeScale: 50000000 })   // gl default 3; larger = symbols react less steeply to zoom
-  .attribution('Data: <a href="https://meteostat.net/docs/data/bulk/observations" target="_blank">Meteostat</a> real-time observations (METAR, DWD, &hellip;) &middot; Map: <a href="https://github.com/gjrichter/ixmaps-gl" target="_blank">ixMaps</a>')
+  .attribution('Data: <a href="https://meteostat.net/docs/data/bulk/observations" target="_blank">Meteostat</a>, NOAA, DWD, Environment Canada, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a> &mdash; latest observation per station, unvalidated &middot; Map: <a href="https://github.com/gjrichter/ixmaps-gl" target="_blank">ixMaps</a>')
   .then(function (m) {
     myMap = m;
     window.__map = m;
