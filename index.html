@@ -21,19 +21,6 @@
     font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
     display: flex; flex-direction: column; overflow-x: hidden;
   }
-  /* the globe: a soft sphere with graticule rings, pure CSS */
-  .globe {
-    position: absolute; z-index: 0; right: -14vmin; top: 50%; width: 88vmin; height: 88vmin;
-    transform: translateY(-50%); border-radius: 50%; pointer-events: none;
-    background:
-      radial-gradient(circle at 34% 30%, var(--glow), transparent 62%),
-      repeating-radial-gradient(ellipse 50% 100% at 50% 50%, transparent 0 28px, var(--line) 28px 29px),
-      repeating-linear-gradient(0deg, transparent 0 34px, var(--line) 34px 35px);
-    border: 1px solid var(--line);
-    mask-image: radial-gradient(circle, #000 58%, transparent 71%);
-    -webkit-mask-image: radial-gradient(circle, #000 58%, transparent 71%);
-    opacity: .9;
-  }
   header, main, footer { position: relative; z-index: 1; width: min(1040px, 100% - 48px); margin: 0 auto; }
   header { display: flex; justify-content: space-between; align-items: center; padding: 28px 0; }
   .brand { font-weight: 650; letter-spacing: -.01em; }
@@ -61,7 +48,6 @@
 </style>
 </head>
 <body>
-<div class="globe" aria-hidden="true"></div>
 
 <header>
   <div class="brand">ixmaps<i>-gl</i></div>
@@ -80,7 +66,7 @@
     the binding and the chart type &mdash; get a fast, interactive map on a flat view or a globe.
   </p>
   <div class="cta">
-    <a class="btn primary" href="stage/">Explore the stage</a>
+    <a class="btn primary" href="stage/">Featured maps</a>
     <a class="btn" href="index_examples.html">Browse the examples</a>
   </div>
   <ul class="facts">
