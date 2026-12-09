@@ -93,24 +93,6 @@ Interactive map examples built with [ixmaps-gl](https://github.com/gjrichter/ixm
 <sub>Schools as bubbles coloured by class, sized by the number of foreign pupils, with filters by city and school type.</sub><br>
 <a href="https://gl.ixmaps.com/stage/mappa_stranieri_30.html">OPEN →</a> &nbsp;·&nbsp; <a href="https://gjrichter.github.io/MapCodeViewer/?url=https://gl.ixmaps.com/stage/mappa_stranieri_30.html">see code →</a>
 </div>
-<div class="card">
-<a href="https://gl.ixmaps.com/stage/meteostat-live-gl.html"><img src="screenshots/meteostat-live-gl.png" width="100%"></a><br>
-<b>Live weather stations (Meteostat)</b><br>
-<sub>Latest observation of ~5,000 stations: temperature, wind barbs and arrows, gusts, humidity, pressure with isobars, precipitation. Light/Dark, Globe or Equal Earth, shareable URL state.</sub><br>
-<a href="https://gl.ixmaps.com/stage/meteostat-live-gl.html">OPEN →</a> &nbsp;·&nbsp; <a href="https://gjrichter.github.io/MapCodeViewer/?url=https://gl.ixmaps.com/stage/meteostat-live-gl.html">see code →</a>
-</div>
-<div class="card">
-<a href="https://gl.ixmaps.com/stage/meteostat-live-gl-icons.html"><img src="screenshots/meteostat-live-gl-icons.png" width="100%"></a><br>
-<b>Live weather stations — thermometer icons</b><br>
-<sub>The same live map; zoomed in beyond 1:5,000,000 the temperature bubbles turn into thermometer icons filled by temperature.</sub><br>
-<a href="https://gl.ixmaps.com/stage/meteostat-live-gl-icons.html">OPEN →</a> &nbsp;·&nbsp; <a href="https://gjrichter.github.io/MapCodeViewer/?url=https://gl.ixmaps.com/stage/meteostat-live-gl-icons.html">see code →</a>
-</div>
-<div class="card">
-<a href="https://gl.ixmaps.com/stage/meteostat-live-gl-topo.html"><img src="screenshots/meteostat-live-gl-topo.png" width="100%"></a><br>
-<b>Live weather stations — ArcGIS topo</b><br>
-<sub>The live weather map on the ArcGIS topographic background (globe).</sub><br>
-<a href="https://gl.ixmaps.com/stage/meteostat-live-gl-topo.html">OPEN →</a> &nbsp;·&nbsp; <a href="https://gjrichter.github.io/MapCodeViewer/?url=https://gl.ixmaps.com/stage/meteostat-live-gl-topo.html">see code →</a>
-</div>
 </div>
 
 ---
@@ -181,6 +163,12 @@ Maps fed by live data sources, refreshed on every load.
 <b>NYC 311 complaints by status</b><br>
 <sub>Service requests to New York City's 311 line over a selectable time scope (24 hours, 7 days, 1 month), with facets that count the complaints in view.</sub><br>
 <a href="https://gl.ixmaps.com/stage/live/facets_status_time.html">OPEN →</a> &nbsp;·&nbsp; <a href="https://gjrichter.github.io/MapCodeViewer/?url=https://gl.ixmaps.com/stage/live/facets_status_time.html">see code →</a>
+</div>
+<div class="card">
+<a href="https://gl.ixmaps.com/stage/live/meteostat-live-gl-topo.html"><img src="screenshots/live--meteostat-live-gl-topo.png" width="100%"></a><br>
+<b>Live weather stations (Meteostat)</b><br>
+<sub>Latest observation of ~5,000 stations on the ArcGIS topographic map: temperature, wind barbs and arrows, gusts, humidity, pressure with isobars, precipitation. Light/Dark, Globe or Equal Earth, shareable URL state.</sub><br>
+<a href="https://gl.ixmaps.com/stage/live/meteostat-live-gl-topo.html">OPEN →</a> &nbsp;·&nbsp; <a href="https://gjrichter.github.io/MapCodeViewer/?url=https://gl.ixmaps.com/stage/live/meteostat-live-gl-topo.html">see code →</a>
 </div>
 </div>
 
