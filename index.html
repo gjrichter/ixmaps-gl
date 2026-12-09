@@ -1,87 +1,100 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>ixmaps-gl — example maps</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ixmaps-gl — declarative thematic maps for WebGL</title>
+<meta name="description" content="ixmaps-gl runs the ixmaps map-and-theme grammar on MapLibre GL and deck.gl: declarative thematic maps on a flat map or a globe, from a few hundred points to millions.">
 <style>
-  html, body { margin: 0; font-family: -apple-system, sans-serif; background: #F5F5F4; color: #222; }
-  body { padding: 2em; max-width: 960px; margin: 0 auto; }
-  h1 { font-size: 1.6em; margin-bottom: 0.2em; }
-  p.intro { color: #555; margin-top: 0; max-width: 40em; }
-  p.intro a { color: #0066cc; }
-  h2 { font-size: 1em; color: #666; margin: 2em 0 0.6em; text-transform: uppercase; letter-spacing: 0.03em; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1em; }
-  .card {
-    display: block; text-decoration: none; color: inherit; background: #fff;
-    border: 1px solid #e2e0da; border-radius: 8px; padding: 1em 1.2em;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: box-shadow 0.15s, transform 0.15s;
+  :root {
+    --bg: #f6f7f9; --fg: #14171c; --muted: #5b6573; --line: #dfe3e8;
+    --accent: #0a6cff; --accent-fg: #fff; --glow: rgba(10,108,255,.16);
   }
-  .card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1); transform: translateY(-1px); }
-  .card b { display: block; font-size: 1.02em; margin-bottom: 0.3em; }
-  .card span { font-size: 0.88em; color: #666; }
-  footer { margin-top: 3em; font-size: 0.85em; color: #888; }
-  footer a { color: #0066cc; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0b0e13; --fg: #eef1f5; --muted: #8b95a5; --line: #232a35;
+            --accent: #4c9bff; --accent-fg: #06101f; --glow: rgba(76,155,255,.22); }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+    display: flex; flex-direction: column; overflow-x: hidden;
+  }
+  /* the globe: a soft sphere with graticule rings, pure CSS */
+  .globe {
+    position: absolute; z-index: 0; right: -14vmin; top: 50%; width: 88vmin; height: 88vmin;
+    transform: translateY(-50%); border-radius: 50%; pointer-events: none;
+    background:
+      radial-gradient(circle at 34% 30%, var(--glow), transparent 62%),
+      repeating-radial-gradient(ellipse 50% 100% at 50% 50%, transparent 0 28px, var(--line) 28px 29px),
+      repeating-linear-gradient(0deg, transparent 0 34px, var(--line) 34px 35px);
+    border: 1px solid var(--line);
+    mask-image: radial-gradient(circle, #000 58%, transparent 71%);
+    -webkit-mask-image: radial-gradient(circle, #000 58%, transparent 71%);
+    opacity: .9;
+  }
+  header, main, footer { position: relative; z-index: 1; width: min(1040px, 100% - 48px); margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 28px 0; }
+  .brand { font-weight: 650; letter-spacing: -.01em; }
+  .brand i { font-style: normal; color: var(--accent); }
+  nav { display: flex; gap: 22px; font-size: .92rem; }
+  nav a, footer a { color: var(--muted); text-decoration: none; }
+  nav a:hover, footer a:hover { color: var(--fg); }
+  main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 6vh 0 10vh; }
+  h1 {
+    margin: 0 0 .45em; max-width: 13em; font-weight: 700; letter-spacing: -.035em;
+    font-size: clamp(2.3rem, 6.2vw, 4.4rem); line-height: 1.04;
+  }
+  h1 em { font-style: normal; color: var(--accent); }
+  p.lead { margin: 0 0 2em; max-width: 34em; color: var(--muted); font-size: clamp(1.02rem, 1.7vw, 1.2rem); }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-block; padding: .8em 1.4em; border-radius: 999px; text-decoration: none; font-weight: 600;
+    border: 1px solid var(--line); color: var(--fg); transition: transform .15s, border-color .15s;
+  }
+  .btn:hover { transform: translateY(-1px); border-color: var(--muted); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  .facts { margin: 3.2em 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 26px; color: var(--muted); font-size: .9rem; }
+  .facts li::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 9px; vertical-align: middle; }
+  footer { padding: 22px 0 30px; display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--line); }
 </style>
 </head>
 <body>
+<div class="globe" aria-hidden="true"></div>
 
-<h1>ixmaps-gl — example maps</h1>
-<p class="intro">
-  <a href="https://github.com/gjrichter/ixmaps-gl">ixmaps-gl</a> is a MapLibre GL +
-  deck.gl reimplementation of the <a href="https://ixmaps.com">ixmaps</a> declarative
-  mapping engine. These pages are real ixmaps configurations running against it,
-  used to verify compatibility with the original framework.
-</p>
+<header>
+  <div class="brand">ixmaps<i>-gl</i></div>
+  <nav>
+    <a href="stage/">Stage</a>
+    <a href="index_examples.html">Examples</a>
+    <a href="https://github.com/gjrichter/ixmaps-gl">GitHub</a>
+    <a href="https://www.npmjs.com/package/ixmaps-gl">npm</a>
+  </nav>
+</header>
 
-<h2>Full applications</h2>
-<div class="grid">
-  <a class="card" href="stage/demo_accidents.html">
-    <b>Minimal quick-start</b>
-    <span>The smallest working page — one theme, no sidebar chrome.</span>
-  </a>
-  <a class="card" href="stage/accidents_app.html">
-    <b>ISTAT road accidents (Lombardia)</b>
-    <span>Full app with a facets sidebar built on the standard facets API.</span>
-  </a>
-  <a class="card" href="stage/germany_accidents_app.html">
-    <b>Germany road accidents</b>
-    <span>Same pattern as above, with German UART code labels in the facets.</span>
-  </a>
-  <a class="card" href="stage/global_power_plants_world_map.html">
-    <b>Global power plants — native legend</b>
-    <span>Native interactive legend, click-to-isolate, globe/flat projection toggle.</span>
-  </a>
-  <a class="card" href="stage/global_power_plants_sidebar.html">
-    <b>Global power plants — facets sidebar</b>
-    <span>Same dataset with a browsable facets sidebar instead of the native legend.</span>
-  </a>
-  <a class="card" href="stage/mappa_stranieri_30.html">
-    <b>Foreign students per school (Italy)</b>
-    <span>Symbol shapes by school type, city picker, runtime style filtering, light legend theme.</span>
-  </a>
-  <a class="card" href="stage/roma_incidenti_pericolosita_sidebar_gl.html">
-    <b>Roma accident danger index</b>
-    <span>AGGREGATE + fixed-gridwidth clustering, facets sidebar.</span>
-  </a>
-  <a class="card" href="stage/uk_collisions_2023.html">
-    <b>UK road collisions 2023</b>
-    <span>Hosted CSV data with live facet-driven counts.</span>
-  </a>
-</div>
-
-<h2>Feature-by-feature examples</h2>
-<div class="grid">
-  <a class="card" href="examples/">
-    <b>Chart type &amp; classification gallery →</b>
-    <span>Small, isolated demos of each base symbol type and coloring/classification method.</span>
-  </a>
-</div>
+<main>
+  <h1>Thematic maps, <em>declared</em>, drawn in WebGL.</h1>
+  <p class="lead">
+    ixmaps-gl runs the ixmaps map-and-theme grammar on MapLibre GL and deck.gl. Describe the data,
+    the binding and the chart type &mdash; get a fast, interactive map on a flat view or a globe.
+  </p>
+  <div class="cta">
+    <a class="btn primary" href="stage/">Explore the stage</a>
+    <a class="btn" href="index_examples.html">Browse the examples</a>
+  </div>
+  <ul class="facts">
+    <li>One script, no build step</li>
+    <li>Flat, globe and Equal Earth</li>
+    <li>Millions of points</li>
+    <li>BSD-3 licensed</li>
+  </ul>
+</main>
 
 <footer>
-  Source on <a href="https://github.com/gjrichter/ixmaps-gl">GitHub</a>. See the
-  <a href="https://github.com/gjrichter/ixmaps-gl#readme">README</a> for the engine's
-  current implementation status.
+  <a href="https://github.com/gjrichter/ixmaps-gl#readme">Documentation</a>
+  <a href="https://github.com/gjrichter/ixmaps-flat">ixmaps-flat</a>
+  <a href="https://ixmaps.com">ixmaps.com</a>
 </footer>
-
 </body>
 </html>
