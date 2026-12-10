@@ -18,11 +18,11 @@
     view: [24.766, 10.898],
     layers: [
       GHS.urbanCentres("sectors", { value: "E_EPM2_I75|E_EPM2_T75|E_EPM2_R75|E_EPM2_E75|E_EPM2_I90|E_EPM2_T90|E_EPM2_R90|E_EPM2_E90|E_EPM2_I00|E_EPM2_T00|E_EPM2_R00|E_EPM2_E00|E_EPM2_I12|E_EPM2_T12|E_EPM2_R12|E_EPM2_E12" },
-        "CHART|BAR|STACKED|SIZE|BOX|AGGREGATE|RELOCATE|FIXSIZE|SUM|SIMPLELEGEND|XAXIS",
+        "CHART|BAR|STACKED|SIZE|AGGREGATE|RELOCATE|FIXSIZE|SUM|SIMPLELEGEND|XAXIS",
         { colorscheme: ["#442288", "#2266ee", "#dd4422", "#eebb22", "#442288", "#2266ee", "#dd4422", "#eebb22", "#442288", "#2266ee", "#dd4422", "#eebb22", "#442288", "#2266ee", "#dd4422", "#eebb22"], fillopacity: "0.8", symbols: ["circle"],
-          label: ["Industry 1975", "Transport 1975", "Residential 1975", "Energy 1975", "Industry 1990", "Transport 1990", "Residential 1990", "Energy 1990", "Industry 2000", "Transport 2000", "Residential 2000", "Energy 2000", "Industry 2012", "Transport 2012", "Residential 2012", "Energy 2012"],
-          xaxis: ["1975", "1990", "2000", "2012"], scale: "2", rangescale: "3",
-          linecolor: ["none"], linewidth: "0.3", valuescale: "1" },
+          label: ["Industry", "Transport", "Residential", "Energy"],
+          xaxis: ["1975", "1990", "2000", "2012"], gridx: 4,scale: "2", rangescale: "3",
+          linecolor: ["white"], linewidth: "0.3", valuescale: "1", boxopacity: "0.3", gridwidth:"50px" },
         { title: "PM2.5 emissions by sector", snippet: "Industry, Transport, Residential, Energy — 1975, 1990, 2000, 2012" })
     ]
   });

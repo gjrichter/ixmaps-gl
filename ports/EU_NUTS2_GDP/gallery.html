@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Europe's regions, mapped twenty-one ways</title>
+<!-- gallery of the ixmaps-gl maps in this folder; thumbnails: thumbs/<page>.jpg (screenshots at 1440 x 800) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --paper: #fbfaf7; --ink: #16181a; --muted: #6b6f73; --faint: #a3a6a8; --rule: #e6e4de;
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+  main { max-width: 1240px; margin: 0 auto; padding: 48px 24px 32px; }
+  .kicker { margin: 0 0 8px; font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  h1 { margin: 0 0 10px; font-size: clamp(28px, 4.6vw, 46px); font-weight: 700; line-height: 1.08; letter-spacing: -0.025em; }
+  .dek { margin: 0 0 40px; max-width: 44em; font-size: 16px; line-height: 1.5; color: var(--muted); }
+  section { margin-bottom: 44px; }
+  h2 { margin: 0 0 16px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 17px; font-weight: 650; letter-spacing: -0.01em; }
+  h2 span { margin-left: 8px; font-size: 13px; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px 20px; }
+  .card { display: flex; flex-direction: column; gap: 3px; color: inherit; text-decoration: none; }
+  .card img { display: block; width: 100%; height: auto; aspect-ratio: 931 / 776; background: #efede7; border: 1px solid var(--rule); border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04); transition: transform .18s ease, box-shadow .18s ease; margin-bottom: 7px; }
+  .card:hover img, .card:focus-visible img { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(0,0,0,.06), 0 12px 28px rgba(0,0,0,.12); }
+  .card:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 6px; }
+  .card b { font-size: 14px; font-weight: 600; }
+  .card small { font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+  footer { max-width: 1240px; margin: 0 auto; padding: 14px 24px 40px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+  footer div { padding-top: 12px; border-top: 1px solid var(--rule); }
+  footer a { color: inherit; text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Europe · NUTS 2 regions · ten years of change</p>
+  <h1>Europe's regions, mapped twenty-one ways</h1>
+  <p class="dek">One dataset, GDP per inhabitant in purchasing power standards (EU27 = 100) and its change over ten years, shown as shaded regions, equal hexagons, cartograms, arrows and sparklines. Click a map to open it live: hover for the values, hover a key to pick out its regions.</p>
+  <section>
+    <h2>Where regions stand <span>Colour or size by GDP per inhabitant in the latest year</span></h2>
+    <div class="grid">
+      <a class="card" href="europe_nuts2_gdp_pps_minimal.html">
+        <img src="thumbs/europe_nuts2_gdp_pps_minimal.jpg" alt="Choropleth with class bar: The same map, with a class bar you can hover" width="931" height="776" loading="lazy">
+        <b>Choropleth with class bar</b><small>The same map, with a class bar you can hover</small>
+      </a>
+      <a class="card" href="europe_nuts2_gdp_pps_hexgrid.html">
+        <img src="thumbs/europe_nuts2_gdp_pps_hexgrid.jpg" alt="Hexagon grid: Every region the same size" width="931" height="776" loading="lazy">
+        <b>Hexagon grid</b><small>Every region the same size</small>
+      </a>
+      <a class="card" href="europe_nuts2_gdp_pps_hexgrid_population.html">
+        <img src="thumbs/europe_nuts2_gdp_pps_hexgrid_population.jpg" alt="Population hexagons: Every hexagon the same number of people" width="931" height="776" loading="lazy">
+        <b>Population hexagons</b><small>Every hexagon the same number of people</small>
+      </a>
+      <a class="card" href="europe_nuts2_gdp_pps_cartogram.html">
+        <img src="thumbs/europe_nuts2_gdp_pps_cartogram.jpg" alt="Dorling cartogram: Circles sized by population" width="931" height="776" loading="lazy">
+        <b>Dorling cartogram</b><small>Circles sized by population</small>
+      </a>
+      <a class="card" href="europe_nuts2_gdp_pps_cartogram_hexagons.html">
+        <img src="thumbs/europe_nuts2_gdp_pps_cartogram_hexagons.jpg" alt="Population hexagon cartogram: Where Europeans live, in hexagons" width="931" height="776" loading="lazy">
+        <b>Population hexagon cartogram</b><small>Where Europeans live, in hexagons</small>
+      </a>
+    </div>
+  </section>
+  <section>
+    <h2>Who caught up <span>Change over ten years, in index points (EU27 = 100)</span></h2>
+    <div class="grid">
+      <a class="card" href="europe_nuts2_gdp_pps_change.html">
+        <img src="thumbs/europe_nuts2_gdp_pps_change.jpg" alt="Change, choropleth: Ten years of change as colour" width="931" height="776" loading="lazy">
+        <b>Change, choropleth</b><small>Ten years of change as colour</small>
+      </a>
+      <a class="card" href="europe_nuts2_gdp_pps_change_arrows.html">
+        <img src="thumbs/europe_nuts2_gdp_pps_change_arrows.jpg" alt="Change, arrows: One arrow per region, length for the change" width="931" height="776" loading="lazy">
+        <b>Change, arrows</b><small>One arrow per region, length for the change</small>
+      </a>
+      <a class="card" href="europe_nuts2_gdp_pps_change_curves.html">
+        <img src="thumbs/europe_nuts2_gdp_pps_change_curves.jpg" alt="Change, curves: Curved flow lines from loss to gain" width="931" height="776" loading="lazy">
+        <b>Change, curves</b><small>Curved flow lines from loss to gain</small>
+      </a>
+      <a class="card" href="europe_nuts2_gdp_pps_change_sparklines.html">
+        <img src="thumbs/europe_nuts2_gdp_pps_change_sparklines.jpg" alt="Change, sparklines: A line per region, year by year" width="931" height="776" loading="lazy">
+        <b>Change, sparklines</b><small>A line per region, year by year</small>
+      </a>
+      <a class="card" href="europe_nuts2_gdp_pps_change_sparklines_plot.html">
+        <img src="thumbs/europe_nuts2_gdp_pps_change_sparklines_plot.jpg" alt="Change, sparklines (PLOT): The same lines, drawn by ixmaps itself" width="931" height="776" loading="lazy">
+        <b>Change, sparklines (PLOT)</b><small>The same lines, drawn by ixmaps itself</small>
+      </a>
+      <a class="card" href="europe_nuts2_gdp_pps_change_hexgrid.html">
+        <img src="thumbs/europe_nuts2_gdp_pps_change_hexgrid.jpg" alt="Change, hexagon grid: Every region the same size" width="931" height="776" loading="lazy">
+        <b>Change, hexagon grid</b><small>Every region the same size</small>
+      </a>
+      <a class="card" href="europe_nuts2_gdp_pps_change_hexgrid_sparklines.html">
+        <img src="thumbs/europe_nuts2_gdp_pps_change_hexgrid_sparklines.jpg" alt="Change, hexagon sparklines: Trends inside equal hexagons" width="931" height="776" loading="lazy">
+        <b>Change, hexagon sparklines</b><small>Trends inside equal hexagons</small>
+      </a>
+      <a class="card" href="europe_nuts2_gdp_pps_change_hexgrid_population.html">
+        <img src="thumbs/europe_nuts2_gdp_pps_change_hexgrid_population.jpg" alt="Change, counted in people: Hexagons for 500 000 inhabitants" width="931" height="776" loading="lazy">
+        <b>Change, counted in people</b><small>Hexagons for 500 000 inhabitants</small>
+      </a>
+      <a class="card" href="europe_nuts2_gdp_pps_change_countries.html">
+        <img src="thumbs/europe_nuts2_gdp_pps_change_countries.jpg" alt="Change, country by country: One tile per country, ordered by change" width="931" height="776" loading="lazy">
+        <b>Change, country by country</b><small>One tile per country, ordered by change</small>
+      </a>
+    </div>
+  </section>
+  <section>
+    <h2>How rich, and which way <span>Level and change together</span></h2>
+    <div class="grid">
+      <a class="card" href="europe_nuts2_gdp_pps_bivariate.html">
+        <img src="thumbs/europe_nuts2_gdp_pps_bivariate.jpg" alt="Bivariate, level × change: Five change bands by three levels" width="931" height="776" loading="lazy">
+        <b>Bivariate, level × change</b><small>Five change bands by three levels</small>
+      </a>
+      <a class="card" href="europe_nuts2_gdp_pps_bivariate_hexgrid.html">
+        <img src="thumbs/europe_nuts2_gdp_pps_bivariate_hexgrid.jpg" alt="Bivariate, hexagon grid: The same classes on equal hexagons" width="931" height="776" loading="lazy">
+        <b>Bivariate, hexagon grid</b><small>The same classes on equal hexagons</small>
+      </a>
+      <a class="card" href="europe_nuts2_gdp_pps_level_change_arrows.html">
+        <img src="thumbs/europe_nuts2_gdp_pps_level_change_arrows.jpg" alt="Level and change, arrows: Colour for the level, arrows for the change" width="931" height="776" loading="lazy">
+        <b>Level and change, arrows</b><small>Colour for the level, arrows for the change</small>
+      </a>
+      <a class="card" href="europe_nuts2_gdp_pps_level_change_sparklines.html">
+        <img src="thumbs/europe_nuts2_gdp_pps_level_change_sparklines.jpg" alt="Level and change, sparklines: Colour for the level, lines for the path" width="931" height="776" loading="lazy">
+        <b>Level and change, sparklines</b><small>Colour for the level, lines for the path</small>
+      </a>
+    </div>
+  </section>
+  <section>
+    <h2>Where people live, how rich, which way <span>Population, level and change on one map</span></h2>
+    <div class="grid">
+      <a class="card" href="europe_nuts2_gdp_pps_hexgrid_population_arrows.html">
+        <img src="thumbs/europe_nuts2_gdp_pps_hexgrid_population_arrows.jpg" alt="Population, level, change: arrows: Hexagons by people, arrows for the change" width="931" height="776" loading="lazy">
+        <b>Population, level, change: arrows</b><small>Hexagons by people, arrows for the change</small>
+      </a>
+      <a class="card" href="europe_nuts2_gdp_pps_hexgrid_population_arrows_colored.html">
+        <img src="thumbs/europe_nuts2_gdp_pps_hexgrid_population_arrows_colored.jpg" alt="Population, level, change: coloured arrows: Arrows coloured by direction" width="931" height="776" loading="lazy">
+        <b>Population, level, change: coloured arrows</b><small>Arrows coloured by direction</small>
+      </a>
+      <a class="card" href="europe_nuts2_gdp_pps_hexgrid_population_sparklines.html">
+        <img src="thumbs/europe_nuts2_gdp_pps_hexgrid_population_sparklines.jpg" alt="Population, level, change: sparklines: Hexagons by people, lines for the path" width="931" height="776" loading="lazy">
+        <b>Population, level, change: sparklines</b><small>Hexagons by people, lines for the path</small>
+      </a>
+    </div>
+  </section>
+</main>
+<footer>
+  <div><b>Source:</b> <a href="https://ec.europa.eu/eurostat/databrowser/view/nama_10r_2gdp/default/table" target="_blank" rel="noopener">Eurostat, nama_10r_2gdp</a> · Boundaries: © EuroGeographics, GISCO NUTS 2024 · Maps drawn with ixmaps-gl</div>
+</footer>
+</body>
+</html>

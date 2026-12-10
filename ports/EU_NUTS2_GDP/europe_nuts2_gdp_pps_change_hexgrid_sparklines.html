@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trend Hexagon Tiles</title>
+<!-- Sparkline variant of europe_nuts2_gdp_pps_change_hexgrid.html: the same hexagon tile grid (one equal hexagon per
+     NUTS 2 region), each hexagon tinted by its ten-year change class (pale, so the line reads) and carrying a sparkline
+     of the yearly GDP per inhabitant in PPS (EU27 = 100, Eurostat nama_10r_2gdp) relative to the first year — an ixmaps
+     CHART|USER theme (ixmaps.sparkline) at the hexagon centres. One vertical scale for all lines (±25 points ≈ the
+     hexagon's half height; bigger moves run past the edge). Sparkline size is set from the hexagon size at the opening
+     view, and dynamic object scaling with dynamicScalePow 1 makes the charts grow exactly like the hexagons. -->
+<!-- local engine: needs the RANGES + explicit color list fix (not released yet); back to
+     https://cdn.jsdelivr.net/npm/ixmaps-gl@0/ixmaps-gl.js once it is -->
+<script src="https://cdn.jsdelivr.net/npm/ixmaps-gl@0/ixmaps-gl.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #fbfaf7; --ink: #16181a; --muted: #6b6f73; --faint: #a3a6a8; --rule: #e6e4de;
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #efede7; color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+  .kicker { margin: 0 0 6px; font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  h1 { margin: 0 0 6px; font-size: clamp(20px, 3.2vw, 28px); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+  .dek { margin: 0 0 16px; font-size: 14.5px; line-height: 1.45; color: var(--muted); max-width: 46em; }
+
+  /* class bar: 8 equal steps, break values under the joins, "EU average" marker at 100 */
+  .key { display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap; margin-bottom: 6px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .scale { position: relative; width: min(420px, 100%); padding-bottom: 16px; }
+  .scale .ends { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 11px; color: var(--muted); }
+  .scale .bar { display: flex; height: 10px; border-radius: 2px; overflow: hidden; }
+  .scale .bar { overflow: visible; }
+  .scale .bar button { flex: 1; height: 10px; padding: 0; border: 0; margin: 0; cursor: pointer; transition: opacity .15s ease, transform .15s ease; }
+  .scale .bar button:first-child { border-radius: 2px 0 0 2px; } .scale .bar button:last-child { border-radius: 0 2px 2px 0; }
+  .scale .bar button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .scale.marking .bar button { opacity: .28; }
+  .scale.marking .bar button.on { opacity: 1; transform: scaleY(1.4); }
+  .scale.pinned .bar button.on { transform: scaleY(1.8); }   /* pinned: a touch taller, the note says "click again to clear" */
+  .key-note { min-height: 1.4em; margin: 0 0 10px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .key-note b { color: var(--ink); font-weight: 600; }
+  .scale .tick { pointer-events: none; position: absolute; bottom: 0; transform: translateX(-50%); font-size: 11px; color: var(--muted); }
+  .scale .tick.avg { color: var(--ink); font-weight: 600; }
+  .scale .tick.avg::before { content: ""; position: absolute; left: 50%; bottom: 15px; height: 14px; border-left: 1.5px solid var(--ink); }
+  .sizes { display: flex; align-items: flex-end; gap: 12px; padding-bottom: 16px; font-size: 11px; color: var(--muted); }
+  .sizes svg { display: block; }
+  #codes { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+  #codes span { position: absolute; transform: translate(-50%, -50%); font-size: 10.5px; font-weight: 700; letter-spacing: .04em; color: rgba(22,24,26,.72);
+    text-shadow: 0 0 2px rgba(255,255,255,.95), 0 0 4px rgba(255,255,255,.8); }
+  @media (max-width: 560px) { #codes span { font-size: 9px; } }
+  .nodata { display: flex; align-items: center; gap: 6px; padding-bottom: 16px; }
+  .nodata i { width: 14px; height: 10px; border-radius: 2px; background: #d6d3cb; }
+
+  .map-wrap { position: relative; width: 100%; flex: 1 1 0; min-height: 260px; }
+  #map { position: absolute; inset: 0; }
+  #map, #map canvas { background: transparent !important; }
+  /* soft edges instead of a hard map box: the grey context fades into the paper */
+  /* (a thin paper-coloured inner glow on top; a mask would fade the insets and edge regions too) */
+  .map-wrap::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2; box-shadow: inset 0 0 12px 8px var(--paper); }
+  .ix-legend-stack { display: none !important; }   /* the class bar above replaces the engine legend */
+  .maplibregl-ctrl-group { display: none !important; }   /* no zoom buttons; zoom stays on Ctrl/⌘ + scroll, pinch */
+  .deck-tooltip { background: rgba(255,255,255,.96) !important; color: var(--ink) !important; border: 0 !important; border-radius: 6px !important;
+    box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 6px 18px rgba(0,0,0,.10) !important; padding: 7px 10px !important;
+    font: 12.5px/1.4 var(--font) !important; font-variant-numeric: tabular-nums; }
+  .deck-tooltip b { font-weight: 600; }
+  #data-loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 13px; color: var(--muted); pointer-events: none; }
+
+  body { padding: 12px 16px; }
+  body > figure { margin: 0 auto; width: min(100%, calc((100vh - 24px) * 1.2)); width: min(100%, calc((100dvh - 24px) * 1.2)); aspect-ratio: 1.2; max-height: 100%; display: flex; flex-direction: column; padding: 8px;
+    background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06); overflow: hidden; }
+  .legend { position: absolute; left: 6px; top: 4px; z-index: 3; width: min(290px, 40%); pointer-events: none; }
+  .legend button { pointer-events: auto; }   /* the map underneath stays draggable and hoverable */
+  .legend .flowkey { flex-direction: column; align-items: flex-start; }
+  .legend .key-note { margin: 4px 0 0; max-width: 200px; }
+  .legend .kicker { margin: 0 0 2px; font-size: 10.5px; letter-spacing: .05em; }
+  .legend h1 { font-size: clamp(17px, 2vw, 21px); }
+  .legend .dek { font-size: 12.5px; margin: 0 0 8px; }
+  .credit { position: absolute; right: 6px; bottom: 2px; z-index: 3; max-width: 62%; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; text-align: right;
+    text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 6px var(--paper); font-size: 10.5px; line-height: 1.4; color: var(--muted); pointer-events: none; }
+  .credit > span:last-child { color: var(--faint); }
+  .credit a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 2px; pointer-events: auto; }
+  .credit b { color: var(--muted); font-weight: 600; font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; }
+  .legend .key { flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 4px; }
+  .legend .scale { width: 100%; }
+</style>
+</head>
+<body>
+<figure>
+  <div class="map-wrap">
+    <div id="map"></div>
+    <div class="legend">
+    <p class="kicker">Europe · NUTS 2 regions</p>
+    <h1>Ten-year trends, every region the same size</h1>
+    <p class="dek">Each line follows a region year by year from <span class="yr0">…</span> to <span class="yr">…</span>: up where GDP per inhabitant (PPS) gained on the EU average, down where it lost ground. The tint gives the total change in index points (EU27 = 100); lines are cut at ±15 points, an open dot marks a bigger move. Each hexagon is one NUTS 2 region, placed roughly where it lies.</p>
+    <div class="key">
+      <div class="scale" id="scale">
+        <div class="ends"><span>lost ground</span><span>caught up</span></div>
+        <div class="bar" id="scale-bar"></div>
+      </div>
+      <div class="sizes"><svg width="30" height="34" viewBox="-15 -17 30 34"><polygon points="0,-16 13.86,-8 13.86,8 0,16 -13.86,8 -13.86,-8" fill="#d9ebe7" stroke="#fff"/><line x1="-10" y1="2" x2="10" y2="2" stroke="#8a8d90" stroke-opacity=".6"/><polyline points="-10,2 -6,1 -2,-1 2,-4 6,-5 10,-8" fill="none" stroke="#174f52" stroke-width="1.5" stroke-linejoin="round"/><circle cx="10" cy="-8" r="1.8" fill="#174f52"/></svg><span>one region, its line from <span class="yr0">…</span> to <span class="yr">…</span></span></div>
+    </div>
+    <p class="key-note" id="key-note" aria-live="polite">Hover or tap a colour to pick out its regions.</p>
+    </div>
+    <div class="credit">
+      <span><b>Source:</b> <a href="https://ec.europa.eu/eurostat/databrowser/view/nama_10r_2gdp/default/table" target="_blank">Eurostat, nama_10r_2gdp</a> (<span class="yr0">…</span>, <span class="yr">…</span>) · Boundaries: © EuroGeographics, GISCO NUTS 2024</span>
+      <span>Hexagon tile grid laid out from a Lambert azimuthal equal-area map · outermost regions in insets</span>
+    </div>
+    <div id="codes"></div>
+    <div id="data-loading">loading …</div>
+  </div>
+</figure>
+
+<script>
+(function () {
+  var GISCO = "https://gisco-services.ec.europa.eu/distribution/v2/";
+  var YEAR = "2024", RES = "20M";
+  var NUTS_URL = function (l) { return GISCO + "nuts/geojson/NUTS_RG_" + RES + "_" + YEAR + "_4326_LEVL_" + l + ".geojson"; };
+  var CNTR_URL = GISCO + "countries/geojson/CNTR_RG_" + RES + "_" + YEAR + "_4326.geojson";
+  var EUROSTAT = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_2gdp?format=JSON&lang=EN&unit=PPS_HAB_EU27_2020&sinceTimePeriod=2008";
+  // index points; the index is published as whole numbers, so ±0.5 isolates "unchanged" (0) as its own middle class
+  var BREAKS = [-20, -10, -5, -0.5, 0.5, 5, 10, 20];
+  var SPAN = 10;                                  // years compared
+  // sparkline colours (darker than the tints) and geometry in chart units, set from the hexagon size once it is known
+  var GAIN = "#174f52", LOSS = "#9c3420", FLAT = "#6b6f73";
+  var SPARK_W = 240, SPARK_K = 11, SPARK_PTS = 15;   // SPARK_PTS index points = the hexagon's half height (×0.9);
+                                                     // bigger moves are cut there (the end dot becomes a ring)
+  var UNIT_PX = 0.05;   // px per chart unit at the neutral object scale (measured: a 240-unit line is 12 px)
+  function signed(v) { return v > 0 ? "+" + v : v < 0 ? "−" + Math.abs(v) : "0"; }
+  // diverging coral → sand | mist → teal, split at the EU average
+  var COLORS = ["#b4432f", "#d97a5b", "#efb398", "#f7e0d1", "#ebe8e1", "#d9ebe7", "#9fd0c8", "#4fa3a0", "#1f6f73"];
+  var C = { sea: "#fbfaf7", noData: "#d6d3cb", hexLine: "#ffffff", frame: "#d6d4cd" };
+
+  var R = 6371007.2, D2R = Math.PI / 180, R2D = 180 / Math.PI;
+  function laea(lon, lat, lon0, lat0) {
+    var l = (lon - lon0) * D2R, p = lat * D2R, p0 = lat0 * D2R;
+    var cosc = Math.sin(p0) * Math.sin(p) + Math.cos(p0) * Math.cos(p) * Math.cos(l);
+    var k = Math.sqrt(2 / Math.max(1 + cosc, 1e-9));
+    return [R * k * Math.cos(p) * Math.sin(l), R * k * (Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l))];
+  }
+  function toFakeLonLat(x, y) { return [x / R * R2D, (2 * Math.atan(Math.exp(y / R)) - Math.PI / 2) * R2D]; }
+  function mainXY(lon, lat) { return laea(lon, lat, 10, 52); }
+  window.toFakeLonLat = function (lon, lat) { var p = mainXY(lon, lat); return toFakeLonLat(p[0], p[1]); };
+
+  // insets: lon/lat box a polygon part must lie in, target box in main-map metres (Atlantic, 2 columns × 4 rows)
+  var W = 420000, H = 340000, G = 25000, XA = -2695000, XB = XA + W + G, Y0 = -1900000;
+  function slot(col, row) { var x = col ? XB : XA, y = Y0 + row * (H + G); return [x, y, x + W, y + H]; }
+  var INSETS = [
+    { name: "Canarias",   geo: [-18.6, 27.4, -13.2, 29.6], box: slot(0, 0) },
+    { name: "Madeira",    geo: [-17.5, 29.9, -15.8, 33.3], box: slot(1, 0) },
+    { name: "Açores",     geo: [-31.5, 36.7, -24.8, 40.0], box: slot(0, 1) },
+    { name: "Guyane",     geo: [-54.8,  2.0, -51.4,  6.0], box: slot(1, 1) },
+    { name: "Guadeloupe", geo: [-61.9, 15.8, -60.9, 16.6], box: slot(0, 2) },
+    { name: "Martinique", geo: [-61.3, 14.3, -60.7, 14.95], box: slot(1, 2) },
+    { name: "Réunion",    geo: [ 55.1, -21.5, 55.9, -20.8], box: slot(0, 3) },
+    { name: "Mayotte",    geo: [ 44.9, -13.1, 45.4, -12.5], box: slot(1, 3) }
+  ];
+  INSETS.forEach(function (ins) {
+    var g = ins.geo, lon0 = (g[0] + g[2]) / 2, lat0 = (g[1] + g[3]) / 2, xs = [], ys = [];
+    for (var i = 0; i <= 10; i++) {
+      [[g[0] + (g[2] - g[0]) * i / 10, g[1]], [g[0] + (g[2] - g[0]) * i / 10, g[3]],
+       [g[0], g[1] + (g[3] - g[1]) * i / 10], [g[2], g[1] + (g[3] - g[1]) * i / 10]].forEach(function (c) {
+        var p = laea(c[0], c[1], lon0, lat0); xs.push(p[0]); ys.push(p[1]);
+      });
+    }
+    var minx = Math.min.apply(null, xs), maxx = Math.max.apply(null, xs), miny = Math.min.apply(null, ys), maxy = Math.max.apply(null, ys);
+    var b = ins.box, pad = 0.08;
+    var s = Math.min((b[2] - b[0]) * (1 - 2 * pad) / (maxx - minx), (b[3] - b[1]) * (1 - 2 * pad) / (maxy - miny));
+    var cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, mx = (minx + maxx) / 2, my = (miny + maxy) / 2;
+    ins.xy = function (lon, lat) { var p = laea(lon, lat, lon0, lat0); return [cx + (p[0] - mx) * s, cy + (p[1] - my) * s]; };
+  });
+  function insetOf(ring) {
+    var lon = 0, lat = 0;
+    ring.forEach(function (c) { lon += c[0]; lat += c[1]; });
+    lon /= ring.length; lat /= ring.length;
+    for (var i = 0; i < INSETS.length; i++) {
+      var g = INSETS[i].geo;
+      if (lon >= g[0] && lon <= g[2] && lat >= g[1] && lat <= g[3]) return INSETS[i];
+    }
+    return null;
+  }
+  function projectFeature(f, allowInsets) {
+    var g = f.geometry; if (!g) return null;
+    var polys = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : null;
+    if (!polys) return null;
+    var out = polys.map(function (poly) {
+      var ins = allowInsets ? insetOf(poly[0]) : null, xy = ins ? ins.xy : mainXY;
+      return poly.map(function (r) { return r.map(function (c) { var p = xy(c[0], c[1]); return toFakeLonLat(p[0], p[1]); }); });
+    });
+    return { type: "Feature", properties: f.properties,
+             geometry: out.length === 1 ? { type: "Polygon", coordinates: out[0] } : { type: "MultiPolygon", coordinates: out } };
+  }
+  function projectCollection(fc, allowInsets) {
+    return { type: "FeatureCollection", features: fc.features.map(function (f) { return projectFeature(f, allowInsets); }).filter(Boolean) };
+  }
+  function insetFrames() {
+    return { type: "FeatureCollection", features: INSETS.map(function (ins) {
+      var b = ins.box, ring = [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]], [b[0], b[1]]], dense = [];
+      for (var i = 0; i < 4; i++) for (var t = 0; t < 10; t++) dense.push([ring[i][0] + (ring[i + 1][0] - ring[i][0]) * t / 10, ring[i][1] + (ring[i + 1][1] - ring[i][1]) * t / 10]);
+      dense.push(ring[0]);
+      return { type: "Feature", properties: { name: ins.name },
+               // an unfilled polygon (outline only): drawn as LineString, the right edges of the right column went missing
+               geometry: { type: "Polygon", coordinates: [dense.map(function (c) { return toFakeLonLat(c[0], c[1]); })] } };
+    }) };
+  }
+
+  // view: continental Europe + inset column, filling the map box
+  var FRAME = [-2720000, -1930000, 3250000, 2300000];
+  var HEX = null;
+  function frameView() {
+    var el = document.getElementById("map"), w = el.clientWidth || 960, h = el.clientHeight || 700;
+    var ppm = Math.min(w / (FRAME[2] - FRAME[0]), h / (FRAME[3] - FRAME[1])) * 0.98;
+    var c = toFakeLonLat((FRAME[0] + FRAME[2]) / 2, (FRAME[1] + FRAME[3]) / 2);
+    return { center: { lat: c[1], lng: c[0] }, zoom: Math.log(ppm * 2 * Math.PI * R / 512) / Math.LN2 + 1 };
+  }
+
+  // created once the layout is known: the map box takes the grid's proportions first (a later resize left the
+  // deck canvas out of step with the map)
+  var myMap = null;
+
+  // the chart function (flat's USER chart contract): draws into opt.target, in chart units around 0,0
+  // (0,0 = the region's anchor at the first year's level); the series comes from the record itself
+  ixmaps.sparkline = function (SVGDocument, opt) {
+    var rec = opt.dbRecord || {}, s = String(rec.series || "").split(",").map(function (v) { return v === "" ? NaN : +v; }), n = s.length;
+    if (n < 2) return false;
+    var color = rec.dir === "gain" ? GAIN : rec.dir === "loss" ? LOSS : FLAT;
+    var CAP = SPARK_PTS * 1.05, cut = function (v) { return Math.max(-CAP, Math.min(CAP, v)); };
+    var x = function (i) { return -SPARK_W / 2 + i * SPARK_W / (n - 1); }, y = function (v) { return -cut(v) * SPARK_K; };
+    var NS = "http://www.w3.org/2000/svg", g = opt.target;
+    function el(tag, attrs) { var e = SVGDocument.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); g.appendChild(e); return e; }
+    var pts = s.map(function (v, i) { return isFinite(v) ? x(i).toFixed(1) + "," + y(v).toFixed(1) : null; }).filter(Boolean);
+    // a soft area between the starting level and the line, the starting level, the line, the last year's dot
+    el("path", { d: "M" + x(0) + ",0 L" + pts.join(" L") + " L" + x(n - 1) + ",0 Z", fill: color, "fill-opacity": "0.12", stroke: "none" });
+    el("line", { x1: x(0), y1: 0, x2: x(n - 1), y2: 0, stroke: "#8a8d90", "stroke-width": 1, "stroke-opacity": 0.6, "vector-effect": "non-scaling-stroke" });
+    el("polyline", { points: pts.join(" "), fill: "none", stroke: color, "stroke-width": 1.6, "stroke-linejoin": "round", "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" });
+    var over = Math.abs(s[n - 1]) > CAP;
+    el("circle", over ? { cx: x(n - 1), cy: y(s[n - 1]), r: SPARK_W / 16, fill: "#fff", stroke: color, "stroke-width": 1.4, "vector-effect": "non-scaling-stroke" }
+                      : { cx: x(n - 1), cy: y(s[n - 1]), r: SPARK_W / 20, fill: color });
+    return true;
+  };
+
+  var TIP = "<b>{{name}}</b><br><b>{{chg}}</b> points <span style='opacity:.65'>· {{span}} (EU27 = 100)</span>";
+  function defineLayers(GEO, DATA) {
+    myMap.layer("hexes")
+      .data({ obj: GEO.hexes, type: "geojson" })
+      .binding({ geo: "geometry", id: "NUTS_ID", title: "NAME_LATN" })
+      .type("FEATURE|NOLEGEND")
+      .style({ colorscheme: [C.noData], fillopacity: "1", linecolor: C.hexLine, linewidth: 0.6, showdata: "true" })
+      .meta({ name: "hex-base" })
+      .define();
+    myMap.layer("hexes")
+      .data({ obj: DATA.rows, type: "json" })
+      .binding({ lookup: "geo", value: "value", title: "name" })
+      .type("CHOROPLETH|RANGES")
+      .style({ colorscheme: COLORS, ranges: DATA.ranges, fillopacity: "0.5", linecolor: C.hexLine, linewidth: 0.6,
+               units: "", valuedecimals: "0", showdata: "true", evidence: "isolate_gray" })
+      .meta({ name: "gdp-pps-change-hex",
+              tooltip: TIP })
+      .title("Change in GDP per inhabitant (PPS)")
+      .define();
+    myMap.layer("country-borders")
+      .data({ obj: GEO.borders, type: "geojson" })
+      .binding({ geo: "geometry", title: "cc" })
+      .type("FEATURE|SILENT|NOLEGEND")
+      .style({ colorscheme: [C.sea], fillopacity: "1", linecolor: C.sea, linewidth: 0, showdata: "true" })
+      .meta({ name: "country-border-strips" })
+      .define();
+    // the sparklines on top, one chart per hexagon centre
+    myMap.layer("sparks")
+      .data({ obj: GEO.sparks, type: "json" })
+      .binding({ geo: "lat|lon", value: "value", title: "name" })
+      .type("CHART|USER|NOLEGEND")
+      .style({ userdraw: "sparkline", colorscheme: [FLAT], scale: "1", showdata: "true" })
+      .meta({ name: "sparks-hex", tooltip: TIP })
+      .define();
+    myMap.layer("inset-frames")
+      .data({ obj: GEO.frames, type: "geojson" })
+      .binding({ geo: "geometry", title: "name" })
+      .type("FEATURE|SILENT|NOLEGEND")
+      .style({ colorscheme: ["none"], linecolor: C.frame, linewidth: 1, showdata: "true" })
+      .meta({ name: "inset-frames-lines" })
+      .define();
+  }
+
+  // ---- layout, in main-map metres ----
+  function toXY(c) { return [c[0] * D2R * R, R * Math.log(Math.tan(Math.PI / 4 + c[1] * D2R / 2))]; }   // inverse of toFakeLonLat
+  function ringStats(ring) {   // signed area + centroid of a ring in metres
+    var a = 0, cx = 0, cy = 0;
+    for (var i = 0; i < ring.length - 1; i++) {
+      var p = ring[i], q = ring[i + 1], f = p[0] * q[1] - q[0] * p[1];
+      a += f; cx += (p[0] + q[0]) * f; cy += (p[1] + q[1]) * f;
+    }
+    a /= 2;
+    return { area: Math.abs(a), c: a ? [cx / (6 * a), cy / (6 * a)] : ring[0] };
+  }
+  // projected NUTS 2 features → { geo: {c, landArea, group} }; the circle starts at the centroid of the largest part
+  // (so islands don't pull it into the sea); group = inset name or "main" (circles only push within their group)
+  function anchors(fc) {
+    var out = {};
+    fc.features.forEach(function (f) {
+      var g = f.geometry, polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates, best = null, land = 0;
+      polys.forEach(function (poly) {
+        var s = ringStats(poly[0].map(toXY));
+        land += s.area;
+        if (!best || s.area > best.area) best = s;
+      });
+      var group = "main";
+      INSETS.forEach(function (ins) { var b = ins.box; if (best.c[0] >= b[0] && best.c[0] <= b[2] && best.c[1] >= b[1] && best.c[1] <= b[3]) group = ins.name; });
+      out[f.properties.NUTS_ID] = { c: best.c, land: land, group: group };
+    });
+    return out;
+  }
+  // hexagon grid (pointy top, circumradius S): equal circles relax apart from the centroids, then a global greedy
+  // matching snaps each region to the nearest free cell (all region–cell pairs within a window, shortest first)
+  var SQ3 = Math.sqrt(3);
+  function hexLayout(rows, anc) {
+    var nodes = rows.filter(function (r) { return anc[r.geo]; }).map(function (r) {
+      var a = anc[r.geo];
+      return { geo: r.geo, cc: r.geo.slice(0, 2), x: a.c[0], y: a.c[1], x0: a.c[0], y0: a.c[1], group: a.group };
+    });
+    // cell size: the hexagons of the main map together cover COVER × the regions' land area (> 1: the sparse north
+    // and east pull in, the dense core spreads out)
+    var COVER = 1.4, land = 0, n = 0;
+    nodes.forEach(function (nd) { if (nd.group === "main") { land += anc[nd.geo].land; n++; } });
+    var S = Math.sqrt(COVER * land / n / (1.5 * SQ3)), W = SQ3 * S, H = 1.5 * S;
+    var min = W * 1.02, home = {};
+    nodes.forEach(function (nd) { var k = nd.cc + nd.group, g = home[k] = home[k] || { x: 0, y: 0, n: 0 }; g.x += nd.x0; g.y += nd.y0; g.n++; });
+    Object.keys(home).forEach(function (k) { home[k].x /= home[k].n; home[k].y /= home[k].n; });
+    for (var it = 0; it < 300; it++) {
+      for (var i = 0; i < nodes.length; i++) for (var j = i + 1; j < nodes.length; j++) {
+        var a = nodes[i], b = nodes[j];
+        if (a.group !== b.group) continue;
+        var dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+        if (d >= min) continue;
+        var push = (min - d) / d * 0.25;
+        a.x -= dx * push; a.y -= dy * push; b.x += dx * push; b.y += dy * push;
+      }
+      // spring back home, plus a pull towards the country's home centre that keeps countries compact
+      var pull = it < 220 ? 0.02 : 0.004, glue = it < 220 ? 0.03 : 0.006;
+      nodes.forEach(function (nd) {
+        var g = home[nd.cc + nd.group];
+        nd.x += (nd.x0 - nd.x) * pull + (g.x - nd.x) * glue; nd.y += (nd.y0 - nd.y) * pull + (g.y - nd.y) * glue;
+      });
+    }
+    var cellXY = function (q, r) { return [W * (q + 0.5 * (r & 1)), H * r]; };
+    var pairs = [];
+    nodes.forEach(function (nd, k) {
+      var r0 = Math.round(nd.y / H), q0 = Math.round(nd.x / W - 0.5 * (r0 & 1));
+      for (var r = r0 - 3; r <= r0 + 3; r++) for (var q = q0 - 3; q <= q0 + 3; q++) {
+        var c = cellXY(q, r), d = Math.hypot(c[0] - nd.x, c[1] - nd.y);
+        pairs.push({ d: d, k: k, q: q, r: r });
+      }
+    });
+    pairs.sort(function (a, b) { return a.d - b.d; });
+    var taken = {}, cells = {};
+    pairs.forEach(function (p) {
+      var nd = nodes[p.k], key = p.q + "," + p.r;
+      if (nd.cell || taken[key]) return;
+      taken[key] = nd; nd.cell = [p.q, p.r]; var c = cellXY(p.q, p.r); nd.cx = c[0]; nd.cy = c[1];
+    });
+    // leftovers (crowded spots): the nearest free cell in a widening window
+    nodes.forEach(function (nd) {
+      if (nd.cell) return;
+      var r0 = Math.round(nd.y / H), q0 = Math.round(nd.x / W - 0.5 * (r0 & 1));
+      for (var w = 4; w <= 30 && !nd.cell; w++) {
+        var best = null;
+        for (var r = r0 - w; r <= r0 + w; r++) for (var q = q0 - w; q <= q0 + w; q++) {
+          if (taken[q + "," + r]) continue;
+          var c = cellXY(q, r), d = Math.hypot(c[0] - nd.x, c[1] - nd.y);
+          if (!best || d < best.d) best = { d: d, q: q, r: r, c: c };
+        }
+        if (best) { taken[best.q + "," + best.r] = nd; nd.cell = [best.q, best.r]; nd.cx = best.c[0]; nd.cy = best.c[1]; }
+      }
+    });
+    return { S: S, W: W, nodes: nodes, cellAt: function (q, r) { return taken[q + "," + r]; } };
+  }
+  function hexRing(cx, cy, s) {
+    var ring = [];
+    for (var i = 0; i <= 6; i++) { var t = (30 + 60 * (i % 6)) * D2R; ring.push([cx + s * Math.cos(t), cy + s * Math.sin(t)]); }
+    return ring;
+  }
+  function hexCollection(L, props) {
+    return { type: "FeatureCollection", features: L.nodes.map(function (nd) {
+      return { type: "Feature", properties: props[nd.geo], geometry: { type: "Polygon", coordinates: [hexRing(nd.cx, nd.cy, L.S).map(function (c) { return toFakeLonLat(c[0], c[1]); })] } };
+    }) };
+  }
+  // country borders: every hexagon edge whose neighbour is in another country, as a thin strip centred on the edge
+  // (edge i joins corners i and i+1; its neighbour lies at angle 60 + 60 i degrees)
+  function borderCollection(L) {
+    // [dq on an even row, dq on an odd row, dr] for the neighbour across edge e (odd rows are shifted half a cell right)
+    var NB = [[0, 1, 1], [-1, 0, 1], [-1, -1, 0], [-1, 0, -1], [0, 1, -1], [1, 1, 0]];
+    var half = L.S * 0.07, feats = [];
+    L.nodes.forEach(function (nd) {
+      var q = nd.cell[0], r = nd.cell[1], odd = r & 1, ring = hexRing(nd.cx, nd.cy, L.S);
+      for (var e = 0; e < 6; e++) {
+        var other = L.cellAt(q + NB[e][odd ? 1 : 0], r + NB[e][2]);
+        if (!other || other.cc === nd.cc || other.geo < nd.geo) continue;   // each shared edge once
+        var a = ring[e], b = ring[e + 1], ux = b[0] - a[0], uy = b[1] - a[1], len = Math.hypot(ux, uy);
+        var nx = -uy / len * half, ny = ux / len * half, ex = ux / len * half, ey = uy / len * half;
+        var strip = [[a[0] - ex + nx, a[1] - ey + ny], [b[0] + ex + nx, b[1] + ey + ny], [b[0] + ex - nx, b[1] + ey - ny], [a[0] - ex - nx, a[1] - ey - ny]];
+        strip.push(strip[0]);
+        feats.push({ type: "Feature", properties: { cc: nd.cc }, geometry: { type: "Polygon", coordinates: [strip.map(function (c) { return toFakeLonLat(c[0], c[1]); })] } });
+      }
+    });
+    return { type: "FeatureCollection", features: feats };
+  }
+  // country codes at the middle of each country's hexagons (main map only)
+  function countryLabels(L) {
+    var acc = {};
+    L.nodes.forEach(function (nd) {
+      if (nd.group !== "main") return;
+      var a = acc[nd.cc] = acc[nd.cc] || { x: 0, y: 0, n: 0, cells: [] };
+      a.x += nd.cx; a.y += nd.cy; a.n++; a.cells.push(nd);
+    });
+    return Object.keys(acc).map(function (cc) {
+      var a = acc[cc], mx = a.x / a.n, my = a.y / a.n;
+      // put the code on the country's hexagon nearest its middle, so it never sits on a neighbour
+      var best = a.cells.reduce(function (p, c) { return Math.hypot(c.cx - mx, c.cy - my) < Math.hypot(p.cx - mx, p.cy - my) ? c : p; });
+      return { cc: cc, xy: toFakeLonLat(best.cx, best.cy + L.S * 0.6) };
+    });
+  }
+  var LABELS = [];
+  function placeCodes(ml) {
+    var box = document.getElementById("codes");
+    if (!box.childNodes.length) LABELS.forEach(function (l) { var s = document.createElement("span"); s.textContent = l.cc; box.appendChild(s); l.el = s; });
+    LABELS.forEach(function (l) { var p = ml.project(l.xy); l.el.style.left = p.x + "px"; l.el.style.top = p.y + "px"; });
+  }
+
+  // Eurostat JSON-stat (dimensions freq, unit, geo, time; one unit) → rows of the NUTS 2 regions for the latest
+  // year that has data for at least 95 % of the regions of the best-covered year
+  var DATA = null;
+  function parseEurostat(js) {
+    var geoIdx = js.dimension.geo.category.index, geoLab = js.dimension.geo.category.label;
+    var timeIdx = js.dimension.time.category.index, nT = Object.keys(timeIdx).length;
+    var years = Object.keys(timeIdx).sort(function (a, b) { return timeIdx[a] - timeIdx[b]; });
+    var codes = Object.keys(geoIdx).filter(function (g) { return g.length === 4; });   // NUTS 2 codes
+    var val = function (g, y) { return timeIdx[y] == null ? null : js.value[geoIdx[g] * nT + timeIdx[y]]; };
+    var count = function (y) { return codes.filter(function (g) { return val(g, y) != null; }).length; };
+    var best = Math.max.apply(null, years.map(count));
+    for (var i = years.length - 1; i >= 0; i--) if (count(years[i]) >= 0.95 * best) break;
+    var y1 = years[i], y0 = String(+y1 - SPAN);
+    var rows = codes.map(function (g) {
+      var a = val(g, y0), b = val(g, y1);
+      if (a == null || b == null) return null;
+      var d = Math.round((b - a) * 10) / 10;
+      var series = [];
+      for (var y = +y0; y <= +y1; y++) { var v = val(g, String(y)); series.push(v == null ? "" : Math.round((v - a) * 10) / 10); }
+      return { geo: g, name: geoLab[g], v0: Math.round(a), v1: Math.round(b), value: d, chg: signed(Math.round(d)), series: series };
+    }).filter(Boolean);
+    var vals = rows.map(function (r) { return r.value; });
+    var lo = Math.floor(Math.min.apply(null, vals)), hi = Math.ceil(Math.max.apply(null, vals));
+    return { year: y1, year0: y0, rows: rows,
+             ranges: [Math.min(lo, BREAKS[0] - 1)].concat(BREAKS, [Math.max(hi, BREAKS[BREAKS.length - 1] + 1)]) };
+  }
+
+  function drawScale() {
+    var bar = document.getElementById("scale-bar"), scale = document.getElementById("scale");
+    COLORS.forEach(function (c, i) {
+      var b = document.createElement("button");
+      b.type = "button"; b.style.background = c; b.dataset.i = i;
+      b.setAttribute("aria-pressed", "false");
+      bar.appendChild(b);
+    });
+    BREAKS.forEach(function (v, i) {
+      if (v === 0.5) return;
+      var t = document.createElement("span");
+      t.className = "tick" + (v === -0.5 ? " avg" : "");
+      t.style.left = ((v === -0.5 ? i + 1.5 : i + 1) / COLORS.length * 100) + "%";
+      t.textContent = v === -0.5 ? "0" : signed(v);
+      scale.appendChild(t);
+    });
+  }
+  drawScale();
+
+  // legend interactivity: hover/focus a class to preview it, click/tap to pin it (click again or Esc to clear);
+  // the map greys the other classes (ixmaps.markThemeClass + evidence "isolate_gray")
+  var THEME = "gdp-pps-change-hex", CLASSES = null, pinned = null, shown = null;
+  var NOTE0 = document.getElementById("key-note").innerHTML;
+  function classLabel(i) {
+    var lo = CLASSES.ranges[i], hi = CLASSES.ranges[i + 1];
+    if (lo === -0.5) return "unchanged";
+    return (i === 0 ? "less than " + signed(hi) : i === COLORS.length - 1 ? "more than " + signed(lo) : signed(lo === 0.5 ? 1 : lo) + " to " + signed(hi === -0.5 ? -1 : hi)) + " points";
+  }
+  function show(i, force) {
+    if (i === shown && !force) return;
+    if (shown != null) ixmaps.unmarkThemeClass(THEME, shown);
+    shown = i;
+    var scale = document.getElementById("scale");
+    scale.classList.toggle("marking", i != null);
+    scale.classList.toggle("pinned", i != null && i === pinned);
+    [].forEach.call(document.querySelectorAll("#scale-bar button"), function (b) {
+      var on = +b.dataset.i === i; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on && i === pinned));
+    });
+    var note = document.getElementById("key-note");
+    if (i == null || !CLASSES) { note.innerHTML = NOTE0; return; }
+    ixmaps.markThemeClass(THEME, i);
+    var n = CLASSES.count[i];
+    note.innerHTML = "<b>" + classLabel(i) + "</b> · " + n + " region" + (n === 1 ? "" : "s") + " of " + CLASSES.total +
+      (i === pinned ? " · click again to clear" : "");
+  }
+  function wireScale() {
+    var bar = document.getElementById("scale-bar");
+    [].forEach.call(bar.querySelectorAll("button"), function (b) {
+      var i = +b.dataset.i;
+      b.title = classLabel(i);
+      b.addEventListener("mouseenter", function () { show(i); });
+      b.addEventListener("focus", function () { show(i); });
+      // pin / unpin; the pointer is still on the class, so it stays previewed after an unpin
+      b.addEventListener("click", function () { pinned = pinned === i ? null : i; show(i, true); });
+    });
+    bar.addEventListener("mouseleave", function () { show(pinned); });
+    bar.addEventListener("focusout", function (e) { if (!bar.contains(e.relatedTarget)) show(pinned); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") { pinned = null; show(null); } });
+  }
+
+  var get = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }); };
+  // NUTS 3 only for the list of countries that leave the grey backdrop (UA has NUTS 0 only, BA no NUTS 3)
+  Promise.all([get(NUTS_URL(2)), get(EUROSTAT)]).then(function (d) {
+    var GEO = { frames: insetFrames() };
+    var DATA = parseEurostat(d[1]);
+    var props = {}, L = hexLayout(DATA.rows, anchors(projectCollection(d[0], true)));
+    d[0].features.forEach(function (f) { props[f.properties.NUTS_ID] = f.properties; });
+    GEO.hexes = hexCollection(L, props);
+    GEO.borders = borderCollection(L);
+    LABELS = countryLabels(L);
+    window.__hexCount = L.nodes.length;
+    var byGeo = {};
+    DATA.rows.forEach(function (r) { r.span = r.v0 + " → " + r.v1; byGeo[r.geo] = r; });
+    GEO.sparks = L.nodes.map(function (nd) {
+      var r = byGeo[nd.geo], p = toFakeLonLat(nd.cx, nd.cy);
+      return { geo: nd.geo, name: r.name, chg: r.chg, span: r.span, value: Math.abs(r.value) || 0.1,
+               dir: r.value > 0 ? "gain" : r.value < 0 ? "loss" : "flat", series: r.series.join(","), lat: p[1], lon: p[0] };
+    });
+    HEX = L;
+    // frame the hexagons and the inset column instead of the whole continent; the map box takes their proportions
+    var fx0 = Infinity, fy0 = Infinity, fx1 = -Infinity, fy1 = -Infinity;
+    L.nodes.forEach(function (nd) { fx0 = Math.min(fx0, nd.cx - L.S); fx1 = Math.max(fx1, nd.cx + L.S); fy0 = Math.min(fy0, nd.cy - L.S); fy1 = Math.max(fy1, nd.cy + L.S); });
+    INSETS.forEach(function (ins) { fx0 = Math.min(fx0, ins.box[0]); fy0 = Math.min(fy0, ins.box[1]); fx1 = Math.max(fx1, ins.box[2]); fy1 = Math.max(fy1, ins.box[3]); });
+    var m = 0.03 * (fx1 - fx0);
+    FRAME = [fx0 - m, fy0 - m, fx1 + m, fy1 + m];
+    document.querySelector(".map-wrap").style.aspectRatio = String(Math.max(1, Math.min(1.8, (FRAME[2] - FRAME[0]) / (FRAME[3] - FRAME[1]))));
+    [].forEach.call(document.querySelectorAll(".yr"), function (e) { e.textContent = DATA.year; });
+    [].forEach.call(document.querySelectorAll(".yr0"), function (e) { e.textContent = DATA.year0; });
+    var up = DATA.rows.filter(function (r) { return r.value > 0; }).length, down = DATA.rows.filter(function (r) { return r.value < 0; }).length;
+    NOTE0 = "<b>" + up + "</b> regions gained on the EU average, <b>" + down + "</b> lost ground, " + (DATA.rows.length - up - down) +
+            " unchanged · hover or tap a colour to pick them out.";
+    document.getElementById("key-note").innerHTML = NOTE0;
+    // sparkline size from the hexagon size at the opening view; dynamicScalePow 1 = charts scale like the map
+    var VIEW0 = frameView(), ppm0 = Math.pow(2, VIEW0.zoom - 1) * 512 / (2 * Math.PI * R);
+    SPARK_W = 0.68 * HEX.W * ppm0 / UNIT_PX;
+    SPARK_K = 0.9 * HEX.S * ppm0 / SPARK_PTS / UNIT_PX;
+    myMap = ixmaps.Map("map", { mapType: C.sea, mode: "info", tools: false })
+      .view(VIEW0)
+      .options({ basemapopacity: 0, flushChartDraw: 1000000, objectscaling: "dynamic",
+                 normalSizeScale: String(Math.round(442913385 / Math.pow(2, VIEW0.zoom))), dynamicScalePow: 1 });
+    window.myMap = myMap;
+    defineLayers(GEO, DATA);
+    CLASSES = { ranges: DATA.ranges, total: DATA.rows.length, count: COLORS.map(function () { return 0; }) };
+    DATA.rows.forEach(function (r) {
+      for (var i = 0; i < COLORS.length - 1 && r.value > DATA.ranges[i + 1]; i++);
+      CLASSES.count[i]++;
+    });
+    wireScale();
+    myMap.then(function (api) {
+      try { ixmaps.setMapTool("info"); } catch (e) {}
+      // embedded in a post: don't capture page scroll (Ctrl/⌘ + scroll or two fingers to zoom)
+      var ml = api.map;
+      if (ml) {
+        if (ml.cooperativeGestures && ml.cooperativeGestures.enable) ml.cooperativeGestures.enable();
+        else if (ml.scrollZoom) ml.scrollZoom.disable();
+        placeCodes(ml); ml.on("move", function () { placeCodes(ml); }); ml.on("resize", function () { placeCodes(ml); });
+        // keep the frame fitted when the post column changes width
+        var lastW = 0, lastH = 0;
+        new ResizeObserver(function () {
+          var el = document.getElementById("map"), w = el.clientWidth, h = el.clientHeight;
+          if (!w || !h || (Math.abs(w - lastW) < 2 && Math.abs(h - lastH) < 2)) return;
+          lastW = w; lastH = h;
+          var v = frameView();
+          ml.resize();
+          ml.jumpTo({ center: [v.center.lng, v.center.lat], zoom: v.zoom - 1 });
+        }).observe(document.getElementById("map"));
+      }
+      var l = document.getElementById("data-loading"); if (l) l.remove();
+    });
+  }).catch(function (e) {
+    document.getElementById("data-loading").textContent = "Could not load the map data: " + e.message;
+  });
+})();
+</script>
+</body>
+</html>

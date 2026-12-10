@@ -1,0 +1,50 @@
+istat,comune,prov,casa_della_comunita,tipo,stato,apertura,fonte,data_fonte
+042016,Cupramontana,AN,CdC Cupramontana (ex Casa della Salute),unspecified,not_open,,https://www.consiglio.marche.it/banche_dati_e_documentazione/atti_di_indirizzo_e_controllo/interrogazioni/risposte_pdf/rispinter322_12.pdf,2026-06
+042017,Fabriano,AN,CdC spoke Fabriano,spoke,operating,2026-04,https://www.ilrestodelcarlino.it/ancona/cronaca/la-palazzina-emergenze-e-teatro-eb69cb56,2026-04
+042019,Filottrano,AN,CdC Filottrano,unspecified,not_open,,https://www.ilrestodelcarlino.it/marche/sanita-la-corsa-contro-il-3bc482ab,2026-06
+042021,Jesi,AN,CdC Jesi,unspecified,not_open,,https://www.ilrestodelcarlino.it/marche/sanita-la-corsa-contro-il-3bc482ab,2026-06
+042044,Sassoferrato,AN,CdC Sassoferrato,hub,unknown,,https://www.ilrestodelcarlino.it/marche/sanita-la-corsa-contro-il-3bc482ab,2026-06
+044001,Acquasanta Terme,AP,CdC Acquasanta Terme (fraz. Paggese),unspecified,operating,,https://www.consiglio.marche.it/banche_dati_e_documentazione/atti_di_indirizzo_e_controllo/interrogazioni/risposte_pdf/rispinter322_12.pdf,2026-06
+044007,Ascoli Piceno,AP,CdC Ascoli Piceno (complesso Ospedale Mazzoni),hub,operating,2026-04,https://www.ilrestodelcarlino.it/ascoli/cronaca/ecco-la-casa-di-comunita-34f1af26,2026-04
+044015,Comunanza,AP,CdC Comunanza,unspecified,unknown,,https://www.ilrestodelcarlino.it/ascoli/cronaca/pazienti-delle-aree-interne-referti-5a249f3f,2025-05
+044054,Offida,AP,CdC Offida,unspecified,operating,,https://www.consiglio.marche.it/banche_dati_e_documentazione/atti_di_indirizzo_e_controllo/interrogazioni/risposte_pdf/rispinter322_12.pdf,2026-06
+044063,Ripatransone,AP,CdC Ripatransone (ex Casa della Salute),unspecified,not_open,,https://www.consiglio.marche.it/banche_dati_e_documentazione/atti_di_indirizzo_e_controllo/interrogazioni/risposte_pdf/rispinter322_12.pdf,2026-06
+044066,San Benedetto del Tronto,AP,CdC San Benedetto del Tronto,hub,not_open,,https://www.ilrestodelcarlino.it/marche/sanita-la-corsa-contro-il-3bc482ab,2026-06
+066049,L'Aquila,AQ,CdC L'Aquila (Ospedale San Salvatore),hub,operating,2026-06,https://www.ilcapoluogo.it/2026/11/02/vaccino-antinfluenzale-la-asl-1-attiva-ambulatori-nelle-case-della-comunita/,2026-11
+066056,Montereale,AQ,CdC Montereale,spoke,unknown,,https://bura.regione.abruzzo.it/sites/bura.regione.abruzzo.it/files/bollettini/2025-02-21/allegato1-ldi-casedicomunita-1.pdf,2025-02
+109002,Amandola,FM,"CdC Amandola (ex Casa della Salute, Ospedale dei Sibillini)",unspecified,unknown,,https://www.consiglio.marche.it/banche_dati_e_documentazione/atti_di_indirizzo_e_controllo/interrogazioni/pdf/inter1519_11.pdf,2025-03
+109006,Fermo,FM,CdC Fermo,spoke,unknown,,https://www.ilrestodelcarlino.it/fermo/cronaca/rebus-case-di-comunita-i-4e775ad9,2025-12
+109017,Montegiorgio,FM,CdC Montegiorgio (ex ospedale Diotallevi),unspecified,operating,2025-05,https://www.ilrestodelcarlino.it/fermo/cronaca/montegiorgio-rinasce-ecco-la-casa-d50afebf,2025-05
+109018,Montegranaro,FM,CdC Montegranaro,unspecified,unknown,,https://www.consiglio.marche.it/banche_dati_e_documentazione/atti_di_indirizzo_e_controllo/interrogazioni/pdf/inter405_12.pdf,2026-07
+109031,Petritoli,FM,CdC Petritoli,spoke,not_open,,https://www.ilrestodelcarlino.it/fermo/cronaca/rebus-case-di-comunita-i-4e775ad9,2025-12
+109033,Porto San Giorgio,FM,CdC Porto San Giorgio,unspecified,unknown,,https://www.consiglio.marche.it/banche_dati_e_documentazione/atti_di_indirizzo_e_controllo/interrogazioni/pdf/inter405_12.pdf,2026-07
+109034,Porto Sant'Elpidio,FM,CdC Cittadella del Sole,unspecified,operating,,https://www.ilrestodelcarlino.it/fermo/cronaca/ecco-i-nuovi-ambulatori-otto-6c669e26,2026-05
+109037,Sant'Elpidio a Mare,FM,CdC Sant'Elpidio a Mare (sede provvisoria),unspecified,temporary_site,,https://www.ilrestodelcarlino.it/fermo/cronaca/casa-di-comunita-fine-lavori-3abe6306,2026-03
+043007,Camerino,MC,CdC Camerino,unspecified,not_open,,https://www.consiglio.marche.it/banche_dati_e_documentazione/atti_di_indirizzo_e_controllo/interrogazioni/risposte_pdf/rispinter322_12.pdf,2026-06
+043012,Cingoli,MC,CdC Cingoli,unspecified,unknown,,https://www.marche.cgil.it/wp-content/uploads/2025/08/Marche-Missione6PNRR.pdf,2025-08
+043013,Civitanova Marche,MC,CdC Civitanova Marche,unspecified,not_open,,https://www.consiglio.marche.it/banche_dati_e_documentazione/atti_di_indirizzo_e_controllo/interrogazioni/risposte_pdf/rispinter322_12.pdf,2026-06
+043015,Corridonia,MC,CdC Corridonia (ex ospedale),unspecified,operating,2026-07,https://www.ilrestodelcarlino.it/macerata/cronaca/lospedale-riaperto-dopo-quattro-anni-820e0998,2026-07
+043023,Macerata,MC,CdC Macerata,unspecified,unknown,,https://www.marche.cgil.it/wp-content/uploads/2025/08/Marche-Missione6PNRR.pdf,2025-08
+043044,Recanati,MC,CdC Recanati,unspecified,operating,2026-07,https://www.ilrestodelcarlino.it/macerata/cronaca/casa-di-comunita-da-lunedi-f4cc31fe,2026-07
+043047,San Severino Marche,MC,CdC San Severino Marche,unspecified,operating,2026-07,https://www.ilrestodelcarlino.it/macerata/cronaca/da-agosto-ambulatori-in-funzione-d8d92b55,2026-07
+043054,Treia,MC,CdC Treia,unspecified,operating,2026-03,https://www.lapresse.it/salute/2026/03/20/ast-inaugurati-nuova-casa-e-ospedale-di-comunita-e-treia/,2026-03
+054007,Cascia,PG,CdC Cascia (Ospedale),unspecified,operating,2026-06,https://www.lanazione.it/umbria/cronaca/aprono-cinque-case-della-comunita-10260d1d,2026-06
+054018,Foligno,PG,"CdC Foligno (Palazzo della Salute, prevista)",unspecified,unknown,,https://www.umbriaon.it/?p=773413,2022-04
+054023,Gualdo Tadino,PG,CdC Gualdo Tadino (Ospedale Calai),unspecified,unknown,,http://www.regione.umbria.it/documents/18/25910146/Dislocazione+e+finanziamenti+CdC_OdC_COT++allegato+DGR.pdf/45aa8192-d76c-465a-bf2e-e90456da2d3e,2022-01
+054030,Montefalco,PG,CdC Montefalco,unspecified,operating,2026-06,https://www.lanazione.it/umbria/cronaca/aprono-cinque-case-della-comunita-10260d1d,2026-06
+054034,Nocera Umbra,PG,CdC Nocera Umbra,unspecified,operating,,http://consiglio.regione.umbria.it/informazione/notizie/comunicati/commissione-speciale-pnrr-audizione-con-i-vertici-di-usl-umbria-2,2026-03
+054035,Norcia,PG,CdC Norcia (Ospedale),unspecified,operating,2026-06,https://www.lanazione.it/umbria/cronaca/case-di-comunita-il-nodo-f409344e,2026-06
+054051,Spoleto,PG,CdC Spoleto (Centro di Salute),unspecified,operating,,http://consiglio.regione.umbria.it/informazione/notizie/comunicati/commissione-speciale-pnrr-audizione-con-i-vertici-di-usl-umbria-2,2026-03
+054054,Trevi,PG,CdC Trevi (ex Casa della Salute),unspecified,unknown,,http://consiglio.regione.umbria.it/informazione/notizie/comunicati/commissione-speciale-sullattuazione-del-pnrr-missione-6-salute,2026-02
+057003,Antrodoco,RI,CdC Antrodoco - Alto Velino,spoke,operating,,https://www.asl.rieti.it/wp-content/uploads/2026/11/Carta-dei-Servizi-ANTRODOCO_.pdf,2026-11
+057013,Castel di Tora,RI,CdC Castel di Tora - Valle del Turano,spoke,operating,,https://www.asl.rieti.it/wp-content/uploads/2026/11/Carta-dei-Servizi-Castel-di-Tora_.pdf,2026-11
+057035,Magliano Sabina,RI,CdC Magliano Sabina,unspecified,operating,2024-12,https://www.asl.rieti.it/wp-content/uploads/2026/11/Carta-dei-Servizi-MAGLIANO.pdf,2026-11
+057059,Rieti,RI,CdC Rieti - Cammino di Francesco,hub,operating,,https://www.asl.rieti.it/case-della-comunita/,2026-11
+067007,Bisenti,TE,CdC Bisenti,spoke,unknown,,https://bura.regione.abruzzo.it/sites/bura.regione.abruzzo.it/files/bollettini/2025-02-21/allegato1-ldi-casedicomunita-1.pdf,2025-02
+067026,Isola del Gran Sasso d'Italia,TE,CdC Isola del Gran Sasso,spoke,unknown,,https://bura.regione.abruzzo.it/sites/bura.regione.abruzzo.it/files/bollettini/2025-02-21/allegato1-ldi-casedicomunita-1.pdf,2025-02
+067047,Martinsicuro,TE,CdC Villa Rosa,spoke,unknown,,https://bura.regione.abruzzo.it/sites/bura.regione.abruzzo.it/files/bollettini/2025-02-21/allegato1-ldi-casedicomunita-1.pdf,2025-02
+067028,Montorio al Vomano,TE,CdC spoke Montorio,spoke,operating,2026-04,https://agensalute.it/2026/04/21/montorio-la-asl-teramo-inaugura-la-casa-della-comunita/,2026-04
+067031,Nereto,TE,CdC Vibrata (sede provvisoria nel distretto),hub,temporary_site,,https://www.ekuonews.it/case-di-comunita-i-dubbi-del-comitato-val-vibrata-una-beffa-per-la-comunita/,2026-06
+067037,Roseto degli Abruzzi,TE,CdC Roseto,hub,operating,2026-06,https://agensalute.it/2026/06/18/roseto-degli-abruzzi-asl-teramo-inaugura-la-casa-della-comunita/,2026-06
+067040,Silvi,TE,CdC Silvi,spoke,unknown,,https://bura.regione.abruzzo.it/sites/bura.regione.abruzzo.it/files/bollettini/2025-02-21/allegato1-ldi-casedicomunita-1.pdf,2025-02
+067041,Teramo,TE,CdC Teramo - Casalena,hub,operating,2026-11,https://www.iltrafiletto.it/2026/11/12/teramo-la-sanita-che-funziona-a-casalena-il-paziente-torna-a-essere-una-persona-e-non-un-numero/9-22214.html,2026-11

@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Raccolta differenziata in Sicilia 2020–2024 · ixmaps</title>
+<!-- ixmaps-gl port: engine swapped for the flat CDN, everything else unchanged -->
+<script src="../../../ixmaps-gl.js"></script>
+<script src="sicilia_data.js"></script>
+<style>
+  :root {
+    --ink: #1d2b28; --muted: #5f7565; --accent: #005AA1; --accent-warm: #c66a1f;
+    --bg: #f3f6f3; --panel: rgba(251,253,249,0.96);
+  }
+  * { box-sizing: border-box; }
+  html, body { width:100%; height:100%; margin:0; padding:0;
+    font-family: Georgia, "Iowan Old Style", "Merriweather", serif;
+    color: var(--ink); background: var(--bg); overflow:hidden; }
+  #app { display:flex; flex-direction:row; width:100%; height:100%; align-items:stretch; }
+  #sidebar {
+    width: 320px; min-width: 280px; max-width: 360px;
+    padding: 16px 18px; overflow:auto;
+    background: var(--panel); border-right: 1px solid rgba(75,104,80,0.18);
+    box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+    display:flex; flex-direction:column; gap: 14px;
+  }
+  #map-pane { flex: 1 1 auto; position: relative; min-width: 0; background: var(--bg); }
+  #map { width:100%; height:100%; }
+
+  h1 { margin:0; font-size:20px; line-height:1.15; letter-spacing:-0.01em; }
+  .kicker {
+    display:inline-block; padding:3px 10px;
+    background: rgba(0,90,161,0.10); color: var(--accent);
+    border-radius:999px; font-size:10px; letter-spacing:0.14em;
+    text-transform:uppercase; font-weight:700;
+  }
+  p.intro { margin:0; font-size:13px; color: var(--muted); line-height:1.45; }
+  h2 { font-size:12px; letter-spacing:0.12em; text-transform:uppercase;
+       color: var(--accent); margin: 8px 0 6px; }
+
+  .themes { display:flex; flex-direction:column; gap:4px; }
+  .theme-btn {
+    text-align:left; font: inherit; font-size:13px;
+    background: transparent; color: var(--ink);
+    border: 1px solid rgba(75,104,80,0.18); border-radius:8px;
+    padding: 8px 10px; cursor:pointer; transition: all 0.15s;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .theme-btn:hover { background: rgba(0,90,161,0.06); border-color: rgba(0,90,161,0.4); }
+  .theme-btn.active {
+    background: rgba(0,90,161,0.12); border-color: var(--accent);
+    color: var(--accent); font-weight: 600;
+  }
+  .theme-btn small { color: var(--muted); font-size:10px; font-weight: normal; letter-spacing: 0.02em; }
+  .theme-btn.active small { color: var(--accent); }
+
+  /* Subtheme chips nested inside a theme card */
+  .theme-card { display:flex; flex-direction:column; gap:4px; }
+  .subthemes {
+    display:none; flex-wrap:wrap; gap:4px;
+    padding: 4px 0 2px 4px;
+  }
+  .theme-card.active .subthemes { display:flex; }
+  .chip {
+    font: inherit; font-size:10.5px; letter-spacing:0.02em;
+    background: transparent; color: var(--muted);
+    border: 1px solid rgba(75,104,80,0.25); border-radius:999px;
+    padding: 2px 9px; cursor:pointer; transition: all 0.12s;
+  }
+  .chip:hover { background: rgba(0,90,161,0.06); color: var(--accent); border-color: rgba(0,90,161,0.4); }
+  .chip.active {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+    font-weight:600;
+  }
+
+  .attrib { margin-top:auto; font-size: 10.5px; color: var(--muted); line-height: 1.4; }
+  .attrib a { color: var(--accent); text-decoration: none; }
+  .attrib a:hover { text-decoration: underline; }
+
+  #loading {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    background: rgba(243,246,243,0.9); z-index: 100; font-size: 14px; color: var(--muted);
+    pointer-events: none; transition: opacity 0.3s;
+  }
+  #loading.hidden { opacity: 0; }
+
+  @media (max-width: 760px) {
+    #app { flex-direction: column; }
+    #sidebar { width: 100%; max-width:none; max-height: 42vh; }
+    #map-pane { flex: 1 1 58vh; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div>
+      <span class="kicker">Sicilia · Rifiuti</span>
+      <h1 style="margin-top:6px;">Raccolta differenziata 2020 → 2024</h1>
+    </div>
+    <p class="intro">Sicilia è passata da meno del&nbsp;10&nbsp;% nel&nbsp;2010 a oltre
+      il&nbsp;50&nbsp;% nel&nbsp;2024 di raccolta differenziata. Dati
+      siciliani <b>2010–2024</b> — percentuali annuali, popolazione e frazioni
+      merceologiche in tonnellate (391 comuni × 15 anni).<br>
+      <em>Serie temporali 2020–2024.</em> Per le <b>curve complete 2010–2024</b> vai a
+      <a href="index_full.html">index_full.html</a>.</p>
+
+    <div>
+      <h2>Temi</h2>
+      <div class="themes" id="theme-list"></div>
+    </div>
+
+    <div class="attrib">
+      DATI: raccolta differenziata in Sicilia 2010–2024 (aggregato comunale, 391 comuni · 15 anni, <code>differenziata_sicilia_2010-2024.csv</code>); <b>21</b> celle RU anomale (&gt; 2&nbsp;ton/ab) azzerate in preprocessing.<br>
+      Confini: ISTAT comuni (<code>italy_istat_municipalities_4326_500m</code> TopoJSON), filtro <code>reg_istat_code_num == 19</code><br>
+      Mappa: <a href="http://ixmaps.com" target="_blank">iXmaps</a>
+    </div>
+  </aside>
+
+  <div id="map-pane">
+    <div id="map"></div>
+    <div id="loading">Caricamento mappa…</div>
+  </div>
+</div>
+
+<script>
+/* ------------------------------------------------------------------------
+ * 1) Data already inline as SICILIA_DATA (from sicilia_data.js).
+ *    Columns per row (391 comuni):
+ *      ISTAT, COMUNE, PROVINCIA, PR Residenti (pop 2024),
+ *      for each year Y in 2010..2024:
+ *        % RD Y, Popolazione Y, Tot. RD Y, Tot. RU Y,
+ *        Umido Y, Verde Y, Carta Y, Vetro Y, Plastica Y,
+ *        Metallo Y, Legno Y, RAEE Y, Tessili Y,
+ *        Selettiva Y, C&D Y, Pulizia Y, Ingombranti Y, Altro Y,
+ *      delta_20_24
+ *    % RD is taken from the source CSV (no longer recomputed in JS).
+ * ------------------------------------------------------------------------ */
+const DATA = SICILIA_DATA;
+
+/* Derive per-capita total waste (kg/ab) for each year 2010–2024.
+   Tot. RU is in tonnes, Popolazione is head count → ×1000 → kg/ab. */
+const YEARS_ALL = ["2010","2011","2012","2013","2014","2015","2016","2017","2018","2019","2020","2021","2022","2023","2024"];
+DATA.forEach(r => {
+  YEARS_ALL.forEach(y => {
+    const ru  = parseFloat(r["Tot. RU " + y]);
+    const pop = parseFloat(r["Popolazione " + y]);
+    r["Pro capite " + y] = (isFinite(ru) && isFinite(pop) && pop > 0)
+      ? +(ru * 1000 / pop).toFixed(1)
+      : "";
+    /* Indifferenziato Y (tonnellate) = Tot. RU − Tot. RD.
+       Sicilia ha "Tot. RU" = totale rifiuti urbani e "Tot. RD" = quota
+       differenziata, quindi la residua è l'indifferenziato vero e proprio. */
+    const rd = parseFloat(r["Tot. RD " + y]);
+    r["Indifferenziato " + y] = (isFinite(ru) && isFinite(rd))
+      ? +Math.max(0, ru - rd).toFixed(1)
+      : "";
+  });
+});
+
+/* ------------------------------------------------------------------------
+ * 2) ixmaps map — FEATURE base + swappable theme layer
+ * ------------------------------------------------------------------------ */
+const GEO_URL = "https://raw.githubusercontent.com/gjrichter/geo/main/italy/boundaries/italy_istat_municipalities_4326_500m.topojson";
+
+const myMap = ixmaps.Map("map", {
+  mapType: "OpenStreetMap - FR",
+  mode:    "info",
+  legend:  "open",
+  tools:   true
+})
+.view({ center: { lat: 37.65, lng: 14.15 }, zoom: 8.5 })
+.options({
+  objectscaling:   "dynamic",
+  normalSizeScale: "2000000",
+  basemapopacity:  0.55,
+  flushChartDraw:  1000000,
+  flushPaintShape: 1000000
+});
+
+/* Base: Sicilia comuni (region 19) */
+myMap.layer("comuni")
+  .data({ url: GEO_URL, type: "topojson" })
+  .binding({ geo: "geometry", id: "com_istat_code", title: "name", size: "area_km2" })
+  .filter("WHERE reg_istat_code_num == 19")
+  .type("FEATURE")
+  .style({
+    colorscheme: ["#d9e4dc"],
+    fillopacity: 0.55,
+    linecolor:   "#8a9d8c",
+    linewidth:   0.2,
+    showdata:    "true"
+  })
+  .define();
+
+/* ------------------------------------------------------------------------
+ * 3) Swappable themes — remove-then-define pattern.
+ *    Layer name stays "comuni" (geometry reuse); meta.name = theme handle.
+ * ------------------------------------------------------------------------ */
+let ACTIVE_THEME      = null;
+let ACTIVE_THEME_NAME = null;
+let _PENDING_ID       = null;
+
+const BASE_BINDING = { lookup: "ISTAT", title: "COMUNE" };
+
+function setTheme({ value, value100, type, style, tooltip }) {
+  const id        = _PENDING_ID || "default";
+  const themeName = "sic-theme-" + id;
+  const prev      = ACTIVE_THEME_NAME;
+
+  const bind = Object.assign({}, BASE_BINDING, { value });
+  if (value100) bind.value100 = value100;
+
+  myMap.then(function (api) {
+    if (prev) {
+      try { api.removeTheme(prev); }
+      catch (e) { console.warn("removeTheme failed for", prev, e); }
+    }
+    const meta = { name: themeName };
+    if (tooltip) meta.tooltip = tooltip;
+
+    myMap.layer("comuni")
+      .data({ obj: DATA, type: "json", cache: "true" })
+      .binding(bind)
+      .type(type)
+      .style(Object.assign({ showdata: "true", lookuptoupper: "true" }, style))
+      .meta(meta)
+      .define();
+
+    ACTIVE_THEME_NAME = themeName;
+  });
+}
+
+/* ------------------------------------------------------------------------
+ * Frazioni — Sicilia has 10 categories that map cleanly onto the
+ * Piemonte palette/order (Organica→Umido, Potature→Verde, etc.)
+ * ------------------------------------------------------------------------ */
+const FRAZIONI_LABELS = ["Umido","Verde","Carta","Vetro","Plastica","Metallo","Legno","RAEE","Tessili","Ingombranti"];
+const FRAZIONI_COLORS = [
+  "#CF8E14","#389932","#FFF317","#A9F5E3","#288FF7",
+  "#C0C0C2","#FFCE52","#F5E2A4","#DC686E","#FF0D0D"
+];
+const FRAZIONI_FIELDS_2024 = FRAZIONI_LABELS.map(l => l + " 2024").join("|");
+
+/* Pallini 2024: aggiunge l'Indifferenziato come 11ª categoria (grigio scuro). */
+const PALLINI_LABELS = FRAZIONI_LABELS.concat(["Indifferenziato"]);
+const PALLINI_COLORS = FRAZIONI_COLORS.concat(["#3a3a3a"]);
+const PALLINI_FIELDS_2024 = PALLINI_LABELS.map(l => l + " 2024").join("|");
+
+/* Year span used by sparkline / stacked-area / arrows themes.
+   Extend this to include 2010–2019 if you want 15-year time series. */
+const YEARS = ["2020","2021","2022","2023","2024"];
+const YEARS_FULL = YEARS_ALL;
+
+/* ------------------------------------------------------------------------
+ * THEMES
+ * ------------------------------------------------------------------------ */
+/* Shared palette/ranges for % RD choropleth — Vitrano-inspired, 60 % first green */
+const RD_COLORSCHEME = [
+  "#7f0000","#9b0000","#b70000","#cf0900","#dc2e00",
+  "#e95300","#f07200","#f08b00","#f0a300","#f0ba00",
+  "#f0d100","#f0e800","#84d21e","#65bc11","#46a704",
+  "#2a9000","#117800","#006100","#004e00","#003c00"
+];
+const RD_RANGES = [
+  "0","5","10","15","20","25","30","35","40","45","50",
+  "55","60","65","70","75","80","85","90","95","100"
+];
+
+const THEMES = {
+
+  /* 1) % RD 2024 — choropleth EQUIDISTANT, 20 classi · step 5 pp */
+  rd_choropleth: {
+    title: "% Raccolta differenziata",
+    subtitle: "2024 · choropleth, 20 classi · 5 pp",
+    apply: () => setTheme({
+      value: "% RD 2024",
+      /* 20 fixed classes, 5 pp each — palette and breakpoints presi dal
+         sito di G.B. Vitrano (gbvitrano.github.io/Differenziata/), con il
+         gradino a 60 % = soglia di legge italiana (prima classe verde). */
+      type:  "CHOROPLETHE|EQUIDISTANT|ZEROISVALUE|NEGATIVEISVALUE",
+      tooltip: "<b>{{COMUNE}}</b> ({{PROVINCIA}})<br>% RD 2024: <b>{{% RD 2024}}%</b><br>Popolazione: {{Popolazione 2024}}",
+      style: {
+        colorscheme: RD_COLORSCHEME,
+        ranges:      RD_RANGES,
+        fillopacity: "0.75",
+        units:       "%",
+        title:       "% Raccolta differenziata 2024",
+        snippet:     "20 classi · step 5 pp · palette G.B. Vitrano (soglia legge = 60 %)"
+      }
+    })
+  },
+
+  /* 1a) % RD 2024 — opacity modula densità popolazione */
+  rd_choropleth_densita: {
+    parent: "rd_choropleth",
+    title: "× densità",
+    subtitle: "opacità = densità abitanti",
+    apply: () => setTheme({
+      value: "% RD 2024",
+      type:  "CHOROPLETHE|EQUIDISTANT|DOPACITY|ZEROISVALUE|NEGATIVEISVALUE",
+      tooltip: "<b>{{COMUNE}}</b> ({{PROVINCIA}})<br>% RD 2024: <b>{{% RD 2024}}%</b><br>Popolazione: {{Popolazione 2024}}",
+      style: {
+        colorscheme:   RD_COLORSCHEME,
+        ranges:        RD_RANGES,
+        alphafield:    "Popolazione 2024",
+        alphafield100: "$density$",
+        dopacitypow:   "1.5",
+        dopacityscale: "5",
+        fillopacity:   "0.85",
+        units:         "%",
+        title:         "% Raccolta differenziata 2024",
+        snippet:       "l'intensità evidenzia la densità della popolazione"
+      }
+    })
+  },
+
+  /* 1b) % RD 2024 — opacity modula totale rifiuti pro capite (kg/ab) */
+  rd_choropleth_procapite: {
+    parent: "rd_choropleth",
+    title: "× pro capite",
+    subtitle: "opacità = kg/abitante",
+    apply: () => setTheme({
+      value: "% RD 2024",
+      type:  "CHOROPLETHE|EQUIDISTANT|DOPACITY|ZEROISVALUE|NEGATIVEISVALUE",
+      tooltip: "<b>{{COMUNE}}</b> ({{PROVINCIA}})<br>% RD 2024: <b>{{% RD 2024}}%</b><br>Pro capite: {{Pro capite 2024}} kg/ab",
+      style: {
+        colorscheme:   RD_COLORSCHEME,
+        ranges:        RD_RANGES,
+        /* Pro capite Y = (Tot. RU · 1000) / Popolazione, derivato al load */
+        alphafield:    "Pro capite 2024",
+        dopacitypow:   "0.5",
+        dopacityscale: "5",
+        fillopacity:   "0.85",
+        units:         "%",
+        title:         "% Raccolta differenziata 2024",
+        snippet:       "l'intensità evidenzia il totale rifiuti pro capite"
+      }
+    })
+  },
+
+  /* 1c) % RD 2024 — opacity modula totale rifiuti (t/a) */
+  rd_choropleth_totale: {
+    parent: "rd_choropleth",
+    title: "× totali",
+    subtitle: "opacità = t/anno",
+    apply: () => setTheme({
+      value: "% RD 2024",
+      type:  "CHOROPLETHE|EQUIDISTANT|DOPACITY|ZEROISVALUE|NEGATIVEISVALUE",
+      tooltip: "<b>{{COMUNE}}</b> ({{PROVINCIA}})<br>% RD 2024: <b>{{% RD 2024}}%</b><br>Totale RU: {{Tot. RU 2024}} t/a",
+      style: {
+        colorscheme:   RD_COLORSCHEME,
+        ranges:        RD_RANGES,
+        alphafield:    "Tot. RU 2024",
+        dopacitypow:   "2",
+        dopacityscale: "2",
+        fillopacity:   "0.85",
+        units:         "%",
+        title:         "% Raccolta differenziata 2024",
+        snippet:       "l'intensità evidenzia il totale dei rifiuti"
+      }
+    })
+  },
+
+  /* 1d) % RD 2024 + pallini dimensionati sul totale rifiuti (t/a) */
+  rd_pallini_totale: {
+    title: "% RD · pallini Tot. RU",
+    subtitle: "colore = % RD · grandezza = tonnellate/anno",
+    apply: () => setTheme({
+      value: "% RD 2024",
+      type:  "CHART|SYMBOL|SIZE|CHOROPLETHE|EQUIDISTANT|ZEROISVALUE|NEGATIVEISVALUE",
+      tooltip: "<b>{{COMUNE}}</b> ({{PROVINCIA}})<br>% RD 2024: <b>{{% RD 2024}}%</b><br>Tot. RU: <b>{{Tot. RU 2024}}</b> t/a",
+      style: {
+        colorscheme: RD_COLORSCHEME,
+        ranges:      RD_RANGES,
+        symbols:     ["circle"],
+        sizefield:   "Tot. RU 2024",
+        normalsizevalue: "10000",
+        scale:       "1",
+        fillopacity: "0.8",
+        bordercolor: "#333",
+        linewidth:   "0.3",
+        shadow:      "false",
+        units:       "%",
+        title:       "% RD 2024 · pallini = t/a di rifiuti urbani",
+        snippet:     "colore = % raccolta differenziata · diametro ∝ totale rifiuti (t/a)"
+      }
+    })
+  },
+
+  /* 2) Δ 2020→2024 — diverging choropleth (pp di variazione) */
+  delta_choropleth: {
+    title: "Δ 2020 → 2024 · choropleth",
+    subtitle: "variazione in punti percentuali",
+    apply: () => setTheme({
+      value: "delta_20_24",
+      type:  "CHOROPLETHE|EQUIDISTANT|ZEROISVALUE|NEGATIVEISVALUE",
+      tooltip: "<b>{{COMUNE}}</b> ({{PROVINCIA}})<br>2020: {{% RD 2020}}% · 2024: {{% RD 2024}}%<br>Δ: <b>{{delta_20_24}} pp</b>",
+      style: {
+        colorscheme: ["6","#b2182b","#ef8a62","#fddbc7","#d1e5f0","#67a9cf","#2166ac"],
+        rangecentervalue: "0",
+        fillopacity: "0.7",
+        units:       "pp",
+        title:       "Variazione 2020–2024",
+        snippet:     "differenza in punti percentuali (negativa = peggioramento)"
+      }
+    })
+  },
+
+  /* 3) Frazione dominante 2024 */
+  dominante: {
+    title: "Frazione dominante",
+    subtitle: "frazione che supera di più la media regionale",
+    apply: () => setTheme({
+      value:    FRAZIONI_FIELDS_2024,
+      value100: "PR Residenti",
+      type:     "CHOROPLETHE|DOMINANT|FRACTION|DOPACITY|ZEROISVALUE|NEGATIVEISVALUE",
+      tooltip:  "<b>{{COMUNE}}</b> ({{PROVINCIA}})<br>{{theme.item.label}}: <b>{{theme.item.value}} kg/ab</b>",
+      style: {
+        colorscheme: FRAZIONI_COLORS,
+        fillopacity: "0.7",
+        units:       "kg",
+        weights:     "1000",
+        label:       FRAZIONI_LABELS.join("|"),
+        title:       "Frazione dominante (2024)",
+        snippet:     "frazione merceologica prevalente rispetto alla media regionale"
+      }
+    })
+  },
+
+  /* 4) Frazioni 2024 — torta (PIE), aggregata per provincia */
+  pallini: {
+    title: "Frazioni — torta per provincia",
+    subtitle: "aggregato provinciale (con Indifferenziato)",
+    apply: () => setTheme({
+      value:    PALLINI_FIELDS_2024,
+      type:     "CHART|PIE|DONUT|SIZE|DOPACITY|AGGREGATE|SUM|ZEROISVALUE|NEGATIVEISVALUE",
+      style: {
+        colorscheme: PALLINI_COLORS,
+        symbols:     PALLINI_LABELS.map(() => "circle"),
+        label:       PALLINI_LABELS,
+        aggregationfield: "PROVINCIA",
+        aggregation: "sum",
+        aggregationlower: "1:500000",
+        weights:     PALLINI_LABELS.map(() => "1").join(","),
+        units:       "t",
+        normalsizevalue: "50000",
+        scale:       "1",
+        sizepow:     "2",
+        fadenegative: "1",
+        evidence:    "isolate",
+        shadow:      "true",
+        dominantfilter: "mean",
+        title:       "Frazioni 2024 — torta per provincia",
+        snippet:     "torte aggregate a livello provinciale; area ∝ totale rifiuti"
+      }
+    })
+  },
+
+  /* 5) % RD 2020→2024 — sparkline PLOTVAR + grid 150 px */
+  sparkline_rd: {
+    title: "% RD 2020 → 2024",
+    subtitle: "sparkline aggregata (griglia ~150 px)",
+    apply: () => setTheme({
+      value: YEARS.map(y => "% RD " + y).join("|"),
+      type:  "CHART|SYMBOL|SEQUENCE|PLOTVAR|BOX|GRID|TITLE|LINES|FIXSIZE|AGGREGATE|RECT|GRIDSIZE|ZEROISNOTVALUE|MEAN",
+      style: {
+        colorscheme: ["#FF8800"],
+        fillopacity: "0.9",
+        shadow:      "false",
+        symbols:     ["circle"],
+        xaxis:       YEARS,
+        units:       "%",
+        normalsizevalue: "3",
+        scale:       "0.8",
+        rangescale:  "0.7",
+        bordercolor: "black",
+        boxopacity:  "0.5",
+        fadenegative: "0.5",
+        gridwidthpx: "150",
+        aggregationscale: ["1:100","200px","1:50000","120px","1:500000","80px"],
+        dominantfilter: "mean",
+        title:       "% RD 2020–2024",
+        snippet:     "variazione della percentuale per comune, aggregata su griglia dinamica"
+      }
+    })
+  },
+
+  /* 6) Frazioni 2020→2024 — stacked area, grid 80 px */
+  area_frazioni: {
+    title: "Frazioni 2020 → 2024",
+    subtitle: "area chart impilato, griglia ~80 px",
+    apply: () => {
+      const fields = [];
+      const colors = [];
+      YEARS.forEach(y => FRAZIONI_LABELS.forEach((lbl,i) => {
+        fields.push(lbl + " " + y);
+        colors.push(FRAZIONI_COLORS[i]);
+      }));
+      setTheme({
+        value:    fields.join("|"),
+        value100: "PR Residenti",
+        type:     "CHART|SYMBOL|PLOT|LINES|AREA|STACKED|NOCLIP|TITLE|GRID|BOX|SEQUENCE|NOSORT|FIXSIZE|FRACTION|AGGREGATE|RECT|ZEROISVALUE|GRIDSIZE|CLEAR|SIMPLELEGEND",
+        style: {
+          colorscheme: colors,
+          fillopacity: "0.9",
+          shadow:      "false",
+          symbols:     ["circle"],
+          xaxis:       YEARS,
+          label:       FRAZIONI_LABELS,
+          units:       "kg",
+          weights:     "1000",
+          normalsizevalue: "30",
+          scale:       "0.8",
+          rangescale:  "0.4",
+          field100min: "1000",
+          maxvalue:    "300",
+          bordercolor: "black",
+          boxopacity:  "0.5",
+          valuedecimals: "0",
+          fadenegative: "0.5",
+          gridx:       FRAZIONI_LABELS.length.toString(),
+          gridwidthpx: "80",
+          aggregationscale: ["1:100","200px","1:100000","120px","1:500000","80px"],
+          dominantfilter: "mean",
+          title:       "Frazioni 2020–2024",
+          snippet:     "kg pro capite per frazione, area impilata; aggregazione su griglia"
+        }
+      });
+    }
+  },
+
+  /* 6b) Frazioni 2020→2024 — non-stacked lines (legacy theme_frazioni_6) */
+  lines_frazioni: {
+    title: "Frazioni 2020 → 2024 · linee",
+    subtitle: "una linea per frazione (non impilato)",
+    apply: () => {
+      const fields = [];
+      const colors = [];
+      YEARS.forEach(y => FRAZIONI_LABELS.forEach((lbl,i) => {
+        fields.push(lbl + " " + y);
+        colors.push(FRAZIONI_COLORS[i]);
+      }));
+      setTheme({
+        value:    fields.join("|"),
+        value100: "PR Residenti",
+        type:     "CHART|SYMBOL|PLOT|LINES|NOCLIP|TITLE|GRID|BOX|SEQUENCE|NOSORT|FIXSIZE|FRACTION|ZEROISVALUE|AGGREGATE|RECT|GRIDSIZE|SIMPLELEGEND|CLEAR",
+        style: {
+          colorscheme: colors,
+          fillopacity: "0.9",
+          shadow:      "false",
+          symbols:     ["circle"],
+          xaxis:       YEARS,
+          label:       FRAZIONI_LABELS,
+          units:       "kg",
+          weights:     "1000",
+          normalsizevalue: "3",
+          scale:       "0.85",
+          rangescale:  "0.45",
+          maxvalue:    "200",
+          bordercolor: "black",
+          boxopacity:  "0.7",
+          valuedecimals: "0",
+          fadenegative: "0.5",
+          gridx:       FRAZIONI_LABELS.length.toString(),
+          gridwidthpx: "120",
+          aggregationscale: ["1:100","200px","1:100000","120px","1:500000","80px"],
+          dominantfilter: "mean",
+          dominantdfilter: "0",
+          title:       "Variazioni 2020–2024 per frazione",
+          snippet:     "kg pro capite per frazione, linee non impilate"
+        }
+      });
+    }
+  },
+
+  /* 7) Variazione 2020↔2024 — DIFFERENCE arrows */
+  arrows_diff: {
+    title: "Δ 2020 → 2024 · frecce",
+    subtitle: "CHART|BAR|POINTER|DIFFERENCE",
+    apply: () => setTheme({
+      value: "% RD 2020|% RD 2024",
+      type:  "CHART|BAR|POINTER|ARROW|DIFFERENCE|SIZE",
+      style: {
+        /* 2-color DIFFERENCE ramp: 1st = negative (red), 2nd = positive (green) */
+        colorscheme: ["2","#F0272d","#2a9000","auto","#F7FA7A"],
+        evidence:    "isolate",
+        fillopacity: "0.01",
+        linewidth:   "1",
+        linecolor:   "#2a9000",
+        shadow:      "false",
+        units:       "%",
+        scale:       "1.5",
+        sizepow:     "3",
+        normalsizevalue: "100",
+        rangecentervalue: "0",
+        fadenegative: "0.5",
+        aggregation: "mean",
+        title:       "Raccolta differenziata 2020/2024",
+        snippet:     "variazione della percentuale dal 2020 al 2024"
+      }
+    })
+  }
+};
+
+/* ------------------------------------------------------------------------
+ * 4) Wire up UI
+ * ------------------------------------------------------------------------ */
+/* Group subthemes under their parent for rendering */
+function themeGroups() {
+  const groups = {};
+  Object.entries(THEMES).forEach(([id, t]) => {
+    if (t.parent) return;                 // handled as child below
+    groups[id] = { id, t, children: [] };
+  });
+  Object.entries(THEMES).forEach(([id, t]) => {
+    if (t.parent && groups[t.parent]) groups[t.parent].children.push({ id, t });
+  });
+  return groups;
+}
+
+function buildThemeList() {
+  const list = document.getElementById("theme-list");
+  list.innerHTML = "";
+  const groups = themeGroups();
+
+  Object.values(groups).forEach(({ id, t, children }) => {
+    const card = document.createElement("div");
+    card.className = "theme-card";
+    card.dataset.id = id;
+
+    const btn = document.createElement("button");
+    btn.className = "theme-btn";
+    btn.dataset.id = id;
+    btn.innerHTML = "<span>" + t.title + "</span><small>" + t.subtitle + "</small>";
+    btn.onclick = () => selectTheme(id);
+    card.appendChild(btn);
+
+    if (children.length) {
+      const row = document.createElement("div");
+      row.className = "subthemes";
+      children.forEach(({ id: cid, t: ct }) => {
+        const chip = document.createElement("button");
+        chip.className = "chip";
+        chip.dataset.id = cid;
+        chip.textContent = ct.title;
+        chip.title = ct.subtitle;
+        chip.onclick = (e) => { e.stopPropagation(); selectTheme(cid); };
+        row.appendChild(chip);
+      });
+      card.appendChild(row);
+    }
+    list.appendChild(card);
+  });
+
+  syncActive();
+}
+
+function syncActive() {
+  const id = ACTIVE_THEME;
+  const parent = (THEMES[id] && THEMES[id].parent) || id;
+  document.querySelectorAll(".theme-card").forEach(c =>
+    c.classList.toggle("active", c.dataset.id === parent));
+  document.querySelectorAll(".theme-btn").forEach(b =>
+    b.classList.toggle("active", b.dataset.id === parent));
+  document.querySelectorAll(".chip").forEach(c =>
+    c.classList.toggle("active", c.dataset.id === id));
+}
+
+function selectTheme(id) {
+  ACTIVE_THEME = id;
+  _PENDING_ID  = id;
+  syncActive();
+  THEMES[id].apply();
+}
+
+/* ------------------------------------------------------------------------
+ * 5) Kick off
+ * ------------------------------------------------------------------------ */
+(function main() {
+  buildThemeList();
+  selectTheme("rd_choropleth");
+  setTimeout(() => {
+    const l = document.getElementById("loading");
+    if (l) { l.classList.add("hidden"); setTimeout(() => l.remove(), 400); }
+  }, 600);
+})();
+</script>
+</body>
+</html>

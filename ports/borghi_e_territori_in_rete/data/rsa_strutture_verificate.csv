@@ -1,0 +1,115 @@
+istat,comune,prov,struttura,tipo,posti,stato,fonte,data_fonte
+042003,Arcevia,AN,RSA Arcevia (AST Ancona),RSA,,operating,https://www.astancona.marche.it/servizi-e-prestazioni/servizi-territoriali/residenza-sanitaria-assistenziale-rsa-arcevia,2026-11
+042005,Belvedere Ostrense,AN,Fondazione O.P. Verri Bernabucci Uccellini Amurri - RP,RP,40,operating,https://www.astancona.marche.it/it/albo-pretorio/repertorio-determine-direttore-generale-ast-an/368-2026-ast-ancona-3wld857r,2026-06
+042013,Cerreto d'Esi,AN,RP Giovanni Paolo II,RP,25,operating,https://www.astancona.marche.it/it/albo-pretorio/repertorio-determine-direttore-generale-ast-an/368-2026-ast-ancona-3wld857r,2026-06
+042013,Cerreto d'Esi,AN,RPA Palazzo Refi,RP,10,operating,https://www.astancona.marche.it/it/albo-pretorio/repertorio-determine-direttore-generale-ast-an/368-2026-ast-ancona-3wld857r,2026-06
+042016,Cupramontana,AN,Fondazione Papa Giovanni Paolo II - RP,RP,53,operating,https://www.astancona.marche.it/it/albo-pretorio/repertorio-determine-direttore-generale-ast-an/368-2026-ast-ancona-3wld857r,2026-06
+042016,Cupramontana,AN,RSA Cupramontana (AST Ancona),RSA,,operating,https://www.astancona.marche.it/servizi-e-prestazioni/servizi-territoriali/residenza-sanitaria-assistenziale-rsa-cupramontana,2026-11
+042017,Fabriano,AN,ASP Fabriano Vittorio Emanuele II - RP,RP,71,operating,https://www.astancona.marche.it/it/albo-pretorio/repertorio-determine-direttore-generale-ast-an/368-2026-ast-ancona-3wld857r,2026-06
+042019,Filottrano,AN,Fondazione Il Chiostro - RP,RP,43,operating,https://www.astancona.marche.it/it/albo-pretorio/repertorio-determine-direttore-generale-ast-an/368-2026-ast-ancona-3wld857r,2026-06
+042019,Filottrano,AN,RSA Filottrano (AST Ancona),RSA,,operating,https://www.astancona.marche.it/servizi-e-prestazioni/servizi-territoriali/residenza-sanitaria-assistenziale-rsa-filottrano,2026-11
+042020,Genga,AN,Villa Frasassi (RP demenze),RP-demenze,10,operating,https://www.astancona.marche.it/it/albo-pretorio/repertorio-determine-direttore-generale-ast-an/368-2026-ast-ancona-3wld857r,2026-06
+042021,Jesi,AN,ASP Ambito 9 Vittorio Emanuele II - RP,RP,102,operating,https://www.astancona.marche.it/it/albo-pretorio/repertorio-determine-direttore-generale-ast-an/368-2026-ast-ancona-3wld857r,2026-06
+042021,Jesi,AN,RP Collegio Pergolesi,RP,17,operating,https://www.astancona.marche.it/it/albo-pretorio/repertorio-determine-direttore-generale-ast-an/368-2026-ast-ancona-3wld857r,2026-06
+042023,Maiolati Spontini,AN,Fondazione Gaspare Spontini - RP,RP,22,operating,https://www.astancona.marche.it/it/albo-pretorio/repertorio-determine-direttore-generale-ast-an/368-2026-ast-ancona-3wld857r,2026-06
+042024,Mergo,AN,Opera Pia Adolfo Conti - RP,RP,26,operating,https://www.astancona.marche.it/it/albo-pretorio/repertorio-determine-direttore-generale-ast-an/368-2026-ast-ancona-3wld857r,2026-06
+042026,Montecarotto,AN,Centro Residenziale Anziani - RP,RP,20,operating,https://ted.europa.eu/en/notice/308536-2026/pdf,2026-05
+042026,Montecarotto,AN,RSA Montecarotto (AST Ancona),RSA,,operating,https://www.astancona.marche.it/servizi-e-prestazioni/servizi-territoriali/residenza-sanitaria-assistenziale-rsa-montecarotto,2026-11
+042036,Ostra Vetere,AN,Fondazione Federico Marulli - RP,RP,20,operating,https://www.astancona.marche.it/it/albo-pretorio/repertorio-determine-direttore-generale-ast-an/368-2026-ast-ancona-3wld857r,2026-06
+042040,Rosora,AN,Villa Celeste - RP,RP,34,operating,https://www.astancona.marche.it/it/albo-pretorio/repertorio-determine-direttore-generale-ast-an/368-2026-ast-ancona-3wld857r,2026-06
+042041,San Marcello,AN,O.P.B. Cesare Gregorini - RP,RP,33,operating,https://www.astancona.marche.it/it/albo-pretorio/repertorio-determine-direttore-generale-ast-an/368-2026-ast-ancona-3wld857r,2026-06
+042043,Santa Maria Nuova,AN,RP comunale Santa Maria Nuova,RP,25,operating,https://www.astancona.marche.it/it/albo-pretorio/repertorio-determine-direttore-generale-ast-an/368-2026-ast-ancona-3wld857r,2026-06
+042044,Sassoferrato,AN,RP comunale Sassoferrato,RP,25,operating,https://www.astancona.marche.it/it/albo-pretorio/repertorio-determine-direttore-generale-ast-an/368-2026-ast-ancona-3wld857r,2026-06
+042044,Sassoferrato,AN,Casa di Riposo San Giuseppe - RP,RP,11,operating,https://www.astancona.marche.it/it/albo-pretorio/repertorio-determine-direttore-generale-ast-an/368-2026-ast-ancona-3wld857r,2026-06
+042044,Sassoferrato,AN,RSA Sassoferrato (AST Ancona),RSA,20,operating,https://www.astancona.marche.it/servizi-e-prestazioni/servizi-territoriali/residenza-sanitaria-assistenziale-rsa-sassoferrato,2026-11
+042047,Serra San Quirico,AN,RP N.S. dell'Orto,RP,17,operating,https://www.astancona.marche.it/it/albo-pretorio/repertorio-determine-direttore-generale-ast-an/368-2026-ast-ancona-3wld857r,2026-06
+042046,Serra de' Conti,AN,Villa Leandra - RP,RP,67,operating,https://www.astancona.marche.it/it/albo-pretorio/repertorio-determine-direttore-generale-ast-an/368-2026-ast-ancona-3wld857r,2026-06
+042049,Staffolo,AN,Villa il Colle - RP,RP,19,operating,https://www.astancona.marche.it/it/albo-pretorio/repertorio-determine-direttore-generale-ast-an/368-2026-ast-ancona-3wld857r,2026-06
+044001,Acquasanta Terme,AP,RSA pubblica AST Paggese,RSA,20,operating,https://www.ilrestodelcarlino.it/ascoli/cronaca/anziani-tra-insetti-sporco-e-25bc3c9b,2026-07
+044007,Ascoli Piceno,AP,RSA Sanitas (Sanitas Impresa Sociale),RSA,8,operating,https://www.grusol.it/informazioni/07-02-26_2.PDF,2025-12
+044007,Ascoli Piceno,AP,RP Sanitas (Sanitas Impresa Sociale),RP,40,operating,https://www.grusol.it/informazioni/07-02-26_2.PDF,2025-12
+044007,Ascoli Piceno,AP,RP Preziosissimo Sangue,RP,40,operating,https://www.grusol.it/informazioni/07-02-26_2.PDF,2025-12
+044007,Ascoli Piceno,AP,RP Demenze Preziosissimo Sangue,RP-demenze,10,operating,https://www.grusol.it/informazioni/07-02-26_2.PDF,2025-12
+044007,Ascoli Piceno,AP,RP Ancelle del Signore,RP,19,operating,https://www.grusol.it/informazioni/07-02-26_2.PDF,2025-12
+044007,Ascoli Piceno,AP,RP Santa Marta,RP,30,operating,https://www.grusol.it/informazioni/07-02-26_2.PDF,2025-12
+044007,Ascoli Piceno,AP,RP Demenze Villa San Giuseppe,RP-demenze,20,operating,https://www.grusol.it/informazioni/07-02-26_2.PDF,2025-12
+044017,Cupra Marittima,AP,RP Casa di riposo Ciccarelli,RP,15,operating,https://www.grusol.it/informazioni/07-02-26_2.PDF,2025-12
+044023,Grottammare,AP,RP ASP Contessa Maddalena Pelagallo,RP,60,operating,https://www.grusol.it/informazioni/07-02-26_2.PDF,2025-12
+044023,Grottammare,AP,RP Istituto Santa Maria,RP,8,operating,https://www.grusol.it/informazioni/07-02-26_2.PDF,2025-12
+044029,Massignano,AP,RP Villa De Vecchis,RP,90,operating,https://www.grusol.it/informazioni/07-02-26_2.PDF,2025-12
+044032,Montalto delle Marche,AP,RSA Vivere Insieme ASP Galli,RSA,,operating,https://www.grusol.it/informazioni/07-02-26_2.PDF,2025-12
+044032,Montalto delle Marche,AP,RP Vivere Insieme ASP Galli,RP,22,operating,https://www.grusol.it/informazioni/07-02-26_2.PDF,2025-12
+044032,Montalto delle Marche,AP,RP Demenze Vivere Insieme ASP Galli,RP-demenze,6,operating,https://www.grusol.it/informazioni/07-02-26_2.PDF,2025-12
+044036,Montefiore dell'Aso,AP,RSA pubblica AST Montefiore dell'Aso,RSA,20,operating,https://www.ilrestodelcarlino.it/ascoli/cronaca/climatizzatori-per-salvare-gli-anziani-29ca6050,2026-07
+044054,Offida,AP,RP ASP Beniamino Forlini,RP,27,operating,https://www.grusol.it/informazioni/07-02-26_2.PDF,2025-12
+044054,Offida,AP,RP Demenze ASP Beniamino Forlini,RP-demenze,3,operating,https://www.grusol.it/informazioni/07-02-26_2.PDF,2025-12
+044054,Offida,AP,RP Opera Pia Bergalucci,RP,4,operating,https://www.grusol.it/informazioni/07-02-26_2.PDF,2025-12
+044054,Offida,AP,RSA pubblica AST Offida,RSA,30,operating,https://www.ilrestodelcarlino.it/ascoli/cronaca/climatizzatori-per-salvare-gli-anziani-29ca6050,2026-07
+044063,Ripatransone,AP,RSA pubblica AST Ripatransone,RSA,32,operating,https://www.ilrestodelcarlino.it/ascoli/cronaca/botta-e-risposta-sulla-rsa-ff340959,2026-03
+044066,San Benedetto del Tronto,AP,RSA Kos Care San Giuseppe,RSA,50,operating,https://www.grusol.it/informazioni/07-02-26_2.PDF,2025-12
+044066,San Benedetto del Tronto,AP,RP Kos Care San Giuseppe,RP,26,operating,https://www.grusol.it/informazioni/07-02-26_2.PDF,2025-12
+044066,San Benedetto del Tronto,AP,RP Centro Sociale Primavera,RP,40,operating,https://www.grusol.it/informazioni/07-02-26_2.PDF,2025-12
+066049,L'Aquila,AQ,Residenza assistenziale per anziani (ex Onpi),RP,,operating,https://bura.regione.abruzzo.it/sites/bura.regione.abruzzo.it/files/bollettini/2025-01-07/elenco-strutture-sanitarie-e-sociosanitarie-accreditate-della-regione-abruzzo.pdf,2025-01
+066095,Scoppito,AQ,RSA Villa Dorotea,RSA,,operating,https://bura.regione.abruzzo.it/sites/bura.regione.abruzzo.it/files/bollettini/2025-01-07/elenco-strutture-sanitarie-e-sociosanitarie-accreditate-della-regione-abruzzo.pdf,2025-01
+109002,Amandola,FM,RSA Amandola (Ospedale dei Sibillini),RSA,,unknown,https://www.ilrestodelcarlino.it/fermo/cronaca/un-finto-reparto-per-22607e99,2025-07
+109005,Falerone,FM,RP De Minicis,RP,20,operating,https://www.concorsipubblici.com/sites/default/files/contest/2026-05/68aea5ce9dc848f029266697-application-f045576a-249b-48b6-a1ec-cd4fc2f99429.pdf,2024
+109006,Fermo,FM,RP Sassatelli,RP,77,operating,https://www.concorsipubblici.com/sites/default/files/contest/2026-05/68aea5ce9dc848f029266697-application-f045576a-249b-48b6-a1ec-cd4fc2f99429.pdf,2024
+109006,Fermo,FM,RP Casa del Clero,RP,7,operating,https://www.concorsipubblici.com/sites/default/files/contest/2026-05/68aea5ce9dc848f029266697-application-f045576a-249b-48b6-a1ec-cd4fc2f99429.pdf,2024
+109007,Francavilla d'Ete,FM,RP Fondazione Opere Pie G. Didari,RP,55,operating,https://www.concorsipubblici.com/sites/default/files/contest/2026-05/68aea5ce9dc848f029266697-application-f045576a-249b-48b6-a1ec-cd4fc2f99429.pdf,2024
+109016,Monte Giberto,FM,RP Opera Pia Arpili,RP,65,operating,https://www.concorsipubblici.com/sites/default/files/contest/2026-05/68aea5ce9dc848f029266697-application-f045576a-249b-48b6-a1ec-cd4fc2f99429.pdf,2024
+109023,Monte San Pietrangeli,FM,RP San Francesco,RP,25,operating,https://www.concorsipubblici.com/sites/default/files/contest/2026-05/68aea5ce9dc848f029266697-application-f045576a-249b-48b6-a1ec-cd4fc2f99429.pdf,2024
+109014,Montefalcone Appennino,FM,RP Marziali-Cruciani,RP,32,operating,https://www.concorsipubblici.com/sites/default/files/contest/2026-05/68aea5ce9dc848f029266697-application-f045576a-249b-48b6-a1ec-cd4fc2f99429.pdf,2024
+109017,Montegiorgio,FM,RP Comunale Montegiorgio,RP,20,operating,https://www.concorsipubblici.com/sites/default/files/contest/2026-05/68aea5ce9dc848f029266697-application-f045576a-249b-48b6-a1ec-cd4fc2f99429.pdf,2024
+109018,Montegranaro,FM,RP Opera Pia Montegranaro,RP,15,operating,https://www.concorsipubblici.com/sites/default/files/contest/2026-05/68aea5ce9dc848f029266697-application-f045576a-249b-48b6-a1ec-cd4fc2f99429.pdf,2024
+109020,Montelparo,FM,RP Antolini,RP,12,operating,https://www.concorsipubblici.com/sites/default/files/contest/2026-05/68aea5ce9dc848f029266697-application-f045576a-249b-48b6-a1ec-cd4fc2f99429.pdf,2024
+109022,Monterubbiano,FM,RP Marzetti,RP,23,operating,https://www.concorsipubblici.com/sites/default/files/contest/2026-05/68aea5ce9dc848f029266697-application-f045576a-249b-48b6-a1ec-cd4fc2f99429.pdf,2024
+109027,Montottone,FM,RP Madre Teresa di Calcutta,RP,5,operating,https://www.concorsipubblici.com/sites/default/files/contest/2026-05/68aea5ce9dc848f029266697-application-f045576a-249b-48b6-a1ec-cd4fc2f99429.pdf,2024
+109031,Petritoli,FM,RP Paolo Marini,RP,48,operating,https://www.concorsipubblici.com/sites/default/files/contest/2026-05/68aea5ce9dc848f029266697-application-f045576a-249b-48b6-a1ec-cd4fc2f99429.pdf,2024
+109033,Porto San Giorgio,FM,RP San Gaetano,RP,40,operating,https://www.concorsipubblici.com/sites/default/files/contest/2026-05/68aea5ce9dc848f029266697-application-f045576a-249b-48b6-a1ec-cd4fc2f99429.pdf,2024
+109037,Sant'Elpidio a Mare,FM,RP Comunale Sant'Elpidio a Mare,RP,40,operating,https://www.concorsipubblici.com/sites/default/files/contest/2026-05/68aea5ce9dc848f029266697-application-f045576a-249b-48b6-a1ec-cd4fc2f99429.pdf,2024
+043002,Apiro,MC,RP Rossi e Battaglia (ASP Ambito 9),RP,34,operating,https://sisma2016.gov.it/wp-content/uploads/2025/07/Apiro-Casa-di-riposo.pdf,2025-07
+043007,Camerino,MC,"Fondazione Casa Amica (RP, nuova sede 2025)",RP,25,operating,https://www.cronachemaceratesi.it/2025/12/13/camerino-ha-la-nuova-casa-di-riposo-finita-unattesa-di-trentanni-gli-anziani-sono-un-valore-fondamentale/2021129/,2025-12
+043009,Castelraimondo,MC,Residenza protetta per anziani,RP,26,operating,https://www.cronachemaceratesi.it/2025/09/27/ast-13-milioni-della-spesa-per-le-residenze-protette-in-provincia/1998264/,2025-09
+043012,Cingoli,MC,RP Foltrani e Filati (ASP Ambito 9),RP,,operating,https://www.aspambitonove.it/servizi/residenze-per-anziani-rsa/,2026-01
+043015,Corridonia,MC,Residenza Protetta comunale,RP,17,operating,https://comune.corridonia.mc.it/amministrazione-trasparente/documenti-cms/rette-casa-di-riposo-comunale-3/?a=,2024-06
+043016,Esanatoglia,MC,RP S. M. Maddalena,RP,47,operating,https://www.cronachemaceratesi.it/2025/09/27/ast-13-milioni-della-spesa-per-le-residenze-protette-in-provincia/1998264/,2025-09
+043020,Gagliole,MC,RP A. Chierichetti,RP,36,operating,https://www.cronachemaceratesi.it/2025/09/27/ast-13-milioni-della-spesa-per-le-residenze-protette-in-provincia/1998264/,2025-09
+043021,Gualdo,MC,RP Le Grazie,RP,17,operating,https://www.cronachemaceratesi.it/2025/09/27/ast-13-milioni-della-spesa-per-le-residenze-protette-in-provincia/1998264/,2025-09
+043022,Loro Piceno,MC,RP Ex Opera Pia Bonfranceschi,RP,19,operating,https://www.cronachemaceratesi.it/2025/09/27/ast-13-milioni-della-spesa-per-le-residenze-protette-in-provincia/1998264/,2025-09
+043023,Macerata,MC,IRCR Macerata - Villa Cozza,RP,88,operating,https://www.cronachemaceratesi.it/2025/09/27/ast-13-milioni-della-spesa-per-le-residenze-protette-in-provincia/1998264/,2025-09
+043023,Macerata,MC,Residenza Villalba,RSA,,operating,https://static.regione.marche.it/portals/0/Salute/Accreditamenti/Strutture%20Accreditate/Strutture_private_accreditate_dicembre_2025.pdf,2025-12
+043024,Matelica,MC,Fondazione De Luca Mattei,RP,55,operating,https://www.cronachemaceratesi.it/2025/09/27/ast-13-milioni-della-spesa-per-le-residenze-protette-in-provincia/1998264/,2025-09
+043025,Mogliano,MC,RP Santa Colomba,RP,31,operating,https://www.cronachemaceratesi.it/2025/09/27/ast-13-milioni-della-spesa-per-le-residenze-protette-in-provincia/1998264/,2025-09
+043031,Monte San Giusto,MC,RP comunale,RP,30,operating,https://ted.europa.eu/en/notice/256210-2026/pdf,2026-04
+043026,Montecassiano,MC,RP Romolo Murri,RP,17,operating,https://www.cronachemaceratesi.it/2025/09/27/ast-13-milioni-della-spesa-per-le-residenze-protette-in-provincia/1998264/,2025-09
+043035,Penna San Giovanni,MC,RP P. Burocchi,RP,17,operating,https://www.cronachemaceratesi.it/2025/09/27/ast-13-milioni-della-spesa-per-le-residenze-protette-in-provincia/1998264/,2025-09
+043038,Pieve Torina,MC,RP Sant'Agostino (riaperta 2024),RP,26,operating,https://www.cronachemaceratesi.it/2024/10/08/pieve-torina-riapre-dopo-otto-anni-la-casa-di-riposo-santagostino/1898145/,2024-10
+043039,Pioraco,MC,RP A. Mataloni,RP,7,operating,https://www.cronachemaceratesi.it/2025/09/27/ast-13-milioni-della-spesa-per-le-residenze-protette-in-provincia/1998264/,2025-09
+043041,Pollenza,MC,Residenza protetta comunale,RP,28,operating,https://www.cronachemaceratesi.it/2025/09/27/ast-13-milioni-della-spesa-per-le-residenze-protette-in-provincia/1998264/,2025-09
+043047,San Severino Marche,MC,RP Lazzarelli,RP,52,operating,https://www.cronachemaceratesi.it/2025/09/27/ast-13-milioni-della-spesa-per-le-residenze-protette-in-provincia/1998264/,2025-09
+043048,Sant'Angelo in Pontano,MC,RP L'Immacolata,RP,26,operating,https://www.cronachemaceratesi.it/2025/09/27/ast-13-milioni-della-spesa-per-le-residenze-protette-in-provincia/1998264/,2025-09
+043049,Sarnano,MC,Residenza protetta per anziani,RP,27,operating,https://www.cronachemaceratesi.it/2025/09/27/ast-13-milioni-della-spesa-per-le-residenze-protette-in-provincia/1998264/,2025-09
+043053,Tolentino,MC,ASP Civica Assistenza - RP V. Porcelli,RP,68,operating,https://www.cronachemaceratesi.it/2025/09/27/ast-13-milioni-della-spesa-per-le-residenze-protette-in-provincia/1998264/,2025-09
+043054,Treia,MC,Residenza protetta comunale,RP,22,operating,https://www.cronachemaceratesi.it/2025/09/27/ast-13-milioni-della-spesa-per-le-residenze-protette-in-provincia/1998264/,2025-09
+043055,Urbisaglia,MC,RP A. Buccolini,RP,46,operating,https://www.cronachemaceratesi.it/2025/09/27/ast-13-milioni-della-spesa-per-le-residenze-protette-in-provincia/1998264/,2025-09
+054007,Cascia,PG,RSA Cascia (USL Umbria 2),RSA,10,operating,https://www.regione.umbria.it/documents/18/25556387/allegato+alla+dgr+1068++piano+strategico+triennale+posti+letto+residenze+protette.pdf/47f8f150-2f03-444a-bd6d-e8fe88a2a95c,2023-10
+054007,Cascia,PG,Residenza Protetta RP Cascia (USL Umbria 2),RP,10,operating,https://www.regione.umbria.it/documents/18/25556387/allegato+alla+dgr+1068++piano+strategico+triennale+posti+letto+residenze+protette.pdf/47f8f150-2f03-444a-bd6d-e8fe88a2a95c,2023-10
+054018,Foligno,PG,Casa Serena Ex ONPI,RP,,operating,https://dati.regione.umbria.it/dataset/de46c19f-e883-4b3e-b38d-427843d817b1,2020
+054018,Foligno,PG,Casa Serena di Capodacqua Confraternita della Misericordia di Foligno,RP,,operating,https://dati.regione.umbria.it/dataset/de46c19f-e883-4b3e-b38d-427843d817b1,2020
+054018,Foligno,PG,Residenza Protetta Opera Pia Bartolomei Castori,RP,,operating,https://dati.regione.umbria.it/dataset/de46c19f-e883-4b3e-b38d-427843d817b1,2020
+054018,Foligno,PG,RSA KOS CARE SRL,RP,,operating,https://dati.regione.umbria.it/dataset/de46c19f-e883-4b3e-b38d-427843d817b1,2020
+054023,Gualdo Tadino,PG,ENTE DI ASSISTENZA E SERVIZI ALLA PERSONA E.A.S.P.,RP,,operating,https://dati.regione.umbria.it/dataset/de46c19f-e883-4b3e-b38d-427843d817b1,2020
+054034,Nocera Umbra,PG,Residenza Protetta Nocera Umbra,RP,,operating,https://dati.regione.umbria.it/dataset/de46c19f-e883-4b3e-b38d-427843d817b1,2020
+054049,Sigillo,PG,CENTRO RESIDENZIALE ANZIANI 'CASA BENEDETTA',RP,,operating,https://dati.regione.umbria.it/dataset/de46c19f-e883-4b3e-b38d-427843d817b1,2020
+054050,Spello,PG,Residenza Protetta VILLA FANTOZZI Spello,RP,,operating,https://dati.regione.umbria.it/dataset/de46c19f-e883-4b3e-b38d-427843d817b1,2020
+054051,Spoleto,PG,RP Casa Bianca,RP,60,operating,https://www.regione.umbria.it/documents/18/25556387/ELENCO+STRUTTURE+RR.+2+DEL+2022+E+SUCCESSIVI++PER+PUBBLCAZIONE/cd67802a-a88e-4395-9e8f-589b6e7ad6f7,2024-09
+054051,Spoleto,PG,RP Istituto Nazzareno,RP,25,operating,https://www.regione.umbria.it/documents/18/25556387/ELENCO+STRUTTURE+RR.+2+DEL+2022+E+SUCCESSIVI++PER+PUBBLCAZIONE/cd67802a-a88e-4395-9e8f-589b6e7ad6f7,2024-09
+054051,Spoleto,PG,RP Nuova Villa Silvana,RP,20,operating,https://www.regione.umbria.it/documents/18/25556387/ELENCO+STRUTTURE+RR.+2+DEL+2022+E+SUCCESSIVI++PER+PUBBLCAZIONE/cd67802a-a88e-4395-9e8f-589b6e7ad6f7,2024-09
+054054,Trevi,PG,Residenza Protetta 'Carlo Amici',RP,,operating,https://dati.regione.umbria.it/dataset/de46c19f-e883-4b3e-b38d-427843d817b1,2020
+057006,Borbona,RI,RSA San Raffaele Borbona,RSA,60,operating,https://sanraffaele.it/wp-content/uploads/2023/10/SRB-Carta-dei-Servizi_2023.pdf,2023-10
+057016,Cittaducale,RI,RSA Santa Rufina,RSA,,operating,https://regione.lazio.it/sites/default/files/decreti-commissario-ad-acta/SAN_DCA_U00415_20_09_2017.pdf,2017-09
+057059,Rieti,RI,RSA Città di Rieti,RSA,60,operating,https://www.quotidianosanita.it/regioni-e-asl/apre-la-nuova-rsa-citt-di-rieti/,2019-06
+067017,Civitella del Tronto,TE,"Casa di riposo Filippo Alessandrini (residenza protetta, ASP 1)",RP,,operating,https://bura.regione.abruzzo.it/sites/bura.regione.abruzzo.it/files/bollettini/2025-01-07/elenco-strutture-sanitarie-e-sociosanitarie-accreditate-della-regione-abruzzo.pdf,2025-01
+067025,Giulianova,TE,RSA Residence Cristal,RSA,,operating,https://bura.regione.abruzzo.it/sites/bura.regione.abruzzo.it/files/bollettini/2025-01-07/elenco-strutture-sanitarie-e-sociosanitarie-accreditate-della-regione-abruzzo.pdf,2025-01
+067041,Teramo,TE,RAA City Residence,RP,24,operating,https://bura.regione.abruzzo.it/sites/bura.regione.abruzzo.it/files/bollettini/2024-10-28/dgr-pubblica-587-2024.pdf,2024-10
+067041,Teramo,TE,"Casa di riposo G. De Benedictis (residenza protetta, ASP 1)",RP,,operating,https://bura.regione.abruzzo.it/sites/bura.regione.abruzzo.it/files/bollettini/2025-01-07/elenco-strutture-sanitarie-e-sociosanitarie-accreditate-della-regione-abruzzo.pdf,2025-01
