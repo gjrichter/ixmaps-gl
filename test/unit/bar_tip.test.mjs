@@ -72,3 +72,15 @@ test('bar tooltip: POINTER / ARROW charts and empty items fall back to the table
   assert.equal(barRuntime(STACKED)._barTipChartHtml({ counts: [0, 0, 0, 0] }), '', 'all zero: nothing to draw');
   assert.equal(barRuntime(STACKED)._barTipChartHtml({ cat: 1, raw: {} }), '', 'no values');
 });
+
+test('bar tooltip: every bar has its own hover text — its part\'s label (with gridx its column\'s x text) and its value', () => {
+  const rt = barRuntime(STACKED, { label: ['Industry', 'Transport', 'Residential', 'Energy'], xaxis: ['1975', '2012'] },
+    { labels: ['Industry', 'Transport', 'Residential', 'Energy'], xaxis: ['1975', '2012'] });
+  const html = rt._barTipChartHtml({ counts: VALUES });
+  const titles = [...html.matchAll(/<title>([^<]*)<\/title>/g)].map(m => m[1]);
+  assert.equal(titles.length, 8, 'one per bar');
+  assert.ok(titles.includes('Industry 1975: 10.00'), titles.join(' | '));
+  assert.ok(titles.includes('Energy 2012: 3.00'), titles.join(' | '));
+  assert.match(html, /<polygon [^>]*class="ix-tip-part">/, 'a class the hover highlight styles');
+  assert.match(html, /<style>\.ix-tip-part:hover\{/);
+});

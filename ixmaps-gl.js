@@ -16583,7 +16583,15 @@ function cells(m) {
         const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
         const f1 = x => +x.toFixed(2);
         const lc = st.linecolor != null && st.linecolor !== '' ? styleLineColor(st.linecolor) : null;
-        let g = '';
+        // every bar has its own hover text (an SVG <title>, a tooltip of the pinned tooltip): its part's label — the field's
+        // label, with gridx and xaxis its column's, else the field — and its value
+        const fields = String(this.binding.value || '').split('|'), labels = lo.labels || [], xs = lo.xaxis || [];
+        const unitTxt = st.units ? ' ' + st.units : '';
+        const partName = i => {
+          if (gx > 0) return [labels[i % gx] != null ? labels[i % gx] : fields[i], xs[Math.floor(i / gx)]].filter(x => x != null && x !== '').join(' ');
+          return labels[i] != null ? labels[i] : (fields[i] != null ? fields[i] : String(i + 1));
+        };
+        let g = '<style>.ix-tip-part:hover{stroke:#fff;stroke-opacity:1;stroke-width:1.6}</style>';
         for (const bar of layout.bars) {
           const rgb = this.classRgb(bar.cls);
           const d = [[0, -1], [1, 0], [0, 1], [-1, 0]][bar.dir], a = [-d[1], d[0]], L = bar.len + bar.band + bar.head;
@@ -16592,7 +16600,8 @@ function cells(m) {
             : bar.line && bar.line.rgb === 'high' ? flatDerivateRgb(rgb, 1.3) : (lc && lc !== 'none' ? hexOrNamedToRgb(lc) : [0, 0, 0]);
           g += `<polygon points="${pt(-bar.w2, 0)} ${pt(bar.w2, 0)} ${pt(bar.w2, L)} ${pt(-bar.w2, L)}" fill="rgb(${rgb.slice(0, 3).join(',')})"`
             + ` fill-opacity="${f1(bar.fill.opacity * bar.opacity)}" stroke="rgb(${sc.slice(0, 3).join(',')})"`
-            + ` stroke-opacity="${bar.line ? f1(Math.max(0.15, bar.line.opacity)) : 0}" stroke-width="0.7" vector-effect="non-scaling-stroke"/>`;
+            + ` stroke-opacity="${bar.line ? f1(Math.max(0.15, bar.line.opacity)) : 0}" stroke-width="0.7" vector-effect="non-scaling-stroke" class="ix-tip-part">`
+            + `<title>${esc(partName(bar.part))}: ${esc(this._formatTooltipValue(parts[bar.part]) + unitTxt)}</title></polygon>`;
         }
         // the axis texts end under their bar (the layout gives their start): anchored at the end, at most 13 px
         const measure = lo.measure || ((text, font) => text.length * font * 0.55);
