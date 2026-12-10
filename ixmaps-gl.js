@@ -5309,6 +5309,25 @@ self.onmessage = e => {
     pinnedTooltipEl.style.position = 'absolute';
     pinnedTooltipEl.appendChild(unpinBtn);
 
+    // the parts of a tooltip chart (data-tip, e.g. the bars of a BAR chart) have their own hover text: a small label next to the
+    // pointer — at once, unlike the browser's title popup. On the page (fixed), so the map's clipping does not cut it.
+    const partTipEl = document.createElement('div');
+    partTipEl.style.cssText = 'position:fixed;z-index:2147483000;display:none;pointer-events:none;padding:2px 7px;white-space:nowrap;';
+    document.body.appendChild(partTipEl);
+    const hidePartTip = () => { partTipEl.style.display = 'none'; };
+    pinnedTooltipEl.addEventListener('mousemove', (ev) => {
+      const part = ev.target && ev.target.closest ? ev.target.closest('[data-tip]') : null;
+      if (!part) { hidePartTip(); return; }
+      if (partTipEl.textContent !== part.getAttribute('data-tip')) partTipEl.textContent = part.getAttribute('data-tip');
+      Object.assign(partTipEl.style, tooltipLook(), { display: 'block' });
+      partTipEl.style.lineHeight = '16px';
+      const w = partTipEl.offsetWidth, h = partTipEl.offsetHeight, vw = global.innerWidth || 1200;
+      const x = ev.clientX + 14 + w > vw - 4 ? ev.clientX - 14 - w : ev.clientX + 14;
+      partTipEl.style.left = Math.max(4, Math.round(x)) + 'px';
+      partTipEl.style.top = Math.max(4, Math.round(ev.clientY - h - 8)) + 'px';
+    });
+    pinnedTooltipEl.addEventListener('mouseleave', hidePartTip);
+
     // deck.gl's own default hover tooltip is only recomputed on pointer-
     // move events, not on click — so right after a click, it's still
     // showing whatever it rendered from the hover that was already
@@ -16583,25 +16602,24 @@ function cells(m) {
         const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
         const f1 = x => +x.toFixed(2);
         const lc = st.linecolor != null && st.linecolor !== '' ? styleLineColor(st.linecolor) : null;
-        // every bar has its own hover text (an SVG <title>, a tooltip of the pinned tooltip): its part's label — the field's
-        // label, with gridx and xaxis its column's, else the field — and its value
+        // every bar has its own hover text (data-tip), shown next to the pointer by the pinned tooltip's mouse handler: its value first, then its part's label — the field's label, with gridx and xaxis its column's, else the field
         const fields = String(this.binding.value || '').split('|'), labels = lo.labels || [], xs = lo.xaxis || [];
         const unitTxt = st.units ? ' ' + st.units : '';
         const partName = i => {
           if (gx > 0) return [labels[i % gx] != null ? labels[i % gx] : fields[i], xs[Math.floor(i / gx)]].filter(x => x != null && x !== '').join(' ');
           return labels[i] != null ? labels[i] : (fields[i] != null ? fields[i] : String(i + 1));
         };
-        let g = '<style>.ix-tip-part:hover{stroke:#fff;stroke-opacity:1;stroke-width:1.6}</style>';
+        let g = '<style>.ix-tip-bar:hover .ix-tip-part{stroke:#fff;stroke-opacity:1;stroke-width:1.6}</style>';
         for (const bar of layout.bars) {
           const rgb = this.classRgb(bar.cls);
           const d = [[0, -1], [1, 0], [0, 1], [-1, 0]][bar.dir], a = [-d[1], d[0]], L = bar.len + bar.band + bar.head;
           const pt = (u, v) => f1(bar.base[0] + a[0] * u + d[0] * v) + ',' + f1(bar.base[1] + a[1] * u + d[1] * v);
           const sc = bar.line && bar.line.rgb === 'color' ? rgb : bar.line && bar.line.rgb === 'low' ? flatDerivateRgb(rgb, 0.7)
             : bar.line && bar.line.rgb === 'high' ? flatDerivateRgb(rgb, 1.3) : (lc && lc !== 'none' ? hexOrNamedToRgb(lc) : [0, 0, 0]);
-          g += `<polygon points="${pt(-bar.w2, 0)} ${pt(bar.w2, 0)} ${pt(bar.w2, L)} ${pt(-bar.w2, L)}" fill="rgb(${rgb.slice(0, 3).join(',')})"`
+          g += `<g class="ix-tip-bar" data-tip="${esc(this._formatTooltipValue(parts[bar.part]) + unitTxt)} · ${esc(partName(bar.part))}"><polygon points="${pt(-bar.w2, 0)} ${pt(bar.w2, 0)} ${pt(bar.w2, L)} ${pt(-bar.w2, L)}" fill="rgb(${rgb.slice(0, 3).join(',')})"`
             + ` fill-opacity="${f1(bar.fill.opacity * bar.opacity)}" stroke="rgb(${sc.slice(0, 3).join(',')})"`
             + ` stroke-opacity="${bar.line ? f1(Math.max(0.15, bar.line.opacity)) : 0}" stroke-width="0.7" vector-effect="non-scaling-stroke" class="ix-tip-part">`
-            + `<title>${esc(partName(bar.part))}: ${esc(this._formatTooltipValue(parts[bar.part]) + unitTxt)}</title></polygon>`;
+            + `</polygon></g>`;
         }
         // the axis texts end under their bar (the layout gives their start): anchored at the end, at most 13 px
         const measure = lo.measure || ((text, font) => text.length * font * 0.55);
