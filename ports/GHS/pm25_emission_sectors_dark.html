@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PM2.5 emissions by sector 1975–2012 — dark</title>
+<!-- dark variant of pm25_emission_sectors.html: near-black land with hairline borders, one legible
+     colour per sector (the original's Industry #222 vanished on the dark map), dark bar outlines
+     instead of white spikes, smaller bars so dense regions stay readable -->
+<script src="https://cdn.jsdelivr.net/npm/ixmaps-gl@0/ixmaps-gl.js"></script>
+<script src="ghs_common.js"></script>
+<style>a{color:#7dd3fc}</style>
+</head>
+<body>
+<div id="map_div"></div>
+<script>
+  var SECTORS = ["#a78bfa", "#38bdf8", "#fb7185", "#fbbf24"];   // Industry, Transport, Residential, Energy
+  var YEARS = ["75", "90", "00", "12"], KEYS = ["I", "T", "R", "E"];
+  var value = [], colors = [];
+  YEARS.forEach(function (y) { KEYS.forEach(function (k, i) { value.push("E_EPM2_" + k + y); colors.push(SECTORS[i]); }); });
+
+  GHS.start({
+    view: [24.766, 10.898],
+    zoom: 2.6,
+    mapType: "CARTO - Dark Matter (no labels)", noBackdrop: true,
+    layers: [
+      GHS.urbanCentres("sectors", { value: value.join("|"), title: "UC_NM_MN" },
+        "CHART|BAR|STACKED|SIZE|AGGREGATE|RELOCATE|FIXSIZE|SUM|SIMPLELEGEND|XAXIS",
+        { colorscheme: colors, fillopacity: "0.92", symbols: ["circle"],
+          label: ["Industry", "Transport", "Residential", "Energy"],
+          xaxis: ["1975", "1990", "2000", "2012"], gridx: 4, scale: "1.3", rangescale: "3",
+          linecolor: ["#0b0d10"], linewidth: "0.4", valuescale: "1", boxopacity: "0.0", gridwidth: "40px" },
+        { tooltip: "<b>{{theme.item.title}}</b><br>{{theme.item.chart}}", title: "PM2.5 emissions by sector", snippet: "Industry, Transport, Residential, Energy — 1975, 1990, 2000, 2012" })
+    ]
+  });
+
+</script>
+</body>
+</html>
