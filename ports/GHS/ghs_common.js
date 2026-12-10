@@ -9,13 +9,13 @@ window.GHS = (function () {
   var SOURCE = "data: <a href='https://ghsl.jrc.ec.europa.eu/ucdb2018Overview.php' target='_blank'>GHS Urban Centre Database 2015</a>";
 
   // dark country backdrop, identical on every page
-  function countries() {
+  function countries(css) {
     return ixmaps.layer("World_countries", function (layer) {
       return layer
         .data({ url: COUNTRIES_URL, type: "topojson", cache: "true" })
         .binding({ geo: "geometry", id: "ISO3_CODE" })
         .type("FEATURE|NOLEGEND")
-        .style({ colorscheme: ["#444444"], opacity: "1", shadow: "false", linecolor: ["#000000"], linewidth: "0.5" })
+        .style(Object.assign({ colorscheme: ["#444444"], opacity: "1", shadow: "false", linecolor: ["#000000"], linewidth: "0.5" }, css))
         .meta({ name: "countries", tooltip: "{{}}" });
     });
   }
@@ -66,16 +66,17 @@ window.GHS = (function () {
     });
   }
 
-  // opts: { view: [lat, lng], zoom, normalSizeScale, globe: true|false, layers: [...] (after the backdrop) }
+  // opts: { countryStyle: {style overrides for the backdrop}, view: [lat, lng], zoom, normalSizeScale, globe: true|false, layers: [...] (after the backdrop) }
   function start(opts) {
     var startGlobe = opts.globe !== false;
-    var mapOpts = { mapType: "black", legend: "true" };
+    var mapOpts = { mapType: opts.mapType || "black", legend: "true" };
     if (startGlobe) mapOpts.mapProjection = "orthographic";
-    var back = countries();
+    var back = opts.noBackdrop ? null : countries(opts.countryStyle);
     window._mapPromise = ixmaps.Map("map_div", mapOpts, function (map) {
       map = map.view(opts.view || [20, 20], opts.zoom || 2)
         .options({ objectscaling: "dynamic", normalSizeScale: opts.normalSizeScale || "55364168", flushChartDraw: "1000000" })
-        .layer(back);
+        ;
+      if (back) map = map.layer(back);
       opts.layers.forEach(function (l) { map = map.layer(l); });
       return map;
     });
