@@ -39,7 +39,7 @@ tiles, arrows, curves and sparklines. Open the [gallery page](https://gl.ixmaps.
 Building-permit projects and contributions for the 2016 earthquake area, as grids, 3D columns and per-building-type squares.
 
 <table>
-<tr><td width="33%" valign="top"><a href="https://gl.ixmaps.com/ports/MUDE/mude_centro_italia_contributi_gl.html"><img src="MUDE/mude_centro_italia_contributi_gl.png" width="100%" alt=""><br><sub><b>MUDE Centro Italia – contributi (ixmaps-gl)</b></sub></a></td><td width="33%" valign="top"><a href="https://gl.ixmaps.com/ports/MUDE/mude_centro_italia_progetti_gl.html"><img src="MUDE/mude_centro_italia_progetti_gl.png" width="100%" alt=""><br><sub><b>MUDE Centro Italia – progetti (ixmaps-gl)</b></sub></a></td><td width="33%" valign="top"><a href="https://gl.ixmaps.com/ports/MUDE/mude_centro_italia_progetti_gl_multigrid.html"><img src="MUDE/mude_centro_italia_progetti_gl_multigrid.png" width="100%" alt=""><br><sub><b>MUDE Centro Italia – progetti (ixmaps-gl)</b></sub></a></td></tr>
+<tr><td width="33%" valign="top"><a href="https://gl.ixmaps.com/ports/MUDE/mude_centro_italia_contributi_gl.html"><img src="MUDE/mude_centro_italia_contributi_gl.png" width="100%" alt=""><br><sub><b>MUDE Centro Italia – contributi (ixmaps-gl)</b></sub></a></td><td width="33%" valign="top"><a href="https://gl.ixmaps.com/ports/MUDE/mude_centro_italia_progetti_gl_multigrid.html"><img src="MUDE/mude_centro_italia_progetti_gl_multigrid.png" width="100%" alt=""><br><sub><b>MUDE Centro Italia – progetti (ixmaps-gl)</b></sub></a></td></tr>
 </table>
 
 <table>
