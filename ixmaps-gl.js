@@ -12464,7 +12464,7 @@ self.onmessage = e => {
 
       // the value text
       const H = v * step;
-      if (has(/VALUES/) && !(oy > 0 && has(/NONEGATIVE/)) && !o.hideValues
+      if (has(/VALUES/) && !o.axisOnly && !(oy > 0 && has(/NONEGATIVE/)) && !o.hideValues
         && f > 0 && !(o.gridX && o.nClasses / o.gridX > 2)) {
         let text = fmt(tv, o.valueDecimals != null ? o.valueDecimals : (o.themeMax <= 1 ? 1 : 0));
         if (pointer && tv > 0 && (o.themeMin < 0 || has(/OFFSETMEAN|OFFSETMEDIAN|\bSIGN\b/))) text = '+' + text;
@@ -16549,12 +16549,75 @@ function cells(m) {
       } catch (e) { return ''; }
     }
 
+    // a BAR chart, enlarged, for {{theme.item.chart}} — flat draws the chart there (its SVG): the same bars (flatBarLayout:
+    // geometry, colors, stacking, gridx columns, SORT, the x-axis texts) over the item's own range — the tallest bar or stack
+    // fills the chart —, SVG_PLOT_TIP_WIDTH px wide. Not drawn here (the table stays): POINTER / ARROW charts. '' before the
+    // theme's first drawing or for a chart that draws nothing. style.tooltiptable "true" adds the table of the values below
+    _barTipChartHtml(props) {
+      const tip = this._barTip;
+      if (!tip || !this._isBarChart() || /POINTER|ARROW/.test(tip.t)) return '';
+      const values = Array.isArray(props.parts) ? props.parts : Array.isArray(props.counts) ? props.counts
+        : (props.value != null && !isNaN(Number(props.value)) ? [Number(props.value)] : null);
+      if (!values || !values.some(v => Number.isFinite(v) && v !== 0)) return '';
+      try {
+        const st = this.style;
+        // the flags without the map's sizing (every token with SIZE) and zoom; the axis texts always (axisOnly: no value texts)
+        const t = tip.t.split('|').filter(f => !/SIZE|^ZOOM$|^VOLUME$|OFFSETMEAN|OFFSETMEDIAN|DEVIATION/.test(f)).concat('XAXIS').join('|');
+        const stacked = /STACKED/.test(t), gx = Math.trunc(styleNum(st.gridx)) || 0;
+        const parts = values.map(v => (Number.isFinite(v) ? v : 0));
+        let max, min = 0;
+        if (stacked) {
+          const col = gx > 0 && !/MULTI/.test(t) ? gx : parts.length;
+          max = 0;
+          for (let i = 0; i < parts.length; i += col) max = Math.max(max, parts.slice(i, i + col).reduce((a, v) => a + Math.max(0, v), 0));
+        } else { max = Math.max(...parts, 0); min = Math.min(...parts, 0); }
+        if (!(max > 0 || min < 0)) return '';
+        const lo = Object.assign({}, tip.lo, { themeMin: min, themeMax: max, maxSize: undefined, sizeField: false, normalSizeValue: undefined,
+          rangeScale: undefined, valueScale: undefined, itemSize: undefined, means: undefined, medians: undefined, devs: undefined,
+          hideValues: false, axisOnly: true });
+        const layout = flatBarLayout(parts, t, lo);
+        if (!layout || !layout.bars.length) return '';
+        const [l, tp, r, b] = layout.extent, m = 0.06 * Math.max(r - l, b - tp);
+        const vw = r - l + 2 * m, vh = b - tp + 2 * m;
+        const k = Math.min(SVG_PLOT_TIP_WIDTH / vw, 1.0 * SVG_PLOT_TIP_WIDTH / vh);
+        const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+        const f1 = x => +x.toFixed(2);
+        const lc = st.linecolor != null && st.linecolor !== '' ? styleLineColor(st.linecolor) : null;
+        let g = '';
+        for (const bar of layout.bars) {
+          const rgb = this.classRgb(bar.cls);
+          const d = [[0, -1], [1, 0], [0, 1], [-1, 0]][bar.dir], a = [-d[1], d[0]], L = bar.len + bar.band + bar.head;
+          const pt = (u, v) => f1(bar.base[0] + a[0] * u + d[0] * v) + ',' + f1(bar.base[1] + a[1] * u + d[1] * v);
+          const sc = bar.line && bar.line.rgb === 'color' ? rgb : bar.line && bar.line.rgb === 'low' ? flatDerivateRgb(rgb, 0.7)
+            : bar.line && bar.line.rgb === 'high' ? flatDerivateRgb(rgb, 1.3) : (lc && lc !== 'none' ? hexOrNamedToRgb(lc) : [0, 0, 0]);
+          g += `<polygon points="${pt(-bar.w2, 0)} ${pt(bar.w2, 0)} ${pt(bar.w2, L)} ${pt(-bar.w2, L)}" fill="rgb(${rgb.slice(0, 3).join(',')})"`
+            + ` fill-opacity="${f1(bar.fill.opacity * bar.opacity)}" stroke="rgb(${sc.slice(0, 3).join(',')})"`
+            + ` stroke-opacity="${bar.line ? f1(Math.max(0.15, bar.line.opacity)) : 0}" stroke-width="0.7" vector-effect="non-scaling-stroke"/>`;
+        }
+        // the axis texts end under their bar (the layout gives their start): anchored at the end, at most 13 px
+        const measure = lo.measure || ((text, font) => text.length * font * 0.55);
+        for (const tx of layout.texts) {
+          const rad = tx.angle * Math.PI / 180, w = measure(tx.text, tx.font);
+          const ex = tx.x + w * Math.cos(rad), ey = tx.y - w * Math.sin(rad), fs = Math.min(tx.font * k, 13) / k;
+          g += `<text x="${f1(ex)}" y="${f1(ey)}" font-size="${f1(fs)}" font-family="Arial,Helvetica,sans-serif" text-anchor="end" fill="${esc(tx.color)}"`
+            + ` transform="rotate(${f1(-tx.angle)} ${f1(ex)} ${f1(ey)})">${esc(tx.text)}</text>`;
+        }
+        return `<svg class="ix-tip-chart" width="${Math.round(vw * k)}" height="${Math.round(vh * k)}" viewBox="${f1(l - m)} ${f1(tp - m)} ${f1(vw)} ${f1(vh)}"`
+          + ` style="display:block;overflow:visible">${g}</svg>`;
+      } catch (e) { return ''; }
+    }
+
     // theme.chart / theme.item.chart approximation — see buildTooltipHtml's
     // comment for why this isn't the real engine's SVG chart. Per-category
     // breakdown, one line per present category, each with its own legend
     // color swatch and its OWN value (never summed across categories).
-    _renderItemChartHtml(props) {
+    _renderItemChartHtml(props, noBarTip) {
       const unitOf = this.style.units ? ' ' + this.style.units : '';
+      // a BAR chart: the bars enlarged (flat's tooltip chart); style.tooltiptable "true" adds the table of its values
+      if (!noBarTip) {
+        const bars = this._barTipChartHtml(props);
+        if (bars) return String(this.style.tooltiptable).trim().toLowerCase() === 'true' ? bars + this._renderItemChartHtml(props, true) : bars;
+      }
       // an AGGREGATE CATEGORICAL choropleth polygon: its sum per category
       if (props.parts) {
         const labels = this.categoryDisplayLabels || this.categoryLabels || [];
@@ -21554,6 +21617,8 @@ function cells(m) {
       };
       const inView = c => c[0] >= bbox[0] && c[0] <= bbox[2] && c[1] >= bbox[1] && c[1] <= bbox[3]
         && (!globeCenter || isOnVisibleHemisphere(c[0], c[1], globeCenter));
+      // the tooltip's {{theme.item.chart}}: the same bars, enlarged (_barTipChartHtml)
+      this._barTip = { t, lo };
       const charts = [];
       for (const f of agg ? this._partsItems(zoom, bbox) : all) {
         const c = f.geometry && f.geometry.coordinates;

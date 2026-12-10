@@ -103,7 +103,11 @@ page. It currently implements:
   `VALUEBACKGROUND`/`CTEXT`), `FADEIN`/`FADENEGATIVE`, `fillopacity`/`linecolor`/`linewidth`;
   `BOX` and `TITLE`; `XAXIS` (`style.xaxis`, else `label`; one per column with `gridx`) below the bars,
   as flat, 45° up. `3D`, `VOLUME`, `COLUMN`, `DOTTED`, `TRENDLINE`, `ZOOM` and
-  field100 arithmetic are noted in the console and drawn as plain bars (`SMALLARROW` as `ARROW`)
+  field100 arithmetic are noted in the console and drawn as plain bars (`SMALLARROW` as `ARROW`).
+  The tooltip's `{{theme.item.chart}}` is the item's bars enlarged (an SVG, 240 px wide: the same bars,
+  colors, stacking, `gridx` columns, `SORT` and `XAXIS` texts), over the item's own range — the tallest
+  bar or stack fills the chart — and without the value texts; `style.tooltiptable: "true"` adds the table
+  of the values below it. `POINTER`/`ARROW` charts keep the table
 - **CHART\|WAFFLE** — a square per count, as flat draws it: a part per value field or, with
   `CATEGORICAL|AGGREGATE`, per category of each item's records; the parts in order (`SORT`: largest
   first), each value rounded to its cell count, filled from the bottom left, rows going up. `gridx`
