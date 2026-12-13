@@ -3388,6 +3388,57 @@ self.onmessage = e => {
     document.body.appendChild(_userChartSvg);
     return _userChartSvg;
   }
+  // a path's outline as points, from its `d` attribute (M L H V C S Q T Z, absolute and relative; curves in
+  // `steps` segments) — null for anything else (arcs) or a malformed one. A user chart's hover outline was
+  // sampled with SVGPathElement.getPointAtLength: ~25 us a call, ~12 paths a flower, ~4 ms a chart — all of
+  // a user chart's drawing time (the chart function itself is ~0.04 ms)
+  function flattenPathD(d, steps = 6) {
+    const tk = d && d.match(/[a-zA-Z]|[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/g);
+    if (!tk) return null;
+    const NARGS = { m: 2, l: 2, h: 1, v: 1, c: 6, s: 4, q: 4, t: 2, z: 0 };
+    const out = [];
+    let i = 0, cmd = '', x = 0, y = 0, sx = 0, sy = 0, cx = 0, cy = 0, qx = 0, qy = 0, prev = '';
+    const num = () => { const v = parseFloat(tk[i++]); if (!isFinite(v)) throw 0; return v; };
+    try {
+      while (i < tk.length) {
+        if (/[a-zA-Z]/.test(tk[i])) cmd = tk[i++];
+        else if (cmd === 'M') cmd = 'L'; else if (cmd === 'm') cmd = 'l';
+        else if (!cmd || cmd === 'z' || cmd === 'Z') return null;
+        const c = cmd.toLowerCase(), rel = cmd !== cmd.toUpperCase();
+        if (!(c in NARGS)) return null;               // arcs and anything unknown: the caller samples it
+        const ox = rel ? x : 0, oy = rel ? y : 0;
+        if (c === 'z') { x = sx; y = sy; out.push([x, y]); prev = c; continue; }
+        if (c === 'm') { x = ox + num(); y = oy + num(); sx = x; sy = y; out.push([x, y]); }
+        else if (c === 'l') { x = ox + num(); y = oy + num(); out.push([x, y]); }
+        else if (c === 'h') { x = ox + num(); out.push([x, y]); }
+        else if (c === 'v') { y = oy + num(); out.push([x, y]); }
+        else if (c === 'c' || c === 's') {
+          let x1, y1;
+          if (c === 'c') { x1 = ox + num(); y1 = oy + num(); }
+          else if (prev === 'c' || prev === 's') { x1 = 2 * x - cx; y1 = 2 * y - cy; } else { x1 = x; y1 = y; }
+          const x2 = ox + num(), y2 = oy + num(), x3 = ox + num(), y3 = oy + num();
+          for (let k = 1; k <= steps; k++) {
+            const t = k / steps, u = 1 - t;
+            out.push([u * u * u * x + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3,
+              u * u * u * y + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3]);
+          }
+          cx = x2; cy = y2; x = x3; y = y3;
+        } else {                                      // q, t
+          let x1, y1;
+          if (c === 'q') { x1 = ox + num(); y1 = oy + num(); }
+          else if (prev === 'q' || prev === 't') { x1 = 2 * x - qx; y1 = 2 * y - qy; } else { x1 = x; y1 = y; }
+          const x2 = ox + num(), y2 = oy + num();
+          for (let k = 1; k <= steps; k++) {
+            const t = k / steps, u = 1 - t;
+            out.push([u * u * x + 2 * u * t * x1 + t * t * x2, u * u * y + 2 * u * t * y1 + t * t * y2]);
+          }
+          qx = x1; qy = y1; x = x2; y = y2;
+        }
+        prev = c;
+      }
+    } catch (e) { return null; }
+    return out;
+  }
   // a function by name — "name" on ixmaps, or a dotted path on window (flat)
   function resolveUserChartFunction(name) {
     if (!name || !/^[A-Za-z_$][A-Za-z0-9_$.]*$/.test(name)) return null;
@@ -18555,11 +18606,16 @@ function cells(m) {
       // drawing; the view is drawn in full once it stands still ('moveend').
       if (this._viewMoving && this._userChartLastLayers) {
         const cost = this._userChartCostMs;
-        if (!(cost < USER_CHART_MOVE_MAX_MS) || performance.now() - this._userChartDrawnAt < cost * USER_CHART_MOVE_LOAD)
+        // a ZOOM gesture changes every chart's size and the grid (the aggregation): redrawn now and then
+        // mid-gesture they would jump in size by steps, so the last drawing stands until 'moveend' (a pan
+        // keeps its zoom: charts coming into the view are still drawn on the way)
+        const zoomChanged = Math.abs(liveZoom - this._userChartDrawnZoom) > 1e-3;
+        if (zoomChanged || !(cost < USER_CHART_MOVE_MAX_MS) || performance.now() - this._userChartDrawnAt < cost * USER_CHART_MOVE_LOAD)
           return this._userChartLastLayers;
       }
       const t0 = performance.now();
-      const layers = this._drawUserChartLayers(combined, liveZoom, sizeValueOf);
+      this._userChartDrawnZoom = liveZoom;
+      const layers = this._drawUserChartLayers(combined, liveZoom, sizeValueOf, gridR, auto);
       this._userChartDrawnAt = performance.now();
       this._userChartCostMs = this._userChartDrawnAt - t0;
       return layers;
@@ -18872,16 +18928,24 @@ function cells(m) {
           const pick = [];
           try {
             const inv = g.getCTM().inverse();
-            const at = (el, x, y) => { const p = new DOMPoint(x, y).matrixTransform(inv.multiply(el.getCTM())); return [p.x - ox, p.y - oy]; };
+            // the element -> chart matrix once per element (getCTM + inverse multiply per sampled point
+            // was the bulk of the cost: 12 paths x up to 40 points per flower)
+            let m = null;
+            const at = (el, x, y) => { const p = new DOMPoint(x, y).matrixTransform(m); return [p.x - ox, p.y - oy]; };
             g.querySelectorAll('path,rect,circle,ellipse,polygon').forEach(el => {
               if (el.closest('defs,clipPath,mask')) return;
+              m = inv.multiply(el.getCTM());
               let ring = null;
               if (el.tagName === 'path') {
+                const flat = flattenPathD(el.getAttribute('d'));
+                if (flat && flat.length >= 3) { ring = flat.map(q => at(el, q[0], q[1])); }
+                else {
                 const len = el.getTotalLength();
                 if (!(len > 0)) return;
                 const n = Math.max(8, Math.min(40, Math.ceil(len / 50)));
                 ring = [];
                 for (let i = 0; i <= n; i++) { const q = el.getPointAtLength(len * i / n); ring.push(at(el, q.x, q.y)); }
+                }
               } else if (el.tagName === 'rect') {
                 const x = el.x.baseVal.value, y = el.y.baseVal.value, w = el.width.baseVal.value, h = el.height.baseVal.value;
                 ring = [at(el, x, y), at(el, x + w, y), at(el, x + w, y + h), at(el, x, y + h)];
