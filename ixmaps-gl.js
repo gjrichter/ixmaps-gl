@@ -4513,6 +4513,13 @@ self.onmessage = e => {
       if (f.length > 11 && f.startsWith('CATEGORICAL')) { flags.add('CATEGORICAL'); flags.add(f.slice(11)); }
     });
     if (flags.has('BUBBLE')) flags.add('SYMBOL');
+    // SQUARE: flat's BUBBLE branch with a rect of side 2r instead of the circle (maptheme.js 20830-20940, sized
+    // and placed like the bubble) — here a bubble whose class shape is the full-side square, unless the theme
+    // names its own symbols
+    if (flags.has('SQUARE') && !flags.has('USER')) {
+      flags.add('SYMBOL');
+      if (!style.symbolfield && style.symbols == null) style.symbols = ['squarefull'];
+    }
     // .data({type:"pmtiles"}): MapLibre draws the theme from the archive (syncNativePmtiles) — an internal flag
     if (def.data && String(def.data.type).toLowerCase() === 'pmtiles') flags.add('MLPMTILES');
     // flat realizes a theme with CHART as charts whatever else its type says (MapTheme.realize: the
@@ -22912,7 +22919,7 @@ function cells(m) {
   }
   // the shape names flat's szSymbol switch knows (maptheme.js 21625) —
   // anything else falls back to circle, never silently dropped
-  const SYMBOL_SHAPE_RE = /^(circle|square|diamond|triangle|roundrect|carot|hexagon|cross|empty|label)$/;
+  const SYMBOL_SHAPE_RE = /^(circle|square|squarefull|diamond|triangle|roundrect|carot|hexagon|cross|empty|label)$/;
   function normalizeSymbolShape(name) {
     const n = String(name || '').toLowerCase();
     return SYMBOL_SHAPE_RE.test(n) ? n : 'circle';
