@@ -3193,12 +3193,11 @@ self.onmessage = e => {
   // angle/gap variants) and POLAR (its reference circles) ARE drawn — see
   // pieSliceLayout; the rest is still recognized-but-inert
   const PIE_INERT_FLAGS = [/3D/, /VOLUME/, /HEIGHT/, /BOW/, /ZOOM/, /DIRECTION/, /DIRECTED/];
-  // ... and of AGGREGATE / CATEGORICAL pies: GRIDSIZE's pie the size of its
-  // grid cell (drawn by the SIZE rule instead), AUTOSIZE, DOPACITY,
+  // ... and of AGGREGATE / CATEGORICAL pies: AUTOSIZE, DOPACITY,
   // GAUGE, MULTIPLE / DIFFUSE, the post-aggregation
   // value arithmetic (DIFFERENCE, FRACTION, PERCENT …, field100).
   // The chart BOX and TITLE ARE drawn (see _buildPieLayers)
-  const PIE_AGGREGATE_INERT_FLAGS = [/^GRIDSIZE$/, /AUTOSIZE/, /DOPACITY/, /^GAUGE$/, /^MULTIPLE$/, /^DIFFUSE$/,
+  const PIE_AGGREGATE_INERT_FLAGS = [/AUTOSIZE/, /DOPACITY/, /^GAUGE$/, /^MULTIPLE$/, /^DIFFUSE$/,
     /^DIFFERENCE$/, /^FRACTION$/, /^PERCENT$/, /^PERMILLE$/, /^PRODUCT$/, /^CALCVAL$/, /^RELATIVE$/];
   // flat's BAR / BARS variants with no rendering here (see flatBarLayout):
   // the bar is drawn plain (SMALLARROW as ARROW) — tested as substrings,
@@ -3401,9 +3400,15 @@ self.onmessage = e => {
     }
     return typeof fn === 'function' ? fn : null;
   }
+  // flat draws on an SVG canvas of twips resolution: every length goes through
+  // map.Scale.normalX (x 20) before it is drawn. gl draws in CSS px; these two
+  // convert where flat's constants or user chart functions speak its units
+  const FLAT_UNITS_PER_PX = 20;
+  const flatNormalX = px => px * FLAT_UNITS_PER_PX;
+  const flatPxOf = units => units / FLAT_UNITS_PER_PX;
   // the user chart's size unit: flat's normalX(15) = 300 is the chart's
   // normal radius (maxSize), shown at gl's normal bubble radius
-  const USER_CHART_MAX_SIZE = 300;
+  const USER_CHART_MAX_SIZE = flatNormalX(15);
   // while the map moves, a theme's USER charts are redrawn at most every
   // (last drawing's cost × USER_CHART_MOVE_LOAD) ms — about a sixteenth of
   // the time at most (the browser's restyle and deck.gl's work on the next
@@ -17449,7 +17454,7 @@ function cells(m) {
     // cells, RECT|GAP → nGridSize 4.35 px, circle r 2.17 px. null when not
     // a GRIDSIZE chart or no grid at this scale.
     _gridChartRadiusPx(zoom, liveZoom) {
-      if (!this.flags.has('GRIDSIZE') || this.flags.has('PLOT') || !this._clusterRadiusPx) return null;
+      if (!this.flags.has('GRIDSIZE') || this.flags.has('PLOT') || !this._clusterRadiusPx || this._flatBubbleBranch()) return null;
       const fromZoom = this._clusterUsesFixedZoom ? GRIDWIDTH_METERS_REFERENCE_ZOOM : (this._gridZoomBase != null ? this._gridZoomBase : zoom);
       const cellPx = this._clusterRadiusPx * Math.pow(2, liveZoom - fromZoom);
       const rect = flatFlag(this.flags, 'RECT') || !this.flags.has('AGGREGATE');
@@ -17458,6 +17463,13 @@ function cells(m) {
       return cellPx / autoSize * (styleNum(this.style.scale) || 1) / 2;
     }
 
+    // flat draws BUBBLE, SQUARE and LABEL in one branch (maptheme.js 20654): it has no GRIDSIZE sizing (a bubble
+    // keeps its value size, measured on flat) and its own AUTOSIZE constants; a USER chart's AUTOSIZE shares them
+    // (19649). The SYMBOL branch (21831) has the others
+    _flatBubbleBranch() {
+      const f = this.flags;
+      return !f.has('USER') && (f.has('BUBBLE') || f.has('SQUARE') || f.has('LABEL'));
+    }
     // flat's AUTOSIZE (maptheme.js 21831-21843): the biggest aggregated item is the size of its
     // grid cell — the radius GRIDSIZE gives every item (hexagon cell/1.5, RECT cell/2; GAP 1.6 /
     // 2.3) — and the others follow (value/max)^(1/sizepow). This is the biggest item's radius;
@@ -17468,7 +17480,18 @@ function cells(m) {
       const cellPx = this._clusterRadiusPx * Math.pow(2, liveZoom - fromZoom);
       const rect = flatFlag(this.flags, 'RECT');
       const gap = flatFlag(this.flags, 'GAP');
-      return cellPx / (rect ? (gap ? 2.3 : 2.0) : (gap ? 1.6 : 1.5)) * (styleNum(this.style.scale) || 1);
+      // SYMBOL: hexagon 1.5 (GAP 1.6); BUBBLE / SQUARE / LABEL / USER: 1.6 (GAP 1.7); RECT 2.0 (GAP 2.3) for both
+      const hex = this._flatBubbleBranch() || this.flags.has('USER') ? (gap ? 1.7 : 1.6) : (gap ? 1.6 : 1.5);
+      return cellPx / (rect ? (gap ? 2.3 : 2.0) : hex) * (styleNum(this.style.scale) || 1);
+    }
+    // AUTOSIZE's radius of a value, px (the theme's biggest aggregated item is autoR): null without AUTOSIZE
+    _autoSizeRadiusFn(zoom, liveZoom) {
+      const autoR = this._autoSizeMaxRadiusPx(zoom, liveZoom);
+      if (autoR == null) return null;
+      const domStats = this._isCategoricalDominant() ? this._dominantStats(zoom) : null;
+      const autoMax = domStats ? Math.max(domStats.valueMax, domStats.totalMax) : (this._ensureAggregateStats(zoom).sizeMax || 1);
+      const autoPow = resolveSizePow(this.style, this.flags);
+      return { maxPx: autoR, radiusOf: v => Math.max(VALUE_RADIUS_MIN, autoR * Math.pow(Math.abs(v || 0) / autoMax, 1 / autoPow)) };
     }
     _isItemPlot() {
       return this.flags.has('PLOT') && !this.flags.has('GRIDSIZE') && String(this.binding.value || '').includes('|');
@@ -18520,7 +18543,7 @@ function cells(m) {
       layers.push(...this._declutterLeaderLayers(dc.leaders, liveZoom, `ix-leaders-${this.name}`));
       return Object.assign(d => { const m = dc.moves.get(d), a = alignOf(d); return m ? [a[0] + m[0], a[1] + m[1]] : a; }, { active: true });
     }
-    _buildUserChartLayers(combined, liveZoom, sizeValueOf) {
+    _buildUserChartLayers(combined, liveZoom, sizeValueOf, gridR, auto) {
       // While the map moves the last drawing stays (as flat's freezeOnPan)
       // when drawing is expensive: the charts change with every step of a
       // zoom (size) and a pan (the grid), and drawing thousands of them —
@@ -18541,7 +18564,7 @@ function cells(m) {
       this._userChartCostMs = this._userChartDrawnAt - t0;
       return layers;
     }
-    _drawUserChartLayers(combined, liveZoom, sizeValueOf) {
+    _drawUserChartLayers(combined, liveZoom, sizeValueOf, gridR, auto) {
       const name = String(this.style.userdraw || '');
       const draw = resolveUserChartFunction(name);
       if (!draw || typeof document === 'undefined') {
@@ -18596,6 +18619,8 @@ function cells(m) {
       // px per chart unit: gl's bubble radius of a value over flat's chart
       // radius of it (see USER_CHART_MAX_SIZE)
       const pxPerUnit = NORMAL_RADIUS_PX * objectZoomFactor(liveZoom, this.mapOptions) * (styleNum(this.style.scale) || 1) / USER_CHART_MAX_SIZE;
+      // AUTOSIZE (maptheme.js 19649): flat's maxSize is the biggest item's radius, the cell's share, and size follows the value
+      this._userChartMaxSize = auto ? auto.maxPx / pxPerUnit : USER_CHART_MAX_SIZE;
       const flag = theme.szFlag;
       const chartHost = _chartHosts.get(this.mapOptions);
       if (!chartHost) {
@@ -18635,8 +18660,10 @@ function cells(m) {
         // the item's class (range classes set it for groups too — a negative
         // group total would make dominant() pick the wrong class)
         const cat = d.properties.cat != null ? d.properties.cat : (d.properties.counts ? dominant(d.properties.counts) : 0);
-        const radiusPx = valueRadius(sizeValueOf(d), liveZoom, this.style, this.mapOptions, this.flags, this._maxSizeValue, this._sizeBound());
-        const size = radiusPx / pxPerUnit;
+        const radiusPx = auto ? auto.radiusOf(sizeValueOf(d)) : valueRadius(sizeValueOf(d), liveZoom, this.style, this.mapOptions, this.flags, this._maxSizeValue, this._sizeBound());
+        // GRIDSIZE: flat hands the chart its grid cell as the size (maptheme.js 19830, nRadius = nGridSize:
+        // the cell pitch / nAutoSize · scale, whatever the value) — _gridChartRadiusPx is half of it
+        const size = gridR != null ? 2 * gridR / pxPerUnit : radiusPx / pxPerUnit;
         const chart = this._userChartSvg(draw, name, theme, flag, d, value, cat, size, sizeValueOf(d));
         if (!chart) continue;
         // the chart's own defs (gradients) go to the pane once per id —
@@ -18786,7 +18813,7 @@ function cells(m) {
         const c = this._resolveComposedColor(raw);
         composed = `rgb(${c[0]},${c[1]},${c[2]})`;
       }
-      const base = `user|${name}|${cat}|${Math.round(value * 100) / 100}|${values.length > 1 ? values.join(',') : ''}|${composed || ''}|${Math.round(size * 2) / 2}|${flag}|${title || ''}`;
+      const base = `user|${name}|${cat}|${Math.round(value * 100) / 100}|${values.length > 1 ? values.join(',') : ''}|${composed || ''}|${Math.round(size * 2) / 2}|${Math.round((this._userChartMaxSize || 0) * 2) / 2}|${flag}|${title || ''}`;
       if (!this._userChartSvgs) this._userChartSvgs = new Map();
       let chart = this._userChartSvgs.get(base);
       if (chart === undefined) {
@@ -18814,7 +18841,7 @@ function cells(m) {
       let chart = null;
       try {
         const ret = draw.call(global.ixmaps, document, {
-          target: g, theme, value, values: values || [value], size, maxSize: USER_CHART_MAX_SIZE, color, class: cat, flag,
+          target: g, theme, value, values: values || [value], size, maxSize: this._userChartMaxSize || USER_CHART_MAX_SIZE, color, class: cat, flag,
           // flat hands the chart the item's color CLASS object (maptheme's
           // ColorScheme entry) — pinnacleChart reads ccolor.lowColor for its
           // VALUES label fill (usercharts/d3/chart.js 199)
@@ -19938,7 +19965,7 @@ function cells(m) {
       // so a culled item gets no card either
       if (this.flags.has('INFOBUBBLE')) this._recordInfoBubbles(combined);
       if (this.flags.has('USER')) {
-        const userLayers = this._buildUserChartLayers(combined, liveZoom, sizeValueOf);
+        const userLayers = this._buildUserChartLayers(combined, liveZoom, sizeValueOf, gridR, autoR != null ? { maxPx: autoR, radiusOf: vRadius } : null);
         if (userLayers) return layers.concat(userLayers);
       }
       if (this.flags.has('LABEL')) return layers.concat(this._buildLabelChartLayers(combined, zoom, liveZoom, sizeValueOf));
@@ -21034,8 +21061,17 @@ function cells(m) {
       const nsv = styleNum(st.normalsizevalue);
       const maxSize = nsv || (stats ? stats.maxSize : this._maxSizeValue);
       const range = nsv || ((this._valueMax || 0) - (this._valueMin || 0));
+      // flat (maptheme.js 20027): GRIDSIZE (no NORMSIZE) sizes a pie by the grid cell, nSize =
+      // nGridSize / nChartSize(30) * (RECT 0.72, else 0.6), radius normalX(nSize). nGridSize is in
+      // flat units (normalX of the cell px); _gridChartRadiusPx is the cell in px / 2. Measured:
+      // 25 px RECT grid, flat's longest STARBURST ray 25.4 px = 2.14 · 11.9 px
+      const gridPieR = has(/GRIDSIZE/) && !has(/NORMSIZE/) ? this._gridChartRadiusPx(zoom, liveZoom) : null;
       const nSizeOf = (sum, size) => {
         const n = NORMAL_RADIUS_PX;
+        if (gridPieR) {
+          const nSize = flatNormalX(gridPieR * 2) / 30 * (flatFlag(this.flags, 'RECT') ? 0.72 : 0.6);
+          return flatPxOf(flatNormalX(nSize)) / unit;   // screen px: nSizeOf is scaled by unit after
+        }
         if (sizeFlag && this.binding.size) {
           return sizeLog ? Math.max(1, n / Math.log(maxSize) * Math.log(size)) : n / Math.pow(maxSize, 1 / sizePow) * Math.pow(size, 1 / sizePow);
         }
@@ -22560,7 +22596,9 @@ function cells(m) {
       // _buildChartLayers), whatever its value — before, the label followed its value ((|v|/max)^(1/sizepow)), so a
       // cell mean of exactly 0 shrank to the minimum radius and its text was drawn too small to see
       const gridR = this._gridChartRadiusPx(zoom, liveZoom);
-      const radiusOf = d => gridR != null ? gridR : valueRadius(sizeValueOf(d), liveZoom, this.style, this.mapOptions, this.flags, this._maxSizeValue, this._sizeBound());
+      // AUTOSIZE (flat's bubble branch also sizes a label): the biggest cell the size of the cell, the others by value
+      const auto = this._autoSizeRadiusFn(zoom, liveZoom);
+      const radiusOf = d => gridR != null ? gridR : auto ? auto.radiusOf(sizeValueOf(d)) : valueRadius(sizeValueOf(d), liveZoom, this.style, this.mapOptions, this.flags, this._maxSizeValue, this._sizeBound());
       const alignOf0 = this._chartAlignFn(liveZoom, radiusOf, textOnly);
       // DECLUTTER: a label chart is its box (x −r…1.05r, y −0.83f…0.77f, f = font size); text-only: the text's
       // width (about 0.6 em per character) and height around its centre. Leader lines go under the labels.
