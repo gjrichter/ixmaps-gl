@@ -15581,6 +15581,18 @@ function cells(m) {
 
     // pure: resolveAggregateValue → see the pure-function sections above the class
     _resolveAggregateValue(props) { return resolveAggregateValue(this.binding, this.flags, props); }
+    // CHART|USER|AGGREGATE over several value fields (.binding({values: "a|b|c"})): flat accumulates
+    // every field of a cell's records into the item's nValuesA (maptheme.js 10876-10889) and hands
+    // them to the chart function, divided by the record count under MEAN. Each record carries its
+    // field values as `series`, which aggregateOnGrid / groupCoLocated combine per field; without it a
+    // multi-record cell reached the chart function as values = [cell total] only — a chart reading
+    // values[k] (the NRI flower map's index in values[6]) drew nothing for every cell of several records.
+    _userAggregateSeriesOf() {
+      if (!this.flags.has('USER') || !this.flags.has('AGGREGATE')) return null;
+      const fields = String(this.binding.value || '').split('|');
+      if (fields.length < 2) return null;
+      return props => fields.map(f => scanValue(props[f[0] === '!' ? f.slice(1) : f]) || 0);
+    }
 
     _buildAggregationIndex(sourceFeatures) {
       // only records with a point position are drawn: a GeoJSON feature may
@@ -15681,12 +15693,14 @@ function cells(m) {
         const seriesValue = !this.flags.has('AGGREGATE') ? props => scanValue(props[seriesFields[0]]) || 0
           : this._series100 ? props => cellFieldSeriesValue(seriesOf(props), series100Of(props), this.flags, this.style)
           : props => cellAggregatedValues({ sums: seriesOf(props), counts: seriesFields.map(() => 1) }, this.flags, this.style)[0];
+        const userSeriesOf = this._seriesDifference ? null : this._userAggregateSeriesOf();
         this._featuresByCategory = [sourceFeatures.map(f => ({
           type: 'Feature',
           geometry: f.geometry,
           properties: {
             value: this._seriesDifference ? seriesValue(f.properties) : this._resolveAggregateValue(f.properties),
             ...(this._seriesDifference ? { series: seriesOf(f.properties) } : {}),
+            ...(userSeriesOf ? { series: userSeriesOf(f.properties) } : {}),
             ...(this._series100 ? { series100: series100Of(f.properties) } : {}),
             // "$item$": flat's record count, 1 per record
             ...(this._classSeparate ? { classValue: this.binding.value === '$item$' ? 1 : scanValue(f.properties[this.binding.value]) || 0 } : {}),
@@ -15702,6 +15716,7 @@ function cells(m) {
 
       const nCategories = this.categoryLabels ? this.categoryLabels.length : 1;
       this._featuresByCategory = new Array(nCategories).fill(null).map(() => []);
+      const userSeriesOf = this._userAggregateSeriesOf();
       sourceFeatures.forEach(f => {
         const cat = this._resolveClassIndex(f.properties[this.binding.value]);
         if (cat == null) return;
@@ -15712,7 +15727,7 @@ function cells(m) {
         this._featuresByCategory[cat].push({
           type: 'Feature',
           geometry: f.geometry,
-          properties: { value, raw: f.properties }
+          properties: { value, ...(userSeriesOf ? { series: userSeriesOf(f.properties) } : {}), raw: f.properties }
         });
       });
       this._clusterIndices = null;
@@ -18868,6 +18883,14 @@ function cells(m) {
       // field100 arithmetic — the record already carries it) and value = the first of them
       // (maptheme.js 19667, nValuesA[0]); a theme with one value field keeps the item's value
       let values = [value];
+      // an aggregated cell of several records (groupCoLocated: counts): its fields are the per-field
+      // combination of its records (_userAggregateSeriesOf), averaged under MEAN like flat's nValuesA
+      const cellSeries = d.properties.counts && !this._seriesDifference && Array.isArray(d.properties.series) ? d.properties.series : null;
+      if (cellSeries && cellSeries.length > 1) {
+        const n = (d.properties.recordCounts || []).reduce((a, c) => a + c, 0) || 1;
+        values = cellAggregatedValues({ sums: cellSeries, counts: cellSeries.map(() => n) }, this.flags, this.style);
+        value = this.flags.has('COMPOSECOLOR') ? Math.max(...values) : values[0];
+      }
       const fieldNames = this.binding.value && !d.properties.counts ? String(this.binding.value).split('|') : [];
       if (fieldNames.length > 1) {
         // an AGGREGATE item's fields are its cell's sums (series), not its first record's
