@@ -2141,6 +2141,29 @@ float barSegDist(vec2 p, vec2 a, vec2 b) {
     return out.length ? out : KDE_DEFAULT_LEVELS.slice();
   }
 
+  // style.kdeheight: the bands as terraces, the highest band that many bandwidths tall (3 is a clear
+  // mountain), the lower ones in equal steps — band `level` (0 = outermost) of `count` is (level + 1) /
+  // count of it. The height is in metres, tied to the bandwidth the bands were computed for, so the shape
+  // stays in proportion as the zoom changes the bandwidth. Unset (or not a number ≥ 0) it is
+  // KDE_DEFAULT_HEIGHT: bands as flat as that, but real solids — flat polygons do not render right in a
+  // tilted view. 0 draws them as flat polygons; null is returned for it.
+  const KDE_DEFAULT_HEIGHT = 0.1;
+  function kdeHeightFactor(style) {
+    const raw = style && style.kdeheight;
+    const v = raw == null || String(raw).trim() === '' ? NaN : Number(raw);
+    if (!isFinite(v) || v < 0) return KDE_DEFAULT_HEIGHT;
+    return v > 0 ? v : null;
+  }
+  // a kdeheight the page set: those terraces are opaque by default (the default flat-looking solids keep
+  // the translucent 0.25 of the flat bands)
+  function kdeHeightExplicit(style) {
+    const v = Number(style && style.kdeheight);
+    return style && style.kdeheight != null && String(style.kdeheight).trim() !== '' && isFinite(v) && v > 0;
+  }
+  function kdeBandElevationM(level, count, heightFactor, bwKm) {
+    return (Math.max(0, level) + 1) / Math.max(1, count) * heightFactor * bwKm * 1000;
+  }
+
   // the records' positions and weights as one Float64Array [lng, lat, weight, …] (cheap to hand to
   // a worker); `bbox` [west, south, east, north] keeps only what lies inside it
   function kdePoints(features, binding, bbox) {
@@ -19365,6 +19388,9 @@ function cells(m) {
     // The result belongs to a view: while the map moves the last bands stay, and once it stands still
     // (and the view, the records, the binding or the bandwidth changed) the new ones are computed
     // after a short pause and drawn by a redraw — never more than one computation wanted at a time.
+    // style.kdeheight sets the terraces' height (extruded, see kdeHeightFactor; default 0.1 bandwidths, 0 =
+    // flat polygons); it shows in a tilted view (options({pitch})). The bands' heights are fractions of the VISIBLE maximum like their
+    // thresholds: a pan to another maximum recomputes them. The base is at sea level, not on a terrain.
     // Weights as HEATMAP: the size field, else the numeric value field, else 1 each ($item$).
     _buildKdeLayers(zoom, bbox, globeCenter) {
       // the bands are lng/lat polygons of a flat view: under the globe there is no such view — say so once
@@ -19426,14 +19452,25 @@ function cells(m) {
         this._kdeShowGate = false;
       }
       const colors = kdeBandColors(this.style.colorscheme, this._kdeLevelCount || levels.length);
+      // terraces (kdeHeightFactor, default 0.1: thin solids, kdeheight 0 = flat polygons). With a kdeheight the
+      // page set the side walls show, so the bands are opaque by default (0.9) — the 0.25 of the flat bands
+      // would only smear them; an explicit fillopacity is kept
+      const heightFactor = kdeHeightFactor(this.style);
+      const bandCount = this._kdeLevelCount || levels.length, bandBw = this._kdeBandsBw;
+      const extrusion = heightFactor ? {
+        extruded: true,
+        getElevation: f => kdeBandElevationM(f.properties.level, bandCount, heightFactor, bandBw),
+        material: { ambient: 0.55, diffuse: 0.65, shininess: 12 }
+      } : null;
       return [new GeoJsonLayer({
         // a new id for each set of bands: deck.gl keeps a layer's buffers by id, and bands whose polygon
         // structure changed (holes, counts) under the SAME id drew long triangles between polygons
         id: this._dataLayerId(`ix-kde-${this.name}-b${this._kdeBandsGen || 0}`),
         data: bands, pickable: false, stroked: false, filled: true,
         getFillColor: f => colors[f.properties.level] || colors[colors.length - 1],
-        updateTriggers: { getFillColor: [JSON.stringify(this.style.colorscheme), colors.length] },
-        opacity: styleNum(this.style.fillopacity) || 0.25
+        updateTriggers: { getFillColor: [JSON.stringify(this.style.colorscheme), colors.length], getElevation: [heightFactor, bandCount, bandBw] },
+        opacity: styleNum(this.style.fillopacity) || (kdeHeightExplicit(this.style) ? 0.9 : 0.25),
+        ...(extrusion || {})
       })];
     }
 
@@ -23799,7 +23836,7 @@ function cells(m) {
     applyWhereFilter, joinChartPositions, joinChoroplethFeatures, flatLookupKey, flatShapeCenter, chartHiddenByScale, glowHiddenByScale, isSymbolChart, flatChartAlignOffset, flatChartBranch, flatValueText, categoryValueRecord, flatDerivateRgb, flatBubbleLook, bubbleIconLook, flatChartTextRgb, flatGroupedValue, flatNoBreaks, featuresHiddenByScale, boxHiddenByScale, flatShadowOn, snapToAggregationGrid,
     drawSymbolPath, normalizeSymbolShape, bubbleStrokeRgb, heatmapColorRange, heatmapWeight,
     mlHeatmapPoints, mlHeatmapWeightMax, mlHeatmapRadius, mlHeatmapPaint, syncNativeHeatmaps, mlHeatLayerId,
-    kdeBandwidthKm, kdeMaxCells, kdeLevels, kdePoints, kdeGrid, kdeBands, kdeBandColors, kdeWorkerSource, kdeCompute, kdeReset, setDeckLayerClassesForTests, ensureD3Contour, colorRampRgb,
+    kdeBandwidthKm, kdeMaxCells, kdeLevels, kdeHeightFactor, kdeHeightExplicit, kdeBandElevationM, kdePoints, kdeGrid, kdeBands, kdeBandColors, kdeWorkerSource, kdeCompute, kdeReset, setDeckLayerClassesForTests, ensureD3Contour, colorRampRgb,
     flatFormatValue, themeStyleArgs, flatChangedStyleValue, explicitValueDecimals, legendDecimals,
     dataCacheKey, dataCacheDisabled, cachedLayerData, featuresBounds, wantsZoomToExtent, legendIsOn, applySphereBackdrop,
   };

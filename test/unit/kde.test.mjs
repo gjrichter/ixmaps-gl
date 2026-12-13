@@ -14,7 +14,7 @@ const win = { console: { info() {}, warn() {}, log() {}, error() {} }, location:
   setTimeout, clearTimeout };   // the KDE theme schedules its computation with timers
 win.window = win; win.globalThis = win;
 vm.runInNewContext(fs.readFileSync(ENGINE, 'utf8'), win, { filename: 'ixmaps-gl.js' });
-const { kdeBandwidthKm, kdeMaxCells, kdeLevels, kdePoints, kdeGrid, kdeBands, kdeBandColors, kdeWorkerSource, kdeCompute, kdeReset, ensureD3Contour, setDeckLayerClassesForTests, LayerRuntime } = win.__ixmapsGlInternals;
+const { kdeBandwidthKm, kdeMaxCells, kdeLevels, kdeHeightFactor, kdeHeightExplicit, kdeBandElevationM, kdePoints, kdeGrid, kdeBands, kdeBandColors, kdeWorkerSource, kdeCompute, kdeReset, ensureD3Contour, setDeckLayerClassesForTests, LayerRuntime } = win.__ixmapsGlInternals;
 const plain = v => JSON.parse(JSON.stringify(v));
 
 // a small deterministic generator, so the random points are the same on every run
@@ -249,6 +249,29 @@ test('d3-contour is loaded privately: a failed fetch can be retried, the page\'s
   assert.ok(calls.some(u => /d3-array@3\.2\.4/.test(u)) && calls.some(u => /d3-contour@4\.0\.2/.test(u)), 'pinned versions');
 });
 
+test('kde terraces: style.kdeheight, the highest band that many bandwidths tall, equal steps below; default 0.1, 0 = flat', () => {
+  assert.equal(kdeHeightFactor({}), 0.1, 'thin solids without it: flat polygons do not render right when tilted');
+  assert.equal(kdeHeightFactor(undefined), 0.1);
+  assert.equal(kdeHeightFactor({ kdeheight: '' }), 0.1);
+  assert.equal(kdeHeightFactor({ kdeheight: 0 }), null, '0 asks for flat polygons');
+  assert.equal(kdeHeightFactor({ kdeheight: '0' }), null);
+  assert.equal(kdeHeightFactor({ kdeheight: -2 }), 0.1, 'unusable: the default');
+  assert.equal(kdeHeightFactor({ kdeheight: 'x' }), 0.1);
+  assert.equal(kdeHeightFactor({ kdeheight: 3 }), 3);
+  assert.equal(kdeHeightExplicit({}), false);
+  assert.equal(kdeHeightExplicit({ kdeheight: 0 }), false);
+  assert.equal(kdeHeightExplicit({ kdeheight: 'x' }), false);
+  assert.equal(kdeHeightExplicit({ kdeheight: 3 }), true);
+  assert.equal(kdeHeightFactor({ kdeheight: '2.5' }), 2.5, 'a string from a page\'s style');
+  // 4 bands, bandwidth 6 km, factor 3: the top one is 3 bandwidths = 18 km, each lower one a quarter less
+  assert.equal(kdeBandElevationM(3, 4, 3, 6), 18000);
+  assert.equal(kdeBandElevationM(0, 4, 3, 6), 4500);
+  assert.equal(kdeBandElevationM(1, 4, 3, 6), 9000);
+  assert.ok(kdeBandElevationM(2, 4, 3, 6) < kdeBandElevationM(3, 4, 3, 6), 'a higher band is higher');
+  assert.equal(kdeBandElevationM(-1, 4, 3, 6), 4500, 'a level below 0 is clamped to the lowest band');
+  assert.equal(kdeBandElevationM(0, 0, 3, 6), 18000, 'no bands: one step, no division by zero');
+});
+
 test('kde layer: a new deck.gl id for every set of bands, the same one between redraws (deck keeps buffers by id)', async () => {
   // d3-contour replaced by a stub that cuts one triangle per threshold; GeoJsonLayer by a recorder
   class FakeGeoJsonLayer { constructor(props) { this.props = props; } }
@@ -292,6 +315,30 @@ test('kde layer: a new deck.gl id for every set of bands, the same one between r
     assert.equal(b1.props.id, 'ix-kde-kde-b2-d3', 'new bands, new layer id');
     assert.notStrictEqual(b1.props.data, a1.props.data);
     assert.equal(b1.props.opacity, 0.25, 'default opacity of the stacked bands');
+    assert.equal(b1.props.extruded, true, 'without kdeheight: thin solids (0.1 bandwidths), not flat polygons');
+    assert.equal(b1.props.getElevation({ properties: { level: 3 } }), 0.1 * rt._kdeBandsBw * 1000);
+
+    // style.kdeheight: the same bands as terraces — opaque by default, the bandwidth they were computed for sets the metres
+    const flatStyle = rt.style;
+    rt.style = { colorscheme: ['#336699'], kdeheight: 3 };
+    const [t1] = build(viewB);
+    assert.equal(t1.props.id, b1.props.id, 'the same bands, the same layer');
+    assert.strictEqual(t1.props.data, b1.props.data);
+    assert.equal(t1.props.extruded, true);
+    assert.equal(t1.props.opacity, 0.9, 'terraces are opaque by default');
+    assert.equal(rt._kdeLevelCount, 4);
+    assert.equal(t1.props.getElevation({ properties: { level: 3 } }), 3 * rt._kdeBandsBw * 1000, 'the top band: kdeheight bandwidths');
+    assert.equal(t1.props.getElevation({ properties: { level: 0 } }), 3 * rt._kdeBandsBw * 1000 / 4);
+    assert.deepEqual(plain(t1.props.updateTriggers.getElevation), [3, 4, rt._kdeBandsBw], 'a changed kdeheight redraws the elevations');
+    rt.style = { colorscheme: ['#336699'], kdeheight: 3, fillopacity: 0.5 };
+    assert.equal(build(viewB)[0].props.opacity, 0.5, 'an explicit fillopacity is kept');
+    rt.style = { colorscheme: ['#336699'], kdeheight: 0 };
+    const [f0] = build(viewB);
+    assert.equal(f0.props.extruded, undefined, 'kdeheight 0: flat polygons');
+    assert.equal(f0.props.getElevation, undefined);
+    assert.equal(f0.props.opacity, 0.25);
+    rt.style = flatStyle;
+    assert.equal(build(viewB)[0].props.opacity, 0.25, 'and without kdeheight the default again');
     assert.deepEqual(plain(b1.props.getFillColor({ properties: { level: 0 } })), [51, 102, 153]);
 
     const before = redraws;                                        // while the map moves nothing is computed
