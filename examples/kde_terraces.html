@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>KDE · terraces</title>
+<script src="https://cdn.jsdelivr.net/gh/gjrichter/ixmaps-gl@v0.2.74/ixmaps-gl.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; font-family: -apple-system, sans-serif; }
+  #map_div { position: absolute; inset: 0; }
+  #caption {
+    position: absolute; top: 1em; left: 1em; z-index: 10; max-width: 340px;
+    background: rgba(255,255,255,0.92); padding: 0.6em 1em; border-radius: 6px;
+    font-size: 0.9em; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  #caption b { display: block; margin-bottom: 0.2em; }
+  #caption span { opacity: 0.75; }
+  #caption label { display: block; margin-top: 0.5em; }
+  #back { display: inline-block; margin-top: 0.5em; font-size: 0.85em; }
+</style>
+</head>
+<body>
+<div id="map_div"></div>
+<div id="caption">
+  <b>KDE · terraces</b>
+  <span>.type("KDE") with style.kdeheight: the density bands are extruded, the highest one that many bandwidths tall, the lower ones in equal steps. Unset it is 0.1 (thin solids: flat polygons do not render right in a tilted view), 0 draws flat polygons. More kdelevels make a smoother mountain; the view is tilted with options({pitch}).</span>
+  <label>kdeheight <span id="hv">3</span> <input id="h" type="range" min="0" max="6" step="0.5" value="3"></label>
+  <a id="back" href="index.html">&larr; all examples</a>
+</div>
+<script>
+  // inline data: 4 clusters of random points around Milan (a fixed generator, so the same on every load)
+  var seed = 7, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  var features = [];
+  [[9.19, 45.46, 1.0, 900], [9.6, 45.2, 0.5, 500], [8.9, 45.7, 0.4, 400], [9.4, 45.9, 0.25, 250]].forEach(function (c) {
+    for (var i = 0; i < c[3]; i++) {
+      var r = Math.sqrt(-2 * Math.log(rnd())) * c[2] * 0.12, a = rnd() * 2 * Math.PI;
+      features.push({ type: "Feature", properties: { w: 1 }, geometry: { type: "Point", coordinates: [c[0] + r * Math.cos(a) * 1.4, c[1] + r * Math.sin(a)] } });
+    }
+  });
+  var kde = ixmaps.layer("kde", function (layer) {
+    return layer
+      .data({ obj: { type: "FeatureCollection", features: features }, type: "geojson" })
+      .binding({ geo: "geometry", value: "w" })
+      .type("KDE")
+      .style({
+        colorscheme: ["#ffffb2", "#fecc5c", "#fd8d3c", "#f03b20", "#bd0026"],
+        kdelevels: [0.06, 0.12, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
+        bandwidth: 6,        // km, at the reference zoom
+        kdeheight: 3         // the highest band: 3 bandwidths tall
+      })
+      .meta({ title: "KDE terraces" });
+  });
+  window._mapPromise = ixmaps.Map("map_div", { mapType: "CartoDB - Positron", mapProjection: "mercator", tools: false, pitch: 60, bearing: 0 },
+    function (map) { return map.view([45.2, 9.3], 8).layer(kde); }
+  );
+  document.getElementById("h").oninput = function () {
+    document.getElementById("hv").textContent = this.value;
+    ixmaps.changeThemeStyle("kde", "kdeheight:" + this.value, "set");
+  };
+</script>
+</body>
+</html>

@@ -58,6 +58,8 @@ page. It currently implements:
 - **CHART\|LABEL** — flat's value label: a rounded box sized by the bubble radius of the size value
   in the item color, with `VALUES` the value in bold; with `TEXTONLY` only the text, over a halo of
   the theme color
+- **CHART\|SQUARE** — flat's bubble branch drawn as a square of side 2r (a bubble whose class shape is the full-side
+  square, unless the theme names its own `symbols`); size, aggregation and `AUTOSIZE` follow the bubbles
 - Chart values (`VALUES`, labels) as flat prints them: the `valuefield` value, flat's number format
   (thousands with spaces, `valuedecimals`, years without breaks), `units` after a space
 - `align` (`left`, `2left`, `right`, `above`, `below`, …) and `offsetx`/`offsety` move a whole
@@ -92,6 +94,22 @@ page. It currently implements:
   arc above the map — both ends on the ground, the top at `archeight` (default 0.3) times the
   flow's length; tilt the map with `.options({pitch: 60})` (and `bearing`, degrees) or by dragging
   with the right mouse button
+- **CHART\|VECTOR\|TREE** (ixmaps-gl only) — the flows of many origins to one hub as a flow tree (Gerlt's
+  distributive flow lines): the origins attach, nearest to the hub first, to the point of the tree that
+  minimises `dist(origin, point) + alpha · treeDist(point, hub)`. `style.treebias` is alpha (default 0.5: 0 merges as
+  much as possible, about 1 gives every origin its own shortest path), `treebiasfar` (default 0.3) lowers it
+  with the origin's distance so that far origins merge more (1 = the same alpha for all). Each segment carries the
+  cumulative size of everything upstream: its width and colour come from that size in class steps (`classes`,
+  `breaks`, `colorscheme`), or continuous with `sizepow` / `normalsizevalue` — the width is
+  `linewidth · (size / normalsizevalue)^(1/sizepow)`, no minimum share, 1 px at least. `maxcharts` draws only the
+  biggest n segments of the view; `twinbow` (a part of the length, e.g. 0.05) bows the two opposite flows of a pair
+  apart, `lanes: true` shifts them into two lanes instead. Items are grouped by the second position, one tree per
+  hub. `examples/vector_tree.html`
+- **Flow dashes** (`DASH`, or `style.dash: true`; plain VECTOR/BEZIER and TREE): `style.dash: false` draws a `DASH`
+  theme solid and `true` dashes one without the flag, live with `changeThemeStyle`. `dashlength` / `dashgap` set the
+  dash and the gap in stroke widths (at least 8 and 6 px) or, with `dashunits: "px"`, in pixels at the object scale;
+  `dashspeed` is the seconds of a dash cycle (default 2); `linecap: "round"` ends the dashes in half circles.
+  Without the keys the dash is flat's: one long dash of 50 units and a short gap
 - **CHART\|BAR** (and `BARS`) — a bar chart per record or, with `AGGREGATE`/`CATEGORICAL`, per
   item (aggregated as the pies), a bar per value field or category, as flat draws it: width and
   length by `SIZE` (size field or the values' sum, `sizepow`), `normalsizevalue`, `rangescale`,
@@ -165,6 +183,15 @@ Not yet implemented: the `QUAD` base type. SYMBOL shapes: the built-in ones and 
 symbols are described under [Symbols](#symbols).
 The top-of-file comment in [`ixmaps-gl.js`](./ixmaps-gl.js) is the single source of truth
 for scope; this list only summarises it.
+
+### KDE bands as terraces
+
+`.type("KDE")` draws the density bands as extruded terraces, so a tilted view (`.options({pitch: 60})`) shows them
+as mountains. `style.kdeheight` is the height of the top band in bandwidths, the lower bands in equal steps (the
+heights are fractions of the visible maximum and in metres tied to the bandwidth, so the shape keeps its
+proportion with the zoom; the base is at sea level, not terrain). Unset it is 0.1: thin solids at opacity 0.25.
+An explicit value above 0 gives opaque terraces (0.9; an explicit `fillopacity` wins); 0 keeps the flat polygons.
+`examples/kde_terraces.html`
 
 ### Page scripts, named data and the runtime API
 
@@ -553,6 +580,10 @@ clamped to a minimum and maximum radius.
 `normalsizevalue` is the count drawn at normal size, the dataset's maximum when unset. A `normalsizevalue` of
 `30` therefore draws a single-record cell at 1/30 of the normal radius: pick it near the biggest cell you expect.
 
+`objectscaling: "dynamic"` grows every chart with the map option `dynamicScalePow` (default 3: a zoom step changes the
+sizes by 2^(1/3)). `style.dynamicscalepow` sets that exponent on one theme (ixmaps-gl only, flat has the map option
+only): a smaller value follows the zoom more steeply, so bubbles and flow lines on one map can grow at different rates.
+
 ### Basemaps (`mapType`)
 
 `mapType` is resolved in this order; a name that matches nothing falls back to the last two rules, so an
@@ -726,6 +757,10 @@ How the calls of a flat page map to gl; "tested" means `test/runtime.mjs` runs i
 `class`, `flag`, `ccolor`, `item` (`{szColor, szLabel, szTitle, nCount, nSize}`) and `dbRecord` (the item's data
 record, also the place to read the category). `size` is in flat's chart units, `maxSize` (300) being the
 normal radius: one unit is `15 px × scale × zoom factor / 300`. The chart is drawn around 0,0.
+
+With `CHART|USER|AGGREGATE` over several value fields (`.binding({values: "a|b|c"})`) a multi-record cell gets the
+fields' sums in `opt.values` (their mean under `MEAN`), as flat's `nValuesA` — a chart that reads `values[k]` draws
+for cells of several records too.
 
 The `DECLUTTER` type flag (`CHART|USER|DECLUTTER`, `CHART|BUBBLE|DECLUTTER`, `CHART|SYMBOL|DECLUTTER`, `CHART|PIE|DECLUTTER`, `CHART|BAR|DECLUTTER`, `CHART|WAFFLE|DECLUTTER`, `CHART|PLOT|DECLUTTER`, `CHART|SEQUENCE|DECLUTTER`, `CHART|LABEL|DECLUTTER`) moves charts that
 overlap on the screen apart (a sweep over their boxes, at most 2000 charts in view; above that it is skipped with a

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>VECTOR · TREE flow tree</title>
+<script src="https://cdn.jsdelivr.net/gh/gjrichter/ixmaps-gl@v0.2.74/ixmaps-gl.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; font-family: -apple-system, sans-serif; }
+  #map_div { position: absolute; inset: 0; }
+</style>
+</head>
+<body>
+<div id="map_div"></div>
+<script>
+  // synthetic commuters around one hub: CHART|VECTOR|TREE merges the origins into a tree
+  // whose segments carry the cumulative number of commuters upstream
+  var tree = ixmaps.layer("commuters", layer => layer
+    .data({ url: "vector_tree.csv", type: "csv", name: "commuters", cache: "true" })
+    .binding({ position: "lat|lon", position2: "lat2|lon2", size: "commuters", title: "name" })
+    .type("CHART|VECTOR|TREE|ARROW")
+    .style({ colorscheme: ["#22d3ee", "#6a8cf0", "#5b21d6", "#c026d3", "#ff2bd6"], treebias: 0.5, linewidth: 10 })
+    .meta({ title: "Cumulative commuters", tooltip: "<b>{{name}}</b><br>cumulative: {{cumulative}}" })
+  );
+  window._mapPromise = ixmaps.Map("map_div", { mapService: "leaflet_vt", mapType: "VT_BRIGHT_LIGHT", legend: "true" },
+    map => map.view([48.72, 21.26], 9).options({ objectscaling: "true" }).layer(tree)
+  );
+</script>
+</body>
+</html>
