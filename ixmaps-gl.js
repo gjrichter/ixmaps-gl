@@ -292,10 +292,10 @@
     // buffer, and deck 8's state.model.setUniforms() no longer exists.
     const FLOW_MODULE = {
       name: 'flow',
-      uniformTypes: { uFlowTime: 'f32' },
-      defaultUniforms: { uFlowTime: 0 },
-      vs: 'layout(std140) uniform flowUniforms { float uFlowTime; } flow;',
-      fs: 'layout(std140) uniform flowUniforms { float uFlowTime; } flow;'
+      uniformTypes: { uFlowTime: 'f32', uRoundDash: 'f32' },
+      defaultUniforms: { uFlowTime: 0, uRoundDash: 0 },
+      vs: 'layout(std140) uniform flowUniforms {\n  float uFlowTime;\n  float uRoundDash;\n} flow;',
+      fs: 'layout(std140) uniform flowUniforms {\n  float uFlowTime;\n  float uRoundDash;\n} flow;'
     };
     class Layer extends Base {
       getShaders() {
@@ -332,7 +332,17 @@ in vec2 vFlowPhase;
   if (period > 0.0 && pickingActive < 0.5) {
     float alongPath = geometry.uv.y + vDashOffset;
     float pos = fract((alongPath - flow.uFlowTime * period + vFlowPhase.y) / period);
-    if (pos * period > vFlowPhase.x) discard;
+    float u = pos * period;
+    if (u > vFlowPhase.x) {
+      // roundDash (style linecap "round"): each dash ends in a half circle, the cap radius one unit (half the
+      // stroke width) — deck's own rounded dash cap; across-path position is geometry.uv.x
+      if (flow.uRoundDash > 0.5) {
+        float g = min(u - vFlowPhase.x, period - u);
+        if (length(vec2(g, geometry.uv.x)) > 1.0) discard;
+      } else {
+        discard;
+      }
+    }
   }
 }
 `;
@@ -351,13 +361,16 @@ in vec2 vFlowPhase;
         // the target (alongPath grows along the path). setProps on
         // the shader inputs; the model's predraw flushes the uniform
         // buffer when super.draw renders
-        this.setShaderModuleProps({ flow: { uFlowTime: (Date.now() % 2000) / 2000 } });
+        const period = this.props.flowPeriod > 0 ? this.props.flowPeriod : 2000;
+        this.setShaderModuleProps({ flow: { uFlowTime: (Date.now() % period) / period, uRoundDash: this.props.roundDash ? 1 : 0 } });
         super.draw(opts);
       }
     }
     Layer.layerName = 'FlowPathLayer';
     Layer.defaultProps = Object.assign({}, Base.defaultProps, {
-      getFlowPhase: { type: 'accessor', value: [0, 0] }
+      getFlowPhase: { type: 'accessor', value: [0, 0] },
+      roundDash: false,
+      flowPeriod: 2000
     });
     return Layer;
   }
@@ -4452,7 +4465,7 @@ self.onmessage = e => {
     'sizepow', 'rangescale', 'minvalue', 'maxvalue', 'markersize', 'boxopacity', 'outlierscale', 'valuescale',
     'brightness', 'fractionscale', 'dopacityscale', 'dopacitypow', 'gridwidthpx', 'textscale', 'rangecentervalue',
     'shadowblur', 'shadowdx', 'shadowdy', 'maxshadow', 'offsetx', 'offsety', 'gridx', 'boxmargin', 'borderwidth',
-    'dynamicscalepow', 'borderradius', 'maxcharts', 'bubblemax', 'archeight', 'alignmargin',
+    'dashlength', 'dashgap', 'dashspeed', 'dynamicscalepow', 'borderradius', 'maxcharts', 'bubblemax', 'archeight', 'alignmargin',
     // HEATMAP / MLHEATMAP / KDE (a project JSON writes them as strings)
     'radiuspx', 'intensity', 'threshold', 'weightmax', 'bandwidth', 'bandwidthscale', 'bandwidthzoompow', 'bandwidthzoomref'];
   function toNumberIfNumeric(v) {
@@ -13214,6 +13227,158 @@ self.onmessage = e => {
       item.raws.push(r.raw);
     }
     return items;
+  }
+
+  // CHART|VECTOR|TREE (gl-only): a flow TREE. The items (flatVectorItems) are grouped by their
+  // second position (the hub); each group becomes a schematic tree rooted at the hub in which the
+  // origins merge into shared trunks, and every segment carries the CUMULATIVE size of all origins
+  // upstream of it (Gerlt's "distributive flow lines"). Origins are inserted nearest first; each
+  // attaches where   dist(origin, p) + alpha * treeDist(p -> hub)   is least — p a node or the
+  // projection onto an edge (which then gets a junction). alpha 0: nearest point of the tree (most
+  // merging); ~1: a shortest-path star (like plain VECTOR). alpha falls off with the origin's distance
+  // from the hub: an origin at the group's farthest distance uses alpha * far (far 1: the same alpha for
+  // all), one at the hub alpha, linear in between — so far origins merge into the tree more. Planar work in Web Mercator pixels of a
+  // 512 px world, so the tree does not depend on the zoom. Returns [{ a, b, cum, leaf }] in lng/lat,
+  // a: the segment's start (the origin side), b: its end (toward the hub), leaf: the origin's item
+  // when the segment starts at an origin.
+  function flowTreeSegments(items, alpha, far) {
+    if (!(far >= 0)) far = 1;
+    const W = 512;
+    const toXY = c => { const s = Math.sin(Math.max(-85.0511, Math.min(85.0511, c[1])) * Math.PI / 180); return [(c[0] + 180) / 360 * W, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * W]; };
+    const toLL = c => [c[0] / W * 360 - 180, (2 * Math.atan(Math.exp((0.5 - c[1] / W) * 2 * Math.PI)) - Math.PI / 2) * 180 / Math.PI];
+    const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+    const groups = new Map();
+    for (const it of items) {
+      if (!it.p2 || !(it.nSize > 0) || !it.p1) continue;
+      const k = it.p2[0] + ',' + it.p2[1];
+      let g = groups.get(k);
+      if (!g) groups.set(k, g = { root: it.p2, items: [] });
+      g.items.push(it);
+    }
+    const segs = [];
+    for (const g of groups.values()) {
+      const R = toXY(g.root);
+      const nodes = [{ xy: R, parent: -1, td: 0, own: 0, it: null }];
+      const origins = g.items.map(it => ({ xy: toXY(it.p1), v: it.nSize, it }))
+        .filter(o => dist(o.xy, R) > 1e-9)
+        .sort((a, b) => dist(a.xy, R) - dist(b.xy, R));
+      const dmax = origins.length ? dist(origins[origins.length - 1].xy, R) : 1;
+      for (const o of origins) {
+        const al = alpha * (1 - (1 - far) * dist(o.xy, R) / dmax);
+        let best = Infinity, bn = 0, bproj = null;
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          let c = dist(o.xy, n.xy) + al * n.td;
+          if (c < best) { best = c; bn = i; bproj = null; }
+          if (n.parent < 0) continue;
+          const p = nodes[n.parent];
+          const ex = p.xy[0] - n.xy[0], ey = p.xy[1] - n.xy[1], L2 = ex * ex + ey * ey;
+          if (!(L2 > 0)) continue;
+          const t = ((o.xy[0] - n.xy[0]) * ex + (o.xy[1] - n.xy[1]) * ey) / L2;
+          if (t <= 0.02 || t >= 0.98) continue;
+          const q = [n.xy[0] + ex * t, n.xy[1] + ey * t];
+          c = dist(o.xy, q) + al * (Math.sqrt(L2) * (1 - t) + p.td);
+          if (c < best) { best = c; bn = i; bproj = q; }
+        }
+        let attach = bn;
+        if (bproj) {
+          const n = nodes[bn], p = nodes[n.parent];
+          nodes.push({ xy: bproj, parent: n.parent, td: p.td + dist(bproj, p.xy), own: 0, it: null });
+          attach = nodes.length - 1;
+          n.parent = attach;
+        }
+        nodes.push({ xy: o.xy, parent: attach, td: nodes[attach].td + dist(o.xy, nodes[attach].xy), own: o.v, it: o.it });
+      }
+      // cumulate the sizes from the leaves toward the hub
+      const cum = nodes.map(n => n.own);
+      const kids = new Array(nodes.length).fill(0);
+      nodes.forEach(n => { if (n.parent >= 0) kids[n.parent]++; });
+      const stack = [];
+      kids.forEach((k, i) => { if (!k && nodes[i].parent >= 0) stack.push(i); });
+      while (stack.length) {
+        const i = stack.pop(), p = nodes[i].parent;
+        cum[p] += cum[i];
+        if (--kids[p] === 0 && nodes[p].parent >= 0) stack.push(p);
+      }
+      nodes.forEach((n, i) => {
+        if (n.parent >= 0) segs.push({ a: toLL(n.xy), b: toLL(nodes[n.parent].xy), cum: cum[i], leaf: n.it, td: n.td });
+      });
+    }
+    return segs;
+  }
+
+  // CHART|VECTOR|TREE and flat's maxcharts: keep the n segments with the biggest cumulative size.
+  // A segment never carries less than any segment upstream of it, so the biggest n always form a connected
+  // tree around the hub (the small tributaries drop out, the trunks keep their true cumulative sizes). Equal
+  // sizes (a chain with one origin upstream) keep the segment nearer the hub first, so no kept segment is
+  // cut off from the hub. In place; n <= 0 or no more than n segments: nothing changes.
+  function flowTreeKeepBiggest(segs, n) {
+    if (!(n > 0) || segs.length <= n) return segs;
+    segs.sort((a, b) => (b.cum - a.cum) || ((a.td || 0) - (b.td || 0)));
+    segs.length = n;
+    return segs;
+  }
+
+  // CHART|VECTOR|TREE and style lanes: the flows A -> B and B -> A of one pair sit in two trees (each
+  // hub has its own), but are drawn as the same straight line. A segment has a twin when a segment with the
+  // same two end points in the opposite direction exists; both are then drawn as two lanes (flowLaneOffset).
+  // Marks segment.twin; end points are compared rounded to 1e-6 degrees (~0.1 m)
+  function flowTreeMarkTwins(segs) {
+    const key = c => Math.round(c[0] * 1e6) + ',' + Math.round(c[1] * 1e6);
+    const have = new Set();
+    for (const s of segs) have.add(key(s.a) + '>' + key(s.b));
+    for (const s of segs) s.twin = have.has(key(s.b) + '>' + key(s.a));
+    return segs;
+  }
+  // the lane shift in px of a line of the given width: to the RIGHT of its direction (dx, dy) in screen
+  // coordinates (y down), half its width plus half a pixel, so the two lanes of a pair touch and never overlap
+  function flowLaneOffset(dx, dy, width) {
+    const len = Math.hypot(dx, dy);
+    if (!(len > 0)) return [0, 0];
+    const d = width / 2 + 0.5;
+    return [-dy / len * d, dx / len * d];
+  }
+
+  // style dash: "false" (0, no, off) draws a theme whose type has the DASH flag solid, "true" (1, yes, on) dashes
+  // one without it — the type cannot change at runtime, this key can (changeThemeStyle). Unset: the flag decides
+  function flowDashOn(st, flagged) {
+    const v = String(Array.isArray(st && st.dash) ? st.dash[0] : (st && st.dash));
+    if (/^(false|0|no|off)$/i.test(v)) return false;
+    if (/^(true|1|yes|on)$/i.test(v)) return true;
+    return flagged;
+  }
+
+  // The dash of a flow from the style, or null when the style names none (the caller draws its default, flat's:
+  // one long dash and a small gap). style dashlength and dashgap are the dash and the gap; dashunits "width"
+  // (default) takes them in stroke widths, at least 8 and 6 px — a thick flow gets long dashes, a thin one
+  // short ones — dashunits "px" in pixels at the object scale oz, like flat's 50 and 5. One of the two given:
+  // the other is 2.5 / 1.5 widths or 50 / 5 px
+  function flowDashSpec(st, oz, widthPx) {
+    const num = v => { const x = Array.isArray(v) ? v[0] : v; return x === '' || x == null ? NaN : Number(x); };
+    const len = num(st && st.dashlength), gap = num(st && st.dashgap);
+    if (!(len > 0) && !(gap > 0)) return null;
+    const units = String(Array.isArray(st.dashunits) ? st.dashunits[0] : st.dashunits || 'width');
+    if (/^px/i.test(units)) return [(len > 0 ? len : 50) * oz, (gap > 0 ? gap : 5) * oz];
+    return [Math.max(8, (len > 0 ? len : 2.5) * widthPx), Math.max(6, (gap > 0 ? gap : 1.5) * widthPx)];
+  }
+
+  // style twinbow: a twin is drawn as a slight bow instead of a straight line, to the RIGHT of its direction,
+  // so the two flows of a pair part like a lens. flowBowControl: the control point (px) of a quadratic curve
+  // from a to b whose sag (the farthest point from the chord) is bow * the chord length, at least half the
+  // stroke width plus half a pixel (the two curves part at least by a stroke) and at most 30% of the chord
+  function flowBowControl(a, b, bow, width) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+    if (!(len > 0)) return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const sag = Math.min(0.3 * len, Math.max(bow * len, width / 2 + 0.5));
+    return [(a[0] + b[0]) / 2 - dy / len * 2 * sag, (a[1] + b[1]) / 2 + dx / len * 2 * sag];
+  }
+  // the point (and tangent) at t of the quadratic a, c, b
+  function flowBowAt(a, c, b, t) {
+    const u = 1 - t;
+    return {
+      p: [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]],
+      d: [2 * u * (c[0] - a[0]) + 2 * t * (b[0] - c[0]), 2 * u * (c[1] - a[1]) + 2 * t * (b[1] - c[1])]
+    };
   }
 
   // CHART|BEZIER: one flow's curve as flat draws it (maptheme.js
@@ -22263,6 +22428,7 @@ function cells(m) {
         }
         return [];
       }
+      if (has(/\bTREE\b/)) return this._buildTreeLayers(liveZoom, globeCenter, bbox);
       const items = this._vectorItems();
       const oz = objectZoomFactor(liveZoom, this.mapOptions);
       const scale = styleNum(st.scale) || 1;
@@ -22332,7 +22498,7 @@ function cells(m) {
       const fade = has(/\bFADEIN\b/) ? 0.2 : 2;
       const gradient = bezier && has(/\bGRADIENT\b|\bFADEIN\b/);
       const arrow = has(/\bPOINTER|ARROW\b/);
-      const dash = has(/\bDASH\b/);
+      const dash = flowDashOn(st, has(/\bDASH\b/));
       const dopacity = it => {
         const range = Math.pow(nMax - nMin, 1 / dopPow);
         return Math.pow(dopMin ? nMax - it.nSize : it.nSize - nMin, 1 / dopPow) / range * (fo || 1) * dopScale;
@@ -22420,7 +22586,7 @@ function cells(m) {
             const period = flowPx / nDashes;
             dashArr = [period * 0.85, period * 0.15];
           } else {
-            dashArr = bezier ? [50 * oz, 5 * oz + sw] : [50 * oz, 15 * oz];
+            dashArr = flowDashSpec(st, oz, Math.max(1, sw)) || (bezier ? [50 * oz, 5 * oz + sw] : [50 * oz, 15 * oz]);
           }
         }
         // a line under a pixel: one pixel at its width as opacity
@@ -22495,12 +22661,17 @@ function cells(m) {
       // getDashArray carries the pattern period (its gap stays 0 — the
       // extension renders solid, the moving gap is the flow hook),
       // getFlowPhase the solid length and flat's random per-arc phase
+      // style linecap: "round" — the dashes end in half circles (flat's SVG default is butt). The cap adds half
+      // the stroke width at each end, so the solid part is shortened by the width: the dash keeps its length
+      const roundDash = /^round$/i.test(String(Array.isArray(st.linecap) ? st.linecap[0] : st.linecap));
+      // style dashspeed: seconds for one dash cycle (default 2, flat's), only set when given
+      const flowPeriod = Number(Array.isArray(st.dashspeed) ? st.dashspeed[0] : st.dashspeed) > 0 ? Number(Array.isArray(st.dashspeed) ? st.dashspeed[0] : st.dashspeed) * 1000 : 0;
       const layers = [new FlowPathLayer({
         id: `ix-vector-${this.name}`, data: paths, pickable: true,
         getPath: d => d.path, getColor: d => d.colors, getWidth: d => d.width,
         getDashArray: d => [(d.dash[0] + d.dash[1]) * 2 / Math.max(d.width, 1), 0],
-        getFlowPhase: d => [d.dash[0] * 2 / Math.max(d.width, 1), d.dash[2]],
-        widthUnits: 'pixels', capRounded: dash && bezier, jointRounded: false, billboard: false,
+        getFlowPhase: d => [(roundDash ? Math.max(0.5, d.dash[0] - d.width) : d.dash[0]) * 2 / Math.max(d.width, 1), d.dash[2]],
+        ...(roundDash ? { roundDash } : null), ...(flowPeriod ? { flowPeriod } : null), widthUnits: 'pixels', capRounded: (dash && bezier) || roundDash, jointRounded: false, billboard: false,
         extensions: [new PathStyleExtension({ dash: true, dashMode: 'path' })],
         parameters: ICON_LAYER_GLOBE_PARAMETERS
       })];
@@ -22510,6 +22681,174 @@ function cells(m) {
         // Africa": bow-tie triangles from the unfiltered heads' vertices).
         // Every head has the same vertex count, so an equal count — a pan —
         // reuses the layer; a changed one gets fresh buffers
+        layers.push(new GeoJsonLayer({
+          id: `ix-vector-heads-${this.name}-n${heads.length}`, data: { type: 'FeatureCollection', features: heads }, pickable: true,
+          filled: true, stroked: false, getFillColor: d => d.fill, parameters: ICON_LAYER_GLOBE_PARAMETERS
+        }));
+      }
+      return layers;
+    }
+
+    // CHART|VECTOR|TREE (gl-only, see flowTreeSegments): the flow tree's segments, drawn
+    // as rounded lines whose class (of the CUMULATIVE size) gives width and color, the biggest on top.
+    // The DASH (the flag, or style dash: true / false to switch it at runtime): dashlength / dashgap (the dash and the gap, in stroke widths, or in px at the object
+    // scale with dashunits "px"; unset: flat's long dash and small gap), dashspeed (seconds per cycle, default 2),
+    // linecap "round" (dashes end in half circles) — the same keys draw a plain VECTOR|BEZIER|DASH.
+    // Style (all optional): twinbow (e.g. 0.08: the two flows of a pair, A -> B and B -> A, are drawn as slight
+    // bows, each to the right of its direction, so they part like a lens; the number is the sag as a fraction
+    // of the segment length), lanes (true: the same pair as two straight lanes instead), maxcharts (draw only the biggest n segments by cumulative size IN THE VIEW — the
+    // trunks, with their true sizes; see flowTreeKeepBiggest), treebias (alpha, default 0.5), treebiasfar (alpha's factor at the farthest origin,
+    // default 0.3 — far origins merge more; 1 = the same alpha everywhere), classes (default 5) or breaks (the
+    // ascending class thresholds — default geometric between the smallest and biggest cumulative
+    // size), linewidth (the widest class in chart units, default 10), sizepow and normalsizevalue (width
+    // continuous in the cumulative size, linewidth * (cum / normalsizevalue)^(1/sizepow), proportional all the
+    // way down (no minimum share of linewidth, which would draw small branches wider than their size says; only
+    // the 1 px every line needs to show at all); normalsizevalue — in CUMULATIVE units, default the biggest cumulative size — is the cum
+    // that is drawn linewidth wide; only when sizepow, normalsizevalue or a size flag such as LINEAR / SIZEP3
+    // is given — else the width steps with the class),
+    // colorscheme (n colors),
+    // fillopacity (default 1). Direction (segments run origin side -> hub): flag ARROW / POINTER draws arrowheads
+    // along the segments, DASH animates a flow toward the hub. Not drawn here: the legend (the flow legend sums the size field), VALUES.
+    // The tree is cached per feature set; only the widths follow the zoom.
+    _flowTree() {
+      const items = this._vectorItems();
+      const st = this.style;
+      // the cache follows the items and the style keys that shape the tree, so changeThemeStyle redraws it
+      const lanes = /^(true|1|yes)$/i.test(String(Array.isArray(st.lanes) ? st.lanes[0] : st.lanes));
+      const bowN = Number(Array.isArray(st.twinbow) ? st.twinbow[0] : st.twinbow);
+      const key = JSON.stringify([st.treebias, st.treebiasfar, st.classes, st.breaks, st.colorscheme, lanes, bowN > 0]);
+      if (this._distOf === items && this._distKey === key) return this._distCache;
+      const num = v => { const x = Array.isArray(v) ? v[0] : v; return x === '' || x == null ? NaN : Number(x); };
+      const bias = num(st.treebias);
+      const far = num(st.treebiasfar);
+      const segs = flowTreeSegments(items, isNaN(bias) ? 0.5 : bias, isNaN(far) ? 0.3 : far);
+      let breaks = Array.isArray(st.breaks) ? st.breaks.map(Number).filter(isFinite).sort((a, b) => a - b) : null;
+      if (!breaks) {
+        const n = Math.max(2, Math.round(num(st.classes)) || 5);
+        let lo = Infinity, hi = -Infinity;
+        for (const s of segs) { if (s.cum < lo) lo = s.cum; if (s.cum > hi) hi = s.cum; }
+        breaks = [];
+        if (hi > lo) for (let k = 1; k < n; k++) breaks.push(lo * Math.pow(hi / lo, k / n));
+      }
+      const n = breaks.length + 1;
+      for (const s of segs) { let k = 0; while (k < breaks.length && s.cum >= breaks[k]) k++; s.cls = k; }
+      segs.sort((a, b) => a.cum - b.cum);
+      const labels = Array.from({ length: n }, (_, i) => String(i + 1));
+      const colors = resolveClassColors(st.colorscheme, labels, n) || [];
+      if (lanes || bowN > 0) flowTreeMarkTwins(segs);
+      this._distOf = items; this._distKey = key;
+      let maxCum = 0;
+      for (const s of segs) if (s.cum > maxCum) maxCum = s.cum;
+      this._distCache = { segs, breaks, n, colors, maxCum };
+      return this._distCache;
+    }
+
+    _buildTreeLayers(liveZoom, globeCenter, bbox) {
+      const st = this.style;
+      const t = this.flags.typeString != null ? this.flags.typeString : [...this.flags].join('|');
+      const arrow = /\bPOINTER|ARROW\b/.test(t), dash = flowDashOn(st, /\bDASH\b/.test(t));
+      const tree = this._flowTree();
+      const { n, colors, maxCum } = tree;
+      // maxcharts: only the biggest n segments IN THE VIEW are drawn (a segment is in view when its box meets
+      // the view box). The tree, its classes and its widths stay those of the whole dataset, so panning
+      // does not change how a segment looks, only which ones are drawn
+      const twinBow = Number(Array.isArray(this.style.twinbow) ? this.style.twinbow[0] : this.style.twinbow) || 0;
+      let segs = tree.segs;
+      const maxCharts = Math.round(Number(Array.isArray(this.style.maxcharts) ? this.style.maxcharts[0] : this.style.maxcharts)) || 0;
+      if (maxCharts > 0) {
+        segs = bbox ? segs.filter(s => Math.max(s.a[0], s.b[0]) >= bbox[0] && Math.min(s.a[0], s.b[0]) <= bbox[2]
+          && Math.max(s.a[1], s.b[1]) >= bbox[1] && Math.min(s.a[1], s.b[1]) <= bbox[3]) : segs.slice();
+        flowTreeKeepBiggest(segs, maxCharts).sort((a, b) => a.cum - b.cum);
+      }
+      const num = v => { const x = Array.isArray(v) ? v[0] : v; return x === '' || x == null ? NaN : Number(x); };
+      const oz = objectZoomFactor(liveZoom, this.mapOptions);
+      const unit = oz * (styleNum(st.scale) || 1);
+      const lw = num(st.linewidth), maxW = lw > 0 ? lw : 10;
+      const fo = num(st.fillopacity), alpha = Math.round(255 * (fo > 0 ? Math.min(1, fo) : 1) * (num(st.opacity) > 0 ? Math.min(1, num(st.opacity)) : 1));
+      const visible = c => !globeCenter || isOnVisibleHemisphere(c[0], c[1], globeCenter);
+      const world = 512 * Math.pow(2, liveZoom);
+      const toPx = ([lng, lat]) => { const sn = Math.sin(Math.max(-85.0511, Math.min(85.0511, lat)) * Math.PI / 180); return [(lng + 180) / 360 * world, (0.5 - Math.log((1 + sn) / (1 - sn)) / (4 * Math.PI)) * world]; };
+      const toLL = ([x, y]) => [x / world * 360 - 180, (2 * Math.atan(Math.exp((0.5 - y / world) * 2 * Math.PI)) - Math.PI / 2) * 180 / Math.PI];
+      const paths = [], heads = [];
+      const S = 4;
+      // continuous width only when sizepow, normalsizevalue (or a size flag) is given: the default stays class-stepped
+      const nsv = num(st.normalsizevalue);
+      const powGiven = num(st.sizepow) > 0 || nsv > 0 || /\b(LINEAR|SIZEP1|SIZEP1H|SIZELOG|SIZEP10|SIZEP4|SIZEP3|SIZEVOLUME)\b/.test(t);
+      const sizePow = powGiven ? resolveSizePow(st, this.flags) : 0;
+      const refCum = nsv > 0 ? nsv : maxCum;
+      for (const s of segs) {
+        if (!visible(s.a) || !visible(s.b)) continue;
+        const ci = colors.length ? Math.round(s.cls * (colors.length - 1) / Math.max(1, n - 1)) : -1;
+        const rgb = ci >= 0 ? colors[ci] : [130, 130, 130];
+        // continuous: proportional to the size, no floor (a floor drew every small branch as wide as a mid-sized one, so the
+        // widths said less than the numbers); the Math.max(1, ...) below is only what a line needs to be visible.
+        // Class-stepped (no sizepow / normalsizevalue): the classes span 12 % to 100 % of the line width
+        const frac = sizePow && refCum > 0 ? Math.pow(s.cum / refCum, 1 / sizePow) : 0.12 + 0.88 * s.cls / Math.max(1, n - 1);
+        const width = Math.max(1, maxW * frac * unit);
+        // a segment with a twin in the opposite direction: style twinbow bows it to the right of its
+        // direction, style lanes shifts it there instead (a straight line in its own lane)
+        let pa = null, pb = null, pc = null;
+        if (s.twin && twinBow > 0) {
+          pa = toPx(s.a); pb = toPx(s.b); pc = flowBowControl(pa, pb, twinBow, width);
+        } else if (s.twin && lanes) {
+          pa = toPx(s.a); pb = toPx(s.b);
+          const o = flowLaneOffset(pb[0] - pa[0], pb[1] - pa[1], width);
+          pa = [pa[0] + o[0], pa[1] + o[1]]; pb = [pb[0] + o[0], pb[1] + o[1]];
+        }
+        const path = [];
+        if (pc) {
+          for (let i = 0; i <= 10; i++) path.push(toLL(flowBowAt(pa, pc, pb, i / 10).p));
+        } else {
+          for (let i = 0; i <= S; i++) {
+            path.push(pa ? toLL([pa[0] + (pb[0] - pa[0]) * i / S, pa[1] + (pb[1] - pa[1]) * i / S])
+              : [s.a[0] + (s.b[0] - s.a[0]) * i / S, s.a[1] + (s.b[1] - s.a[1]) * i / S]);
+          }
+        }
+        const raw = Object.assign({}, s.leaf ? s.leaf.raw : null, { cumulative: s.cum });
+        const properties = { value: s.cum, cat: undefined, raw, count: s.leaf ? s.leaf.count : 0, vector: { itemValue: s.cls + 1 } };
+        // the dash as a plain VECTOR|BEZIER|DASH draws it (flat's): one long dash (50 px at the object scale) and a
+        // small gap (5 px and the stroke width); style dashlength / dashgap give it in stroke widths instead
+        const dashSpec = dash ? (flowDashSpec(st, oz, width) || [50 * oz, 5 * oz + width]) : null;
+        const dashTriple = dash ? [dashSpec[0], dashSpec[1], flowDashPhase(s.a, s.b)] : [0, 0, 0];
+        const item = s.leaf || { p1: s.a, p2: s.b, nSize: s.cum, raw, count: 0 };
+        paths.push({ path, colors: [rgb[0], rgb[1], rgb[2], alpha], width, dash: dashTriple, properties, item });
+        if (arrow) {
+          // arrowheads pointing along the segment (origin side -> hub), in Mercator pixels: one per
+          // ~10 head lengths, centered in their share of the segment; none on a segment too short for one
+          const a = pa || toPx(s.a), b = pb || toPx(s.b), dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+          const L = Math.max(7, width * 1.5), halfW = L * 0.65;
+          if (len < L * 3) continue;
+          const cnt = Math.max(1, Math.floor(len / (L * 10)));
+          const ux = dx / len, uy = dy / len;
+          for (let k = 0; k < cnt; k++) {
+            const m = (k + 0.5) / cnt * len;
+            // on a bowed segment the head sits on the curve, pointing along its tangent there
+            let cx = a[0] + ux * m, cy = a[1] + uy * m, hx = ux, hy = uy;
+            if (pc) {
+              const q = flowBowAt(pa, pc, pb, (k + 0.5) / cnt), dl = Math.hypot(q.d[0], q.d[1]) || 1;
+              cx = q.p[0]; cy = q.p[1]; hx = q.d[0] / dl; hy = q.d[1] / dl;
+            }
+            const tip = [cx + hx * L / 2, cy + hy * L / 2];
+            const bx = cx - hx * L / 2, by = cy - hy * L / 2;
+            const tri = [tip, [bx - hy * halfW, by + hx * halfW], [bx + hy * halfW, by - hx * halfW]].map(toLL);
+            heads.push({ type: 'Feature', properties, geometry: { type: 'Polygon', coordinates: [[...tri, tri[0]]] },
+              fill: [Math.round(rgb[0] * 0.55), Math.round(rgb[1] * 0.55), Math.round(rgb[2] * 0.55), alpha] });
+          }
+        }
+      }
+      const roundDash = /^round$/i.test(String(Array.isArray(st.linecap) ? st.linecap[0] : st.linecap));
+      // style dashspeed: seconds for one dash cycle (default 2, flat's), only set when given
+      const flowPeriod = Number(Array.isArray(st.dashspeed) ? st.dashspeed[0] : st.dashspeed) > 0 ? Number(Array.isArray(st.dashspeed) ? st.dashspeed[0] : st.dashspeed) * 1000 : 0;
+      const layers = [new FlowPathLayer({
+        id: `ix-vector-${this.name}`, data: paths, pickable: true,
+        getPath: d => d.path, getColor: d => d.colors, getWidth: d => d.width,
+        getDashArray: d => [(d.dash[0] + d.dash[1]) * 2 / Math.max(d.width, 1), 0],
+        getFlowPhase: d => [(roundDash ? Math.max(0.5, d.dash[0] - d.width) : d.dash[0]) * 2 / Math.max(d.width, 1), d.dash[2]],
+        ...(roundDash ? { roundDash } : null), ...(flowPeriod ? { flowPeriod } : null), widthUnits: 'pixels', capRounded: true, jointRounded: true, billboard: false,
+        extensions: [new PathStyleExtension({ dash: true, dashMode: 'path' })],
+        parameters: ICON_LAYER_GLOBE_PARAMETERS
+      })];
+      if (heads.length) {
         layers.push(new GeoJsonLayer({
           id: `ix-vector-heads-${this.name}-n${heads.length}`, data: { type: 'FeatureCollection', features: heads }, pickable: true,
           filled: true, stroked: false, getFillColor: d => d.fill, parameters: ICON_LAYER_GLOBE_PARAMETERS
@@ -23871,7 +24210,7 @@ function cells(m) {
     applyWhereFilter, joinChartPositions, joinChoroplethFeatures, flatLookupKey, flatShapeCenter, chartHiddenByScale, glowHiddenByScale, isSymbolChart, flatChartAlignOffset, flatChartBranch, flatValueText, categoryValueRecord, flatDerivateRgb, flatBubbleLook, bubbleIconLook, flatChartTextRgb, flatGroupedValue, flatNoBreaks, featuresHiddenByScale, boxHiddenByScale, flatShadowOn, snapToAggregationGrid,
     drawSymbolPath, normalizeSymbolShape, bubbleStrokeRgb, heatmapColorRange, heatmapWeight,
     mlHeatmapPoints, mlHeatmapWeightMax, mlHeatmapRadius, mlHeatmapPaint, syncNativeHeatmaps, mlHeatLayerId,
-    kdeBandwidthKm, kdeMaxCells, kdeLevels, kdeHeightFactor, kdeHeightExplicit, kdeBandElevationM, kdePoints, kdeGrid, kdeBands, kdeBandColors, kdeWorkerSource, kdeCompute, kdeReset, setDeckLayerClassesForTests, ensureD3Contour, colorRampRgb,
+    kdeBandwidthKm, kdeMaxCells, kdeLevels, flowDashOn, flowDashSpec, flowTreeSegments, flowTreeKeepBiggest, flowTreeMarkTwins, flowLaneOffset, flowBowControl, flowBowAt, kdeHeightFactor, kdeHeightExplicit, kdeBandElevationM, kdePoints, kdeGrid, kdeBands, kdeBandColors, kdeWorkerSource, kdeCompute, kdeReset, setDeckLayerClassesForTests, ensureD3Contour, colorRampRgb,
     flatFormatValue, themeStyleArgs, flatChangedStyleValue, explicitValueDecimals, legendDecimals,
     dataCacheKey, dataCacheDisabled, cachedLayerData, featuresBounds, wantsZoomToExtent, legendIsOn, applySphereBackdrop,
   };
