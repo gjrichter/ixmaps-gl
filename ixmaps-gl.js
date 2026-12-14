@@ -4452,7 +4452,7 @@ self.onmessage = e => {
     'sizepow', 'rangescale', 'minvalue', 'maxvalue', 'markersize', 'boxopacity', 'outlierscale', 'valuescale',
     'brightness', 'fractionscale', 'dopacityscale', 'dopacitypow', 'gridwidthpx', 'textscale', 'rangecentervalue',
     'shadowblur', 'shadowdx', 'shadowdy', 'maxshadow', 'offsetx', 'offsety', 'gridx', 'boxmargin', 'borderwidth',
-    'borderradius', 'maxcharts', 'bubblemax', 'archeight', 'alignmargin',
+    'dynamicscalepow', 'borderradius', 'maxcharts', 'bubblemax', 'archeight', 'alignmargin',
     // HEATMAP / MLHEATMAP / KDE (a project JSON writes them as strings)
     'radiuspx', 'intensity', 'threshold', 'weightmax', 'bandwidth', 'bandwidthscale', 'bandwidthzoompow', 'bandwidthzoomref'];
   function toNumberIfNumeric(v) {
@@ -15129,6 +15129,18 @@ function cells(m) {
   let LAYER_DATA_GENERATION = 0;
 
   class LayerRuntime {
+    // The map options this theme draws with. Every size that follows the zoom reads them (objectZoomFactor), so
+    // a theme's style.dynamicscalepow — the exponent of the dynamic object scaling, a map option in flat —
+    // replaces the map's value for this theme only: bubbles can follow the zoom more steeply than the vectors
+    get mapOptions() {
+      const own = styleNum(this.style && this.style.dynamicscalepow);
+      if (!(own > 0)) return this._mapOptions;
+      if (!this._mapOptionsOwn || this._mapOptionsOwn.base !== this._mapOptions || this._mapOptionsOwn.pow !== own)
+        this._mapOptionsOwn = { base: this._mapOptions, pow: own, merged: Object.assign({}, this._mapOptions, { dynamicScalePow: own }) };
+      return this._mapOptionsOwn.merged;
+    }
+    set mapOptions(options) { this._mapOptions = options; }
+
     // spec: a normalizeTheme() result — never a raw LayerBuilder
     constructor(spec, fc, mapOptions) {
       this.name = spec.name;
@@ -15151,7 +15163,7 @@ function cells(m) {
       // Runtime filters (facets, setRuntimeFilter, time frame) are
       // separate.
       this._filterExpr = spec.filter || '';
-      this.mapOptions = mapOptions || {};
+      this._mapOptions = mapOptions || {};
       this._specBinding = spec.binding;
       // VECTOR / BEZIER keep every record: flat checks their values only
       // when it aggregates them (flatVectorItems)
