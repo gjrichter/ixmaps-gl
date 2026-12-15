@@ -56,6 +56,8 @@
     "examples/vector_bezier_aggregate.html",
     "examples/vector_tree.html",
     "examples/vector_tree_options.html",
+    "examples/symbol_aggregate_categorical_nosize.html",
+    "examples/symbol_aggregate_categorical_size.html",
     "examples/validate_demo.html",
     "examples/alias_bubble_range_quantile.html",
     "examples/alias_style_sizefield_bubble.html",

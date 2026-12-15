@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>SYMBOL | CATEGORICAL | AGGREGATE without a size field</title>
+<script src="https://cdn.jsdelivr.net/gh/gjrichter/ixmaps-gl@v0.2.75/ixmaps-gl.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; font-family: -apple-system, sans-serif; }
+  #map_div { position: absolute; inset: 0; }
+</style>
+</head>
+<body>
+<div id="map_div"></div>
+<script>
+  // one symbol per cell and category, no size field bound
+  // the theme sets no scale and no normalsizevalue: whatever the aggregation, the categories or the size field
+  // computed before, the largest symbol drawn is the normal size and the others are in proportion (flat's rule)
+  var trees = ixmaps.layer("trees", layer => layer
+    .data({ url: "symbol_aggregate_categorical.csv", type: "csv", name: "trees", cache: "true" })
+    .binding({ position: "lat|lon", value: "species", title: "species" })
+    .type("CHART|SYMBOL|CATEGORICAL|AGGREGATE")
+    .style({ colorscheme: ["8", "tableau"], gridwidthpx: 40, valuedecimals: "0" })
+    .meta({ title: "Trees by species" })
+  );
+  window._mapPromise = ixmaps.Map("map_div", { mapService: "leaflet_vt", mapType: "VT_BRIGHT_LIGHT", legend: "true" },
+    map => map.view([42.2, 12.5], 6).options({ objectscaling: "dynamic", normalSizeScale: "8000000" }).layer(trees)
+  );
+</script>
+</body>
+</html>

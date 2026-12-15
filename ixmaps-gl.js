@@ -20135,10 +20135,11 @@ function cells(m) {
         ? (d => Math.max(0.05, Math.min(1.5, Math.pow(Math.cos(d.geometry.coordinates[1] * Math.PI / 180) / Math.max(0.05, Math.cos(globeCenter.lat * Math.PI / 180)), 1.5))))
         : null;
       const rK = d => vRadius(sizeValueOf(d)) * (latK ? latK(d) : 1);
-      // AGGREGATE sums without a normalsizevalue: flat's default is the
-      // largest aggregated value (defaultNormalSizeValue leaves it unset, the
-      // sizes depend on the aggregation)
-      if (this.flags.has('AGGREGATE') && !this.flags.has('CATEGORICAL') && !styleNum(this.style.normalsizevalue) && !this.binding.size) {
+      // No normalsizevalue: the largest drawn symbol is the normal size, whatever the
+      // aggregation, the categories or the size field computed the values before (flat's
+      // default normalsizevalue is the largest aggregated value, nMax). A dominant theme
+      // without a size field sets its own maximum above (the biggest dominant part).
+      if (this.flags.has('AGGREGATE') && !styleNum(this.style.normalsizevalue) && !(domStats && !this.binding.size)) {
         this._maxSizeValue = this._ensureAggregateStats(zoom).sizeMax || undefined;
       }
       let { individual, groups } = this._computeAggregatedItems(bbox, zoom);

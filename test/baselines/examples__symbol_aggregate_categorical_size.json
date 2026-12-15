@@ -1,0 +1,1614 @@
+{
+ "page": "examples/symbol_aggregate_categorical_size.html",
+ "views": [
+  {
+   "label": "initial",
+   "view": {
+    "zoom": 5,
+    "center": [
+     12.5,
+     42.2
+    ],
+    "bearing": 0,
+    "pitch": 0,
+    "projection": "mercator"
+   },
+   "layers": [
+    {
+     "id": "ix-bubbles-trees-g0",
+     "type": "IconLayer",
+     "count": 84,
+     "constants": {
+      "billboard": true,
+      "pickable": true,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getColor",
+      "getIcon",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "b32a937e220fc2b7",
+     "setDigest": "0fd8dcf27520f763",
+     "columnDigests": {
+      "getColor": "e595ad03a1630ad6",
+      "getIcon": "3cf55e0321f85f8e",
+      "getPosition": "6835380c01a3448a",
+      "getSize": "57df0ded632888af"
+     },
+     "stats": {
+      "getColor": [
+       255,
+       255
+      ],
+      "getPosition": [
+       9.825357,
+       15.977701
+      ],
+      "getSize": [
+       2.764931,
+       31.485092
+      ]
+     },
+     "sample": [
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-160,203,232-0.85-96,121,139-3.25",
+        "url": "#ccd622b9:3066",
+        "width": 48
+       },
+       [
+        11.583169,
+        42.472097
+       ],
+       2.764931
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-242,142,43-0.85-255,255,255-3.25",
+        "url": "#a9bd0bc2:2766",
+        "width": 48
+       },
+       [
+        10.704263,
+        43.580391
+       ],
+       2.79727
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-160,203,232-0.85-96,121,139-3.25",
+        "url": "#ccd622b9:3066",
+        "width": 48
+       },
+       [
+        11.583169,
+        41.722131
+       ],
+       2.953661
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-89,161,79-0.85-255,255,255-3.25",
+        "url": "#d3228182:2778",
+        "width": 48
+       },
+       [
+        13.340982,
+        42.472097
+       ],
+       3.013946
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-242,142,43-0.85-255,255,255-3.25",
+        "url": "#a9bd0bc2:2766",
+        "width": 48
+       },
+       [
+        12.462076,
+        41.343825
+       ],
+       3.05838
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-89,161,79-0.85-255,255,255-3",
+        "url": "#dba1ccd8:2782",
+        "width": 48
+       },
+       [
+        11.583169,
+        42.472097
+       ],
+       3.285227
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-89,161,79-0.85-255,255,255-2.75",
+        "url": "#8fdce05b:2710",
+        "width": 48
+       },
+       [
+        15.977701,
+        41.343825
+       ],
+       3.510226
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-160,203,232-0.85-96,121,139-2.75",
+        "url": "#f39c0c06:3018",
+        "width": 48
+       },
+       [
+        13.340982,
+        41.722131
+       ],
+       3.523014
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-78,121,167-0.85-255,255,255-2.75",
+        "url": "#cafaaa31:2690",
+        "width": 48
+       },
+       [
+        11.583169,
+        45.383019
+       ],
+       3.745735
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-89,161,79-0.85-255,255,255-2.5",
+        "url": "#be744b95:2666",
+        "width": 48
+       },
+       [
+        15.098794,
+        41.722131
+       ],
+       3.840579
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-160,203,232-0.85-96,121,139-2.5",
+        "url": "#2cf8e08:2970",
+        "width": 48
+       },
+       [
+        15.098794,
+        40.195659
+       ],
+       3.863926
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-255,190,125-0.85-153,114,75-2.25",
+        "url": "#dbafa2aa:2970",
+        "width": 48
+       },
+       [
+        15.098794,
+        41.722131
+       ],
+       4.528373
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "15-0-0-0-0",
+        "url": "#b6835580:2390",
+        "width": 48
+       },
+       [
+        10.704263,
+        43.580391
+       ],
+       4.528373
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-242,142,43-0.85-255,255,255-2.25",
+        "url": "#69e38501:2686",
+        "width": 48
+       },
+       [
+        10.704263,
+        42.098222
+       ],
+       4.67496
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-242,142,43-0.85-255,255,255-2.25",
+        "url": "#69e38501:2686",
+        "width": 48
+       },
+       [
+        11.583169,
+        41.722131
+       ],
+       4.732324
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-160,203,232-0.85-96,121,139-2",
+        "url": "#d8bc412f:2874",
+        "width": 48
+       },
+       [
+        11.583169,
+        43.945372
+       ],
+       4.807744
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-89,161,79-0.85-255,255,255-2",
+        "url": "#42387dfd:2594",
+        "width": 48
+       },
+       [
+        10.704263,
+        43.580391
+       ],
+       4.909555
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-78,121,167-0.85-255,255,255-2",
+        "url": "#9484db32:2614",
+        "width": 48
+       },
+       [
+        15.098794,
+        41.722131
+       ],
+       4.918707
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-89,161,79-0.85-255,255,255-2",
+        "url": "#42387dfd:2594",
+        "width": 48
+       },
+       [
+        11.583169,
+        43.945372
+       ],
+       5.071749
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-78,121,167-0.85-255,255,255-2",
+        "url": "#9484db32:2614",
+        "width": 48
+       },
+       [
+        11.583169,
+        41.722131
+       ],
+       5.09828
+      ]
+     ]
+    }
+   ],
+   "themes": [
+    {
+     "name": "trees",
+     "flags": [
+      "AGGREGATE",
+      "CATEGORICAL",
+      "CHART",
+      "SUM",
+      "SYMBOL"
+     ],
+     "features": 600,
+     "active": null,
+     "hidden": false,
+     "categoryLabels": [
+      "Platanus",
+      "Cedrus",
+      "Larix",
+      "Quercus",
+      "Fagus"
+     ],
+     "categoryColorsRgb": [
+      [
+       78,
+       121,
+       167
+      ],
+      [
+       160,
+       203,
+       232
+      ],
+      [
+       242,
+       142,
+       43
+      ],
+      [
+       255,
+       190,
+       125
+      ],
+      [
+       89,
+       161,
+       79
+      ]
+     ],
+     "maxSizeValue": 1102.2
+    }
+   ],
+   "legend": [
+    "Trees by species ▾ Quercus 4 913 Platanus 2 860 Larix 2 240 Cedrus 1 906 Fagus 780 Chart size: 100%"
+   ],
+   "tooltips": {
+    "trees": [
+     "<h2 style='margin:0 0 0.15em;padding:0;font-size:1.25em;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>Trees by species</h2><h3 style='margin:0 0 0.4em;padding:0;font-size:1.1em;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>Cedrus</h3><table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(160,203,232)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"Cedrus\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">Cedrus</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">9</td></tr></table>",
+     "<h2 style='margin:0 0 0.15em;padding:0;font-size:1.25em;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>Trees by species</h2><h3 style='margin:0 0 0.4em;padding:0;font-size:1.1em;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>Cedrus</h3><table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(160,203,232)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"Cedrus\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">Cedrus</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">82</td></tr></table>",
+     "<h2 style='margin:0 0 0.15em;padding:0;font-size:1.25em;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>Trees by species</h2><h3 style='margin:0 0 0.4em;padding:0;font-size:1.1em;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>Quercus</h3><table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(255,190,125)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"Quercus\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">Quercus</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1 102</td></tr></table>"
+    ]
+   },
+   "validation": null
+  },
+  {
+   "label": "zoom+1",
+   "view": {
+    "zoom": 6,
+    "center": [
+     12.5,
+     42.2
+    ],
+    "bearing": 0,
+    "pitch": 0,
+    "projection": "mercator"
+   },
+   "layers": [
+    {
+     "id": "ix-bubbles-trees-g0",
+     "type": "IconLayer",
+     "count": 185,
+     "constants": {
+      "billboard": true,
+      "pickable": true,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getColor",
+      "getIcon",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "dd35294758cdf9f4",
+     "setDigest": "cce933281ebfaf06",
+     "columnDigests": {
+      "getColor": "13896e71f8fe702b",
+      "getIcon": "6931a2f867d33a72",
+      "getPosition": "cae7a66863651bee",
+      "getSize": "740026a77d92dc09"
+     },
+     "stats": {
+      "getColor": [
+       255,
+       255
+      ],
+      "getPosition": [
+       9.825357,
+       15.977701
+      ],
+      "getSize": [
+       5.39945,
+       39.668731
+      ]
+     },
+     "sample": [
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-242,142,43-0.85-255,255,255-2.25",
+        "url": "#69e38501:2686",
+        "width": 48
+       },
+       [
+        12.901529,
+        41.910453
+       ],
+       5.39945
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-78,121,167-0.85-255,255,255-2.25",
+        "url": "#2959ca8a:2722",
+        "width": 48
+       },
+       [
+        9.825357,
+        44.308127
+       ],
+       5.4649
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-160,203,232-0.85-96,121,139-2.25",
+        "url": "#a132a881:2950",
+        "width": 48
+       },
+       [
+        11.583169,
+        42.472097
+       ],
+       5.497333
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-255,190,125-0.85-153,114,75-2.25",
+        "url": "#dbafa2aa:2970",
+        "width": 48
+       },
+       [
+        14.659341,
+        40.772222
+       ],
+       5.561632
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-78,121,167-0.85-255,255,255-2.25",
+        "url": "#2959ca8a:2722",
+        "width": 48
+       },
+       [
+        12.462076,
+        43.213183
+       ],
+       5.625195
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-89,161,79-0.85-255,255,255-2.25",
+        "url": "#e7d82931:2714",
+        "width": 48
+       },
+       [
+        10.26481,
+        44.127028
+       ],
+       5.781047
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-160,203,232-0.85-96,121,139-2.25",
+        "url": "#a132a881:2950",
+        "width": 48
+       },
+       [
+        12.022622,
+        41.533254
+       ],
+       5.872574
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-242,142,43-0.85-255,255,255-2.25",
+        "url": "#69e38501:2686",
+        "width": 48
+       },
+       [
+        13.340982,
+        42.472097
+       ],
+       5.932807
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-89,161,79-0.85-255,255,255-2",
+        "url": "#42387dfd:2594",
+        "width": 48
+       },
+       [
+        13.340982,
+        42.098222
+       ],
+       5.992434
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-242,142,43-0.85-255,255,255-2",
+        "url": "#5d7dcfb9:2590",
+        "width": 48
+       },
+       [
+        12.022622,
+        41.533254
+       ],
+       6.08078
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-78,121,167-0.85-255,255,255-2",
+        "url": "#9484db32:2614",
+        "width": 48
+       },
+       [
+        12.022622,
+        41.533254
+       ],
+       6.13897
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-89,161,79-0.85-255,255,255-2",
+        "url": "#42387dfd:2594",
+        "width": 48
+       },
+       [
+        11.583169,
+        42.472097
+       ],
+       6.531805
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-89,161,79-0.85-255,255,255-2",
+        "url": "#42387dfd:2594",
+        "width": 48
+       },
+       [
+        12.022622,
+        42.285437
+       ],
+       6.558965
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-255,190,125-0.85-153,114,75-2",
+        "url": "#331394a6:2886",
+        "width": 48
+       },
+       [
+        12.462076,
+        42.843751
+       ],
+       6.639776
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-89,161,79-0.85-255,255,255-1.75",
+        "url": "#69ae7e09:2626",
+        "width": 48
+       },
+       [
+        15.977701,
+        40.963308
+       ],
+       6.979156
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-160,203,232-0.85-96,121,139-1.75",
+        "url": "#78b609c:2874",
+        "width": 48
+       },
+       [
+        12.901529,
+        41.910453
+       ],
+       7.004581
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-160,203,232-0.85-96,121,139-1.75",
+        "url": "#78b609c:2874",
+        "width": 48
+       },
+       [
+        12.022622,
+        41.910453
+       ],
+       7.029914
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-255,190,125-0.85-153,114,75-1.75",
+        "url": "#1cb374d9:2866",
+        "width": 48
+       },
+       [
+        12.901529,
+        41.533254
+       ],
+       7.029914
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-242,142,43-0.85-255,255,255-1.75",
+        "url": "#98bd539b:2574",
+        "width": 48
+       },
+       [
+        11.583169,
+        42.098222
+       ],
+       7.080308
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-78,121,167-0.85-255,255,255-1.75",
+        "url": "#12b3c89b:2606",
+        "width": 48
+       },
+       [
+        12.901529,
+        41.533254
+       ],
+       7.204752
+      ]
+     ]
+    }
+   ],
+   "themes": [
+    {
+     "name": "trees",
+     "flags": [
+      "AGGREGATE",
+      "CATEGORICAL",
+      "CHART",
+      "SUM",
+      "SYMBOL"
+     ],
+     "features": 600,
+     "active": null,
+     "hidden": false,
+     "categoryLabels": [
+      "Platanus",
+      "Cedrus",
+      "Larix",
+      "Quercus",
+      "Fagus"
+     ],
+     "categoryColorsRgb": [
+      [
+       78,
+       121,
+       167
+      ],
+      [
+       160,
+       203,
+       232
+      ],
+      [
+       242,
+       142,
+       43
+      ],
+      [
+       255,
+       190,
+       125
+      ],
+      [
+       89,
+       161,
+       79
+      ]
+     ],
+     "maxSizeValue": 442.6
+    }
+   ],
+   "legend": [
+    "Trees by species ▾ Quercus 4 879 Platanus 2 836 Larix 2 240 Cedrus 1 906 Fagus 780 Chart size: 100%"
+   ],
+   "tooltips": {
+    "trees": [
+     "<h2 style='margin:0 0 0.15em;padding:0;font-size:1.25em;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>Trees by species</h2><h3 style='margin:0 0 0.4em;padding:0;font-size:1.1em;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>Larix</h3><table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(242,142,43)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"Larix\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">Larix</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">8</td></tr></table>",
+     "<h2 style='margin:0 0 0.15em;padding:0;font-size:1.25em;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>Trees by species</h2><h3 style='margin:0 0 0.4em;padding:0;font-size:1.1em;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>Quercus</h3><table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(255,190,125)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"Quercus\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">Quercus</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">42</td></tr></table>",
+     "<h2 style='margin:0 0 0.15em;padding:0;font-size:1.25em;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>Trees by species</h2><h3 style='margin:0 0 0.4em;padding:0;font-size:1.1em;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>Quercus</h3><table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(255,190,125)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"Quercus\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">Quercus</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">443</td></tr></table>"
+    ]
+   },
+   "validation": null
+  },
+  {
+   "label": "zoom-1",
+   "view": {
+    "zoom": 4,
+    "center": [
+     12.5,
+     42.2
+    ],
+    "bearing": 0,
+    "pitch": 0,
+    "projection": "mercator"
+   },
+   "layers": [
+    {
+     "id": "ix-bubbles-trees-g0",
+     "type": "IconLayer",
+     "count": 41,
+     "constants": {
+      "billboard": true,
+      "pickable": true,
+      "sizeUnits": "pixels"
+     },
+     "columns": [
+      "getColor",
+      "getIcon",
+      "getPosition",
+      "getSize"
+     ],
+     "digest": "3c52a9640865066e",
+     "setDigest": "b808b6a1395b07c6",
+     "columnDigests": {
+      "getColor": "e45a7131a8136a4c",
+      "getIcon": "7b28dd3cea0c7170",
+      "getPosition": "3121803b7f39645b",
+      "getSize": "0a1bfee60ba634a6"
+     },
+     "stats": {
+      "getColor": [
+       255,
+       255
+      ],
+      "getPosition": [
+       10.704263,
+       15.977701
+      ],
+      "getSize": [
+       1.650801,
+       24.989734
+      ]
+     },
+     "sample": [
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-78,121,167-0.85-255,255,255-3.25",
+        "url": "#39c124b:2778",
+        "width": 48
+       },
+       [
+        12.462076,
+        43.580391
+       ],
+       1.650801
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-255,190,125-0.85-153,114,75-3.25",
+        "url": "#c82f2c65:3050",
+        "width": 48
+       },
+       [
+        10.704263,
+        42.843751
+       ],
+       1.908856
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-160,203,232-0.85-96,121,139-3.25",
+        "url": "#ccd622b9:3066",
+        "width": 48
+       },
+       [
+        12.462076,
+        45.02695
+       ],
+       2.206472
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-255,190,125-0.85-153,114,75-3.25",
+        "url": "#c82f2c65:3050",
+        "width": 48
+       },
+       [
+        12.462076,
+        40.580585
+       ],
+       2.486998
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-160,203,232-0.85-96,121,139-3.25",
+        "url": "#ccd622b9:3066",
+        "width": 48
+       },
+       [
+        10.704263,
+        45.73686
+       ],
+       2.553816
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-255,190,125-0.85-153,114,75-3",
+        "url": "#a921d9ea:3094",
+        "width": 48
+       },
+       [
+        15.977701,
+        42.098222
+       ],
+       2.682463
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-89,161,79-0.85-255,255,255-3",
+        "url": "#dba1ccd8:2782",
+        "width": 48
+       },
+       [
+        10.704263,
+        45.73686
+       ],
+       2.699531
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-89,161,79-0.85-255,255,255-3",
+        "url": "#dba1ccd8:2782",
+        "width": 48
+       },
+       [
+        12.462076,
+        43.580391
+       ],
+       2.716491
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-242,142,43-0.85-255,255,255-3",
+        "url": "#e009c88a:2766",
+        "width": 48
+       },
+       [
+        10.704263,
+        42.843751
+       ],
+       2.72774
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-78,121,167-0.85-255,255,255-3",
+        "url": "#957b3e35:2778",
+        "width": 48
+       },
+       [
+        14.219888,
+        42.843751
+       ],
+       2.766749
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-160,203,232-0.85-96,121,139-2.75",
+        "url": "#f39c0c06:3018",
+        "width": 48
+       },
+       [
+        12.462076,
+        40.580585
+       ],
+       2.88592
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "15-0-0-0-0",
+        "url": "#b6835580:2390",
+        "width": 48
+       },
+       [
+        12.462076,
+        45.02695
+       ],
+       2.922819
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-242,142,43-0.85-255,255,255-2.75",
+        "url": "#e1684b18:2666",
+        "width": 48
+       },
+       [
+        12.462076,
+        43.580391
+       ],
+       3.020702
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "single-circle-160,203,232-0.85-96,121,139-2.5",
+        "url": "#2cf8e08:2970",
+        "width": 48
+       },
+       [
+        12.462076,
+        43.580391
+       ],
+       3.193169
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "0-15-0-0-0",
+        "url": "#a2af099b:2282",
+        "width": 48
+       },
+       [
+        14.219888,
+        42.843751
+       ],
+       3.329309
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "0-0-15-0-0",
+        "url": "#502cb44d:2338",
+        "width": 48
+       },
+       [
+        15.977701,
+        42.098222
+       ],
+       3.594645
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "0-0-0-15-0",
+        "url": "#87e1153b:2162",
+        "width": 48
+       },
+       [
+        12.462076,
+        43.580391
+       ],
+       3.620109
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "0-0-0-0-15",
+        "url": "#1ab9aeac:2394",
+        "width": 48
+       },
+       [
+        14.219888,
+        41.343825
+       ],
+       3.670508
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "15-0-0-0-0",
+        "url": "#b6835580:2390",
+        "width": 48
+       },
+       [
+        10.704263,
+        45.73686
+       ],
+       4.137192
+      ],
+      [
+       [
+        255,
+        255,
+        255,
+        255
+       ],
+       {
+        "anchorX": 24,
+        "anchorY": 24,
+        "height": 48,
+        "id": "0-0-15-0-0",
+        "url": "#502cb44d:2338",
+        "width": 48
+       },
+       [
+        10.704263,
+        45.73686
+       ],
+       4.423339
+      ]
+     ]
+    }
+   ],
+   "themes": [
+    {
+     "name": "trees",
+     "flags": [
+      "AGGREGATE",
+      "CATEGORICAL",
+      "CHART",
+      "SUM",
+      "SYMBOL"
+     ],
+     "features": 600,
+     "active": null,
+     "hidden": false,
+     "categoryLabels": [
+      "Platanus",
+      "Cedrus",
+      "Larix",
+      "Quercus",
+      "Fagus"
+     ],
+     "categoryColorsRgb": [
+      [
+       78,
+       121,
+       167
+      ],
+      [
+       160,
+       203,
+       232
+      ],
+      [
+       242,
+       142,
+       43
+      ],
+      [
+       255,
+       190,
+       125
+      ],
+      [
+       89,
+       161,
+       79
+      ]
+     ],
+     "maxSizeValue": 2039.5
+    }
+   ],
+   "legend": [
+    "Trees by species ▾ Quercus 4 913 Platanus 2 860 Larix 2 240 Cedrus 1 906 Fagus 780 Chart size: 100%"
+   ],
+   "tooltips": {
+    "trees": [
+     "<h2 style='margin:0 0 0.15em;padding:0;font-size:1.25em;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>Trees by species</h2><h3 style='margin:0 0 0.4em;padding:0;font-size:1.1em;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>Platanus</h3><table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(78,121,167)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"Platanus\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">Platanus</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">9</td></tr></table>",
+     "<h2 style='margin:0 0 0.15em;padding:0;font-size:1.25em;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>Trees by species</h2><h3 style='margin:0 0 0.4em;padding:0;font-size:1.1em;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>Larix</h3><table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(242,142,43)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"Larix\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">Larix</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">81</td></tr></table>",
+     "<h2 style='margin:0 0 0.15em;padding:0;font-size:1.25em;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>Trees by species</h2><h3 style='margin:0 0 0.4em;padding:0;font-size:1.1em;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>Quercus</h3><table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(255,190,125)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"Quercus\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">Quercus</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">2 040</td></tr></table>"
+    ]
+   },
+   "validation": null
+  }
+ ],
+ "console": []
+}
