@@ -299,6 +299,47 @@ test('SEQUENCE|STAR layout, as measured on flat (PNRR regions, Lombardia, radius
   assert.deepEqual(plain(horz.map(p => p.x)), [1, 4], 'HORZ: side by side');
 });
 
+test('SEQUENCE|RANDOM and BASE layouts, as measured on flat (three parts of radius 5.7 / 11.3 / 15, max radius 15)', () => {
+  const counts = [5.7, 11.3, 15], radiusOf = v => v;
+  // RANDOM: on a circle, 360/n apart from angle 0, a part's distance its radius; flat's px: part 1 at (-5.6, 9.8), part 2 at (-7.5, -13)
+  const rnd = G.sequenceLayout(counts, flags('SEQUENCE', 'RANDOM'), radiusOf, { maxRadius: 15 });
+  near(rnd[0].x, 5.7, 'part 0 x', 0.05); near(rnd[0].y, 0, 'part 0 y', 0.05);
+  near(rnd[1].x, -5.65, 'part 1 x', 0.1); near(rnd[1].y, 9.79, 'part 1 y', 0.1);
+  near(rnd[2].x, -7.5, 'part 2 x', 0.1); near(rnd[2].y, -12.99, 'part 2 y', 0.1);
+  // EXPAND 1.5x and EXPANDMAX 2x the radius, never beyond the biggest radius (flat: part 0 at 8.5 / 11.4, the others at 15)
+  const ex = G.sequenceLayout(counts, flags('SEQUENCE', 'RANDOM', 'EXPAND'), radiusOf, { maxRadius: 15 });
+  near(Math.hypot(ex[0].x, ex[0].y), 8.55, 'EXPAND', 0.05); near(Math.hypot(ex[1].x, ex[1].y), 15, 'capped at the biggest radius', 0.05);
+  const em = G.sequenceLayout(counts, flags('SEQUENCE', 'RANDOM', 'EXPANDMAX'), radiusOf, { maxRadius: 15 });
+  near(Math.hypot(em[0].x, em[0].y), 11.4, 'EXPANDMAX', 0.05);
+  // with STAR, RANDOM alone does nothing (flat: STAR|RANDOM = STAR); CENTER wins over both
+  const starOnly = plain(G.sequenceLayout(counts, flags('SEQUENCE', 'STAR'), radiusOf, { maxRadius: 15 }));
+  assert.deepEqual(plain(G.sequenceLayout(counts, flags('SEQUENCE', 'STAR', 'RANDOM'), radiusOf, { maxRadius: 15 })), starOnly);
+  // STAR|SORT|RANDOM: the first part stays the center, the satellites start at the item's random angle (degrees):
+  // flat measured the first satellite at (-11.5, 12.5), i.e. angle 91 + the 41.7 step, distance 5.7 + 11.3
+  const rs = G.sequenceLayout(counts, flags('SEQUENCE', 'STAR', 'SORT', 'RANDOM'), radiusOf, { maxRadius: 15, rand: [91.2 / 360, 0.99, 0.99, 0.99] });
+  assert.deepEqual([rs[0].i, rs[0].x, rs[0].y], [0, 0, 0]);
+  near(rs[1].x, -11.5, 'satellite x', 0.15); near(rs[1].y, 12.5, 'satellite y', 0.15);
+  assert.deepEqual(plain(G.sequenceLayout(counts, flags('SEQUENCE', 'RANDOM', 'CENTER'), radiusOf, { maxRadius: 15 }).map(p => [p.x, p.y])), [[0, 0], [0, 0], [0, 0]]);
+  // SORT|RANDOM: flat shuffles the order and starts at a random angle per item; here the item's own fixed random numbers
+  const a = G.sequenceRandom('9.1,45.3', 4), b = G.sequenceRandom('9.2,45.3', 4);
+  assert.deepEqual(plain(a), plain(G.sequenceRandom('9.1,45.3', 4)), 'the same item draws the same');
+  assert.notDeepEqual(plain(a), plain(b));
+  const sr = key => G.sequenceLayout(counts, flags('SEQUENCE', 'SORT', 'RANDOM'), radiusOf, { maxRadius: 15, rand: G.sequenceRandom(key, 4) });
+  assert.deepEqual(plain(sr('9.1,45.3')), plain(sr('9.1,45.3')));
+  assert.deepEqual(plain(sr('9.1,45.3').map(p => p.i).sort()), [0, 1, 2], 'every part once');
+  assert.deepEqual(plain(G.sequenceLayout(counts, flags('SEQUENCE', 'SORT', 'RANDOM'), radiusOf, { maxRadius: 15 })), plain(rnd), 'no item: unsorted, angle 0');
+  assert.deepEqual(plain(G.sequenceLayout(counts, flags('SEQUENCE', 'SORT', 'UP', 'RANDOM'), radiusOf, { maxRadius: 15, rand: a }).map(p => p.i)), [0, 1, 2], 'UP sorts, no shuffle');
+  // BASE lifts the pile by the running sum of the radii (flat: part 0 at -5.7, 1 at -22.7, 2 at -49), 1.25x with VALUES (-7.1, -26.9, -57)
+  const base = G.sequenceLayout(counts, flags('SEQUENCE', 'BASE'), radiusOf, {});
+  assert.deepEqual(plain(base.map(p => Math.round(p.y * 10) / 10)), [-5.7, -22.7, -49]);
+  const bv = G.sequenceLayout(counts, flags('SEQUENCE', 'BASE', 'VALUES'), radiusOf, {});
+  assert.deepEqual(plain(bv.map(p => Math.round(p.y * 10) / 10)), [-7.1, -26.9, -57]);
+  // BOTTOM, TOP, CONE and BYMEAN / BYMEDIAN change nothing on flat's SYMBOL|SEQUENCE: the plain pile
+  const pile = plain(G.sequenceLayout(counts, flags('SEQUENCE'), radiusOf, {}));
+  for (const f of ['BOTTOM', 'TOP', 'CONE']) assert.deepEqual(plain(G.sequenceLayout(counts, flags('SEQUENCE', f), radiusOf, {})), pile, f);
+  assert.deepEqual(plain(G.sequenceLayout(counts, flags('SEQUENCE', 'SORT', 'BYMEAN'), radiusOf, {})), pile, 'SORT|BYMEAN');
+});
+
 test('SEQUENCE|STAR|SORT|UP|EXPAND: the star radius is set by the FIRST part of the order only — a chart with a zero part stays on its center', () => {
   // flat maptheme.js 22301-22340: nStarRadius (0 per chart) is set at `i === 0`, a part of value 0 is skipped
   // before (22222); with UP every other part sits on the circle of radius nStarRadius · (1 + parts / 5) · 1.5,

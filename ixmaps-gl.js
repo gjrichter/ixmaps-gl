@@ -13580,6 +13580,8 @@ self.onmessage = e => {
       sort: word('SORT'), up: word('UP'), down: word('DOWN'),
       star: has('STAR') && !flatFlag(flags, 'CENTER'), horz: has('HORZ') && !flatFlag(flags, 'CENTER'),
       center: has('CENTER'),
+      random: has('RANDOM'), base: has('BASE') && !has('CENTER'),
+      values: has('VALUES'), zoom: has('ZOOM'),
       expand: has('EXPAND'), expandmax: has('EXPANDMAX'), linear: has('LINEAR'), sizep1: has('SIZEP1'),
       compress: has('COMPRESS'), compressmax: has('COMPRESSMAX')
     };
@@ -13602,6 +13604,11 @@ self.onmessage = e => {
     });
     return parts;
   }
+  // flat's per-item random numbers (getRandomNumberArray: Math.random(), cached on the item so a
+  // redraw keeps the chart): here a fixed hash of the item's key, the same map draws the same
+  function sequenceRandom(key, n) {
+    return Array.from({ length: n }, (_, i) => hashUnit('seq:' + key + ':' + i));
+  }
   // CHART|SYMBOL|SEQUENCE (flat maptheme.js 21184-21300, 21790-21925,
   // 22296-22395): one symbol per category part of a chart, in category
   // order or sorted (SORT: DOWN biggest first, UP smallest first), parts
@@ -13616,19 +13623,38 @@ self.onmessage = e => {
   //    R = (EXPANDMAX ? 2 : 0.5) · maxRadius · √(biggest / max value)
   //    (LINEAR/SIZEP1: linear), COMPRESS halves it (COMPRESSMAX quarter)
   //  - HORZ: side by side from the center to the right
+  //  - RANDOM alone: on a circle around the center, a part's distance its radius (EXPAND 1.5x, EXPANDMAX
+  //    2x, never more than the biggest radius; ZOOM doubles both), parts 360/n apart from angle 0.
+  //    RANDOM is also a modifier of SORT: (with neither UP nor DOWN) flat shuffles the order, the
+  //    first part stays, and starts the angle at a random one per item (opts.rand: sequenceRandom of
+  //    the item) - for the circle, and for STAR (the satellites start at that angle). Without SORT
+  //    RANDOM does nothing to STAR. Measured on flat
   //  - CENTER: all on the center
   //  - otherwise: a pile (measured on flat), the first part on the center, each further one
   //    centered on the top edge of the one before (as stackLayout)
+  //    BASE lifts that pile: part k sits a further (r0 + ... + rk) up (x1.25 with VALUES), measured
+  //    BOTTOM, TOP, CONE and SORT|BYMEAN / BYMEDIAN change nothing on flat's SYMBOL|SEQUENCE
   // Returns the parts in drawing order: { i, v, r, x, y } (pixels, y down).
   function sequenceLayout(counts, flags, radiusOf, opts = {}) {
     const fl = sequenceFlags(flags);
     let order = counts.map((v, i) => ({ i, v }));
+    let randAngle = 0;
     if (fl.sort) {
       if (fl.up) order.sort((a, b) => a.v - b.v);
       else if (fl.down) order.sort((a, b) => b.v - a.v);
+      else if (fl.random && opts.rand) {
+        // flat shuffleArray: a[0] never moves, j = floor(rand * i + 1)
+        for (let i = order.length - 1; i > 0; i--) {
+          const j = Math.floor((opts.rand[i] || Math.random()) * i + 1);
+          const t = order[i]; order[i] = order[j]; order[j] = t;
+        }
+        randAngle = Math.floor(opts.rand[0] * 360);
+      }
     }
     const parts = [];
     const star = fl.star, horz = fl.horz;
+    // RANDOM alone: a circle; with STAR it only shuffles / starts the star (below), as in flat
+    const circle = fl.random && !star && !fl.center;
     const up = fl.up;
     const maxR = opts.maxRadius || 0;
     const nStarParts = opts.nParts || counts.length;
@@ -13639,8 +13665,8 @@ self.onmessage = e => {
     // part sits on the center — only a chart with ALL parts non-zero spreads
     // into its star. (A cell of a CATEGORICAL AGGREGATE theme has a zero part
     // for every category it lacks.)
-    const stack = !star && !horz && !fl.center;
-    let angle = 0, starR = 0, x = 0, stackY = 0, prevR = 0;
+    const stack = !star && !circle && !horz && !fl.center;
+    let angle = randAngle, starR = 0, x = 0, stackY = 0, prevR = 0, baseSum = 0;
     order.forEach((p, k) => {
       if (!p.v) return;
       const r = radiusOf(p.v);
@@ -13672,11 +13698,19 @@ self.onmessage = e => {
           py = Math.sin(angle / 180 * Math.PI) * dist;
           angle += f;
         }
+      } else if (circle) {
+        // flat 22344: angle = initAngle + (360 / n * i) / 180 * PI, the degrees of initAngle added in radians
+        let dRadius = r * (fl.expandmax ? 2 : (fl.expand ? 1.5 : 1)), mr = maxR;
+        if (fl.zoom) { mr *= 2; dRadius *= 2; }
+        const dist = mr ? Math.min(mr, dRadius) : dRadius;
+        const ang = randAngle + (360 / counts.length * k) / 180 * Math.PI;
+        px = Math.cos(ang) * dist; py = Math.sin(ang) * dist;
       } else if (horz) {
         x += r; px = x; x += r;
       } else if (stack) {
         if (parts.length) stackY -= prevR;
         py = stackY; prevR = r;
+        if (fl.base) { baseSum += r; py -= (fl.values ? 1.25 : 1) * baseSum; }
       }
       parts.push({ i: p.i, v: p.v, r, x: px, y: py });
     });
@@ -20962,7 +20996,8 @@ function cells(m) {
           }
         } else {
           layout = rings ? ringsLayout(counts, partRadius)
-            : sequenceLayout(counts, this.flags, partRadius, { maxRadius: normalR, maxValue: seqMax, nParts: nCats, rangeScale: styleNum(st.rangescale) || 0 });
+            : sequenceLayout(counts, this.flags, partRadius, { maxRadius: normalR, maxValue: seqMax, nParts: nCats, rangeScale: styleNum(st.rangescale) || 0,
+              rand: sorted && flatFlag(this.flags, 'RANDOM') ? sequenceRandom(String(d.geometry.coordinates), counts.length + 1) : undefined });
         }
         if (!layout.length) continue;
         // a glow hides with its part when its class is not marked;
@@ -24205,7 +24240,7 @@ function cells(m) {
   global.__ixmapsGlInternals = {
     EE_PLANE, PLANES, planeOfName, planeGeometry, projectFeaturesToPlane, planeViewBounds, isEqualEarthName,
     GridAggregateIndex, aggregateOnGrid, statsWorkerSource, panHoldApplies, GRID_RESTRICT_MIN_FEATURES, STATS_WORKER_MIN_FEATURES, WORKER_CELLS_MIN_RECORDS, PAN_HOLD_MS,
-    IXMAPS_GL_VERSION, applyFlatMaxCharts, flatSortCharts, flagsWithout, infoBubbleOffset, infoBubbleKey, infoBubbleRank, infoBubbleMax, youtubeClickToPlay, symbolsFlagCompat, tooltipTable, legendRowLabels, scaleDenom, cssColorAlpha, aggregatedCategoricalClass, dominantDopacityAlpha, isAggregatedCategoricalChoropleth, computeBubblePackLayout, isolatedBubblePackLayout, sequenceLayout, ringsLayout, pieSliceLayout, pieValueLabelLayout, isBarChart, flatBarLayout, isWaffleChart, flatWaffleLayout, gestureScaleProps, plotYAxis, flatValueRules, flatPieRecord, flatPartsAccumulate, flatPartsItemValues, flatVectorItems, orthographicPlane, vectorArcHeight, pathBackIndex, greatCircleMeters, cameraOptions, bezierVectorLayout, cubicBezierPoints, arrowMarkerTriangle, fadeGradientStops, flatToArray, hashUnit, flowDashPhase, multiQuadOffsets, declutterBoxes, declutterOn, worldPixel, stackTiers, backToFront, freezeOnPanOn, liftedPosition, pixelOffsetLngLat, chartTextTransmittance, insideSymbolShape,
+    IXMAPS_GL_VERSION, applyFlatMaxCharts, flatSortCharts, flagsWithout, infoBubbleOffset, infoBubbleKey, infoBubbleRank, infoBubbleMax, youtubeClickToPlay, symbolsFlagCompat, tooltipTable, legendRowLabels, scaleDenom, cssColorAlpha, aggregatedCategoricalClass, dominantDopacityAlpha, isAggregatedCategoricalChoropleth, computeBubblePackLayout, isolatedBubblePackLayout, sequenceLayout, sequenceRandom, ringsLayout, pieSliceLayout, pieValueLabelLayout, isBarChart, flatBarLayout, isWaffleChart, flatWaffleLayout, gestureScaleProps, plotYAxis, flatValueRules, flatPieRecord, flatPartsAccumulate, flatPartsItemValues, flatVectorItems, orthographicPlane, vectorArcHeight, pathBackIndex, greatCircleMeters, cameraOptions, bezierVectorLayout, cubicBezierPoints, arrowMarkerTriangle, fadeGradientStops, flatToArray, hashUnit, flowDashPhase, multiQuadOffsets, declutterBoxes, declutterOn, worldPixel, stackTiers, backToFront, freezeOnPanOn, liftedPosition, pixelOffsetLngLat, chartTextTransmittance, insideSymbolShape,
     splitMapEvents, getBounds, chartBoxLayout, createInfoBubbles, choroplethOutlineColor, normalizeTheme, projectThemeToDefinition, withoutProjectCode, groupRecordCount, resolveBasemapStyleUrl, resolveMapTypeColor, LayerBuilder, LayerRuntime, MapBuilder, typeStyleNumbers, styleNum,
     resolveScriptUrl, isTrustedScriptUrl, loadProcessingScript, loadBrokerData, applyBrokerThemePatch, makeBrokerTheme,
     dataSourceKey, themeDataSourceKey,

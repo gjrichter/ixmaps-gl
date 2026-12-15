@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>SYMBOL | SEQUENCE | RANDOM and BASE</title>
+<script src="https://cdn.jsdelivr.net/gh/gjrichter/ixmaps-gl@v0.2.75/ixmaps-gl.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; font-family: -apple-system, sans-serif; }
+  #map_div { position: absolute; inset: 0; }
+</style>
+</head>
+<body>
+<div id="map_div"></div>
+<script>
+  // objectscaling "fixed": flat's default (gl's is "dynamic"), so the symbols have the pixel size of flat's
+  // one symbol per field of a record, three variants of flat's SYMBOL|SEQUENCE placement (measured on flat):
+  //   RANDOM       on a circle around the center, 360/n apart, a part's distance its radius
+  //   SORT|RANDOM  the same, the order shuffled and the start angle random per item (here a fixed hash of the item)
+  //   STAR|SORT|RANDOM  RANDOM is a modifier of SORT: the order shuffled (the first part stays the center), the satellites start at a random angle
+  //   BASE         the pile lifted by the running sum of the radii (1.25x with VALUES)
+  function rows(lat) {
+    var r = [[3, 5, 2], [6, 2, 4], [1, 4, 7], [5, 5, 5]];
+    return { type: "FeatureCollection", features: r.map(function (v, i) {
+      return { type: "Feature", properties: { a: v[0], b: v[1], c: v[2] }, geometry: { type: "Point", coordinates: [9.0 + i * 0.12, lat] } };
+    }) };
+  }
+  function seq(name, lat, flags) {
+    return ixmaps.layer(name, layer => layer
+      .data({ obj: rows(lat), type: "geojson" })
+      .binding({ geo: "geometry", value: "a|b|c" })
+      .type("CHART|SYMBOL|SEQUENCE|NOLEGEND" + flags)
+      .style({ colorscheme: ["#e8a33d", "#3d8be8", "#5bb55b"], scale: "1" })
+      .meta({ title: name })
+    );
+  }
+  window._mapPromise = ixmaps.Map("map_div", { mapService: "leaflet_vt", mapType: "VT_BRIGHT_LIGHT" },
+    map => map.view([45.2, 9.2], 10).options({ objectscaling: "fixed" })
+      .layer(seq("random", 45.32, "|RANDOM"))
+      .layer(seq("sortrandom", 45.26, "|SORT|RANDOM|EXPAND"))
+      .layer(seq("base", 45.20, "|BASE"))
+      .layer(seq("basevalues", 45.14, "|BASE|VALUES"))
+      .layer(seq("starrandom", 45.08, "|STAR|SORT|RANDOM"))
+  );
+</script>
+</body>
+</html>

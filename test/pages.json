@@ -59,6 +59,7 @@
     "examples/symbol_aggregate_categorical_nosize.html",
     "examples/symbol_aggregate_categorical_size.html",
     "examples/symbol_aggregate_categorical_sequence.html",
+    "examples/symbol_sequence_random_base.html",
     "examples/validate_demo.html",
     "examples/alias_bubble_range_quantile.html",
     "examples/alias_style_sizefield_bubble.html",
