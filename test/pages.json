@@ -54,6 +54,8 @@
     "examples/bar_horz_categorical_aggregate.html",
     "examples/bar_pointer_offsetmean.html",
     "examples/vector_bezier_aggregate.html",
+    "examples/vector_tree.html",
+    "examples/vector_tree_options.html",
     "examples/validate_demo.html",
     "examples/alias_bubble_range_quantile.html",
     "examples/alias_style_sizefield_bubble.html",
