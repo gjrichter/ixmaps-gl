@@ -13579,6 +13579,7 @@ self.onmessage = e => {
     const info = {
       sort: word('SORT'), up: word('UP'), down: word('DOWN'),
       star: has('STAR') && !flatFlag(flags, 'CENTER'), horz: has('HORZ') && !flatFlag(flags, 'CENTER'),
+      center: has('CENTER'),
       expand: has('EXPAND'), expandmax: has('EXPANDMAX'), linear: has('LINEAR'), sizep1: has('SIZEP1'),
       compress: has('COMPRESS'), compressmax: has('COMPRESSMAX')
     };
@@ -13615,7 +13616,9 @@ self.onmessage = e => {
   //    R = (EXPANDMAX ? 2 : 0.5) · maxRadius · √(biggest / max value)
   //    (LINEAR/SIZEP1: linear), COMPRESS halves it (COMPRESSMAX quarter)
   //  - HORZ: side by side from the center to the right
-  //  - otherwise (or CENTER): all on the center
+  //  - CENTER: all on the center
+  //  - otherwise: a pile (measured on flat), the first part on the center, each further one
+  //    centered on the top edge of the one before (as stackLayout)
   // Returns the parts in drawing order: { i, v, r, x, y } (pixels, y down).
   function sequenceLayout(counts, flags, radiusOf, opts = {}) {
     const fl = sequenceFlags(flags);
@@ -13636,7 +13639,8 @@ self.onmessage = e => {
     // part sits on the center — only a chart with ALL parts non-zero spreads
     // into its star. (A cell of a CATEGORICAL AGGREGATE theme has a zero part
     // for every category it lacks.)
-    let angle = 0, starR = 0, x = 0;
+    const stack = !star && !horz && !fl.center;
+    let angle = 0, starR = 0, x = 0, stackY = 0, prevR = 0;
     order.forEach((p, k) => {
       if (!p.v) return;
       const r = radiusOf(p.v);
@@ -13670,6 +13674,9 @@ self.onmessage = e => {
         }
       } else if (horz) {
         x += r; px = x; x += r;
+      } else if (stack) {
+        if (parts.length) stackY -= prevR;
+        py = stackY; prevR = r;
       }
       parts.push({ i: p.i, v: p.v, r, x: px, y: py });
     });

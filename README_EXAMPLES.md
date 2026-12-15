@@ -67,7 +67,8 @@ page. It currently implements:
 - A range theme of at most two classes gets flat's one-row legend (the value range, or for a
   `$item$` count the label or field name)
 - **CHART\|SYMBOL\|SEQUENCE** on AGGREGATE CATEGORICAL data — one chart per cell (or aggregation
-  field value) with a symbol per category, laid out as flat does (`STAR`, `HORZ`, centered), with
+  field value) with a symbol per category, laid out as flat does (a pile by default: the first part on the cell center, each further one
+  centered on the top edge of the one before; `STAR`, `HORZ`; `CENTER` puts them all on the center), with
   flat's part sizes, glow and value labels
 - **CHART\|USER** — a page's own chart function (`style.userdraw`: `ixmaps.<name>(SVGDocument, opt)`
   and its `_init`, as flat calls them), drawn in flat's chart units and shown as an icon at flat's size

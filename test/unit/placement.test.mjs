@@ -290,7 +290,11 @@ test('SEQUENCE|STAR layout, as measured on flat (PNRR regions, Lombardia, radius
   const ex = G.sequenceLayout(counts, new Set([...f, 'EXPAND']), radiusOf, { maxRadius: 15 });
   near(Math.hypot(ex[1].x, ex[1].y), 1.5 * (ex[0].r + ex[1].r), 'EXPAND: 1.5 × the distance');
   const noStar = G.sequenceLayout([0, 2, 1], flags('SEQUENCE'), v => v, {});
-  assert.deepEqual(plain(noStar), [{ i: 1, v: 2, r: 2, x: 0, y: 0 }, { i: 2, v: 1, r: 1, x: 0, y: 0 }], 'no layout flag: on the center, zero parts left out');
+  // flat without STAR, HORZ or CENTER piles the parts: measured on flat's CATEGORICAL|AGGREGATE|SEQUENCE cells (181 of 183
+  // displaced symbols are exactly vertical), each part centered on the top edge of the one before
+  assert.deepEqual(plain(noStar), [{ i: 1, v: 2, r: 2, x: 0, y: 0 }, { i: 2, v: 1, r: 1, x: 0, y: -2 }], 'no layout flag: a pile, zero parts left out');
+  const centered = G.sequenceLayout([0, 2, 1], flags('SEQUENCE', 'CENTER'), v => v, {});
+  assert.deepEqual(plain(centered), [{ i: 1, v: 2, r: 2, x: 0, y: 0 }, { i: 2, v: 1, r: 1, x: 0, y: 0 }], 'CENTER: all on the center');
   const horz = G.sequenceLayout([1, 2], flags('SEQUENCE', 'HORZ'), v => v, {});
   assert.deepEqual(plain(horz.map(p => p.x)), [1, 4], 'HORZ: side by side');
 });
