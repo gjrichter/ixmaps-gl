@@ -120,7 +120,7 @@
   // ---------------------------------------------------------------
   // this engine's release (= package.json "version", checked by
   // test/unit/version.test.mjs); ixmaps.glVersion, and logged once at start
-  const IXMAPS_GL_VERSION = '0.2.76';
+  const IXMAPS_GL_VERSION = '0.2.77';
 
   const LIB_URLS = {
     // Native globe projection (map.setProjection({type:'globe'})) needs
@@ -3376,7 +3376,8 @@ self.onmessage = e => {
     // a button among the map controls (below zoom and compass, in their group), with the option toolsbutton: the
     // menu without a right-click, for a touch screen too; it opens for the add-on's default theme
     let toolsBtn = null;
-    const group = toolsButtonOn(buttons) ? box.querySelector('.maplibregl-ctrl-top-left .maplibregl-ctrl-group') : null;
+    const zoomIn = toolsButtonOn(buttons) ? box.querySelector('.maplibregl-ctrl-zoom-in') : null;
+    const group = zoomIn ? zoomIn.parentNode : null;
     if (group) {
       toolsBtn = document.createElement('button');
       toolsBtn.type = 'button';
@@ -3987,10 +3988,22 @@ self.onmessage = e => {
       const anchor = { right: 'end', end: 'end', center: 'middle' }[this.state.textAlign] || 'start';
       this.out.push(`<text x="${this.n(x)}" y="${this.n(y)}" font-size="${this.n(+m[1])}" font-family="${escapeHtml(m[2])}" text-anchor="${anchor}" fill="${this.paint(this.state.fillStyle)}">${escapeHtml(String(t))}</text>`);
     }
+    // flat's chart drop shadow (maptheme.js 18709-18749): the whole drawing blurred (sigma), offset (dx, dy; y down) and
+    // darkened to 0.1 × (R + G + B) at its alpha, merged under itself; all in drawing units
+    setShadow(sigma, dx, dy) { this.shadowSpec = { sigma, dx, dy }; }
     // the drawing, clipped to the canvas it stands for (w × h in drawing units, after scale)
     markup(w, h) {
+      let body = this.out.join(''), defs = this.defs.slice();
+      if (this.shadowSpec) {
+        const id = 'sh' + (this.idPrefix || 'x'), sh = this.shadowSpec;
+        defs.push(`<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${this.n(sh.sigma)}" result="b"/>`
+          + `<feOffset in="b" dx="${this.n(sh.dx)}" dy="${this.n(sh.dy)}" result="o"/>`
+          + '<feColorMatrix in="o" type="matrix" values="0.1 0.1 0.1 0 0 0.1 0.1 0.1 0 0 0.1 0.1 0.1 0 0 0 0 0 1 0" result="m"/>'
+          + '<feMerge><feMergeNode in="m"/><feMergeNode in="SourceGraphic"/></feMerge></filter>');
+        body = `<g filter="url(#${id})">${body}</g>`;
+      }
       return `<g><svg x="0" y="0" width="${this.n(w)}" height="${this.n(h)}" overflow="hidden">`
-        + (this.defs.length ? `<defs>${this.defs.join('')}</defs>` : '') + this.out.join('') + '</svg></g>';
+        + (defs.length ? `<defs>${defs.join('')}</defs>` : '') + body + '</svg></g>';
     }
   }
   // ?ixgl-debug in the page URL: ixmaps-gl logs what it draws (console.info)
@@ -4465,7 +4478,7 @@ self.onmessage = e => {
     'sizepow', 'rangescale', 'minvalue', 'maxvalue', 'markersize', 'boxopacity', 'outlierscale', 'valuescale',
     'brightness', 'fractionscale', 'dopacityscale', 'dopacitypow', 'gridwidthpx', 'textscale', 'rangecentervalue',
     'shadowblur', 'shadowdx', 'shadowdy', 'maxshadow', 'offsetx', 'offsety', 'gridx', 'boxmargin', 'borderwidth',
-    'dashlength', 'dashgap', 'dashspeed', 'dynamicscalepow', 'borderradius', 'maxcharts', 'bubblemax', 'archeight', 'alignmargin',
+    'dashlength', 'dashgap', 'dashspeed', 'dynamicscalepow', 'borderradius', 'maxcharts', 'minlength', 'bubblemax', 'archeight', 'alignmargin',
     // HEATMAP / MLHEATMAP / KDE (a project JSON writes them as strings)
     'radiuspx', 'intensity', 'threshold', 'weightmax', 'bandwidth', 'bandwidthscale', 'bandwidthzoompow', 'bandwidthzoomref'];
   function toNumberIfNumeric(v) {
@@ -6987,6 +7000,8 @@ self.onmessage = e => {
     // keeps a
     options(o) { if (o && typeof o === 'object') Object.assign(this._engineOptions, o); return this; }
     local(...args) { this._locals.push(args); return this; }
+    // flat's map.localize(global, local) (htmlgui_flat.js 1423) — same translation table as .local()
+    localize(...args) { return this.local(...args); }
     // flat's .require(url) (htmlgui.js ixmaps.require): a script the page
     // needs (a chart library, a user chart) — page code, like a <script>
     // tag; loaded in order before the layers (see loadRequiredScripts)
@@ -7116,9 +7131,18 @@ self.onmessage = e => {
       // follows its container's own size)
       if (!(this.mapOptions && this.mapOptions.height) && !el.clientHeight) {
         this._heightFallbackToWindow = true;
-        el.style.height = (global.innerHeight || 800) + 'px';
+        // the window from the container's top down to the bottom of the body's own spacing: innerHeight alone, with the
+        // body's default 8px margin around the container, made the document 16px taller than the window — a scrollbar,
+        // e.g. in the story's iframes
+        const fitHeight = () => {
+          const cs = global.getComputedStyle(document.body);
+          const top = el.getBoundingClientRect().top + (global.pageYOffset || 0);
+          const below = (parseFloat(cs.marginBottom) || 0) + (parseFloat(cs.paddingBottom) || 0);
+          return Math.max(100, Math.round((global.innerHeight || 800) - top - below)) + 'px';
+        };
+        el.style.height = fitHeight();
         onWindow('resize', () => {
-          if (this._heightFallbackToWindow) el.style.height = (global.innerHeight || 800) + 'px';
+          if (this._heightFallbackToWindow) el.style.height = fitHeight();
         });
       }
       if (!(this.mapOptions && this.mapOptions.width) && !el.clientWidth) el.style.width = '100%';
@@ -7147,7 +7171,7 @@ self.onmessage = e => {
       // framing and map scale (see FLAT_SVG_PROJECTIONS)
       // mapProjection "equalearth": the true Equal Earth plane (see EE_PLANE); set before any data is
       // fetched (fetchLayerData maps the geometry by it)
-      const planeDef = planeOfName(this.mapOptions.mapProjection);
+      const planeDef = planeOfName(projectionNameOf(this.mapOptions));
       const planeMap = !!planeDef;
       if (planeMap) equalEarthByOptions.set(this._engineOptions, planeDef);
       else equalEarthByOptions.delete(this._engineOptions);
@@ -7349,6 +7373,10 @@ self.onmessage = e => {
         // customAttribution's own required-credit behavior for a REAL
         // basemap is left untouched.
         ...(mapTypeColor ? { attributionControl: false } : {}),
+        // flat's scrollsafe / scrollsafesilent (htmlgui_sync_Leaflet.js 134: Leaflet's GestureHandling): the wheel zooms
+        // only with ctrl / cmd and a touch moves the map with two fingers, so scrolling the page or swiping over a map
+        // in a story does not zoom or drag it; scrollsafe also shows a hint, the silent one none (hidden below)
+        ...(scrollSafeOn(this.mapOptions) ? { cooperativeGestures: true } : {}),
         // MapLibre's default (true) is kept: with false it also stops the
         // zoom-out where the world gets narrower than the window, so a
         // world map can't open fully zoomed out. The deck.gl overlay takes
@@ -7360,6 +7388,13 @@ self.onmessage = e => {
         // the Equal Earth plane is one world, not a repeating strip
         renderWorldCopies: !planeMap && this._engineOptions.worldcopies !== false
       });
+      // scrollsafesilent: flat's gesture hint lasts 0 ms — MapLibre's overlay is not shown
+      if (scrollSafeOn({ scrollsafesilent: this.mapOptions.scrollsafesilent }) && !document.getElementById('ix-scrollsafe-silent')) {
+        const css = document.createElement('style');
+        css.id = 'ix-scrollsafe-silent';
+        css.textContent = '.maplibregl-cooperative-gesture-screen{display:none!important}';
+        document.head.appendChild(css);
+      }
       engineOptionsByMap.set(map, this._engineOptions);
       if (planeMap) addEqualEarthOutline(map, this._engineOptions);
       // themecopies (default: off): the map keeps its world copies (free panning past the world's edge, empty
@@ -7450,6 +7485,11 @@ self.onmessage = e => {
       // actually produced it.
       // the theme of each drawn deck.gl layer, by its final id (refreshLayers)
       const layerRuntimeById = new Map();
+      // the deck.gl layer class each final layer id was last drawn with (refreshLayers): deck.gl matches layers
+      // by id alone, so an id that changes class between frames (a theme's IconLayer, then its labels' TextLayer,
+      // both "ix-bubbles-<name>-g0") reused the other class' state — TextLayer threw "reading 'mapping'" and drew
+      // nothing (World Dataviz CO₂ page). Such an id gets the class appended, stable from then on
+      const layerClassById = new Map();
       function findRuntimeForLayerId(layerId) {
         if (layerRuntimeById.has(layerId)) return layerRuntimeById.get(layerId);
         // icon-atlas-based layer ids (ix-bubbles-/ix-glow-/ix-plot-/
@@ -7500,12 +7540,15 @@ self.onmessage = e => {
         onClick: tooltips.onClick
       });
       map.addControl(overlay);
-      map.addControl(new maplibregl.NavigationControl(), 'top-left');
       tooltips.mount();
       infoBubbles.mount();
       // the page's attribution (.attribution(), Map option attribution)
       const attributionBox = createAttribution(map);
       attributionBox.set(this._attributionText != null ? this._attributionText : this.mapOptions.attribution);
+      // zoom and compass: bottom left as in flat (htmlgui_sync_Leaflet.js 766, zoom: {position: 'bottomleft'}); the option
+      // zoomposition (top-left, top-right, bottom-left, bottom-right) moves them. Added after the attribution: MapLibre
+      // stacks a bottom corner's controls upwards, so the zoom sits above the attribution, as in flat
+      map.addControl(new maplibregl.NavigationControl(), zoomControlPosition(this.mapOptions));
       // dark controls on a dark map; re-read when a style (basemap) loads and when basemapopacity is set
       const refreshControlLook = () => {
         const o = parseFloat(this._engineOptions.basemapopacity);
@@ -7538,14 +7581,28 @@ self.onmessage = e => {
         const align = String(this.mapOptions.align || '');
         const sideAligned = /left|right/.test(align);
         const px = v => /^\d+(\.\d+)?$/.test(v) ? v + 'px' : v;
-        const pos = /left/.test(align) ? 'left:' + (px(align.split('left')[0]) || '55px') + ';top:11px;'
-          : (sideAligned || !align) ? 'right:calc(4% - 4px);top:11px;' : legendAlignCssFor(this.mapOptions);
+        // align "center" / "top" (htmlgui_flat.js 450-465, legend.css 516 legend-top-align): not the 25% pane but the
+        // bar across the map — width 100% up to legendMaxWidth (1200px), centered text and items, min-height 77px,
+        // legendBackground, opacity 1, rounded bottom corners
+        const legendCenter = /^(center|top)$/i.test(align.trim());
+        const legendMaxWidth = this.mapOptions.legendMaxWidth || this.mapOptions.legendmaxwidth || '1200px';
         const legendBg = this.mapOptions.legendBackground || this.mapOptions.legendbackground || 'rgba(255,255,255,0.9)';
+        const pos = legendCenter ? 'left:50%;transform:translateX(-50%);top:0;'
+          : /left/.test(align) ? 'left:' + (px(align.split('left')[0]) || '55px') + ';top:11px;'
+          : (sideAligned || !align) ? 'right:calc(4% - 4px);top:11px;' : legendAlignCssFor(this.mapOptions);
         legendEl.style.cssText = 'position:absolute;' + pos + 'z-index:5;pointer-events:none;'
-          + 'width:25%;min-width:300px;max-width:500px;opacity:0.95;'
+          + (legendCenter ? 'box-sizing:border-box;width:100%;max-width:' + legendMaxWidth + ';min-height:77px;opacity:1;'
+              + 'background:' + legendBg + ';border-radius:0 0 0.5em 0.5em;'
+            : 'width:25%;min-width:300px;max-width:500px;opacity:0.95;')
           + (sideAligned ? 'background:' + legendBg + ';border-radius:0.5em;padding:0 1em;' : '')
-          + "text-align:left;font-family:'Open Sans','Helvetica Neue',Arial,sans-serif;font-size:14px;color:#444;line-height:normal";
+          + 'text-align:' + (legendCenter ? 'center' : 'left') + ";font-family:'Open Sans','Helvetica Neue',Arial,sans-serif;"
+          // the bar's "font-size:1em" (htmlgui_flat.js 454) is 1em of flat's own container #ixmap, 11px — so a 3em title is 33px and
+          // the bar 77px; the side pane keeps legend.css's 14px
+          + 'font-size:' + (legendCenter ? 11 : 14) + 'px;color:#444;line-height:normal';
         legendEl.className = 'ix-page-legend';
+        // flat's legend pane is #map-legend: pages written for flat style / hide / move it by that id
+        // (as the native legend stack, see legendStack.id)
+        if (!document.getElementById('map-legend')) legendEl.id = 'map-legend';
         // flat's #map-legend-body: the html pulled up 1em, its div with
         // legend.css's margins; and legend.css's h3 rule (margin 0, normal weight)
         const legendBody = document.createElement('div');
@@ -7555,13 +7612,23 @@ self.onmessage = e => {
         if (!document.getElementById('ix-page-legend-css')) {
           const css = document.createElement('style');
           css.id = 'ix-page-legend-css';
+          // flat's icon font bullet (icon-radio-checked2, ui/css/site.min.css): a ring with a dot in the text color — drawn
+          // here without the font; the <i> keeps its inline color
           css.textContent = '.ix-page-legend h3{margin:0;padding:0;font-weight:normal}'
-            + '.ix-page-legend-body>div{margin:0.2em 24px 0 0}';
+            + '.ix-page-legend-body>div{margin:0.2em 24px 0 0}'
+            + '.ix-page-legend i.icon{font-style:normal}'
+            // flat's legend.css 323: a { pointer-events: all; color: #aaa } — links in the legend are grey and clickable
+            + '.ix-page-legend a{pointer-events:all;color:#aaaaaa}'
+            + '.ix-page-legend i.icon-radio-checked2::before{content:"";display:inline-block;width:0.62em;height:0.62em;border-radius:50%;'
+            + 'border:0.14em solid currentColor;background:radial-gradient(currentColor 0 38%,transparent 42%);vertical-align:-0.05em;margin-right:0.1em}';
           document.head.appendChild(css);
         }
         // flat's legend takes the pane's html OR a URL to it (htmlgui):
         // a value without a tag is fetched, its html shown
-        if (/<[a-z!]/i.test(html)) legendBody.innerHTML = html;
+        // flat sets the html through jQuery 1.7, which turns a self-closed non-void tag (<i class="icon" />) into <i></i>;
+        // innerHTML would leave it open and nest every following one, italic and colored
+        const closeSelfClosed = h => h.replace(/<(?!(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)\b)([a-z][\w:-]*)((?:\s+[^>]*?)?)\s*\/>/gi, '<$1$2></$1>');
+        if (/<[a-z!]/i.test(html)) legendBody.innerHTML = closeSelfClosed(html);
         else fetch(html).then(r => r.ok ? r.text() : '').then(t => { legendBody.innerHTML = t; }).catch(() => {});
         // inside the map container, never the page's body (see the pinned
         // tooltip mount) — styling body breaks page-positioned elements
@@ -8828,7 +8895,7 @@ self.onmessage = e => {
         const liveLayers = deckLive && deckLive.layerManager ? deckLive.layerManager.getLayers().filter(l => !l.parent) : [];
         let atlasSwapWaiting = false;
         runtimes.forEach(rt => {
-          const own = liveLayers.filter(l => /-g\d+(~\d+)?$/.test(l.id) && layerRuntimeById.get(l.id) === rt);
+          const own = liveLayers.filter(l => /-g\d+(~\d+)?(~[A-Za-z]+)?$/.test(l.id) && layerRuntimeById.get(l.id) === rt);
           // the atlas deck.gl actually holds: a fresh layer re-adds every icon it draws, the cached ones too, which
           // the theme's own count of NEW icons (_cacheIcon) never sees — fast scale changes filled a box layer's
           // atlas to 1024 × 16384 px while the count stood below the limit (box_title_symbol: black boxes). Past
@@ -8949,7 +9016,12 @@ self.onmessage = e => {
           const n = (seenIds.get(l.id) || 0) + 1;
           seenIds.set(l.id, n);
           const owner = layerOwner.get(l);
-          const out = liftOnTerrain(n > 1 ? l.clone({ id: l.id + '~' + n }) : l);
+          let id = n > 1 ? l.id + '~' + n : l.id;
+          const cls = l.constructor.layerName || l.constructor.name;
+          const prevCls = layerClassById.get(id);
+          if (prevCls && prevCls !== cls) id += '~' + cls;
+          else layerClassById.set(id, cls);
+          const out = liftOnTerrain(id !== l.id ? l.clone({ id }) : l);
           if (owner) layerRuntimeById.set(out.id, owner);
           if (scaleZoomOf.has(l) && out !== l) scaleZoomOf.set(out, scaleZoomOf.get(l));
           return out;
@@ -9447,6 +9519,17 @@ self.onmessage = e => {
     }
   }
 
+  // flat's page options scrollsafe / scrollsafesilent (htmlgui_flat.js 888): any truthy value, "false" / "0" aside
+  // the corner of the zoom / compass buttons: flat puts them bottom left; mapOptions.zoomposition overrides it
+  // (MapLibre's corner names, or flat's Leaflet ones: topleft, bottomleft ...)
+  function zoomControlPosition(opts) {
+    const v = String((opts && (opts.zoomposition || opts.zoomPosition)) || '').trim().toLowerCase().replace(/^(top|bottom)(left|right)$/, '$1-$2');
+    return /^(top|bottom)-(left|right)$/.test(v) ? v : 'bottom-left';
+  }
+  function scrollSafeOn(opts) {
+    const on = v => v != null && v !== false && v !== 0 && !/^\s*(false|0|)\s*$/i.test(String(v));
+    return !!opts && (on(opts.scrollsafe) || on(opts.scrollsafesilent));
+  }
   // named createMap (not Map) so it doesn't shadow the built-in ES6 Map
   // class used throughout this file — a real bug caught during testing
   // (every `new Map()` below silently resolved to *this* function instead)
@@ -9869,6 +9952,15 @@ self.onmessage = e => {
     return null;
   }
   function isEqualEarthName(v) { return !!planeOfName(v); }
+  // the projection an ixmaps.Map() names: mapProjection, else — as in ixmaps, where the projection is the SVG map file's — the
+  // generic SVG map's name (map: ".../winkel.svg" is the Winkel plane, ".../equalearth.svg" the Equal Earth plane). An explicit
+  // mapProjection always wins (even "mercator": the SVG then only frames the view). Other map files stay as they are
+  function projectionNameOf(opts) {
+    const mp = opts && opts.mapProjection;
+    if (mp != null && String(mp).trim() !== '') return mp;
+    const m = /(?:^|\/)(equalearth|winkel)\.svgz?(?:[?#].*)?$/i.exec(String((opts && opts.map) || ''));
+    return m ? m[1].toLowerCase() : mp;
+  }
   // the plane being mapped by the entry points below (planeGeometry, projectFeaturesToPlane,
   // planeViewBounds), which run synchronously; the helpers between them read it
   let activePlane = EE_PLANE;
@@ -10900,6 +10992,7 @@ self.onmessage = e => {
     // gridx: several curves in one chart (flat 22441-22447, 22759-22760)
     const gx = Math.trunc(styleNum(style.gridx)) || 0;
     if (gx > 1 && n > gx && !flags.has('PLOTVAR') && !flags.has('ZOOM')) return gridxPlotGeometry(values, range, style, flags, sizeMax, opts, gx);
+    if (gx > 1 && n > gx && flags.has('PLOTVAR') && !flags.has('ZOOM')) return gridxVarPlotGeometry(values, range, style, flags, sizeMax, opts, gx);
     if (flags.has('SMOOTH') && n >= 3) {
       const raw = values;
       const ok = v => v != null && !isNaN(v);
@@ -11040,9 +11133,11 @@ self.onmessage = e => {
   // points along x), solid at 0; their labels 132 raw left, a font of max(n, 3) × 20 raw; x ticks (xs: the
   // labelled ones, first and last) from 100 raw below the base to the axis top, labels 1.5 fonts below the base.
   // → { axes, axesExt (the frame's extent: lines, y labels as text boxes .905 / .212 of the font, x labels) }
-  function plotAxesGeometry(yAxis, yOf, n, xs) {
+  // lay (optional): { left, right, labelX } — the grid's own extent where it is not the curve's (the gridx PLOTVAR columns:
+  // flat's left = -nStep, right = nStep · gridx, labels at left · 1.1 — no LINES flag, so no nStep / 5)
+  function plotAxesGeometry(yAxis, yOf, n, xs, lay = null) {
     const u = 1 / 600, fs = Math.max(n, 3) * 20 * u;
-    const left = -120 * u, right = Math.max(0, n - 1), labelX = -132 * u;
+    const left = lay ? lay.left : -120 * u, right = lay ? lay.right : Math.max(0, n - 1), labelX = lay ? lay.labelX : -132 * u;
     const yLines = yAxis.ticks.map(t => ({ y: yOf(t.v), label: t.label, zero: Math.abs(t.v) < 1e-9 }));
     const xTicks = xs.map((lab, i) => ({ x: i, label: lab && lab !== ' ' ? lab : '' }))
       .filter((t, i) => t.label || i === 0 || i === xs.length - 1);
@@ -11129,6 +11224,50 @@ self.onmessage = e => {
     const inkAll = ink && axesExt ? { x0: Math.min(ink.x0, axesExt.x0), x1: Math.max(ink.x1, axesExt.x1), y0: Math.min(ink.y0, axesExt.y0), y1: Math.max(ink.y1, axesExt.y1) }
       : (ink || axesExt);
     return { points: [], curves, area: null, lineWidth, lastPop: null, lastArrow: null, baseY, bbox, ink: inkAll || bbox, curveExt: ink, axes, axesExt };
+  }
+
+  // PLOTVAR with gridx (flat's PLOT branch, maptheme.js 23010-23060: "example: 3 curves with 10 values … this.nGridX must be
+  // 3"): not a curve over x but a COLUMN per series — value i is on series i % gx, its year ⌊i / gx⌋ a mark up that column
+  // at y = value (the values come HARMONIZEd, 0..1). Each mark: a circle of radius 0.5 · (v / normal)^(1/pow), the old
+  // ones faint (fill-opacity 0.2) and the latest solid; a segment joins a mark to the one before it, a short tick sits
+  // at each, and a pale axis stands under each column (measured on flat: columns 600 = 1 unit apart, circle 300 = 0.5,
+  // tick ±40 wide 60, segment 40, axis 5; the grid reaches from -1 to gx, its labels at -1.1). → itemPlotGeometry's
+  // shape, with `columns` instead of curves/points:
+  //   columns: [{ c, marks: [{ x, y, r, last } | null], axis: [y0, y1] }]
+  function gridxVarPlotGeometry(values, range, style, flags, sizeMax, opts, gx) {
+    const n = values.length, nx = Math.ceil(n / gx), u = 1 / 600;
+    const rs = styleNum(style.rangescale) || 1;
+    const span = (range.max - range.min) || 1;
+    const k = gx / span * rs;
+    const h = span * k;
+    const yAxis = opts.axes ? plotYAxis(range.min, range.max) : null;
+    const base = yAxis ? yAxis.min : range.min;
+    const yOf = v => (v - base) * k + h / 20;
+    const noMarkers = [].concat(style.symbols == null ? [] : style.symbols).some(s => String(s) === 'none');
+    const pow = resolveSizePow(style, flags);
+    const zeroIsValue = flags.has('ZEROISVALUE') && !flags.has('ZEROISNOTVALUE');
+    const normal = styleNum(style.normalsizevalue) || sizeMax || 1;
+    const tickHalf = 40 * u, tickW = (styleNum(style.linewidth) || 3) * 20 * u, segW = 40 * u, axisW = 5 * u;
+    const columns = [];
+    for (let c = 0; c < gx; c++) columns.push({ c, marks: [], axis: [yOf(yAxis ? yAxis.min : range.min), yOf(yAxis ? yAxis.max : range.max)] });
+    for (let i = 0; i < n; i++) {
+      const c = i % gx, v = values[i];
+      if (v == null || isNaN(v) || (v === 0 && !zeroIsValue)) continue;
+      columns[c].marks.push({ x: c, y: yOf(v), v, r: noMarkers ? 0 : 0.5 * Math.pow(Math.abs(v) / normal, 1 / pow), t: Math.floor(i / gx), last: false });
+    }
+    for (const col of columns) if (col.marks.length) col.marks[col.marks.length - 1].last = true;
+    let ink = null;
+    const addInk = (x0, y0, x1, y1) => { ink = ink ? { x0: Math.min(ink.x0, x0), x1: Math.max(ink.x1, x1), y0: Math.min(ink.y0, y0), y1: Math.max(ink.y1, y1) } : { x0, x1, y0, y1 }; };
+    for (const col of columns) {
+      addInk(col.c - axisW / 2, col.axis[0], col.c + axisW / 2, col.axis[1]);
+      for (const m of col.marks) addInk(m.x - Math.max(m.r, tickHalf), m.y - Math.max(m.r, tickW / 2), m.x + Math.max(m.r, tickHalf), m.y + Math.max(m.r, tickW / 2));
+    }
+    // the chart's frame is flat's invisible chart rect: gx columns' x steps wide, the whole value height
+    const bbox = { x0: -1, x1: Math.max(gx - 1, nx - 1), y0: Math.min(0, ink ? ink.y0 : 0), y1: Math.max(h + h / 20, ink ? ink.y1 : 0) };
+    const { axes, axesExt } = yAxis ? plotAxesGeometry(yAxis, yOf, nx, [], { left: -1, right: gx, labelX: -1.1 }) : { axes: null, axesExt: null };
+    const inkAll = ink && axesExt ? { x0: Math.min(ink.x0, axesExt.x0), x1: Math.max(ink.x1, axesExt.x1), y0: Math.min(ink.y0, axesExt.y0), y1: Math.max(ink.y1, axesExt.y1) } : (ink || axesExt);
+    return { points: [], columns, colStyle: { tickHalf, tickW, segW, axisW }, area: null, lineWidth: segW, lastPop: null, lastArrow: null, baseY: yOf(0),
+      bbox, ink: inkAll || bbox, curveExt: ink, axes, axesExt };
   }
 
   // raster px per chart unit for a PLOT icon (_buildPlotChart): the step's on-screen size in device
@@ -12194,7 +12333,9 @@ self.onmessage = e => {
   function pxRingToLngLat(lngLat, ring, zoom) {
     const [lng, lat] = lngLat;
     const kx = 360 / (512 * Math.pow(2, zoom)), ky = kx * Math.cos(lat * Math.PI / 180);
-    const out = ring.map(([x, y]) => [lng + x * kx, lat - y * ky]);
+    // the linear form runs past the pole for a large chart near it (a 150 px grid cell at lat 80°, zoom 1.7): deck rejects
+    // a latitude beyond ±90 ("invalid latitude") and drops the layer — clamp to the Mercator limit
+    const out = ring.map(([x, y]) => [lng + x * kx, Math.max(-85.0511, Math.min(85.0511, lat - y * ky))]);
     out.push(out[0]);
     return out;
   }
@@ -13305,6 +13446,37 @@ self.onmessage = e => {
       });
     }
     return segs;
+  }
+
+  // CHART|VECTOR (gl-only): style gridwidthpx merges the flows whose first AND second position fall into the
+  // same cells of a screen grid of that pitch (px at the zoom): one item per pair of cells, nSize / value / count the sums,
+  // raws all the records, raw / cat those of the biggest member, p1 / p2 the size-weighted centres of the members' ends.
+  // The grid lies on the 512 px Web Mercator world at the zoom rounded to a quarter, so it stays put while panning and
+  // changes in steps while zooming. cellPx <= 0 returns the items as they are.
+  function flowCellAggregate(items, cellPx, zoom) {
+    if (!(cellPx > 0)) return items;
+    const world = 512 * Math.pow(2, Math.round(zoom * 4) / 4);
+    const cell = c => { const sn = Math.sin(Math.max(-85.0511, Math.min(85.0511, c[1])) * Math.PI / 180);
+      return Math.floor((c[0] + 180) / 360 * world / cellPx) + ',' + Math.floor((0.5 - Math.log((1 + sn) / (1 - sn)) / (4 * Math.PI)) * world / cellPx); };
+    const groups = new Map();
+    for (const it of items) {
+      if (!it.p1 || !it.p2) continue;
+      const k = cell(it.p1) + '>' + cell(it.p2);
+      let g = groups.get(k);
+      if (!g) groups.set(k, g = { members: [], w: 0, x1: 0, y1: 0, x2: 0, y2: 0, big: it });
+      const w = Math.abs(it.nSize) || 1e-9;
+      g.members.push(it); g.w += w;
+      g.x1 += it.p1[0] * w; g.y1 += it.p1[1] * w; g.x2 += it.p2[0] * w; g.y2 += it.p2[1] * w;
+      if (Math.abs(it.nSize) > Math.abs(g.big.nSize)) g.big = it;
+    }
+    const out = [];
+    for (const g of groups.values()) {
+      if (g.members.length === 1) { out.push(g.members[0]); continue; }
+      let nSize = 0, value = 0, count = 0; const raws = [];
+      for (const m of g.members) { nSize += m.nSize; value += m.value || 0; count += m.count || 1; for (const r of m.raws || [m.raw]) raws.push(r); }
+      out.push({ p1: [g.x1 / g.w, g.y1 / g.w], p2: [g.x2 / g.w, g.y2 / g.w], cat: g.big.cat, nSize, value, count, raw: g.big.raw, raws });
+    }
+    return out;
   }
 
   // CHART|VECTOR|TREE and flat's maxcharts: keep the n segments with the biggest cumulative size.
@@ -14814,6 +14986,11 @@ self.onmessage = e => {
   }
   const commonTitleProp = cell => (typeof cell.commonTitle === 'string' ? { commonTitle: cell.commonTitle } : {});
 
+  // Where a grid cell's item stands: the cell's own point (its grid center), or with RELOCATE the mean of its records' positions.
+  // The one rule — the stats worker's source takes this function's text (statsWorkerSource)
+  function cellAnchor(cellX, cellY, sumX, sumY, n, relocate) {
+    return relocate ? { x: sumX / n, y: sumY / n } : { x: cellX, y: cellY };
+  }
   function aggregateOnGrid(features, zoom, cellPx, flags, post, field, titleField) {
     const relocate = flags.has('RELOCATE') || !!field;
     const combine = aggCombiner(flags);
@@ -14884,8 +15061,9 @@ self.onmessage = e => {
       // record holding the max (min), the one the cell IS (and its title's);
       // only the position follows it, never a value
       const atTitle = relocate && cell.titleFrom;
-      const x = atTitle ? cell.titleX : relocate ? cell.sumX / cell.n : cell.snapped.x;
-      const y = atTitle ? cell.titleY : relocate ? cell.sumY / cell.n : cell.snapped.y;
+      const anchor = cellAnchor(cell.snapped.x, cell.snapped.y, cell.sumX, cell.sumY, cell.n, relocate);
+      const x = atTitle ? cell.titleX : anchor.x;
+      const y = atTitle ? cell.titleY : anchor.y;
       const ll = worldPixelToLngLat(x, y, zoom);
       const geometry = { type: 'Point', coordinates: [ll.lng, ll.lat] };
       const hasClass = cell.first.properties.classValue !== undefined;
@@ -14929,6 +15107,7 @@ self.onmessage = e => {
 ${lngLatToWorldPixel.toString()}
 ${snapToAggregationGrid.toString()}
 ${worldPixelToLngLat.toString()}
+${cellAnchor.toString()}
 const data = new Map();
 onmessage = function (e) {
   const m = e.data;
@@ -14971,7 +15150,7 @@ function cells(m) {
   }
   const nc = vals.length, lng = new Float64Array(nc), lat = new Float64Array(nc), val = new Float64Array(nc), count = new Int32Array(nc), firstI = new Int32Array(nc), off = new Int32Array(nc + 1);
   for (let k = 0; k < nc; k++) {
-    const x = relocate ? px[k] / cnt[k] : sx[k], y = relocate ? py[k] / cnt[k] : sy[k];
+    const a = cellAnchor(sx[k], sy[k], px[k], py[k], cnt[k], relocate), x = a.x, y = a.y;
     const ll = worldPixelToLngLat(x, y, m.zoom);
     lng[k] = ll.lng; lat[k] = ll.lat; val[k] = vals[k]; count[k] = cnt[k]; firstI[k] = first[k];
     off[k + 1] = off[k] + (m.rawAll && cnt[k] > 1 ? Math.min(50, cnt[k]) : 0);
@@ -16294,8 +16473,11 @@ function cells(m) {
     // FULL dataset's reference latitude (this._gridRefLat), so a meters
     // grid keeps the same cells at every zoom; otherwise the matching
     // style.aggregation bracket; none → no grid (exact positions).
-    _ensureClusterIndices(zoom) {
-      let radiusPx;
+    // The theme's ONE grid pitch, whoever draws on it: aggregationscale / aggregation bracket, gridwidthpx, gridwidth (px or meters),
+    // aggregationfield, outside aggregationupper / lower none. AGGREGATE bins its records on it (_ensureClusterIndices) and
+    // GRIDSIZE / AUTOSIZE read it for the size of a chart or of the plain mesh — a size flag never makes cells of its own
+    _gridPitchSpec(zoom) {
+      let radiusPx, fixedZoom = false;
       // a meters grid set later by setStyle (gridwidth / aggregation) never
       // went through _prepare's scan — not the equator, the data's latitude
       if (this._gridRefLat === undefined) this._scanGridRefLat();
@@ -16316,20 +16498,20 @@ function cells(m) {
       if (scaled.matched) {
         radiusPx = scaled.field ? null : scaled.px;
         aggField = scaled.field;
-        this._clusterUsesFixedZoom = scaled.isMeters;
+        fixedZoom = scaled.isMeters;
       } else
       // flat: gridwidthpx is the AGGREGATE grid width in screen pixels too
       // (maptheme.js:1906, nGridWidthPx), default 50 when not a number
       if (this.style.gridwidthpx != null && this.style.gridwidthpx !== '') {
         radiusPx = styleNum(this.style.gridwidthpx) || 50;
-        this._clusterUsesFixedZoom = false;
+        fixedZoom = false;
       } else if (gridwidthPxMatch) {
         radiusPx = parseFloat(gridwidthPxMatch[1]);
-        this._clusterUsesFixedZoom = false;
+        fixedZoom = false;
       } else if (this.style.gridwidth != null) {
         const meters = parseFloat(this.style.gridwidth);
         radiusPx = metersToWorldPixels(meters, this._gridRefLat || 0, GRIDWIDTH_METERS_REFERENCE_ZOOM);
-        this._clusterUsesFixedZoom = true;
+        fixedZoom = true;
       } else {
         // Which bracket of .style({aggregation}) is currently active DOES
         // legitimately depend on the live zoom (that's the whole point of
@@ -16342,7 +16524,7 @@ function cells(m) {
         // bracket into another.
         // no matching bracket and no gridwidth: no grid (null), like flat
         radiusPx = null;
-        this._clusterUsesFixedZoom = false;
+        fixedZoom = false;
       }
       // flat's style.aggregationfield (szAggregationField, maptheme.js 1920): the records are grouped by
       // that field's value (10742-10757), each group drawn at its records' center (11141) — unless a
@@ -16359,6 +16541,12 @@ function cells(m) {
         const upper = scaleOf(this.style.aggregationupper), lower = scaleOf(this.style.aggregationlower);
         if ((upper > 0 && scale > upper) || (lower > 0 && scale < lower)) { aggField = null; radiusPx = null; }
       }
+      return { radiusPx, aggField, fixedZoom };
+    }
+
+    _ensureClusterIndices(zoom) {
+      const { radiusPx, aggField, fixedZoom } = this._gridPitchSpec(zoom);
+      this._clusterUsesFixedZoom = fixedZoom;
       if (this._clusterIndices && this._clusterRadiusPx === radiusPx && this._clusterField === aggField) return;
       // new cells (e.g. a runtime gridwidth): the zoom-keyed stats of the
       // old ones (breaks, NORMALIZE, NOOUTLIER, sizeMax) no longer apply
@@ -16727,6 +16915,10 @@ function cells(m) {
       const raw = props.raw || props.titleRaw;
       const title = this.binding.title && raw && raw[this.binding.title] != null ? String(raw[this.binding.title]) : '';
       const aggregated = !!(props.counts || props.cluster);
+      // a PLOT cell of several records with different titles: flat's "<aggregation> of <n>"
+      if (props.plotMixedTitles && props.plotCount > 1) {
+        return (this.flags.has('MAX') ? 'max' : this.flags.has('MEAN') ? 'mean' : 'sum') + ' of ' + props.plotCount;
+      }
       // MAX / MIN aggregation: the item IS one defined record — the one
       // holding the max (min) — so it carries that record's real title;
       // "(n)" is the label of a summed/mean aggregate
@@ -17269,7 +17461,7 @@ function cells(m) {
       // fuel-price page). Only a plain one-color grid (the "grid"
       // companion layer) takes the uniform mesh shortcut.
       // PLOT: one chart type — per item or per grid cell is data, GRIDSIZE only its size (_buildPlotLayers)
-      if (this.flags.has('PLOT') && (this.flags.has('GRIDSIZE') || this._isItemPlot() || this._isCategoryItemPlot())) return this._buildPlotLayers(zoom, liveZoom, bbox, globeCenter);
+      if (this.flags.has('PLOT') && (this._isGridPlot() || this._isItemPlot() || this._isCategoryItemPlot())) return this._buildPlotLayers(zoom, liveZoom, bbox, globeCenter);
       // a plain grid (one color, no values or glow — the Germany page's
       // companion "grid" layer) as one square per cell; a classed GRIDSIZE
       // chart (the fuel-price page) is a symbol chart sized to the grid,
@@ -17681,38 +17873,41 @@ function cells(m) {
     // behavior. Rebuilt only when zoom or cell pitch changes, matching the
     // real engine's own geo-anchored-grid behavior (stable under pure pan).
     _ensureGridIndex(zoom) {
-      const cellPx = styleNum(this.style.gridwidthpx) || GRID_WIDTH_PX_DEFAULT;
-      if (this._gridIndex && this._gridZoom === zoom && this._gridCellPx === cellPx) return;
+      // the cells are AGGREGATE's (aggregateOnGrid, on the pitch of _gridPitchSpec): GRIDSIZE only sizes the mesh, RELOCATE moves a
+      // cell's square from its grid center to the mean of its records. No pixel grid set (none, a meters grid, an aggregation
+      // field): the mesh's own gridwidthpx / GRID_WIDTH_PX_DEFAULT
+      const spec = this._gridPitchSpec(zoom);
+      const gridPx = spec.radiusPx && !spec.fixedZoom && !spec.aggField ? spec.radiusPx : null;
+      const cellPx = gridPx || styleNum(this.style.gridwidthpx) || GRID_WIDTH_PX_DEFAULT;
+      const relocate = this.flags.has('RELOCATE');
+      if (this._gridIndex && this._gridZoom === zoom && this._gridCellPx === cellPx && this._gridRelocate === relocate) return;
       this._gridZoom = zoom;
       this._gridCellPx = cellPx;
+      this._gridRelocate = relocate;
 
+      // the mesh needs only a cell's position and sum: a minimal loop (one pass over up to a million records, at every zoom
+      // step) on the SAME rule as aggregateOnGrid — snapToAggregationGrid for the cell, cellAnchor for where it stands
       const source = this._activeFeatures || this.features;
-      const categories = this._plotCategories();
-
-      const cells = new Map();
       const combine = aggCombiner(this.flags);
-      source.forEach(f => {
-        const ci = this._gridCategoryIndex(f.properties[this.binding.value]);
-        if (ci == null) return;
+      const cells = new Map();
+      for (const f of source) {
+        // a record whose bound value is not in the explicit category list is excluded
+        if (this._gridCategoryIndex(f.properties[this.binding.value]) == null) continue;
         const [lng, lat] = f.geometry.coordinates;
         const p = lngLatToWorldPixel(lng, lat, zoom);
-        // snapToAggregationGrid (RECT square grid, or real ixmaps' default
-        // hexagonal tiling) — the snapped point IS the cell's identity AND
-        // its position, matching the real engine (no separate "cell
-        // center" concept; see snapToAggregationGrid's own comment).
         const snapped = snapToAggregationGrid(p.x, p.y, cellPx, this.flags, zoom);
         const key = `${snapped.x}:${snapped.y}`;
-        let cell = cells.get(key);
-        if (!cell) {
-          cell = { px: snapped.x, py: snapped.y, sums: new Array(categories.length).fill(0), counts: new Array(categories.length).fill(0) };
-          cells.set(key, cell);
-        }
         const v = this._resolveAggregateValue(f.properties);
-        cell.sums[ci] = combine(cell.sums[ci], v, cell.counts[ci] === 0);
-        cell.counts[ci]++;
+        let cell = cells.get(key);
+        if (!cell) { cell = { x: snapped.x, y: snapped.y, sumX: 0, sumY: 0, n: 0, sum: v }; cells.set(key, cell); }
+        else cell.sum = combine(cell.sum, v, false);
+        cell.sumX += p.x; cell.sumY += p.y; cell.n++;
+      }
+      this._gridIndex = Array.from(cells.values(), c => {
+        const a = cellAnchor(c.x, c.y, c.sumX, c.sumY, c.n, relocate);
+        const ll = worldPixelToLngLat(a.x, a.y, zoom);
+        return { lng: ll.lng, lat: ll.lat, sum: c.sum };
       });
-
-      this._gridIndex = Array.from(cells.values());
     }
 
     // ordered category list for GRIDSIZE binning / PLOT's X axis —
@@ -17808,7 +18003,8 @@ function cells(m) {
       return { maxPx: autoR, radiusOf: v => Math.max(VALUE_RADIUS_MIN, autoR * Math.pow(Math.abs(v || 0) / autoMax, 1 / autoPow)) };
     }
     _isItemPlot() {
-      return this.flags.has('PLOT') && !this.flags.has('GRIDSIZE') && String(this.binding.value || '').includes('|');
+      return this.flags.has('PLOT') && !this.flags.has('GRIDSIZE') && String(this.binding.value || '').includes('|')
+        && !this._isAggregatedPlot();
     }
     // a per-item PLOT over ONE categorical field (long data: one record per
     // item and time step, e.g. value "year", size the measure): no GRIDSIZE,
@@ -17951,8 +18147,17 @@ function cells(m) {
     _hasAggregatedParts() {
       return (this._isPieChart() || this._isBarChart() || this._isWaffleChart() || this._isGridPlot()) && (this.flags.has('AGGREGATE') || this.flags.has('CATEGORICAL'));
     }
-    // CHART|PLOT|GRIDSIZE: one curve per grid cell, its points the cell's parts (_buildPlotLayers)
-    _isGridPlot() { return this.flags.has('PLOT') && this.flags.has('GRIDSIZE'); }
+    // CHART|PLOT|GRIDSIZE: one curve per grid cell, its points the cell's parts (_buildPlotLayers);
+    // also an aggregated wide-data PLOT (_isAggregatedPlot): the cells are data, GRIDSIZE only their size
+    _isGridPlot() { return this.flags.has('PLOT') && (this.flags.has('GRIDSIZE') || this._isAggregatedPlot()); }
+    // PLOT|AGGREGATE over several value fields, no GRIDSIZE, no CATEGORICAL: flat aggregates the items on the
+    // theme's aggregation grid (aggregationscale / gridwidth …; MEAN / SUM per field) and draws one curve per
+    // cell at the normal chart size (the World Dataviz CO₂ page: 223 countries → 95 cells at 50px). Before, this
+    // fell to the per-item plot and drew every item, AGGREGATE ignored
+    _isAggregatedPlot() {
+      return this.flags.has('PLOT') && !this.flags.has('GRIDSIZE') && this.flags.has('AGGREGATE')
+        && !this.flags.has('CATEGORICAL') && String(this.binding.value || '').includes('|');
+    }
     // flat: a PLOT with style.ranges colours each segment by the class of its own value
     // (maptheme.js 21966), RANGES flag or not; null = one colour
     _plotValueClasses() {
@@ -18083,7 +18288,7 @@ function cells(m) {
     _plotChartItems(zoom, globeCenter) {
       let items = [], dMin = Infinity, dMax = -Infinity, labels = [];
       const scan = vs => { for (const v of vs) if (v != null && !isNaN(v)) { dMin = Math.min(dMin, v); dMax = Math.max(dMax, v); } };
-      if (this.flags.has('GRIDSIZE')) {
+      if (this._isGridPlot()) {
         // the cells are the parts processor's items (one per grid cell, its parts one per category / value
         // field, SUM / MEAN / MAX as flat); DIFFERENCE: one value less per cell (cellAggregatedValues)
         let categories = this._plotCategories();
@@ -18098,7 +18303,12 @@ function cells(m) {
           values = Array.from({ length: n }, (_, i) => values[i] || 0);
           if (difference) values = cellAggregatedValues({ sums: values, counts: values.map(() => 1) }, this.flags, this.style);
           const raws = f.properties.raws || (f.properties.raw ? [f.properties.raw] : []);
-          return { geometry: { type: 'Point', coordinates: f.geometry.coordinates }, properties: { values, titleRaw: raws[0] || null } };
+          // plotCount / plotAgg: the cell's records and flat's aggregate title "<sum|mean|max> of <n>" (maptheme.js 10944) when
+          // they do not all share one title (_itemTitle)
+          const tf = this.binding.title;
+          const sameTitle = !tf || raws.every(r => r && r[tf] === (raws[0] || {})[tf]);
+          return { geometry: { type: 'Point', coordinates: f.geometry.coordinates },
+            properties: { values, titleRaw: raws[0] || null, plotCount: groupRecordCount(f.properties), plotMixedTitles: !sameTitle } };
         });
         items.forEach(d => scan(d.properties.values));
       } else if (this._isCategoryItemPlot()) {
@@ -18119,6 +18329,15 @@ function cells(m) {
           if (!active || active.has(f)) items.push({ geometry: { type: 'Point', coordinates: pos }, properties: { values, raw: f.properties } });
         }
         labels = this._plotLabelsOf(fields);
+      }
+      // HARMONIZE (flat 12808-12822): every value field on its own 0..1 — (v − the field's min) / (its max − its min) over all
+      // the items (a zero range: 1 for a value, else 0); the theme's range is then 0..1
+      if (this.flags.has('HARMONIZE') && items.length > 1) {
+        const nf = Math.max(...items.map(d => d.properties.values.length));
+        const lo = new Array(nf).fill(Infinity), hi = new Array(nf).fill(-Infinity);
+        for (const d of items) d.properties.values.forEach((v, i) => { if (v != null && !isNaN(v)) { lo[i] = Math.min(lo[i], v); hi[i] = Math.max(hi[i], v); } });
+        items.forEach(d => { d.properties.values = d.properties.values.map((v, i) => (v == null || isNaN(v) ? v : hi[i] > lo[i] ? (v - lo[i]) / (hi[i] - lo[i]) : (v ? 1 : 0))); });
+        dMin = 0; dMax = 1;
       }
       // globe: depthCompare 'always' lets nothing hide a far-side chart, so those are dropped (the range stays)
       if (globeCenter) items = items.filter(d => isOnVisibleHemisphere(d.geometry.coordinates[0], d.geometry.coordinates[1], globeCenter));
@@ -18164,7 +18383,12 @@ function cells(m) {
         const G = cellPx / (flatFlag(this.flags, 'GAP') ? 1.2 : 1) * scale;
         // one value: no span — 2/3 of the cell, as measured
         step = n > 1 ? G / steps : G * 2 / 3;
-        base = [-G / 2, G / 2];
+        // PLOTVAR with gridx (columns, gridxVarPlotGeometry): the chart is the 10 steps between its first and last x,
+        // 1.2 × the cell wide (measured on flat: 150 px cell → 18 px step, 223 px box)
+        if (n > gx && gx > 1 && this.flags.has('PLOTVAR')) step = G * 1.2 / Math.max(1, steps - 1);
+        // a PLOT fills its cell: flat shifts it by half the cell left and down (maptheme.js 18568, /\bPLOT\b/ — PLOTVAR does not match,
+        // so a PLOTVAR chart stays on its anchor with or without GRIDSIZE)
+        if (!this.flags.has('PLOTVAR')) base = [-G / 2, G / 2];
         grid = true;
       } else {
         step = 2 * NORMAL_RADIUS_PX * scale * objectZoomFactor(zoom, this.mapOptions);
@@ -18187,20 +18411,37 @@ function cells(m) {
       this._plotVarCache = { items, stats };
       return stats;
     }
-    _plotLook(labels) {
+    // liveZoom (the map's charts, not the tooltip's): flat drops the coordinate grid outside boxupper / boxlower
+    // unless ZOOM (maptheme.js 22661-22665), as it drops the box (boxHiddenByScale)
+    _plotLook(labels, liveZoom = null) {
       const byValue = this._plotValueClasses();
       const xaxis = Array.isArray(this.style.xaxis) && this.style.xaxis.length ? this.style.xaxis.map(String) : null;
       return {
-        axes: flatFlag(this.flags, 'BOX') && this.flags.has('GRID'),   // flat: the coordinate grid needs BOX + GRID (22657)
+        axes: flatFlag(this.flags, 'BOX') && this.flags.has('GRID')   // flat: the coordinate grid needs BOX + GRID (22657)
+          && !(liveZoom != null && !this.flags.has('ZOOM') && boxHiddenByScale(this.style, liveZoom)),
         xaxis, labels,
         classOf: byValue ? v => byValue.classOf(v) : null,
         classRgb: byValue ? byValue.colors : null,
         rgb: (parseCssColor(Array.isArray(this.style.colorscheme) ? this.style.colorscheme[0] : this.style.colorscheme) || [0, 102, 204]).slice(0, 3),
         // gridx curves: curve c in the colorscheme's c-th color (flat colors each value i by its own entry; the
         // value fields repeat the curves' order at every x)
-        seriesRgb: Array.isArray(this.style.colorscheme) ? this.style.colorscheme.map(c => { const rgb = parseCssColor(c); return rgb ? rgb.slice(0, 3) : null; }) : null,
+        // a generated scheme (["3", "tableau"]) gives one color per series
+        seriesRgb: (() => {
+          const cs = this.style.colorscheme, gxN = Math.trunc(styleNum(this.style.gridx)) || 0;
+          const list = Array.isArray(cs) && gxN > 1 && isGeneratedColorScheme(cs)
+            ? resolveColorScheme(cs, Array.from({ length: gxN }, (_, i) => String(i)), undefined) : cs;
+          return Array.isArray(list) ? list.map(c => { const rgb = Array.isArray(c) ? c : parseCssColor(c); return rgb ? rgb.slice(0, 3) : null; }) : null;
+        })(),
         fillOpacity: (() => { const fo = styleNum(this.style.fillopacity); return isNaN(fo) ? 0.15 : fo; })(),
         plotVar: this._plotVar || null,
+        // flat: a linecolor is the colour of a PLOT's line and of its markers' outline (the series colour / a white outline without one)
+        lineRgb: (() => { const lc = this.style.linecolor ? styleLineColor(this.style.linecolor) : null;
+          return lc && lc !== 'none' ? (parseCssColor(lc) || null) && parseCssColor(lc).slice(0, 3) : null; })(),
+        // SEQUENCE symbols (one marker per value field): each marker in its own field's colour, its number (VALUES) at the centre
+        markerSeries: this.flags.has('SEQUENCE') && this.flags.has('SYMBOL'),
+        values: this.flags.has('VALUES') && this.flags.has('SYMBOL')
+          ? { scale: styleNum(this.style.valuescale) || 1, decimals: this.style.valuedecimals == null ? null : Math.trunc(styleNum(this.style.valuedecimals)) }
+          : null,
       };
     }
 
@@ -18213,9 +18454,29 @@ function cells(m) {
       const rangeFor = this._plotRangeOf(dMin, dMax);
       const sizeMax = styleNum(this.style.normalsizevalue) || Math.max(Math.abs(dMin), Math.abs(dMax)) || 1;
       const { step, off, grid } = this._plotSizing(zoom, n);
+      // maxvalue "auto" (flat maptheme.js 18534-18544): each chart is drawn over its own range AND scaled by
+      // nAutoScale = (its own max / the theme's max)^(1/3) — the largest item full size, the others smaller
+      // (World Dataviz CO₂: CHN 163 px, USA 130, BRA 59). Not for GRIDSIZE / AUTOSIZE (the cell sizes those).
+      // The align offset scales with the chart (measured on flat: BRA's 59 px chart centred on Brazil, not shifted by
+      // the full chart's 0.66 width), so offAt(d) = off × nAutoScale
+      const autoSized = !grid && String(this.style.maxvalue) === 'auto' && dMax > 0;
+      const autoScaleOf = new WeakMap();
+      const stepOf = !autoSized ? () => step : d => {
+        let a = autoScaleOf.get(d);
+        if (a === undefined) {
+          const own = d.properties.values.filter(v => v != null && !isNaN(v));
+          const m = own.length ? Math.max(...own) : 0;
+          a = m > 0 ? Math.cbrt(m / dMax) : 0;
+          autoScaleOf.set(d, a);
+        }
+        return step * a;
+      };
+      const offAt = !autoSized ? () => off : d => { const a = stepOf(d) / step; return [off[0] * a, off[1] * a]; };
       // PLOTVAR: the theme's mean ± deviation per value field, over every item (not only those in view)
       this._plotVar = this._plotVarOf(items);
-      const look = this._plotLook(labels);
+      const look = this._plotLook(labels, liveZoom);
+      // style.shadow: flat's drop shadow of every chart (same gate as the shapes': maxshadow, shadowupper / shadowlower)
+      look.shadow = flatShadowOn(this.style, items.length, liveZoom);
       const geomOf = d => itemPlotGeometry(d.properties.values, rangeFor(d.properties.values), this.style, this.flags, sizeMax, look);
       // the tooltip's {{theme.item.chart}}: the same chart with flat's coordinate grid (_plotTipChartHtml)
       this._plotTip = { rangeFor, sizeMax, labels, axis };
@@ -18228,14 +18489,15 @@ function cells(m) {
       // chart's extent (the whole value range); square when GRIDSIZE / AUTOSIZE and wider than tall (flat 18912)
       const boxRows = this._boxRows(visible, { unit: step / 30, liveZoom,
         square: flatFlag(this.flags, 'GRIDSIZE') || flatFlag(this.flags, 'AUTOSIZE'),
-        extentOf: d => { const g = geomOf(d), b = g.axesExt || g.bbox; return [b.x0 * step, -b.y1 * step, b.x1 * step, -b.y0 * step]; } });
+        extentOf: d => { const g = geomOf(d), b = g.axesExt || g.bbox, s = stepOf(d); return [b.x0 * s, -b.y1 * s, b.x1 * s, -b.y0 * s]; } });
       // DECLUTTER (item charts; a grid chart is as large as its cell): overlapping charts part, each its extent;
       // the move is added to the chart's px offset (y down: the SVG pane and the icon layer both read it so)
       const dcPlot = grid ? { moves: new Map(), leaders: [] } : this._declutterMoves(visible, d => d.geometry.coordinates, d => {
-        const g = geomOf(d), b = g.axesExt || g.bbox;
-        return [b.x0 * step + off[0], -b.y1 * step + off[1], b.x1 * step + off[0], -b.y0 * step + off[1]];
+        const g = geomOf(d), b = g.axesExt || g.bbox, s = stepOf(d);
+        const o = offAt(d);
+        return [b.x0 * s + o[0], -b.y1 * s + o[1], b.x1 * s + o[0], -b.y0 * s + o[1]];
       }, liveZoom);
-      const offOf = d => { const m = dcPlot.moves.get(d); return m ? [off[0] + m[0], off[1] + m[1]] : off; };
+      const offOf = d => { const m = dcPlot.moves.get(d), o = offAt(d); return m ? [o[0] + m[0], o[1] + m[1]] : o; };
       const leaderLayers = this._declutterLeaderLayers(dcPlot.leaders, liveZoom, `ix-leaders-${this.name}`);
       const ids = grid
         ? { layer: `ix-plot-${this.name}`, circle: `ix-plot-box-${this.name}`, icon: `ix-plot-box-${this.name}`, polygons: `ix-plot-box-polygons-${this.name}`, titles: `ix-plot-titles-${this.name}` }
@@ -18249,7 +18511,7 @@ function cells(m) {
           const boxes = this._svgBoxCharts(boxRows, step / 30, b => offOf(b.d));
           return this._mountSvgCharts(visible.flatMap(d => [].concat(boxes.has(d) ? [boxes.get(d)] : [], [{
             d, chart: this._buildPlotChart(d.properties.values, rangeFor(d.properties.values), sizeMax, look, SVG_PLOT_UNIT, sig),
-            s: step / SVG_PLOT_UNIT, off: offOf(d) }])),
+            s: stepOf(d) / SVG_PLOT_UNIT, off: offOf(d) }])),
           liveZoom, grid ? dz => Math.pow(2, dz) : dz => objectZoomFactor(zRef + dz, mo) / objectZoomFactor(zRef, mo), ids.layer);
         });
         if (pick) return [...leaderLayers, pick];
@@ -18263,10 +18525,10 @@ function cells(m) {
         getPosition: d => d.geometry.coordinates,
         getIcon: iconOf,
         // the icon is drawn in chart units (_buildPlotChart): its height in units × step px
-        getSize: d => iconOf(d).heightUnits * step,
-        ...(dcPlot.moves.size ? { getPixelOffset: offOf } : off[0] || off[1] ? { getPixelOffset: off } : {}),
+        getSize: d => iconOf(d).heightUnits * stepOf(d),
+        ...(dcPlot.moves.size || (autoSized && (off[0] || off[1])) ? { getPixelOffset: offOf } : off[0] || off[1] ? { getPixelOffset: off } : {}),
         sizeUnits: 'pixels',
-        updateTriggers: { getSize: [step, raster], getIcon: [raster], getPixelOffset: [dcPlot.moves.size, liveZoom] },
+        updateTriggers: { getSize: [step, raster, autoSized ? dMax : 0], getIcon: [raster], getPixelOffset: [dcPlot.moves.size, liveZoom] },
         // globe: MapLibre's sphere surface would otherwise hide the icons
         parameters: ICON_LAYER_GLOBE_PARAMETERS
       }), ...boxLayers.titles];
@@ -18280,17 +18542,31 @@ function cells(m) {
     _buildPlotChart(values, range, sizeMax, look, raster, svg = '') {
       const RASTER = raster || 24;
       const key = (svg ? 'svg|' + svg + '|' : '') + 'plot|' + values.join(',') + '|' + range.min + ':' + range.max + '|' + sizeMax
-        + '|r' + RASTER + (look.axes ? '|axes:' + (look.xaxis || []).join(',') : '') + (look.plotVar ? '|pv:' + look.plotVar.sig : '');
+        + '|r' + RASTER + (look.axes ? '|axes:' + (look.xaxis || []).join(',') : '') + (look.plotVar ? '|pv:' + look.plotVar.sig : '') + (look.shadow ? '|shadow' : '');
       const cache = svg ? this._svgChartCacheMap() : this._iconCache;
       if (cache.has(key)) return cache.get(key);
       const g = itemPlotGeometry(values, range, this.style, this.flags, sizeMax, look);
-      const { x0, x1, y0, y1 } = g.ink;
+      let { x0, x1, y0, y1 } = g.ink;
+      // the shadow (flat: blur 10, offset 10 / 10, of 600 raw per step) needs room around the ink: offset + 3 sigma
+      const SH = 10 / 600, SH_ROOM = 40 / 600;
+      if (look.shadow) { x0 -= SH_ROOM; x1 += SH_ROOM; y0 -= SH_ROOM; y1 += SH_ROOM; }
       const W = Math.max(2, Math.ceil((x1 - x0) * RASTER)), H = Math.max(2, Math.ceil((y1 - y0) * RASTER));
       const px = x => (x - x0) * RASTER, py = y => (y1 - y) * RASTER;
       const canvas = svg ? null : document.createElement('canvas');
       if (canvas) { canvas.width = W; canvas.height = H; }
       const ctx = svg ? new SvgContext2D('g' + svgHash(key)) : canvas.getContext('2d');
-      this._drawPlotChart(ctx, g, px, py, RASTER, look, !svg);
+      if (svg) {
+        if (look.shadow) ctx.setShadow(SH * RASTER, SH * RASTER, SH * RASTER);
+        this._drawPlotChart(ctx, g, px, py, RASTER, look, false);
+      } else if (look.shadow) {
+        // a canvas has no filter: the chart on its own canvas, then drawn with the canvas shadow (0.1 × (R+G+B) of the chart's colour)
+        const own = document.createElement('canvas'); own.width = W; own.height = H;
+        this._drawPlotChart(own.getContext('2d'), g, px, py, RASTER, look, true);
+        const k = Math.min(255, Math.round(0.1 * look.rgb.reduce((a, v) => a + v, 0)));
+        ctx.shadowColor = `rgb(${k},${k},${k})`; ctx.shadowBlur = 2 * SH * RASTER;
+        ctx.shadowOffsetX = SH * RASTER; ctx.shadowOffsetY = SH * RASTER;
+        ctx.drawImage(own, 0, 0);
+      } else this._drawPlotChart(ctx, g, px, py, RASTER, look, true);
       if (svg) {
         // pick on the curve (points, area to its base); the tooltip shows axes and labels too
         const c = g.curveExt || g.ink;
@@ -18310,6 +18586,7 @@ function cells(m) {
     _drawPlotChart(ctx, g, px, py, R, look, raster) {
       // the coordinate grid, under the curves
       if (g.axes) this._drawPlotAxes(ctx, g.axes, px, py, R);
+      if (g.columns) { this._drawPlotColumns(ctx, g, px, py, R, look); return; }
       if (g.curves) {
         // gridx: each curve in its own color (gridxPlotGeometry)
         for (const cv of g.curves) {
@@ -18339,6 +18616,32 @@ function cells(m) {
         ctx.restore();
       }
       if (g.plotVar && !g.plotVar.lines) this._drawPlotVar(ctx, g.plotVar, px, py, R);
+    }
+    // gridxVarPlotGeometry's columns: the pale axis, then per series its marks bottom-up — segment to the previous mark,
+    // tick — under the circles (flat inserts the lines before the first child), the old circles faint, the latest solid
+    _drawPlotColumns(ctx, g, px, py, R, look) {
+      const cs = g.colStyle, rgbOf = c => ((look.seriesRgb && look.seriesRgb[c]) || look.rgb).join(',');
+      ctx.save();
+      ctx.lineCap = 'butt';
+      const line = (x0, y0, x1, y1, color, w) => { ctx.strokeStyle = color; ctx.lineWidth = w * R; ctx.beginPath(); ctx.moveTo(px(x0), py(y0)); ctx.lineTo(px(x1), py(y1)); ctx.stroke(); };
+      for (const col of g.columns) line(col.c, col.axis[0], col.c, col.axis[1], '#dddddd', cs.axisW);
+      for (const col of g.columns) {
+        const color = `rgb(${rgbOf(col.c)})`;
+        col.marks.forEach((m, i) => {
+          if (i) line(col.marks[i - 1].x, col.marks[i - 1].y, m.x, m.y, color, cs.segW);
+          line(m.x - cs.tickHalf, m.y, m.x + cs.tickHalf, m.y, color, cs.tickW);
+        });
+      }
+      for (const col of g.columns) {
+        const rgb = rgbOf(col.c);
+        col.marks.forEach(m => {
+          if (!(m.r > 0)) return;
+          ctx.fillStyle = `rgba(${rgb},${m.last ? 1 : 0.2})`;
+          ctx.beginPath(); ctx.arc(px(m.x), py(m.y), m.r * R, 0, 2 * Math.PI); ctx.fill();
+          if (!m.last) { ctx.strokeStyle = `rgb(${rgb})`; ctx.lineWidth = 3 / 600 * R; ctx.stroke(); }
+        });
+      }
+      ctx.restore();
     }
     // PLOTVAR's mean ± deviation marks (itemPlotGeometry().plotVar), flat's colors and widths
     _drawPlotVar(ctx, pv, px, py, R) {
@@ -18451,18 +18754,33 @@ function cells(m) {
             }
           });
         } else {
-          ctx.strokeStyle = `rgb(${rgbStr})`;
+          ctx.strokeStyle = `rgb(${look.lineRgb ? look.lineRgb.join(',') : rgbStr})`;
           ctx.beginPath();
           runs.forEach(run => { ctx.moveTo(px(run[0].x), py(run[0].y)); trace(run); });
           ctx.stroke();
         }
       }
-      // point markers, in their class colour, with flat's white outline
-      for (const p of g.points) {
-        if (!p || !(p.r > 0)) continue;
+      // point markers, in their class colour (SEQUENCE: the colour of their value field), with flat's white outline (a linecolor: that colour)
+      const markerRgb = (p, i) => (look.markerSeries && look.seriesRgb && look.seriesRgb[i]) || null;
+      g.points.forEach((p, i) => {
+        if (!p || !(p.r > 0)) return;
+        const own = markerRgb(p, i);
         ctx.beginPath(); ctx.arc(px(p.x), py(p.y), p.r * R, 0, 2 * Math.PI);
-        ctx.fillStyle = `rgb(${segColor(p)})`; ctx.fill();
-        ctx.lineWidth = R / 75; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+        ctx.fillStyle = `rgb(${own ? own.join(',') : segColor(p)})`; ctx.fill();
+        ctx.lineWidth = look.lineRgb ? R / 100 : R / 75; ctx.strokeStyle = look.lineRgb ? `rgb(${look.lineRgb.join(',')})` : '#ffffff'; ctx.stroke();
+      });
+      // VALUES on SYMBOL markers (flat: INLINETEXT, in the marker's centre): the value, font = radius × valuescale,
+      // in 0.6 of the marker's colour (measured: white series 153 grey, #FFDF2D → 153,133,27)
+      if (look.values) {
+        ctx.textAlign = 'center';
+        g.points.forEach((p, i) => {
+          if (!p || !(p.r > 0) || p.v == null || isNaN(p.v)) return;
+          const fs = p.r * look.values.scale, c = markerRgb(p, i) || (look.classRgb && p.c != null && look.classRgb[p.c]) || look.rgb;
+          ctx.font = `${fs * R}px arial`;
+          ctx.fillStyle = `rgb(${c.map(v => Math.round(v * 0.6)).join(',')})`;
+          const t = look.values.decimals == null ? String(Math.round(p.v * 10) / 10) : p.v.toFixed(Math.max(0, look.values.decimals));
+          ctx.fillText(t, px(p.x), py(p.y - 0.35 * fs));
+        });
       }
       if (g.lastPop) {
         const lp = g.points[g.points.length - 1];
@@ -18674,11 +18992,11 @@ function cells(m) {
         const baseOpacity = styleNum(this.style.fillopacity);
         const base = isNaN(baseOpacity) ? 0.9 : baseOpacity;
         // cell-level value stats (the grid IS the dataset for DOPACITY here)
-        const vals = cells.map(c => c.sums[0]).filter(v => v != null && !isNaN(v)).sort((a, b) => a - b);
+        const vals = cells.map(c => c.sum).filter(v => v != null && !isNaN(v)).sort((a, b) => a - b);
         const vMin = vals[0], vMax = vals[vals.length - 1];
         const data = cells.map(cell => {
-          const center = worldPixelToLngLat(cell.px, cell.py, zoom);
-          const a = dopacity ? symbolDopacityAlpha(this.style, cell.sums[0], vMin, vMax, baseOpacity) : base;
+          const center = { lng: cell.lng, lat: cell.lat };
+          const a = dopacity ? symbolDopacityAlpha(this.style, cell.sum, vMin, vMax, baseOpacity) : base;
           return { geometry: { type: 'Point', coordinates: [center.lng, center.lat] }, alpha: a == null ? base : a };
         });
         // style.symbols[0] per cell, the full-cell square without symbols
@@ -18708,7 +19026,7 @@ function cells(m) {
       }
 
       const data = this._gridIndex.map(cell => {
-        const center = worldPixelToLngLat(cell.px, cell.py, zoom);
+        const center = { lng: cell.lng, lat: cell.lat };
         return { geometry: { type: 'Point', coordinates: [center.lng, center.lat] } };
       });
       // style.symbols[0] per cell, the full-cell square without symbols
@@ -21573,12 +21891,18 @@ function cells(m) {
           // group-units radius is 11.2px on screen); 1px ≈ 1.1% and
           // 3px ≈ 3.2% of the base radius R, taken here as fractions
           // of ch.r so they stay hairlines at every zoom, as in flat
-          const lw1 = ch.r * 0.0108, lw3 = ch.r * 0.0325;
+          // flat's strokes are 1px / 3px of the chart group, whose scale on screen is a fixed share of the object unit:
+          // 0.03385 at unit 0.7207 on the Freedom & Governance page (0.047 of it, one page measured) — so a 1px stroke is
+          // ~0.03 screen px and the 3px one ~0.1 px, which the browser draws as a hairline at that fraction of its opacity:
+          // the rings are barely there. Here: a 1 px line (more once flat's width passes 1 px) at flat's width as alpha
+          const groupScale = 0.047 * objectZoomFactor(liveZoom, this.mapOptions) * (styleNum(st.scale) || 1);
+          const lw1 = Math.max(1, groupScale), lw3 = Math.max(1, 3 * groupScale);
+          const a1 = Math.round(255 * Math.min(1, groupScale)), a3 = Math.round(255 * Math.min(1, 3 * groupScale));
           const w = ch.r - starInner;
           polar.push({ position: ch.c, r: starInner + w * starScale, off: ch.off,
-            fill: [255, 255, 255, 64], line: [68, 68, 68, 255], lw: lw1 });
+            fill: [255, 255, 255, 64], line: [68, 68, 68, a1], lw: lw1 });
           polar.push({ position: ch.c, r: starInner + w * Math.sqrt(0.5) * starScale, off: ch.off,
-            fill: [0, 0, 0, 0], line: [68, 68, 68, 255], lw: lw1 });
+            fill: [0, 0, 0, 0], line: [68, 68, 68, a1], lw: lw1 });
           // the dashed rings: one chord per dash — flat's own arcs are
           // octant polylines, so straight chords are as faithful. The
           // dash count is flat's geometry: a 50-unit dash on the ring's
@@ -21599,7 +21923,7 @@ function cells(m) {
                 path: [
                   pixelOffsetLngLat(ch.c, [Math.sin(a0) * rr, -Math.cos(a0) * rr], liveZoom),
                   pixelOffsetLngLat(ch.c, [Math.sin(a1) * rr, -Math.cos(a1) * rr], liveZoom)
-                ], lw: lw3
+                ], lw: lw3, a: a3
               });
             }
           }
@@ -21689,7 +22013,7 @@ function cells(m) {
             id: `ix-pie-polar-dashes-${this.name}`,
             data: polarDashes, pickable: false,
             getPath: d => d.path,
-            getColor: [68, 68, 68, 255],
+            getColor: d => [68, 68, 68, d.a],
             getWidth: d => d.lw,
             widthUnits: 'pixels',
             parameters: ICON_LAYER_GLOBE_PARAMETERS
@@ -22404,9 +22728,28 @@ function cells(m) {
       }
       if (min <= max) { this._valueMin = min; this._valueMax = max; }
       this._vectorMaxSize = maxSize;
+      this._vectorMaxSizeRaw = maxSize;
       this._vectorItemsOf = features;
       this._vectorItemsCache = items;
       return items;
+    }
+
+    // the vector items, merged into the cells of style gridwidthpx (flowCellAggregate) when it is given; cached per
+    // items / cell / zoom step. _vectorMaxSize follows the items returned (the widths relate to the biggest)
+    _cellAggItems(items, liveZoom) {
+      const cellPx = styleNum(this.style.gridwidthpx) > 0 ? styleNum(this.style.gridwidthpx) : 0;
+      if (this._vectorMaxSizeRaw == null) this._vectorMaxSizeRaw = this._vectorMaxSize;
+      if (!cellPx) { this._vectorMaxSize = this._vectorMaxSizeRaw; return items; }
+      const key = cellPx + '@' + Math.round(liveZoom * 4);
+      if (this._cellAggOf !== items || this._cellAggKey !== key) {
+        this._cellAggOf = items; this._cellAggKey = key;
+        this._cellAggCache = flowCellAggregate(items, cellPx, liveZoom);
+        let mx = -Infinity;
+        for (const it of this._cellAggCache) if (isFinite(it.nSize) && it.nSize > mx) mx = it.nSize;
+        this._cellAggMax = mx;
+      }
+      this._vectorMaxSize = this._cellAggMax;
+      return this._cellAggCache;
     }
 
     // CHART|VECTOR / CHART|BEZIER — real ixmaps-flat's flow lines
@@ -22472,7 +22815,7 @@ function cells(m) {
         return [];
       }
       if (has(/\bTREE\b/)) return this._buildTreeLayers(liveZoom, globeCenter, bbox);
-      const items = this._vectorItems();
+      const items = this._cellAggItems(this._vectorItems(), liveZoom);
       const oz = objectZoomFactor(liveZoom, this.mapOptions);
       const scale = styleNum(st.scale) || 1;
       const unit = oz * scale;
@@ -22555,6 +22898,17 @@ function cells(m) {
         const key = (sized || (this.flags.has('AGGREGATE') && has(/SUM/))) ? (it => it.nSize)
           : (this._vectorCategorical ? (it => (it.cat != null && it.cat >= 0 ? it.cat + 1 : 0)) : (it => it.value));
         order = flatSortCharts(items.slice(), key, has(/\bSORT\b/) && has(/\bUP\b/));
+      }
+      // gl-only: minlength (px on screen at this zoom) and bothinview (both ends in the view)
+      const minLen = styleNum(st.minlength) > 0 ? styleNum(st.minlength) : 0;
+      const bothIn = /^(true|1|yes)$/i.test(String(Array.isArray(st.bothinview) ? st.bothinview[0] : st.bothinview));
+      if (minLen || bothIn) {
+        order = order.filter(it => {
+          if (!it.p2) return true;
+          if (bothIn && !(inBox(it.p1) && inBox(it.p2))) return false;
+          if (minLen) { const a = mercToPx(it.p1), b = mercToPx(it.p2); if (Math.hypot(b[0] - a[0], b[1] - a[1]) < minLen) return false; }
+          return true;
+        });
       }
       // the flows that would be drawn (as the loop below draws them), of
       // which flat keeps the biggest maxcharts
@@ -22753,9 +23107,21 @@ function cells(m) {
     // fillopacity (default 1). Direction (segments run origin side -> hub): flag ARROW / POINTER draws arrowheads
     // along the segments, DASH animates a flow toward the hub. Not drawn here: the legend (the flow legend sums the size field), VALUES.
     // The tree is cached per feature set; only the widths follow the zoom.
-    _flowTree() {
-      const items = this._vectorItems();
+    _flowTree(liveZoom) {
       const st = this.style;
+      // style minlength: only the flows (origin -> hub) at least that long on the screen (px, the zoom in quarter steps) enter the tree
+      const minLen = styleNum(st.minlength) > 0 ? styleNum(st.minlength) : 0;
+      let items = this._cellAggItems(this._vectorItems(), liveZoom);
+      if (minLen) {
+        const zq = Math.round(liveZoom * 4), mkey = minLen + '@' + zq;
+        if (this._minLenOf !== items || this._minLenKey !== mkey) {
+          const wpx = 512 * Math.pow(2, zq / 4);
+          const px = ([lng, lat]) => { const sn = Math.sin(Math.max(-85.0511, Math.min(85.0511, lat)) * Math.PI / 180); return [(lng + 180) / 360 * wpx, (0.5 - Math.log((1 + sn) / (1 - sn)) / (4 * Math.PI)) * wpx]; };
+          this._minLenCache = items.filter(it => { if (!it.p1 || !it.p2) return true; const a = px(it.p1), b = px(it.p2); return Math.hypot(b[0] - a[0], b[1] - a[1]) >= minLen; });
+          this._minLenOf = items; this._minLenKey = mkey;
+        }
+        items = this._minLenCache;
+      }
       // the cache follows the items and the style keys that shape the tree, so changeThemeStyle redraws it
       const lanes = /^(true|1|yes)$/i.test(String(Array.isArray(st.lanes) ? st.lanes[0] : st.lanes));
       const bowN = Number(Array.isArray(st.twinbow) ? st.twinbow[0] : st.twinbow);
@@ -22790,13 +23156,20 @@ function cells(m) {
       const st = this.style;
       const t = this.flags.typeString != null ? this.flags.typeString : [...this.flags].join('|');
       const arrow = /\bPOINTER|ARROW\b/.test(t), dash = flowDashOn(st, /\bDASH\b/.test(t));
-      const tree = this._flowTree();
+      const tree = this._flowTree(liveZoom);
       const { n, colors, maxCum } = tree;
       // maxcharts: only the biggest n segments IN THE VIEW are drawn (a segment is in view when its box meets
       // the view box). The tree, its classes and its widths stay those of the whole dataset, so panning
       // does not change how a segment looks, only which ones are drawn
       const twinBow = Number(Array.isArray(this.style.twinbow) ? this.style.twinbow[0] : this.style.twinbow) || 0;
       let segs = tree.segs;
+      // gl-only: minlength (px on screen at this zoom) and bothinview (both ends in the view)
+      // (minlength acts on the FLOWS before the tree is built, see _flowTree — a segment's own length says nothing here)
+      const bothIn = /^(true|1|yes)$/i.test(String(Array.isArray(st.bothinview) ? st.bothinview[0] : st.bothinview));
+      if (bothIn && bbox) {
+        const inB = c => c[0] >= bbox[0] && c[0] <= bbox[2] && c[1] >= bbox[1] && c[1] <= bbox[3];
+        segs = segs.filter(s => inB(s.a) && inB(s.b));
+      }
       const maxCharts = Math.round(Number(Array.isArray(this.style.maxcharts) ? this.style.maxcharts[0] : this.style.maxcharts)) || 0;
       if (maxCharts > 0) {
         segs = bbox ? segs.filter(s => Math.max(s.a[0], s.b[0]) >= bbox[0] && Math.min(s.a[0], s.b[0]) <= bbox[2]
@@ -22859,9 +23232,12 @@ function cells(m) {
           // arrowheads pointing along the segment (origin side -> hub), in Mercator pixels: one per
           // ~10 head lengths, centered in their share of the segment; none on a segment too short for one
           const a = pa || toPx(s.a), b = pb || toPx(s.b), dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
-          const L = Math.max(7, width * 1.5), halfW = L * 0.65;
-          if (len < L * 3) continue;
-          const cnt = Math.max(1, Math.floor(len / (L * 10)));
+          // the head follows the line width (1.5 x); it had a 7 px floor, which on thin lines (style scale < 1, a small
+          // normalsizevalue share) drew heads many times wider than their line. A line so thin that its head would be under
+          // 4 px gets none (a speck is only noise). The spacing keeps the 7 px base so lines do not get a head every few pixels
+          const L = width * 1.5, halfW = L * 0.65, Lspace = Math.max(7, L);
+          if (L < 4 || len < Lspace * 3) continue;
+          const cnt = Math.max(1, Math.floor(len / (Lspace * 10)));
           const ux = dx / len, uy = dy / len;
           for (let k = 0; k < cnt; k++) {
             const m = (k + 0.5) / cnt * len;
@@ -23170,7 +23546,40 @@ function cells(m) {
           if (!byHalo.has(key)) byHalo.set(key, []);
           byHalo.get(key).push(l);
         }
-        return [...dcLeaders, ...[...byHalo.values()].map((data, i) => new TextLayer({
+        // flat's halo (a stroke of font/7, centred on the glyph outline) reaches font/14 = 0.07 em beyond the glyph in the item colour.
+        // deck's SDF outline cannot be that: even at its widest it is a faint rim of 1-2 px that never reaches full colour (see the
+        // cluster values below), so — as there — the halo is copies of the text offset on rings around it, drawn under the text
+        const nCopies = labels.length > 8000 ? 0 : labels.length > 1500 ? 8 : 12;
+        const RINGS = labels.length > 1500 ? [1] : [0.5, 1];
+        const haloLayers = [];
+        if (nCopies) [...byHalo.values()].forEach((data, i) => {
+          const copies = [];
+          for (const l of data) {
+            const r = Math.max(1, l.fontSize * 0.07);
+            for (const k of RINGS) for (let dir = 0; dir < nCopies; dir++) {
+              const ang = (dir / nCopies) * 2 * Math.PI;
+              copies.push({ ...l, pixelOffset: [l.pixelOffset[0] + Math.cos(ang) * r * k, l.pixelOffset[1] + Math.sin(ang) * r * k] });
+            }
+          }
+          haloLayers.push(new TextLayer({
+            id: `ix-label-halo-${this.name}-g${i}`,
+            data: copies, pickable: false,
+            getPosition: d => d.geometry.coordinates,
+            getText: d => d.text,
+            getSize: d => d.fontSize,
+            getColor: d => [...d.halo.slice(0, 3), this._iconAlpha(d)],
+            getPixelOffset: d => d.pixelOffset,
+            sizeUnits: 'pixels',
+            fontFamily: 'arial',
+            fontWeight: 'normal',
+            characterSet: 'auto',
+            fontSettings: { sdf: true },
+            getTextAnchor: 'middle',
+            getAlignmentBaseline: 'center',
+            parameters: ICON_LAYER_GLOBE_PARAMETERS
+          }));
+        });
+        return [...dcLeaders, ...haloLayers, ...[...byHalo.values()].map((data, i) => new TextLayer({
           // the ix-bubbles- id (generation-like suffix) routes hover/click to this theme
           id: `ix-bubbles-${this.name}-g${i}`,
           data, pickable: true,
@@ -23184,8 +23593,6 @@ function cells(m) {
           fontWeight: 'normal',
           characterSet: 'auto',
           fontSettings: { sdf: true },
-          outlineWidth: 1 / 7,
-          outlineColor: [...data[0].halo.slice(0, 3), 128],
           getTextAnchor: 'middle',
           getAlignmentBaseline: 'center',
           parameters: ICON_LAYER_GLOBE_PARAMETERS
@@ -24170,7 +24577,7 @@ function cells(m) {
   }
 
   global.ixmaps = {
-    layer, Layer: layer, Map: createMap, setExternalData: setExternalDataBridge, getThemeObj, data: ixmapsData,
+    layer, Layer: layer, theme: layer, Map: createMap, setExternalData: setExternalDataBridge, getThemeObj, data: ixmapsData,
     szResourceBase: ixmapsSzResourceBase, getProjectString, setProjectJSON, loadProject,
     markThemeClass, unmarkThemeClass, getBoundingBox, getBounds, setTitle, setTitleBox, refreshTheme, formatValue: flatFormatValue,
     // flat's ixmaps.__formatValue (ui/js/tools/legend.js 451-553) — pages call
