@@ -232,7 +232,7 @@
   // byte-grep of the shipped file (deck.gl's own @deck.gl/maplibre
   // overview page claims ES-modules-only, which the actual UMD bundle
   // contradicts).
-  let IconLayer, ScatterplotLayer, GeoJsonLayer, MapLibreOverlay, TextLayer, PathLayer, PathStyleExtension, HeatmapLayer;
+  let IconLayer, ScatterplotLayer, GeoJsonLayer, MapLibreOverlay, TextLayer, PathLayer, PathStyleExtension, HeatmapLayer, LineLayer;
   // PieSliceLayer (see makePieSliceLayer) and BarShapeLayer
   // (makeBarShapeLayer) are derived from ScatterplotLayer once deck.gl is there
   let PieSliceLayer, BarShapeLayer, FlowPathLayer;
@@ -634,7 +634,7 @@ float barSegDist(vec2 p, vec2 a, vec2 b) {
         global.Mustache ? Promise.resolve() : loadScript(LIB_URLS.mustache),
         [...document.styleSheets].some(s => s.href === LIB_URLS.maplibreCss) ? Promise.resolve() : loadStylesheet(LIB_URLS.maplibreCss)
       ]).then(() => {
-        ({ IconLayer, ScatterplotLayer, GeoJsonLayer, MapLibreOverlay, TextLayer, PathLayer, PathStyleExtension, HeatmapLayer } = global.deck);
+        ({ IconLayer, ScatterplotLayer, GeoJsonLayer, MapLibreOverlay, TextLayer, PathLayer, PathStyleExtension, HeatmapLayer, LineLayer } = global.deck);
         // deck.gl 9 gamma-encodes the layer-level `opacity` prop in its `layer` shader module
         // (Math.pow(opacity, 1/2.2); deck 8 and flat's SVG fill-opacity are linear), so a declared
         // fillopacity 0.2 would draw as 0.48. Hand deck opacity ** 2.2: it draws exactly the declared alpha.
@@ -646,8 +646,8 @@ float barSegDist(vec2 p, vec2 a, vec2 b) {
             return Reflect.construct(target, fixed, newTarget);
           }
         });
-        [IconLayer, ScatterplotLayer, GeoJsonLayer, TextLayer, PathLayer, HeatmapLayer] =
-          [IconLayer, ScatterplotLayer, GeoJsonLayer, TextLayer, PathLayer, HeatmapLayer].map(linearOpacity);
+        [IconLayer, ScatterplotLayer, GeoJsonLayer, TextLayer, PathLayer, HeatmapLayer, LineLayer] =
+          [IconLayer, ScatterplotLayer, GeoJsonLayer, TextLayer, PathLayer, HeatmapLayer, LineLayer].map(linearOpacity);
         PieSliceLayer = makePieSliceLayer(ScatterplotLayer);
         BarShapeLayer = makeBarShapeLayer(ScatterplotLayer);
         FlowPathLayer = makeFlowPathLayer(PathLayer);
@@ -1469,7 +1469,7 @@ float barSegDist(vec2 p, vec2 a, vec2 b) {
     const out = Object.assign({}, def, { binding: Object.assign({}, def.binding), style: Object.assign({}, def.style), meta: Object.assign({}, def.meta) });
     const list = v => (Array.isArray(v) ? v.join('|') : v);
     const setTarget = (target, alias, v) => {
-      for (const [k, t] of Object.entries(FLAT_BINDING_ALIASES)) {
+      for (const [k, t] of Object.entries(BINDING_ALIASES)) {
         if (t !== target) continue;
         delete out.binding[k];
         delete out.style[k];
@@ -2310,6 +2310,7 @@ self.onmessage = e => {
     if (classes.TextLayer) TextLayer = classes.TextLayer;
     if (classes.PathLayer) PathLayer = classes.PathLayer;
     if (classes.HeatmapLayer) HeatmapLayer = classes.HeatmapLayer;
+    if (classes.LineLayer) LineLayer = classes.LineLayer;
   }
   function kdeCompute(points, bwKm, maxCells) {
     return new Promise(resolve => {
@@ -4231,6 +4232,15 @@ self.onmessage = e => {
     "valuetext": "style.valuefield",
   };
   // </grammar:binding-aliases>
+  // gl-only binding aliases (flat has no such keys, so they are not in the generated block above): a point
+  // theme's depth (positive down) or height (positive up), see LayerRuntime._withDepth
+  const GL_ONLY_BINDING_ALIASES = {
+    "depth": "style.depthfield",
+    "depthfield": "style.depthfield",
+    "height": "style.heightfield",
+    "heightfield": "style.heightfield",
+  };
+  const BINDING_ALIASES = Object.assign({}, FLAT_BINDING_ALIASES, GL_ONLY_BINDING_ALIASES);
 
   // flat's meta vocabulary. flat merges ALL of .meta() into style (meta
   // wins) before anything reads either, and keeps these keys readable from
@@ -4259,6 +4269,9 @@ self.onmessage = e => {
     'style.valuefield': ['style', 'valuefield'],
     'style.timefield': ['binding', 'time'], // setThemeTimeFrame, see LayerRuntime.setTimeFrame
     'style.titlefield': ['binding', 'title'], // {{theme.item.title}}, see _buildTooltipContext
+    // gl-only: a point theme's depth / height (GL_ONLY_BINDING_ALIASES), see LayerRuntime._withDepth
+    'style.depthfield': ['binding', 'depth'],
+    'style.heightfield': ['binding', 'height'],
     // VECTOR / BEZIER's second position: a join key ("a") or lat/lon
     // fields ("a|b"), see joinChartPositions and _vectorRecords
     'style.lookupfield2': ['binding', 'lookup2'],
@@ -4280,12 +4293,12 @@ self.onmessage = e => {
     const targets = {};
     if (def && def.field != null) targets['theme.field'] = def.field;
     if (def && def.field100 != null) targets['theme.field100'] = def.field100;
-    const styleTargets = new Set(Object.values(FLAT_BINDING_ALIASES).filter(t => t.startsWith('style.')));
+    const styleTargets = new Set(Object.values(BINDING_ALIASES).filter(t => t.startsWith('style.')));
     for (const [k, v] of Object.entries(style)) {
       if (styleTargets.has('style.' + k)) targets['style.' + k] = v;
     }
     for (const [k, v] of Object.entries(rawBinding)) {
-      const t = FLAT_BINDING_ALIASES[k];
+      const t = BINDING_ALIASES[k];
       if (t) targets[t] = v;
     }
     return targets;
@@ -8972,6 +8985,8 @@ self.onmessage = e => {
             rt._gridZoomBase = projNow && projNow.type === 'globe' && flatOrthographicByOptions.has(builder._engineOptions)
               ? globeSizingZoom(rtZoom + Math.log2(Math.cos(globeCenterLat(map.getCenter().lat) * Math.PI / 180)), map.getCenter().lat, map.getContainer().clientHeight)
               : null;
+            // a depth/height theme says once that 3D terrain can hide what lies under it (LayerRuntime._withDepth)
+            rt._terrainOn = typeof map.getTerrain === 'function' && !!map.getTerrain();
             const built = rt.buildDeckLayers(rtZoom, bbox, liveZoom, globeCenter);
             rt._lastBuilt = built;
             rt._lastBuildMs = performance.now() - t0;
@@ -17394,13 +17409,177 @@ function cells(m) {
     // PLOT, the GRIDSIZE grid …) — say so once instead of failing silently.
     // Hidden, out-of-scale and empty themes draw nothing and stay quiet.
     buildDeckLayers(zoom, bbox, liveZoom = zoom, globeCenter = null) {
-      const layers = this._buildDeckLayersDispatch(zoom, bbox, liveZoom, globeCenter);
+      // a theme drawn at depth is not culled to the view: under a steep tilt (towards a horizontal side view) what
+      // lies far below the surface is on screen while its epicentre is outside the map's ground bounds
+      const depthBbox = this._depthSpec && this._depthSpec() && this._depthScale() > 0 && this._depthSupported() ? [-180, -85, 180, 85] : bbox;
+      let layers = this._withDepth(this._buildDeckLayersDispatch(zoom, depthBbox, liveZoom, globeCenter), globeCenter, depthBbox);
+      // style.depthoffset lifts the whole theme (any type) by that height, so a page can raise its sea level above
+      // MapLibre's ground: the camera never goes below z 0, but under a raised scene it can look up at it from below
+      const lift = this._depthOffset();
+      if (lift && !globeCenter && layers && layers.length) {
+        const mm = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, lift, 1];
+        layers = layers.map(l => (l && typeof l.clone === 'function' ? l.clone({ modelMatrix: mm }) : l));
+      }
       if (this.flags.has('INFOBUBBLE') && this._infoBubbleItems == null && layers && layers.length && !this._warnedInfoBubble) {
         this._warnedInfoBubble = true;
         console.warn(`[ixmaps-gl] layer "${this.name}": |INFOBUBBLE draws no cards on this chart type — ` +
           'supported: INFOBUBBLE alone, DOT, CHART|BUBBLE/SYMBOL/LABEL/USER, CHOROPLETH');
       }
       return layers;
+    }
+    // ---- .binding({depth}) / .binding({height}): symbols at a depth or height (ixmaps-gl only, flat ignores it) ----
+    // depth is positive down, height positive up (style.depthfield / style.heightfield are the same). DOT and
+    // CHART|SYMBOL/BUBBLE (no AGGREGATE) draw at it: their layers are cloned with a 3D position — z looked up by the
+    // item's feature geometry, which the items, their labels, glows and shadows share —, billboarded, and with the
+    // ordinary depth test: ICON_LAYER_GLOBE_PARAMETERS' depthCompare 'always' would paint a far symbol over a near
+    // one (measured in the depth spike). Flat Mercator only: the globe, AGGREGATE and the other chart types say so
+    // once and stay at sea level. Style: depthunit "km" (default) | "m", depthscale (vertical exaggeration, default 1),
+    // depthstem (a line up to the surface), depthdot (a dot at the surface point), depthaxis (a depth scale at the
+    // south-west corner of the items in view). depthscale 0 draws the theme as if unbound (a 2D view). depthoffset (in
+    // depthunit, any theme type) lifts the whole theme by that height: see buildDeckLayers.
+    _depthSpec() {
+      const b = this.binding || {};
+      const set = v => v != null && v !== '';
+      if (set(b.depth)) {
+        if (set(b.height) && !this._warnedDepthBoth) {
+          this._warnedDepthBoth = true;
+          console.warn(`[ixmaps-gl] layer "${this.name}": both depth and height are bound — depth is used`);
+        }
+        return { field: b.depth, sign: -1 };
+      }
+      return set(b.height) ? { field: b.height, sign: 1 } : null;
+    }
+    // style.depthoffset in depthunit (km by default) → metres; not exaggerated by depthscale
+    _depthOffset() {
+      const v = parseFloat(Array.isArray(this.style.depthoffset) ? this.style.depthoffset[0] : this.style.depthoffset);
+      if (!isFinite(v) || v === 0) return 0;
+      return v * (String(this.style.depthunit || 'km').toLowerCase() === 'm' ? 1 : 1000);
+    }
+    _depthScale() {
+      const v = parseFloat(Array.isArray(this.style.depthscale) ? this.style.depthscale[0] : this.style.depthscale);
+      // 0 flattens the theme to sea level (a page's 2D view of a depth theme), unset or invalid is 1
+      return isFinite(v) && v >= 0 ? v : 1;
+    }
+    // the signed metres of each feature, keyed by its geometry; cached per feature list, field and unit
+    _depthZ(spec) {
+      const unit = String(this.style.depthunit || 'km').toLowerCase() === 'm' ? 1 : 1000;
+      const feats = this.features || [];
+      const c = this._depthCache;
+      if (c && c.features === feats && c.field === spec.field && c.unit === unit && c.sign === spec.sign) return c.z;
+      const z = new WeakMap();
+      let bad = 0;
+      for (const f of feats) {
+        if (!f || !f.geometry) continue;
+        const v = scanValue(f.properties ? f.properties[spec.field] : undefined);
+        if (!isFinite(v)) { bad++; z.set(f.geometry, 0); } else z.set(f.geometry, spec.sign * v * unit);
+      }
+      // never a NaN z: deck.gl draws that at 0 without a word
+      if (bad && !this._warnedDepthBad) {
+        this._warnedDepthBad = true;
+        console.warn(`[ixmaps-gl] layer "${this.name}": ${bad} of ${feats.length} records have no numeric "${spec.field}" — drawn at sea level`);
+      }
+      this._depthCache = { features: feats, field: spec.field, unit, sign: spec.sign, z };
+      return z;
+    }
+    _depthSupported() {
+      const f = this.flags;
+      if (f.has('DOT')) return true;
+      if (!isSymbolChart(f) || f.has('USER')) return false;
+      if (['KDE', 'HEATMAP', 'MLHEATMAP', 'PLOT', 'GRIDSIZE', 'CHOROPLETH', 'FEATURE', 'FEATURES', 'WMS', 'IMAGE', 'POSITION'].some(x => f.has(x))) return false;
+      return !(this._isVectorChart() || this._isPieChart() || this._isBarChart() || this._isWaffleChart());
+    }
+    _withDepth(layers, globeCenter, bbox) {
+      const spec = this._depthSpec();
+      if (!spec || !layers || !layers.length) return layers;
+      const warn = (key, msg) => {
+        if (this['_warnedDepth' + key]) return;
+        this['_warnedDepth' + key] = true;
+        console.warn(`[ixmaps-gl] layer "${this.name}": ${msg}`);
+      };
+      if (!this._depthSupported()) {
+        warn('Type', `depth/height is drawn for DOT and CHART|SYMBOL/BUBBLE only — "${[...this.flags].join('|')}" stays at sea level`);
+        return layers;
+      }
+      if (this.flags.has('AGGREGATE')) { warn('Agg', 'depth/height with AGGREGATE is not supported yet — drawn at sea level'); return layers; }
+      if (globeCenter) { warn('Globe', 'depth/height is not drawn under the globe projection — drawn at sea level'); return layers; }
+      if (this._terrainOn) warn('Terrain', 'depth/height counts from sea level: on 3D terrain the symbols under its surface are hidden by it');
+      const scale = this._depthScale();
+      // depthscale 0: drawn exactly as without the binding (sea level, no stems/dots/axis)
+      if (scale === 0) return layers;
+      const zOf = this._depthZ(spec);
+      const zAt = d => (d && d.geometry ? zOf.get(d.geometry) : undefined);
+      const trig = [scale, spec.field, spec.sign];
+      const out = layers.map(l => {
+        if (!l || typeof l.clone !== 'function' || typeof l.props.getPosition !== 'function') return l;
+        const base = l.props.getPosition, ut = l.props.updateTriggers || {};
+        const props = {
+          getPosition: d => { const p = base(d), z = zAt(d); return z == null || !p ? p : [p[0], p[1], z * scale]; },
+          parameters: Object.assign({}, l.props.parameters, { depthCompare: 'less-equal' }),
+          updateTriggers: Object.assign({}, ut, { getPosition: [].concat(ut.getPosition || [], trig) })
+        };
+        // a flat disc lies in the sea-level plane: at a depth it must face the camera
+        if (l.props.billboard === false) props.billboard = true;
+        return l.clone(props);
+      });
+      const on = v => v === true || v === 'true' || v === 1 || v === '1';
+      const st = this.style, stems = on(st.depthstem), dots = on(st.depthdot), axis = on(st.depthaxis);
+      if (!stems && !dots && !axis) return out;
+      const feats = (this._activeFeatures || this.features || []).filter(f => {
+        const c = f && f.geometry && f.geometry.coordinates;
+        return c && (!bbox || (c[0] >= bbox[0] && c[0] <= bbox[2] && c[1] >= bbox[1] && c[1] <= bbox[3]));
+      });
+      if (!feats.length) return out;
+      const hasClasses = !!this.categoryLabels;
+      const fallback = this.flags.has('DOT') ? this._dotFallbackColor() : [120, 120, 120];
+      const rgbOf = f => {
+        const i = hasClasses ? this._resolveClassIndex(f.properties[this.binding.value]) : null;
+        return ((i != null && this.categoryColorsRgb && this.categoryColorsRgb[i]) || fallback).slice(0, 3);
+      };
+      const zm = f => (zOf.get(f.geometry) || 0) * scale;
+      const ground = { depthCompare: 'less-equal' };
+      const under = [];
+      // stems and axis are LineLayers: a PathLayer widens its line sideways in the map plane, so a vertical
+      // segment (one lng/lat, two z) comes out without width — invisible
+      if (stems) under.push(new LineLayer({
+        id: `ix-depthstem-${this.name}`, data: feats, pickable: false,
+        getSourcePosition: f => f.geometry.coordinates, getTargetPosition: f => { const c = f.geometry.coordinates; return [c[0], c[1], zm(f)]; },
+        getColor: f => [...rgbOf(f), 110], getWidth: 1, widthUnits: 'pixels', parameters: ground,
+        updateTriggers: { getTargetPosition: trig }
+      }));
+      if (dots) under.push(new ScatterplotLayer({
+        id: `ix-depthdot-${this.name}`, data: feats, pickable: false,
+        getPosition: f => f.geometry.coordinates, getRadius: 1.6, radiusUnits: 'pixels',
+        getFillColor: f => [...rgbOf(f), 140], parameters: ground
+      }));
+      const over = [];
+      if (axis) {
+        // a vertical scale with "nice" ticks, in the data's unit, at the south-west corner of the items in view
+        const unit = String(st.depthunit || 'km').toLowerCase() === 'm' ? 'm' : 'km', perUnit = unit === 'm' ? 1 : 1000;
+        let w = Infinity, s = Infinity, e = -Infinity, maxV = 0;
+        for (const f of feats) {
+          const c = f.geometry.coordinates;
+          w = Math.min(w, c[0]); s = Math.min(s, c[1]); e = Math.max(e, c[0]);
+          maxV = Math.max(maxV, Math.abs(zOf.get(f.geometry) || 0) / perUnit);
+        }
+        if (maxV > 0) {
+          const step = [1, 2, 2.5, 5].map(m => m * Math.pow(10, Math.floor(Math.log10(maxV / 5)))).concat(10 * Math.pow(10, Math.floor(Math.log10(maxV / 5)))).find(x => maxV / x <= 6);
+          const ticks = [];
+          for (let v = 0; v <= maxV + step * 0.5; v += step) ticks.push(+v.toPrecision(6));
+          const span = Math.max(0.05, e - w), x = w - span * 0.08, y = s - span * 0.05, tw = span * 0.03;
+          const zv = v => v * perUnit * scale * spec.sign;
+          over.push(new LineLayer({
+            id: `ix-depthaxis-${this.name}`, pickable: false,
+            data: [[[x, y, 0], [x, y, zv(ticks[ticks.length - 1])]], ...ticks.map(v => [[x, y, zv(v)], [x + tw, y, zv(v)]])],
+            getSourcePosition: p => p[0], getTargetPosition: p => p[1], getColor: [110, 110, 110, 200], getWidth: 1, widthUnits: 'pixels', parameters: ground
+          }));
+          over.push(new TextLayer({
+            id: `ix-depthaxis-labels-${this.name}`, pickable: false, data: ticks,
+            getPosition: v => [x - tw * 0.4, y, zv(v)], getText: v => `${v} ${unit}`, getSize: 10,
+            getColor: [110, 110, 110, 230], getTextAnchor: 'end', getAlignmentBaseline: 'center', parameters: ground
+          }));
+        }
+      }
+      return [...under, ...out, ...over];
     }
     _buildDeckLayersDispatch(zoom, bbox, liveZoom = zoom, globeCenter = null) {
       this._lastZoom = zoom;
