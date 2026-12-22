@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Raccolta differenziata in Piemonte 2011–2014 · new ixmaps API</title>
+<!-- ixmaps-gl port: engine swapped for the flat CDN, everything else unchanged -->
+<script src="../../../ixmaps-gl.js"></script>
+<style>
+  :root {
+    --ink: #1d2b28; --muted: #5f7565; --accent: #005AA1; --accent-warm: #c66a1f;
+    --bg: #f3f6f3; --panel: rgba(251,253,249,0.96);
+  }
+  * { box-sizing: border-box; }
+  html, body { width:100%; height:100%; margin:0; padding:0;
+    font-family: Georgia, "Iowan Old Style", "Merriweather", serif;
+    color: var(--ink); background: var(--bg); overflow:hidden; }
+  #app {
+    display:flex; flex-direction:row; width:100%; height:100%; align-items:stretch;
+  }
+  #sidebar {
+    width: 320px; min-width: 280px; max-width: 360px;
+    padding: 16px 18px; overflow:auto;
+    background: var(--panel); border-right: 1px solid rgba(75,104,80,0.18);
+    box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+    display:flex; flex-direction:column; gap: 14px;
+  }
+  #map-pane { flex: 1 1 auto; position: relative; min-width: 0; background: var(--bg); }
+  #map { width:100%; height:100%; }
+
+  h1 { margin:0; font-size:20px; line-height:1.15; letter-spacing:-0.01em; }
+  .kicker {
+    display:inline-block; padding:3px 10px;
+    background: rgba(0,90,161,0.10); color: var(--accent);
+    border-radius:999px; font-size:10px; letter-spacing:0.14em;
+    text-transform:uppercase; font-weight:700;
+  }
+  p.intro { margin:0; font-size:13px; color: var(--muted); line-height:1.45; }
+  h2 { font-size:12px; letter-spacing:0.12em; text-transform:uppercase;
+       color: var(--accent); margin: 8px 0 6px; }
+
+  .themes { display:flex; flex-direction:column; gap:4px; }
+  .theme-btn {
+    text-align:left; font: inherit; font-size:13px;
+    background: transparent; color: var(--ink);
+    border: 1px solid rgba(75,104,80,0.18); border-radius:8px;
+    padding: 8px 10px; cursor:pointer; transition: all 0.15s;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .theme-btn:hover { background: rgba(0,90,161,0.06); border-color: rgba(0,90,161,0.4); }
+  .theme-btn.active {
+    background: rgba(0,90,161,0.12); border-color: var(--accent);
+    color: var(--accent); font-weight: 600;
+  }
+  .theme-btn small { color: var(--muted); font-size:10px; font-weight: normal; letter-spacing: 0.02em; }
+  .theme-btn.active small { color: var(--accent); }
+
+  /* Subtheme chips nested inside a theme card */
+  .theme-card { display:flex; flex-direction:column; gap:4px; }
+  .subthemes {
+    display:none; flex-wrap:wrap; gap:4px;
+    padding: 4px 0 2px 4px;
+  }
+  .theme-card.active .subthemes { display:flex; }
+  .chip {
+    font: inherit; font-size:10.5px; letter-spacing:0.02em;
+    background: transparent; color: var(--muted);
+    border: 1px solid rgba(75,104,80,0.25); border-radius:999px;
+    padding: 2px 9px; cursor:pointer; transition: all 0.12s;
+  }
+  .chip:hover { background: rgba(0,90,161,0.06); color: var(--accent); border-color: rgba(0,90,161,0.4); }
+  .chip.active {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+    font-weight:600;
+  }
+
+  #status {
+    font-size: 12px; color: var(--muted); padding: 6px 10px;
+    background: rgba(255,230,160,0.4); border-radius:6px;
+    border: 1px dashed rgba(0,0,0,0.12);
+  }
+  #status.ready { display:none; }
+
+  .attrib { margin-top:auto; font-size: 10.5px; color: var(--muted); line-height: 1.4; }
+  .attrib a { color: var(--accent); text-decoration: none; }
+  .attrib a:hover { text-decoration: underline; }
+
+  #loading {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    background: rgba(243,246,243,0.9); z-index: 100; font-size: 14px; color: var(--muted);
+    pointer-events: none; transition: opacity 0.3s;
+  }
+  #loading.hidden { opacity: 0; }
+
+  @media (max-width: 760px) {
+    #app { flex-direction: column; }
+    #sidebar { width: 100%; max-width:none; max-height: 42vh; }
+    #map-pane { flex: 1 1 58vh; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div>
+      <span class="kicker">Piemonte · Rifiuti</span>
+      <h1 style="margin-top:6px;">Raccolta differenziata 2011 → 2014</h1>
+    </div>
+    <p class="intro">Riedizione della one-page del 2015 con la <b>nuova API iXmaps</b>
+      (chainable, <code>ixmaps-flat</code>). Dati <a target="_blank" style="color:var(--accent)"
+      href="http://www.dati.piemonte.it/catalogodati/dato/1014572-.html">Open Data Regione Piemonte</a>,
+      licenza CC&nbsp;BY. Confini ISTAT.</p>
+
+    <div id="status">Caricamento dati 2011–2014 (4 CSV da S3)…</div>
+
+    <div>
+      <h2>Temi</h2>
+      <div class="themes" id="theme-list"></div>
+    </div>
+
+    <div class="attrib">
+      DATI: Regione Piemonte, Open Data (CC-by) — 2011/2012/2013/2014 produzione rifiuti<br>
+      Confini: ISTAT comuni (italy_istat_municipalities_4326_500m TopoJSON), filtro <code>reg_istat_code_num == 1</code><br>
+      Mappa: <a href="http://ixmaps.com" target="_blank">iXmaps</a> · codice originale 2015, ricompilato aprile 2026
+    </div>
+  </aside>
+
+  <div id="map-pane">
+    <div id="map"></div>
+    <div id="loading">Caricamento mappa…</div>
+  </div>
+</div>
+
+<script>
+/* ------------------------------------------------------------------------
+ * 1) CSV loader/merger — replicates the old dbbroker.js logic client-side
+ * ------------------------------------------------------------------------ */
+const CSV_URLS = {
+  "2011": "https://s3.eu-west-1.amazonaws.com/data.ixmaps.com/Piemonte/dati_produzione_rifiuti_2011_deliberati_refine.csv",
+  "2012": "https://s3.eu-west-1.amazonaws.com/data.ixmaps.com/Piemonte/dati_produzione_rifiuti_2012_deliberati_refine.csv",
+  "2013": "https://s3.eu-west-1.amazonaws.com/data.ixmaps.com/Piemonte/dati_produzione_rifiuti_2013_deliberati_refine.csv",
+  "2014": "https://s3.eu-west-1.amazonaws.com/data.ixmaps.com/Piemonte/dati_produzione_rifiuti_2014_deliberati_refine.csv"
+};
+
+/* minimal CSV parser — auto-detects ',' vs ';' separator from the header line,
+   handles quoted fields with embedded separators / quotes */
+function parseCSV(text) {
+  /* sniff separator: whichever is more frequent on the first line wins */
+  const firstLine = text.split(/\r?\n/, 1)[0] || "";
+  const sep = (firstLine.split(";").length > firstLine.split(",").length) ? ";" : ",";
+  const rows = []; let row = []; let cur = ""; let q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') {
+        if (text[i+1] === '"') { cur += '"'; i++; } else q = false;
+      } else cur += c;
+    } else {
+      if (c === '"') q = true;
+      else if (c === sep) { row.push(cur); cur = ""; }
+      else if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ""; }
+      else if (c !== '\r') cur += c;
+    }
+  }
+  if (cur.length || row.length) { row.push(cur); rows.push(row); }
+  const header = rows.shift().map(h => h.trim());
+  return rows.filter(r => r.length && r.some(v => v !== ""))
+             .map(r => Object.fromEntries(header.map((h, i) => [h, r[i] ?? ""])));
+}
+
+/* Frazioni keys we want per year */
+const FRAZIONI_SRC = [
+  ["Frazione organica (t/a)",                "Organica"],
+  ["Sfalci e potature (t/a)",                "Potature"],
+  ["Carta e cartone (t/a)",                  "Carta"],
+  ["Vetro (t/a)",                            "Vetro"],
+  ["Multi materiale (t/a)",                  "Multi materiale"],
+  ["Metalli e contenitori metallici (t/a)",  "Metalli"],
+  ["Plastica (t/a)",                         "Plastica"],
+  ["Legno (t/a)",                            "Legno"],
+  ["Tessili (t/a)",                          "Tessili"],
+  ["Ingombranti e Raee avviati a recupero (t/a)", "Raee"]
+];
+
+async function loadAndMerge() {
+  const results = await Promise.all(
+    Object.entries(CSV_URLS).map(async ([yr, url]) => {
+      const txt = await fetch(url).then(r => r.text());
+      return [yr, parseCSV(txt)];
+    })
+  );
+
+  /* Zero-pad ISTAT to 6 digits so it matches the TopoJSON com_istat_code */
+  const pad6 = s => String(s || "").trim().replace(/^0+/, "").padStart(6, "0");
+  results.forEach(([yr, rows]) => rows.forEach(r => { r.ISTAT = pad6(r.ISTAT); }));
+
+  /* Index each year by ISTAT */
+  const byYear = {};
+  results.forEach(([yr, rows]) => {
+    byYear[yr] = new Map(rows.map(r => [r.ISTAT, r]));
+  });
+
+  /* Merge: keep 2014 as the base (carries all the one-year columns that
+     single-year themes expect — Consorzio, Frazione organica (t/a), etc.),
+     then layer % RD and per-fraction per-year columns from 2011/2012/2013 */
+  const base2014 = byYear["2014"];
+  const merged = [];
+  base2014.forEach((row, istat) => {
+    const m = Object.assign({}, row);
+    ["2011","2012","2013","2014"].forEach(yr => {
+      const r = byYear[yr].get(istat);
+      if (!r) return;
+      /* % RD */
+      m["% RD " + yr]  = r["% di RD [RD/RT]"] || "";
+      m["RD " + yr]    = r["RD Raccolte differenziate (t/a)"] || "";
+      /* per-fraction */
+      FRAZIONI_SRC.forEach(([src, label]) => {
+        m[label + " " + yr] = r[src] || "";
+      });
+    });
+    merged.push(m);
+  });
+  return merged;
+}
+
+/* ------------------------------------------------------------------------
+ * 2) ixmaps map — FEATURE base + swappable theme layer (Method A upsert)
+ * ------------------------------------------------------------------------ */
+const GEO_URL = "https://raw.githubusercontent.com/gjrichter/geo/main/italy/boundaries/italy_istat_municipalities_4326_500m.topojson";
+
+const myMap = ixmaps.Map("map", {
+  mapType: "OpenStreetMap - FR",
+  mode:    "info",
+  legend:  "open",
+  tools:   true
+})
+.view({ center: { lat: 45.13, lng: 8.39 }, zoom: 8 })
+.options({
+  objectscaling:   "dynamic",
+  normalSizeScale: "2000000",
+  basemapopacity:  0.55,
+  flushChartDraw:  1000000,
+  flushPaintShape: 1000000
+});
+
+/* Base: Piemonte comuni (region 1) — soft backdrop, no tooltips */
+myMap.layer("comuni")
+  .data({ url: GEO_URL, type: "topojson" })
+  .binding({ geo: "geometry", id: "com_istat_code", title: "name", size: "area_km2" })
+  .filter("WHERE reg_istat_code_num == 1")
+  .type("FEATURE")   /* NOT |SILENT — SILENT kills hover/tooltip events on any
+                        CHOROPLETH/CHART overlay that reuses this same "comuni" layer */
+  .style({
+    colorscheme: ["#d9e4dc"],
+    fillopacity: 0.55,
+    linecolor:   "#8a9d8c",
+    linewidth:   0.2,
+    showdata:    "true"
+  })
+  .define();
+
+/* ------------------------------------------------------------------------
+ * 3) Theme definitions — thin wrappers over the new chain API.
+ *    Each returns a function that upserts layer "theme" with the right
+ *    type/binding/style. All share the merged CSV object (DATA).
+ * ------------------------------------------------------------------------ */
+let DATA = null;
+let ACTIVE_THEME = null;          /* UI id of currently-selected theme (key in THEMES) */
+let ACTIVE_THEME_NAME = null;     /* meta.name of the currently-defined theme layer */
+let _PENDING_ID = null;           /* id passed from selectTheme → read by setTheme */
+
+const BASE_BINDING = { lookup: "ISTAT", title: "COMUNE" };
+
+/*
+ * Swap the active theme on the shared "comuni" geometry.
+ *
+ * NOTE on theme switching in the flat API:
+ *   - Layer name ("comuni")   = GEOMETRY bucket — must match the FEATURE base
+ *     so overlay themes reuse the loaded TopoJSON (Rule 15 in the skill).
+ *   - meta.name ("pie-theme-<id>") = THEME identity — used as the handle for
+ *     ixmaps.removeTheme() so a new theme REPLACES the previous one instead
+ *     of stacking.
+ *
+ * Without removeTheme, every .layer("comuni").define() call adds another
+ * theme on top; the map keeps accumulating overlays.
+ */
+function setTheme({ value, value100, type, style, tooltip }) {
+  const id        = _PENDING_ID || "default";
+  const themeName = "pie-theme-" + id;
+  const prev      = ACTIVE_THEME_NAME;
+
+  const bind = Object.assign({}, BASE_BINDING, { value });
+  if (value100) bind.value100 = value100;
+
+  /* Remove previous theme (if any) THEN define the new one.
+     Must run inside myMap.then(api => ...) because removeTheme lives on the
+     embedded ixmaps.Api, not on the MapBuilder shim. Defining the new layer
+     inside the same callback guarantees remove-before-add ordering. */
+  myMap.then(function (api) {
+    if (prev) {
+      try { api.removeTheme(prev); }
+      catch (e) { console.warn("removeTheme failed for", prev, e); }
+    }
+
+    const meta = { name: themeName };
+    if (tooltip) meta.tooltip = tooltip;
+
+    myMap.layer("comuni")
+      .data({ obj: DATA, type: "json", cache: "true" })
+      .binding(bind)
+      .type(type)
+      .style(Object.assign({ showdata: "true", lookuptoupper: "true" }, style))
+      .meta(meta)
+      .define();
+
+    ACTIVE_THEME_NAME = themeName;
+  });
+}
+
+const FRAZIONI_10_LABELS = FRAZIONI_SRC.map(x => x[1]);
+const FRAZIONI_10_COLORS = [
+  "#CF8E14","#389932","#FFF317","#A9F5E3","#288FF7",
+  "#C0C0C2","#FFCE52","#F5E2A4","#DC686E","#FF0D0D"
+];
+const FRAZIONI_10_FIELDS_2014 = FRAZIONI_SRC.map(x => x[0]).join("|"); // t/a columns from 2014 base row
+
+/* Shared palette/ranges for % RD choropleth — Vitrano-inspired, 60 % first green */
+const RD_COLORSCHEME = [
+  "#7f0000","#9b0000","#b70000","#cf0900","#dc2e00",
+  "#e95300","#f07200","#f08b00","#f0a300","#f0ba00",
+  "#f0d100","#f0e800","#84d21e","#65bc11","#46a704",
+  "#2a9000","#117800","#006100","#004e00","#003c00"
+];
+const RD_RANGES = [
+  "0","5","10","15","20","25","30","35","40","45","50",
+  "55","60","65","70","75","80","85","90","95","100"
+];
+
+const THEMES = {
+
+  /* 1) % RD 2014 — choropleth EQUIDISTANT, 20 classi · step 5 pp */
+  rd_choropleth: {
+    title: "% Raccolta differenziata",
+    subtitle: "2014 · choropleth, 20 classi · 5 pp",
+    apply: () => setTheme({
+      value:    "% di RD [RD/RT]",
+      /* 20 fixed classes, 5 pp each — palette e soglie dal sito di
+         G.B. Vitrano (gbvitrano.github.io/Differenziata/), con gradino
+         a 60 % = soglia di legge italiana (prima classe verde). */
+      type:     "CHOROPLETHE|EQUIDISTANT|ZEROISVALUE|NEGATIVEISVALUE",
+      tooltip:  "<b>{{COMUNE}}</b><br>% RD 2014: <b>{{% di RD [RD/RT]}}%</b><br>Consorzio: {{CONSORZIO}}",
+      style: {
+        colorscheme: RD_COLORSCHEME,
+        ranges:      RD_RANGES,
+        fillopacity: "0.75",
+        units:       "%",
+        title:       "% Raccolta differenziata 2014",
+        snippet:     "20 classi · step 5 pp · palette G.B. Vitrano (soglia legge = 60 %)"
+      }
+    })
+  },
+
+  /* 1a) % RD 2014 — opacity modula densità popolazione */
+  rd_choropleth_densita: {
+    parent: "rd_choropleth",
+    title: "× densità",
+    subtitle: "opacità = densità abitanti",
+    apply: () => setTheme({
+      value:    "% di RD [RD/RT]",
+      type:     "CHOROPLETHE|EQUIDISTANT|DOPACITY|ZEROISVALUE|NEGATIVEISVALUE",
+      tooltip:  "<b>{{COMUNE}}</b><br>% RD 2014: <b>{{% di RD [RD/RT]}}%</b><br>Residenti: {{PR Residenti}}",
+      style: {
+        colorscheme:   RD_COLORSCHEME,
+        ranges:        RD_RANGES,
+        alphafield:    "PR Residenti",
+        alphafield100: "$density$",
+        dopacitypow:   "1.5",
+        dopacityscale: "5",
+        fillopacity:   "0.85",
+        units:         "%",
+        title:         "% Raccolta differenziata 2014",
+        snippet:       "l'intensità evidenzia la densità della popolazione"
+      }
+    })
+  },
+
+  /* 1b) % RD 2014 — opacity modula totale rifiuti pro capite */
+  rd_choropleth_procapite: {
+    parent: "rd_choropleth",
+    title: "× pro capite",
+    subtitle: "opacità = kg/abitante",
+    apply: () => setTheme({
+      value:    "% di RD [RD/RT]",
+      type:     "CHOROPLETHE|EQUIDISTANT|DOPACITY|ZEROISVALUE|NEGATIVEISVALUE",
+      tooltip:  "<b>{{COMUNE}}</b><br>% RD 2014: <b>{{% di RD [RD/RT]}}%</b><br>Pro capite: {{PT pro capite (kg/ab)}} kg/ab",
+      style: {
+        colorscheme:   RD_COLORSCHEME,
+        ranges:        RD_RANGES,
+        alphafield:    "PT pro capite (kg/ab)",
+        dopacitypow:   "0.2",
+        dopacityscale: "1000",
+        fillopacity:   "0.85",
+        units:         "%",
+        title:         "% Raccolta differenziata 2014",
+        snippet:       "l'intensità evidenzia il totale rifiuti pro capite"
+      }
+    })
+  },
+
+  /* 1c) % RD 2014 — opacity modula totale rifiuti (t/a) */
+  rd_choropleth_totale: {
+    parent: "rd_choropleth",
+    title: "× totali",
+    subtitle: "opacità = t/anno",
+    apply: () => setTheme({
+      value:    "% di RD [RD/RT]",
+      type:     "CHOROPLETHE|EQUIDISTANT|DOPACITY|ZEROISVALUE|NEGATIVEISVALUE",
+      tooltip:  "<b>{{COMUNE}}</b><br>% RD 2014: <b>{{% di RD [RD/RT]}}%</b><br>Totale: {{RT Rifiuti totali (t/a)[RU+RD]}} t/a",
+      style: {
+        colorscheme:   RD_COLORSCHEME,
+        ranges:        RD_RANGES,
+        alphafield:    "RT Rifiuti totali (t/a)[RU+RD]",
+        dopacitypow:   "2",
+        dopacityscale: "10",
+        fillopacity:   "0.85",
+        units:         "%",
+        title:         "% Raccolta differenziata 2014",
+        snippet:       "l'intensità evidenzia il totale dei rifiuti"
+      }
+    })
+  },
+
+  /* 2) Consorzi — categorical choropleth */
+  consorzi: {
+    title: "Consorzi di bacino",
+    subtitle: "colori = consorzio, dimensione = % RD",
+    apply: () => setTheme({
+      value: "CONSORZIO",
+      type:  "CHOROPLETHE|EXACT|SIZE",
+      tooltip: "<b>{{COMUNE}}</b><br>Consorzio: <b>{{CONSORZIO}}</b><br>% RD 2014: {{% di RD [RD/RT]}}%",
+      style: {
+        colorscheme: ["23","mineral","","",""],
+        fillopacity: "0.6",
+        sizefield:   "% di RD [RD/RT]",
+        title:       "Consorzi di bacino",
+        snippet:     "medie delle % di raccolta differenziata",
+        units:       "%"
+      }
+    })
+  },
+
+  /* 3) Frazione dominante — CHOROPLETHE|DOMINANT|FRACTION */
+  dominante: {
+    title: "Frazione dominante",
+    subtitle: "frazione che supera di più la media regionale",
+    apply: () => setTheme({
+      value:    FRAZIONI_10_FIELDS_2014,
+      value100: "PR Residenti",
+      type:     "CHOROPLETHE|DOMINANT|FRACTION|DOPACITY|ZEROISVALUE|NEGATIVEISVALUE",
+      tooltip:  "<b>{{COMUNE}}</b><br>{{theme.item.label}}: <b>{{theme.item.value}} kg/ab</b>",
+      style: {
+        colorscheme: FRAZIONI_10_COLORS,
+        fillopacity: "0.7",
+        units:       "kg",
+        weights:     "1000",
+        label:       FRAZIONI_10_LABELS.join("|"),
+        title:       "Frazione dominante (2014)",
+        snippet:     "frazione merceologica prevalente rispetto alla media regionale"
+      }
+    })
+  },
+
+  /* 4) Frazioni pallini — CHART|SYMBOL|SEQUENCE|SORT|SUM|QUANTILE|FRACTION */
+  pallini: {
+    title: "Frazioni — pallini",
+    subtitle: "sequenza ordinata per quantità",
+    apply: () => setTheme({
+      value:    FRAZIONI_10_FIELDS_2014,
+      value100: "PR Residenti",
+      type:     "CHART|SYMBOL|SEQUENCE|CENTER|SORT|DOWN|SUM|QUANTILE|FRACTION|SIZE|DOPACITY|ZEROISVALUE|NEGATIVEISVALUE",
+      style: {
+        colorscheme: FRAZIONI_10_COLORS,
+        symbols:     FRAZIONI_10_LABELS.map(() => "circle"),
+        label:       FRAZIONI_10_LABELS,
+        weights:     "1000,1000,1000,1000,1000,1000,1000,1000,1000,1000",
+        scale:       "1",
+        fadenegative: "1",
+        aggregation: "sum",
+        evidence:    "isolate",
+        shadow:      "false",
+        dominantfilter: "mean",
+        title:       "Frazioni — pallini (2014)",
+        snippet:     "pallini dimensionati sulla quantità pro capite per frazione"
+      }
+    })
+  },
+
+  /* 5) % RD 2011→2014 — sparkline PLOTVAR + grid 150 px aggregation */
+  sparkline_rd: {
+    title: "% RD 2011 → 2014",
+    subtitle: "sparkline aggregata (griglia ~150 px)",
+    apply: () => setTheme({
+      value: "% RD 2011|% RD 2012|% RD 2013|% RD 2014",
+      type:  "CHART|SYMBOL|SEQUENCE|PLOTVAR|BOX|GRID|TITLE|LINES|FIXSIZE|AGGREGATE|RECT|GRIDSIZE|CLEAR|MEAN",
+      style: {
+        colorscheme: ["#FF8800"],
+        fillopacity: "0.9",
+        shadow:      "false",
+        symbols:     ["circle"],
+        xaxis:       ["2011","2012","2013","2014"],
+        units:       "%",
+        normalsizevalue: "3",
+        scale:       "0.8",
+        rangescale:  "0.6",
+        bordercolor: "black",
+        boxopacity:  "0.8",
+        fadenegative: "0.5",
+        gridwidthpx: "150",
+        aggregationscale: ["1:100","200px","1:50000","120px","1:500000","80px"],
+        dominantfilter: "mean",
+        title:       "% RD 2011–2014",
+        snippet:     "variazione della percentuale per comune, aggregata su griglia dinamica"
+      }
+    })
+  },
+
+  /* 6) Frazioni 2011→2014 — stacked area sparkline, grid 80 px */
+  area_frazioni: {
+    title: "Frazioni 2011 → 2014",
+    subtitle: "area chart impilato, griglia ~80 px",
+    apply: () => {
+      /* Build 24-column pipe-spec: Potature|Organica|Carta|Vetro|Multi|Raee × 4 years */
+      const groups = ["Potature","Organica","Carta","Vetro","Multi materiale","Raee"];
+      const years  = ["2011","2012","2013","2014"];
+      const fields = [];
+      const colors = [];
+      const palette = ["#389932","#CF8E14","#FFD317","#99E5D3","#288FF7","#FF0D0D"];
+      years.forEach(y => groups.forEach((g,i) => {
+        fields.push(g + " " + y);
+        colors.push(palette[i]);
+      }));
+      setTheme({
+        value:    fields.join("|"),
+        value100: "PR Residenti",
+        type:     "CHART|SYMBOL|PLOT|LINES|AREA|STACKED|NOCLIP|TITLE|GRID|BOX|SEQUENCE|NOSORT|FIXSIZE|FRACTION|AGGREGATE|RECT|ZEROISVALUE|GRIDSIZE|CLEAR",
+        style: {
+          colorscheme: colors,
+          fillopacity: "0.9",
+          shadow:      "false",
+          symbols:     ["circle"],
+          xaxis:       years,
+          label:       groups,
+          units:       "kg",
+          weights:     "1000",
+          normalsizevalue: "30",
+          scale:       "0.8",
+          rangescale:  "0.4",
+          field100min: "1000",
+          maxvalue:    "300",
+          bordercolor: "black",
+          boxopacity:  "0.5",
+          valuedecimals: "0",
+          fadenegative: "0.5",
+          gridx:       "6",
+          gridwidthpx: "80",
+          aggregationscale: ["1:100","200px","1:100000","120px","1:500000","80px"],
+          dominantfilter: "mean",
+          title:       "Frazioni 2011–2014",
+          snippet:     "kg pro capite per frazione, area impilata; aggregazione su griglia"
+        }
+      });
+    }
+  },
+
+  /* 6b) Frazioni 2011→2014 — LINE sparklines (non-stacked), grid 80 px */
+  lines_frazioni: {
+    title: "Frazioni 2011 → 2014 · linee",
+    subtitle: "una linea per frazione (non impilato)",
+    apply: () => {
+      const groups = ["Potature","Organica","Carta","Vetro","Multi materiale","Raee"];
+      const years  = ["2011","2012","2013","2014"];
+      const fields = [];
+      const colors = [];
+      const palette = ["#389932","#CF8E14","#FFD317","#99E5D3","#288FF7","#FF0D0D"];
+      years.forEach(y => groups.forEach((g,i) => {
+        fields.push(g + " " + y);
+        colors.push(palette[i]);
+      }));
+      /* Parameter values mirror the legacy `theme_frazioni_6_2011_2014`
+         in themes.js (non-stacked line variant): no |AREA, no |STACKED,
+         smaller normalsizevalue, tighter maxvalue, 120 px grid. */
+      setTheme({
+        value:    fields.join("|"),
+        value100: "PR Residenti",
+        type:     "CHART|SYMBOL|PLOT|LINES|NOCLIP|TITLE|GRID|BOX|SEQUENCE|NOSORT|FIXSIZE|FRACTION|ZEROISVALUE|AGGREGATE|RECT|GRIDSIZE|CLEAR",
+        style: {
+          colorscheme: colors,
+          fillopacity: "0.9",
+          shadow:      "false",
+          symbols:     ["circle"],
+          xaxis:       years,
+          label:       groups,
+          units:       "kg",
+          weights:     "1000",
+          normalsizevalue: "3",
+          scale:       "0.85",
+          rangescale:  "0.45",
+          maxvalue:    "100",
+          bordercolor: "black",
+          boxopacity:  "0.7",
+          valuedecimals: "0",
+          fadenegative: "0.5",
+          gridx:       "6",
+          gridwidthpx: "120",
+          aggregationscale: ["1:100","200px","1:100000","120px","1:500000","80px"],
+          dominantfilter: "mean",
+          dominantdfilter: "0",
+          title:       "Variazioni dal 2011 al 2014",
+          snippet:     "kg pro capite nella raccolta differenziata"
+        }
+      });
+    }
+  },
+
+  /* 7) Variazione 2011↔2014 — CHART|BAR|POINTER|DIFFERENCE|SIZE arrows */
+  arrows_diff: {
+    title: "Δ 2011 → 2014",
+    subtitle: "frecce (CHART|BAR|POINTER|DIFFERENCE)",
+    apply: () => setTheme({
+      value: "% RD 2011|% RD 2014",
+      type:  "CHART|BAR|POINTER|DIFFERENCE|SIZE",
+      style: {
+        /* 2-color DIFFERENCE ramp: 1st = negative (red), 2nd = positive (green) */
+        colorscheme: ["2","#c0272d","#2a9000","auto","#F7FA7A"],
+        evidence:    "isolate",
+        fillopacity: "0.9",
+        shadow:      "true",
+        units:       "%",
+        scale:       "3",
+        normalsizevalue: "100",
+        fadenegative: "0.5",
+        aggregation: "mean",
+        title:       "Raccolta differenziata 2011/2014",
+        snippet:     "variazione della percentuale dal 2011 al 2014"
+      }
+    })
+  }
+};
+
+/* ------------------------------------------------------------------------
+ * 4) Wire up UI
+ * ------------------------------------------------------------------------ */
+/* Group subthemes under their parent for rendering */
+function themeGroups() {
+  const groups = {};
+  Object.entries(THEMES).forEach(([id, t]) => {
+    if (t.parent) return;
+    groups[id] = { id, t, children: [] };
+  });
+  Object.entries(THEMES).forEach(([id, t]) => {
+    if (t.parent && groups[t.parent]) groups[t.parent].children.push({ id, t });
+  });
+  return groups;
+}
+
+function buildThemeList() {
+  const list = document.getElementById("theme-list");
+  list.innerHTML = "";
+  const groups = themeGroups();
+
+  Object.values(groups).forEach(({ id, t, children }) => {
+    const card = document.createElement("div");
+    card.className = "theme-card";
+    card.dataset.id = id;
+
+    const btn = document.createElement("button");
+    btn.className = "theme-btn";
+    btn.dataset.id = id;
+    btn.innerHTML = "<span>" + t.title + "</span><small>" + t.subtitle + "</small>";
+    btn.onclick = () => selectTheme(id);
+    card.appendChild(btn);
+
+    if (children.length) {
+      const row = document.createElement("div");
+      row.className = "subthemes";
+      children.forEach(({ id: cid, t: ct }) => {
+        const chip = document.createElement("button");
+        chip.className = "chip";
+        chip.dataset.id = cid;
+        chip.textContent = ct.title;
+        chip.title = ct.subtitle;
+        chip.onclick = (e) => { e.stopPropagation(); selectTheme(cid); };
+        row.appendChild(chip);
+      });
+      card.appendChild(row);
+    }
+    list.appendChild(card);
+  });
+
+  syncActive();
+}
+
+function syncActive() {
+  const id = ACTIVE_THEME;
+  const parent = (THEMES[id] && THEMES[id].parent) || id;
+  document.querySelectorAll(".theme-card").forEach(c =>
+    c.classList.toggle("active", c.dataset.id === parent));
+  document.querySelectorAll(".theme-btn").forEach(b =>
+    b.classList.toggle("active", b.dataset.id === parent));
+  document.querySelectorAll(".chip").forEach(c =>
+    c.classList.toggle("active", c.dataset.id === id));
+}
+
+function selectTheme(id) {
+  ACTIVE_THEME = id;
+  _PENDING_ID  = id;          /* read by setTheme() to build meta.name */
+  syncActive();
+  THEMES[id].apply();
+}
+
+/* ------------------------------------------------------------------------
+ * 5) Kick off
+ * ------------------------------------------------------------------------ */
+(async function main() {
+  const statusEl = document.getElementById("status");
+  try {
+    DATA = await loadAndMerge();
+    statusEl.textContent = "Pronto · " + DATA.length + " comuni · 4 anni";
+    statusEl.classList.add("ready");
+    buildThemeList();
+    selectTheme("rd_choropleth");       /* default */
+    document.getElementById("loading").classList.add("hidden");
+    setTimeout(() => document.getElementById("loading").remove(), 400);
+  } catch (e) {
+    statusEl.textContent = "Errore caricamento dati: " + e.message;
+    statusEl.style.background = "rgba(220,80,80,0.15)";
+    console.error(e);
+  }
+})();
+</script>
+</body>
+</html>
