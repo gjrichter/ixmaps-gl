@@ -536,7 +536,7 @@
     },
     {
      "id": "ix-bubbles-sequence-glow-zoom-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 12,
      "constants": {
       "billboard": true,
@@ -546,15 +546,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "910c707f0f97e468",
-     "setDigest": "4f635932fe77ee97",
+     "digest": "31bee20156e3de68",
+     "setDigest": "6ca6d016633ea7e0",
      "columnDigests": {
       "getColor": "10b96c7192c6fac4",
       "getIcon": "8711d9971a509757",
+      "getNoPick": "ab67141268161134",
       "getPixelOffset": "3e71329a8997d1da",
       "getPosition": "c891d0f334529db9",
       "getSize": "7de5de99db585943"
@@ -563,6 +565,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -593,6 +599,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -618,6 +625,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         0,
         -42.104536
@@ -643,6 +651,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         -126.313609
@@ -668,6 +677,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -693,6 +703,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         0,
         -72.927196
@@ -718,6 +729,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         -167.075801
@@ -743,6 +755,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -768,6 +781,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         0,
         -94.148605
@@ -793,6 +807,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         -188.29721
@@ -818,6 +833,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -843,6 +859,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         0,
         -103.13463
@@ -868,6 +885,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         -162.679436
@@ -882,7 +900,7 @@
     },
     {
      "id": "ix-bubbles-sequence-aura-zoom-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 12,
      "constants": {
       "billboard": true,
@@ -892,15 +910,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "69f78115aad42fb2",
-     "setDigest": "7997751aaf1c1a25",
+     "digest": "9e82501386408c2b",
+     "setDigest": "1b056254dac8584f",
      "columnDigests": {
       "getColor": "10b96c7192c6fac4",
       "getIcon": "8711d9971a509757",
+      "getNoPick": "ab67141268161134",
       "getPixelOffset": "3e71329a8997d1da",
       "getPosition": "c35776781ffec623",
       "getSize": "7de5de99db585943"
@@ -909,6 +929,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -939,6 +963,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -964,6 +989,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         0,
         -42.104536
@@ -989,6 +1015,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         -126.313609
@@ -1014,6 +1041,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -1039,6 +1067,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         0,
         -72.927196
@@ -1064,6 +1093,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         -167.075801
@@ -1089,6 +1119,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -1114,6 +1145,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         0,
         -94.148605
@@ -1139,6 +1171,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         -188.29721
@@ -1164,6 +1197,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -1189,6 +1223,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         0,
         -103.13463
@@ -1214,6 +1249,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         -162.679436
@@ -1828,7 +1864,7 @@
     },
     {
      "id": "ix-bubbles-sequence-glow-zoom-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 12,
      "constants": {
       "billboard": true,
@@ -1838,15 +1874,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "db0255d871005eb9",
-     "setDigest": "2d2b0dcd652d303a",
+     "digest": "fc8397caf9f9a913",
+     "setDigest": "3426e55873807d0a",
      "columnDigests": {
       "getColor": "10b96c7192c6fac4",
       "getIcon": "8711d9971a509757",
+      "getNoPick": "ab67141268161134",
       "getPixelOffset": "e809c791a1e70bb5",
       "getPosition": "c891d0f334529db9",
       "getSize": "0954a39c79a4c5ca"
@@ -1855,6 +1893,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -1885,6 +1927,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -1910,6 +1953,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         0,
         -53.048392
@@ -1935,6 +1979,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         -159.145175
@@ -1960,6 +2005,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -1985,6 +2031,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         0,
         -91.882509
@@ -2010,6 +2057,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         -210.502319
@@ -2035,6 +2083,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -2060,6 +2109,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         0,
         -118.61981
@@ -2085,6 +2135,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         -237.239619
@@ -2110,6 +2161,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -2135,6 +2187,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         0,
         -129.941491
@@ -2160,6 +2213,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         -204.963246
@@ -2174,7 +2228,7 @@
     },
     {
      "id": "ix-bubbles-sequence-aura-zoom-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 0,
      "constants": {
       "billboard": true,
@@ -2184,6 +2238,7 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
@@ -2193,6 +2248,7 @@
      "columnDigests": {
       "getColor": "e3b0c44298fc1c14",
       "getIcon": "e3b0c44298fc1c14",
+      "getNoPick": "e3b0c44298fc1c14",
       "getPixelOffset": "e3b0c44298fc1c14",
       "getPosition": "e3b0c44298fc1c14",
       "getSize": "e3b0c44298fc1c14"
@@ -2996,7 +3052,7 @@
     },
     {
      "id": "ix-bubbles-sequence-glow-zoom-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 12,
      "constants": {
       "billboard": true,
@@ -3006,15 +3062,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "8b357d58d1ad987a",
-     "setDigest": "b976b2e341b0acc1",
+     "digest": "52cf931125adf8ca",
+     "setDigest": "039cbb155fb47dbe",
      "columnDigests": {
       "getColor": "10b96c7192c6fac4",
       "getIcon": "8711d9971a509757",
+      "getNoPick": "ab67141268161134",
       "getPixelOffset": "ea146239c50c3156",
       "getPosition": "c891d0f334529db9",
       "getSize": "9accfb615455055f"
@@ -3023,6 +3081,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -3053,6 +3115,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -3078,6 +3141,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         0,
         -33.418393
@@ -3103,6 +3167,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         -100.255178
@@ -3128,6 +3193,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -3153,6 +3219,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         0,
         -57.882354
@@ -3178,6 +3245,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         -132.608151
@@ -3203,6 +3271,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -3228,6 +3297,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         0,
         -74.725797
@@ -3253,6 +3323,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         -149.451595
@@ -3278,6 +3349,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -3303,6 +3375,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         0,
         -81.85801
@@ -3328,6 +3401,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         -129.118754
@@ -3342,7 +3416,7 @@
     },
     {
      "id": "ix-bubbles-sequence-aura-zoom-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 12,
      "constants": {
       "billboard": true,
@@ -3352,15 +3426,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "349cbb8c458eb141",
-     "setDigest": "0abadc8cb077961b",
+     "digest": "b7aaaf09fb0a9378",
+     "setDigest": "a0fccc6a2e78ffc8",
      "columnDigests": {
       "getColor": "10b96c7192c6fac4",
       "getIcon": "8711d9971a509757",
+      "getNoPick": "ab67141268161134",
       "getPixelOffset": "ea146239c50c3156",
       "getPosition": "c35776781ffec623",
       "getSize": "9accfb615455055f"
@@ -3369,6 +3445,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -3399,6 +3479,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -3424,6 +3505,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         0,
         -33.418393
@@ -3449,6 +3531,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         -100.255178
@@ -3474,6 +3557,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -3499,6 +3583,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         0,
         -57.882354
@@ -3524,6 +3609,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         -132.608151
@@ -3549,6 +3635,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -3574,6 +3661,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         0,
         -74.725797
@@ -3599,6 +3687,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         -149.451595
@@ -3624,6 +3713,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -3649,6 +3739,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         0,
         -81.85801
@@ -3674,6 +3765,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         -129.118754

@@ -49,7 +49,7 @@
 (function (global) {
   'use strict';
 
-  const VERSION = '0.5.4';
+  const VERSION = '0.5.5';
   // the code editor, loaded on first use (ixmaps.themeTools.aceUrl overrides it)
   const ACE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/ace/1.44.0/ace.js';
   // the theme grammar the configurator lists every key and flag from
@@ -802,6 +802,10 @@
 .ixgt-row input[type=range] { width: 100%; margin: 0; }
 .ixgt-row output { text-align: right; font-variant-numeric: tabular-nums; }
 .ixgt-checks { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0 8px; }
+.ixgt-typebtn { justify-self: start; }
+.ixgt-typemenu { max-height: 260px; overflow: auto; margin: 4px 0 8px; border: 1px solid #ddd; border-radius: 4px; }
+.ixgt-typemenu svg { display: block; }
+.ixgt-typemenu svg g[role=button]:hover > rect:first-child { stroke: #3b82f6; stroke-width: 1.5; }
 .ixgt-checks label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
 .ixgt-sub { color: #888; font-size: 11px; margin: 10px 0 4px; text-transform: uppercase; letter-spacing: 0.04em; }
 .ixgt-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px 10px; }
@@ -1389,7 +1393,7 @@
     const changed = () => { c.dirty.add(id); applyBtn.disabled = c.invalid.size > 0; if (c.invalid.size) say('fix the marked value first', true); else say(''); };
 
     if (c.tab === 'visual') renderVisualPanel(panel, state, c, model, rt, changed);
-    else if (c.tab === 'type') renderTypePanel(panel, model, changed);
+    else if (c.tab === 'type') renderTypePanel(panel, model, changed, rt);
     else renderSectionPanel(panel, c, model, c.tab, fields, changed);
     panel.scrollTop = scroll;
 
@@ -1439,7 +1443,7 @@
     return id;
   }
 
-  function renderTypePanel(panel, model, changed) {
+  function renderTypePanel(panel, model, changed, rt) {
     const parts = typeParts(model.style.type);
     const setType = () => { model.style.type = joinType(parts.base, parts.flags); changed(); };
     const kindRow = el('div', 'ixgt-field');
@@ -1452,6 +1456,60 @@
     sel.addEventListener('change', () => { parts.base = sel.value; setType(); });
     kindRow.appendChild(sel);
     panel.appendChild(kindRow);
+    // the chart type menu (as a page legend's pie button): a type picked sets kind and flags here, Apply draws it
+    const menuRow = el('div', 'ixgt-field');
+    menuRow.appendChild(el('label', null, 'chart type'));
+    const menuBtn = el('button', 'ixgt-typebtn', 'choose from the chart menu…');
+    menuBtn.type = 'button';
+    menuBtn.setAttribute('aria-expanded', 'false');
+    menuRow.appendChild(menuBtn);
+    panel.appendChild(menuRow);
+    const menuBox = el('div', 'ixgt-typemenu');
+    menuBox.hidden = true;
+    panel.appendChild(menuBox);
+    menuBtn.addEventListener('click', () => {
+      const open = menuBox.hidden;
+      menuBox.hidden = !open;
+      menuBtn.setAttribute('aria-expanded', String(open));
+      if (open && !menuBox.firstChild) {
+        const words = typeParts(model.style.type);
+        const fieldStr = model.field != null && model.field !== '' ? model.field : (model.binding && model.binding.value);
+        const info = {
+          flags: [words.base, ...words.flags].filter(Boolean),
+          defType: String(model.style.type || ''),
+          fields: fieldStr ? String(fieldStr).split('|') : [],
+          nValues: (Array.isArray(model.style.values) && model.style.values.length) || (Array.isArray(model.style.label) && model.style.label.length) || 0,
+          colors: ((rt && rt.categoryColorsRgb) || []).map(c => c.slice(0, 3))
+        };
+        const NS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(NS, 'svg');
+        const g = document.createElementNS(NS, 'g');
+        svg.appendChild(g);
+        const w = CHART_MENU_PER_ROW * CHART_MENU_CELL;
+        svg.setAttribute('width', String(w));
+        svg.setAttribute('viewBox', `0 0 ${w} ${w}`);
+        menuBox.appendChild(svg);
+        // the types (each with the flags of the theme's type it keeps) and their swatches, one cell each
+        const list = chartTypeMenu(info, g, w);
+        const h = Math.ceil(list.length / CHART_MENU_PER_ROW) * CHART_MENU_CELL + 4;
+        svg.setAttribute('height', String(h));
+        svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        [...g.children].forEach((cell, i) => {
+          cell.style.cursor = 'pointer';
+          const name = list[i].replace(/^CHART\|/, '').split('|').slice(0, 6).join(' ').toLowerCase();
+          const tip = document.createElementNS(NS, 'title');
+          tip.textContent = list[i];
+          cell.appendChild(tip);
+          cell.setAttribute('role', 'button');
+          cell.setAttribute('aria-label', name);
+          cell.addEventListener('click', () => {
+            model.style.type = list[i];
+            changed();
+            renderAgain(panel);
+          });
+        });
+      }
+    });
 
     const has = f => parts.flags.includes(f);
     const toggle = (f, on) => { parts.flags = parts.flags.filter(x => x !== f); if (on) parts.flags.push(f); setType(); };
@@ -2183,6 +2241,292 @@
     };
   }
 
+  // ---- the chart type menu (flat's lists; the engine asks for them when a page's legend opens the menu) ----
+  const FLAT_CHART_TYPES_MULTI = ['CHART|BAR', 'CHART|BAR|3D', 'CHART|BAR|3D|SORT', 'CHART|BAR|HORZ|LEFT|UP', 'CHART|BAR|HORZ|RIGHT|UP',
+    'CHART|BAR|HORZ|LEFT|UP|COMPRESS', 'CHART|BAR|HORZ|RIGHT|UP|COMPRESS', 'CHART|BAR|HORZ|LEFT|UP|3D', 'CHART|BAR|HORZ|RIGHT|UP|3D',
+    'CHART|BAR|HORZ|LEFT|UP|COMPRESS|3D', 'CHART|BAR|HORZ|RIGHT|UP|COMPRESS|3D', 'CHART|BAR|HORZ|CENTER|UP', 'CHART|BAR|STACKED',
+    'CHART|BAR|STACKED|3D', 'CHART|BAR|SORT|3D|COLUMNS|STACKED', 'CHART|BAR|SORT|3D|COLUMNS|STACKED|SIZE', 'CHART|PIE', 'CHART|PIE|SIZE',
+    'CHART|PIE|3D', 'CHART|PIE|3D|SIZE', 'CHART|PIE|3D|HEIGHT', 'CHART|PIE|3D|VOLUME', 'CHART|PIE|DONUT', 'CHART|PIE|DONUT|SIZE',
+    'CHART|PIE|DONUT|3D', 'CHART|PIE|DONUT|3D|SIZE', 'CHART|PIE|DONUT|3D|HEIGHT', 'CHART|PIE|DONUT|3D|VOLUME', 'CHART|PIE|STARBURST',
+    'CHART|PIE|STARBURST|SIZE', 'CHART|PIE|STARBURST|3D', 'CHART|PIE|STARBURST|3D|SIZE', 'CHART|PIE|STARBURST|3D|HEIGHT',
+    'CHART|PIE|STARBURST|3D|VOLUME', 'CHART|PIE|DONUT|STARBURST', 'CHART|PIE|DONUT|STARBURST|SIZE', 'CHART|PIE|DONUT|STARBURST|3D',
+    'CHART|PIE|DONUT|STARBURST|3D|SIZE', 'CHART|PIE|DONUT|STARBURST|3D|HEIGHT', 'CHART|PIE|DONUT|STARBURST|3D|VOLUME',
+    // beyond flat's list (asked for the gl menu): half pies, the starburst's ray variants, the symbol sequences
+    'CHART|PIE|HALF', 'CHART|PIE|DONUT|HALF', 'CHART|PIE|STARBURST|HALF', 'CHART|PIE|DONUT|STARBURST|HALF',
+    'CHART|PIE|STARBURST|RAYS', 'CHART|PIE|STARBURST|LRAYS', 'CHART|PIE|STARBURST|SRAYS', 'CHART|PIE|STARBURST|XSRAYS',
+    'CHART|PIE|DONUT|STARBURST|RAYS', 'CHART|PIE|STARBURST|RAYS|HALF',
+    'CHART|SYMBOL|SEQUENCE', 'CHART|SYMBOL|SEQUENCE|BASE', 'CHART|SYMBOL|SEQUENCE|HORZ', 'CHART|SYMBOL|SEQUENCE|CENTER',
+    'CHART|SYMBOL|SEQUENCE|STAR', 'CHART|SYMBOL|SEQUENCE|STAR|SORT|DOWN', 'CHART|SYMBOL|SEQUENCE|STAR|SORT|UP',
+    'CHART|SYMBOL|SEQUENCE|STAR|SORT|UP|EXPAND', 'CHART|SYMBOL|SEQUENCE|RANDOM'];
+  const FLAT_CHART_TYPES_SINGLE = ['CHOROPLETH', 'CHART|BUBBLE', 'CHART|SQUARE', 'CHART|PIE|3D|SIZE', 'CHART|PIE|3D|HEIGHT',
+    'CHART|PIE|3D|SIZE|HEIGHT', 'CHART|BAR|3D|VOLUME', 'CHART|BAR', 'CHART|BAR|3D', 'CHART|BAR|3D|SIZE', 'CHART|BAR|HORZ|RIGHT|UP',
+    'CHART|BAR|HORZ|RIGHT|UP|3D', 'CHART|BAR|POINTER', 'CHART|BAR|POINTER|SIZE', 'CHART|BAR|HORZ|RIGHT|UP|POINTER', 'CHART|LABEL'];
+
+  // the flags of the theme's own type a chosen chart type keeps (maptheme.js getChartTypeMenu, szOrigFlagKeep)
+  function chartMenuKeepFlags(info) {
+    const orig = info.defType || info.flags.join('|');
+    const now = info.flags.join('|');
+    let keep = '';
+    const add = (re, f) => { if (re.test(orig)) keep += '|' + f; };
+    add(/UNDEFINEDISVALUE/, 'UNDEFINEDISVALUE'); add(/ZEROISVALUE/, 'ZEROISVALUE'); add(/NEGATIVEISVALUE/, 'NEGATIVEISVALUE');
+    add(/NONEGATIVE/, 'NEGATIVEISVALUE'); add(/GROUP/, 'GROUP'); add(/AGGREGATE/, 'AGGREGATE'); add(/COMPATIBLE/, 'COMPATIBLE');
+    add(/FAST/, 'FAST'); add(/\bRECT\b/, 'RECT'); add(/HEX/, 'HEX'); add(/RELOCATE/, 'RELOCATE'); add(/CATEGORICAL/, 'CATEGORICAL');
+    add(/SUM/, 'SUM'); add(/MEAN/, 'MEAN'); add(/DIFFERENCE/, 'DIFFERENCE'); add(/RELATIVE/, 'RELATIVE'); add(/INVERT/, 'INVERT');
+    add(/INVERTSIZE/, 'INVERTSIZE'); add(/CALCMEAN/, 'CALCMEAN'); add(/CALC100/, 'CALC100'); add(/PRODUCT/, 'PRODUCT');
+    add(/AUTOCOMPLETE/, 'AUTOCOMPLETE'); add(/AUTO100/, 'AUTO100'); add(/QUANTILE/, 'QUANTILE'); add(/DENSITY/, 'DENSITY');
+    add(/DOPACITY/, 'DOPACITY');
+    if (/VALUES/.test(orig) || /VALUES/.test(now)) keep += '|VALUES';
+    add(/VALUEBACKGROUND/, 'VALUEBACKGROUND');
+    return { keep, now };
+  }
+
+  // the engine's getChartTypeMenu(target, szType, nMaxWidth) (flat's MapTheme.getChartTypeMenu, maptheme.js 25987):
+  // the types for the theme (info: the engine's chartMenuThemeInfo), each with the theme's flags to keep, for
+  // changeThemeStyle(…, "type:…", "set"); their swatches drawn into the SVG group target
+  function chartTypeMenu(info, target, nMaxWidth) {
+    const flagStr = info.flags.join('|');
+    const multi = info.fields.length > 1 || (/CATEGORICAL/.test(flagStr) && /AGGREGATE/.test(flagStr))
+      || (/CATEGORICAL/.test(flagStr) && (/PIE|BAR|SEQUENCE|WAFFLE|DOMINANT/.test(flagStr) || info.nValues > 1));
+    const list = multi ? FLAT_CHART_TYPES_MULTI : FLAT_CHART_TYPES_SINGLE;
+    const { keep, now } = chartMenuKeepFlags(info);
+    const out = list.map(t => {
+      let k = keep;
+      // a type with SIZE keeps the theme's own size function (maptheme.js: SIZELOG / SIZEP4 / SIZEP3 / SIZE)
+      if (/SIZE/.test(t)) k += /SIZELOG/.test(now) ? '|SIZELOG' : /SIZEP4/.test(now) ? '|SIZEP4' : /SIZEP3/.test(now) ? '|SIZEP3' : /SIZE/.test(now) && !t.split('|').includes('SIZE') ? '|SIZE' : '';
+      if (/SPACED/.test(now)) k += '|SPACED';
+      return t + k;
+    });
+    if (target && typeof document !== 'undefined') {
+      try { chartSwatches(target, list, CHART_MENU_PER_ROW * CHART_MENU_CELL, info.colors, multi ? Math.max(3, Math.min(6, info.fields.length || 5)) : 1); }
+      catch (e) { console.warn('[ixmaps-gl-tools] chart menu:', e); }
+      // the page's menu (flat's makeChartMenueHTML) gives the swatches a fixed 2000 px svg and, right after this
+      // returns, lays its click areas over it, pulled up by that height (position:relative; top:-2010px). Once
+      // they are there: the svg cut to the rows there are, the click areas pulled up by as much less (and taking no
+  // room of their own below it)
+      setTimeout(() => fitChartMenu(target, list.length), 0);
+    }
+    return out;
+  }
+  // the menu's cell: flat's is 60 px, 4 in the page's 240 px row; here 80 px (bigger swatches), still 4 in a row:
+  // the menu (svg, its box, the dialog) made as wide as that
+  const CHART_MENU_CELL = 80, CHART_MENU_PER_ROW = 4;
+  function fitChartMenu(target, n) {
+    const svg = target.ownerSVGElement;
+    if (!svg || !svg.isConnected) return;
+    const oldH = Number(svg.getAttribute('height'));
+    const vb = svg.viewBox && svg.viewBox.baseVal;
+    if (!(oldH > 0) || !vb || !vb.height) return;
+    const CELL = CHART_MENU_CELL, perRow = CHART_MENU_PER_ROW;
+    const w = perRow * CELL;
+    const h = Math.ceil(n / perRow) * CELL + 4;
+    if (h >= oldH) return;
+    const k = vb.height / oldH;
+    // the click areas: a block after the svg's own wrapper, pulled up by about the svg's height
+    const box = svg.parentNode && svg.parentNode.parentNode;
+    const clicks = box ? [...box.children].find(el => el !== svg.parentNode && el.style && el.style.position === 'relative'
+      && parseFloat(el.style.top) <= -oldH && parseFloat(el.style.top) > -oldH - 60) : null;
+    svg.setAttribute('height', String(h));
+    svg.setAttribute('width', String(w));
+    svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${w * k} ${h * k}`);
+    if (clicks) {
+      clicks.style.top = (parseFloat(clicks.style.top) + (oldH - h)) + 'px';
+      // the page's click areas are 60 px, 4 in a row: laid out again on the menu's own cells
+      const links = [...clicks.querySelectorAll('a')];
+      if (links.length && CELL !== 60) {
+        while (clicks.firstChild) clicks.removeChild(clicks.firstChild);
+        links.forEach((a, i) => {
+          const cell = a.firstElementChild || a.appendChild(document.createElement('div'));
+          cell.style.cssText = `float:left;width:${CELL}px;height:${CELL}px;` + (i % perRow === 0 ? 'clear:left;' : '');
+          clicks.appendChild(a);
+        });
+      }
+      // a relative block keeps its own place below the svg: the scroll would still run past the menu by its height.
+      // No height of its own (its click areas, floats, still show and take the clicks)
+      clicks.style.height = '0'; clicks.style.overflow = 'visible';
+    }
+    // the page's list box (300 px, its own scroll) inside the dialog's own scrolling body: two scroll bars, the
+    // last row cut off by the second. Inside the add-on's dialog the box takes its full height: one scroll
+    const panel = box && box.closest && box.closest('.ix-gl-dialog');
+    if (panel) {
+      box.style.height = 'auto'; box.style.overflow = 'visible'; box.style.width = w + 'px';
+      // the dialog just as wide as the rows: the body's padding (8 + 8), its scroll bar, the border
+      const body = panel.lastChild;
+      const sb = body.offsetWidth - body.clientWidth || 15;
+      panel.style.width = (w + 16 + sb + 2) + 'px';
+    }
+  }
+
+  // the engine's ixmaps.openDialog: the panel it made (hidden, holding the page's element body) placed, given a
+  // title bar with × and a drag, and shown (opts: event, url, title, position, width, height, close)
+  function dialog(panel, body, opts) {
+    const w = Number(opts.width) || 450, h = Math.min(window.innerHeight - 30, Number(opts.height) || 400);
+    let pos = [window.innerWidth / 2 - w / 2, 50];
+    const p = String(opts.position || 'center');
+    if (p === 'left') pos = [0, 50];
+    else if (p === 'centerleft') pos = [50, 50];
+    else if (p === 'right') pos = [window.innerWidth - w - 50, 50];
+    else if (p === 'auto' && opts.event && opts.event.currentTarget && opts.event.currentTarget.getBoundingClientRect) {
+      const r = opts.event.currentTarget.getBoundingClientRect(); pos = [Math.max(10, r.right - w - 5), r.bottom + 10];
+    } else if (/,/.test(p)) pos = p.split(',').map(Number);
+    panel.style.cssText = `position:fixed;left:${Math.max(0, pos[0])}px;top:${Math.max(0, pos[1])}px;width:${w}px;height:${h}px;z-index:100000;`
+      + 'background:#fff;border:1px solid #ccc;border-radius:4px;box-shadow:0 4px 18px rgba(0,0,0,0.25);display:flex;flex-direction:column;font-family:sans-serif;';
+    const bar = document.createElement('div');
+    bar.style.cssText = 'flex:none;display:flex;align-items:center;padding:6px 8px;background:#f3f3f3;border-bottom:1px solid #ddd;cursor:move;font-size:13px;color:#333;user-select:none;';
+    const title = document.createElement('span');
+    title.className = 'ix-gl-dialog-title';
+    title.style.cssText = 'flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;';
+    title.textContent = panel._ixTitle || opts.title || '';
+    const close = document.createElement('span');
+    close.textContent = '×'; close.title = 'close';
+    close.style.cssText = 'cursor:pointer;font-size:18px;line-height:14px;padding:0 2px;color:#666;';
+    close.addEventListener('click', () => opts.close());
+    bar.appendChild(title); bar.appendChild(close);
+    panel.insertBefore(bar, body);
+    body.style.cssText += ';flex:1;overflow:auto;padding:8px;visibility:visible;';
+    if (opts.url) { const f = document.createElement('iframe'); f.src = opts.url; f.style.cssText = 'border:0;width:100%;height:100%;'; body.appendChild(f); }
+    dialogDrag(panel, bar, close);
+  }
+
+  // ---- the chart type menu's swatches (the engine's getChartTypeMenu, as a page's legend calls it) ----
+  // one swatch per type: SVG in the target group's own units (the svg's viewBox width / its width attribute)
+  function chartSwatches(target, types, nMaxWidth, colors, nParts) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = target.ownerSVGElement || target.closest && target.closest('svg');
+    let k = 1;
+    if (svg && svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width) {
+      const w = Number(svg.getAttribute('width')) || svg.getBoundingClientRect().width;
+      if (w > 0) k = svg.viewBox.baseVal.width / w;
+    }
+    const CELL = CHART_MENU_CELL, perRow = Math.max(1, Math.floor((nMaxWidth || 180) / CELL));
+    const pal = colors.length ? colors : [[0x4e, 0x79, 0xa7], [0xf2, 0x8e, 0x2b], [0xe1, 0x57, 0x59], [0x76, 0xb7, 0xb2], [0x59, 0xa1, 0x4f], [0xed, 0xc9, 0x48]];
+    const col = i => `rgb(${pal[i % pal.length].join(',')})`;
+    const dark = (i, f = 0.7) => `rgb(${pal[i % pal.length].map(v => Math.round(v * f)).join(',')})`;
+    const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); (parent || target).appendChild(e); return e; };
+    while (target.firstChild) target.removeChild(target.firstChild);
+    const values = nParts > 1 ? [0.55, 0.9, 0.4, 0.7, 0.3, 0.8].slice(0, nParts) : [0.8];
+    types.forEach((type, i) => {
+      const has = f => type.split('|').includes(f);
+      const gx = (i % perRow) * CELL, gy = Math.floor(i / perRow) * CELL;
+      // a swatch is drawn in 60 units (flat's cell) and scaled to the cell
+      const g = el('g', { transform: `scale(${k}) translate(${gx},${gy}) scale(${CELL / 60})` });
+      el('rect', { x: 1, y: 1, width: 58, height: 58, rx: 3, fill: '#f8f8ff', stroke: '#d3d3d3', 'stroke-width': 0.6 }, g);
+      const cx = 30, cy = 27;
+      const d3 = has('3D');
+      if (type === 'CHOROPLETH') {
+        const polys = ['12,14 26,10 30,22 18,30 10,24', '30,22 44,14 50,26 40,34 30,30', '18,30 30,30 34,42 22,46 14,38', '34,42 40,34 50,38 46,48 36,48'];
+        polys.forEach((pts, j) => el('polygon', { points: pts, fill: col(j), stroke: '#fff', 'stroke-width': 0.8 }, g));
+      } else if (has('PIE')) {
+        const sizes = has('SIZE') || has('VOLUME') ? [9, 15] : [15];
+        sizes.forEach((r, si) => {
+          const px = sizes.length > 1 ? (si ? 36 : 15) : cx, py = sizes.length > 1 ? (si ? 26 : 34) : cy;
+          const parts = nParts > 1 ? values : [1];
+          const tot = parts.reduce((a, b) => a + b, 0);
+          // HALF: over 180° from 9 o'clock (flat: from 270°); the ray variants inset a gap on both sides of a ray
+          const half = has('HALF');
+          const rays = type.split('|').find(w => /^(X?[LS])?RAYS$/.test(w));
+          const gapF = rays === 'LRAYS' ? 0.2 : rays === 'SRAYS' ? 0.33 : rays === 'XSRAYS' ? 0.4 : rays ? 0.35 : 0;
+          let a0 = half ? Math.PI : -Math.PI / 2;
+          const inner = has('DONUT') ? r * 0.5 : 0;
+          if (d3 || has('HEIGHT')) el('ellipse', { cx: px, cy: py + (has('HEIGHT') ? 5 : 3), rx: r, ry: r * 0.55, fill: dark(0, 0.6) }, g);
+          parts.forEach((v, j) => {
+            const span = (half ? Math.PI : 2 * Math.PI) * (has('STARBURST') && parts.length > 1 ? 1 / parts.length : (parts.length === 1 ? (half ? 1 : 0.999) : v / tot));
+            const g0 = span * gapF, aS = a0;
+            a0 = aS + g0;
+            const a1 = aS + span - g0;
+            const rr = has('STARBURST') ? r * (0.55 + 0.45 * values[j % values.length]) : r;
+            const sy = d3 || has('HEIGHT') ? 0.55 : 1;
+            const p = (a, rad) => `${(px + Math.cos(a) * rad).toFixed(2)},${(py + Math.sin(a) * rad * sy).toFixed(2)}`;
+            const large = a1 - a0 > Math.PI ? 1 : 0;
+            const dd = inner
+              ? `M${p(a0, rr)} A${rr},${rr * sy} 0 ${large} 1 ${p(a1, rr)} L${p(a1, inner)} A${inner},${inner * sy} 0 ${large} 0 ${p(a0, inner)} Z`
+              : `M${px},${py} L${p(a0, rr)} A${rr},${rr * sy} 0 ${large} 1 ${p(a1, rr)} Z`;
+            el('path', { d: dd, fill: parts.length === 1 ? col(1) : col(j), stroke: '#fff', 'stroke-width': 0.5 }, g);
+            a0 = aS + span;
+          });
+        });
+      } else if (has('SEQUENCE')) {
+        // the symbol sequence's layouts (sequenceLayout): a pile, lifted (BASE), side by side (HORZ), on the center
+        // (CENTER), around the first (STAR), all on a circle (STAR|UP, EXPAND wider), on a circle (RANDOM)
+        const rs = (has('SORT') ? [...values].sort((a, b) => (has('UP') ? a - b : b - a)) : values).map(v => 3 + 7 * v);
+        const pts = [];
+        if (has('CENTER')) rs.forEach(r => pts.push([30, 30, r]));
+        else if (has('HORZ')) { let x = 8; rs.forEach(r => { pts.push([x + r * 0.6, 30, r * 0.6]); x += r * 1.2; }); }
+        else if (has('UP') || has('RANDOM')) {
+          const R = has('EXPAND') ? 15 : has('RANDOM') ? 10 : 12;
+          rs.forEach((r, j) => { const a = j * 2 * Math.PI / rs.length; pts.push([30 + Math.cos(a) * R, 29 + Math.sin(a) * R, r * 0.55]); });
+        }
+        else if (has('STAR')) { pts.push([30, 30, rs[0]]); rs.slice(1).forEach((r, j) => { const a = j * 2 * Math.PI / (rs.length - 1) - Math.PI / 2; const d = rs[0] + r * 0.7; pts.push([30 + Math.cos(a) * d, 30 + Math.sin(a) * d, r * 0.7]); }); }
+        else { let y = has('BASE') ? 40 : 34, pr = 0; rs.forEach((r, j) => { const rr = r * 0.75; if (j) y -= pr; if (has('BASE') && j) y -= rr * 0.6; pts.push([30, y, rr]); pr = rr; }); }
+        pts.forEach(([x, y, r], j) => el('circle', { cx: x, cy: y, r, fill: col(j), 'fill-opacity': 0.9, stroke: dark(j), 'stroke-width': 0.5 }, g));
+      } else if (has('BUBBLE') || has('SQUARE')) {
+        [[16, 34, 7], [34, 22, 11], [42, 40, 5]].forEach(([x, y, r], j) => {
+          const a = { fill: col(j + 1), 'fill-opacity': 0.85, stroke: dark(j + 1), 'stroke-width': 0.6 };
+          if (has('SQUARE')) el('rect', Object.assign({ x: x - r, y: y - r, width: 2 * r, height: 2 * r }, a), g);
+          else el('circle', Object.assign({ cx: x, cy: y, r }, a), g);
+        });
+      } else if (has('LABEL')) {
+        el('rect', { x: 12, y: 18, width: 36, height: 16, rx: 3, fill: col(1), stroke: dark(1), 'stroke-width': 0.6 }, g);
+        const t = el('text', { x: 30, y: 29.5, 'text-anchor': 'middle', 'font-size': 9, 'font-family': 'arial', fill: '#fff' }, g);
+        t.textContent = '12,3';
+      } else if (has('BAR')) {
+        const bars = nParts > 1 ? values : [0.45, 0.85];
+        const horz = has('HORZ'), stacked = has('STACKED'), pointer = has('POINTER');
+        const groups = has('COLUMNS') ? 3 : 1;
+        for (let gi = 0; gi < groups; gi++) {
+          const scaleG = has('SIZE') && groups > 1 ? [0.6, 1, 0.8][gi] : 1;
+          let acc = 0;
+          bars.forEach((v, j) => {
+            const L = v * 34 * (stacked ? 0.45 : 1) * scaleG;
+            const bw = stacked ? 10 : Math.min(9, 34 / bars.length);
+            let x, y, w, h;
+            if (horz) {
+              const right = !has('LEFT');
+              const c0 = has('CENTER') ? 30 - L / 2 : right ? 10 : 50 - L;
+              y = 10 + j * (has('COMPRESS') ? bw * 0.8 : bw + 1.5); h = has('COMPRESS') ? bw * 0.8 : bw;
+              x = c0; w = L;
+            } else {
+              const base = 48;
+              w = bw; h = L;
+              x = groups > 1 ? 10 + gi * 14 : stacked ? 25 : 30 - (bars.length * (bw + 1.5)) / 2 + j * (bw + 1.5);
+              y = stacked ? base - acc - L : base - L;
+              acc += L;
+            }
+            const fill = col(nParts > 1 ? j : (j ? 1 : 3));
+            if (pointer && !horz) {
+              const tip = y - 6;
+              el('polygon', { points: `${x},${y} ${x + w},${y} ${x + w},${y + h} ${x},${y + h}`, fill }, g);
+              el('polygon', { points: `${x - 2},${y} ${x + w + 2},${y} ${x + w / 2},${tip}`, fill }, g);
+            } else if (pointer) {
+              el('rect', { x, y, width: w, height: h, fill }, g);
+              el('polygon', { points: `${x + w},${y - 2} ${x + w},${y + h + 2} ${x + w + 6},${y + h / 2}`, fill }, g);
+            } else {
+              if (d3 || has('VOLUME')) {
+                el('polygon', { points: `${x + w},${y} ${x + w + 4},${y - 3} ${x + w + 4},${y + h - 3} ${x + w},${y + h}`, fill: dark(nParts > 1 ? j : (j ? 1 : 3), 0.6) }, g);
+                el('polygon', { points: `${x},${y} ${x + 4},${y - 3} ${x + w + 4},${y - 3} ${x + w},${y}`, fill: dark(nParts > 1 ? j : (j ? 1 : 3), 0.85) }, g);
+              }
+              el('rect', { x, y, width: w, height: h, fill }, g);
+            }
+          });
+        }
+      }
+      // the type, small, at the bottom of the cell
+      const label = type.replace(/^CHART\|/, '').replace(/\|/g, ' ').toLowerCase();
+      const t = el('text', { x: 30, y: 56.5, 'text-anchor': 'middle', 'font-size': label.length > 22 ? 4.2 : 5.2, 'font-family': 'arial', fill: '#666' }, g);
+      t.textContent = label;
+    });
+  }
+
+  // the legacy dialog's (the engine's ixmaps.openDialog) drag by its title bar
+  function dialogDrag(panel, bar, close) {
+    bar.addEventListener('pointerdown', ev => {
+      if (ev.target === close) return;
+      const x0 = ev.clientX - panel.offsetLeft, y0 = ev.clientY - panel.offsetTop;
+      const move = e => { panel.style.left = (e.clientX - x0) + 'px'; panel.style.top = Math.max(0, e.clientY - y0) + 'px'; };
+      const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+      window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+    });
+  }
+
   ixmaps.themeTools = {
     version: VERSION,
     // attaches the context menu to a map built before this file loaded;
@@ -2222,6 +2566,8 @@
         if (s.table) { s.table.remove(); s.table = null; }
       });
     },
+    // the chart type menu (its types and swatches) and the legacy dialog (ixmaps.openDialog), called by the engine
+    chartTypeMenu, dialog, chartSwatches, dialogDrag,
     // the code editor's script (Ace); set before the first edit to use another copy
     aceUrl: ACE_URL,
     // the grammar registry the configurator lists keys and flags from

@@ -74,8 +74,8 @@
 // are noted, see VECTOR_INERT_FLAGS), CHART|BAR (and BARS) a bar chart
 // per record or aggregated item, a bar per value field or category, flat's
 // sizing, HORZ / STACKED / SORT, POINTER and ARROW pointers, VALUES and
-// XAXIS texts, BOX and TITLE (_buildBarLayers; 3D, VOLUME, DOTTED, TRENDLINE
-// … are noted, drawn plain, see BAR_INERT_FLAGS), CHART|WAFFLE a
+// XAXIS texts, BOX and TITLE (_buildBarLayers; COLUMN|3D stands the bars up as
+// 3D columns, _columnLayersFrom; VOLUME, DOTTED, TRENDLINE … are noted, drawn plain, see BAR_INERT_FLAGS), CHART|WAFFLE a
 // square per count, a part per value field or category, per record or per
 // AGGREGATE / CATEGORICAL item (_buildWaffleLayers, flatWaffleLayout;
 // AUTOSIZE sizing, CLIP / MORPH are noted, see
@@ -120,7 +120,7 @@
   // ---------------------------------------------------------------
   // this engine's release (= package.json "version", checked by
   // test/unit/version.test.mjs); ixmaps.glVersion, and logged once at start
-  const IXMAPS_GL_VERSION = '0.2.78';
+  const IXMAPS_GL_VERSION = '0.2.79';
 
   const LIB_URLS = {
     // Native globe projection (map.setProjection({type:'globe'})) needs
@@ -232,10 +232,10 @@
   // byte-grep of the shipped file (deck.gl's own @deck.gl/maplibre
   // overview page claims ES-modules-only, which the actual UMD bundle
   // contradicts).
-  let IconLayer, ScatterplotLayer, GeoJsonLayer, MapLibreOverlay, TextLayer, PathLayer, PathStyleExtension, HeatmapLayer, LineLayer;
+  let IconLayer, ScatterplotLayer, GeoJsonLayer, MapLibreOverlay, TextLayer, PathLayer, PathStyleExtension, HeatmapLayer, ColumnLayer, LineLayer;
   // PieSliceLayer (see makePieSliceLayer) and BarShapeLayer
   // (makeBarShapeLayer) are derived from ScatterplotLayer once deck.gl is there
-  let PieSliceLayer, BarShapeLayer, FlowPathLayer;
+  let PieSliceLayer, BarShapeLayer, FlowPathLayer, NoPickIconLayer;
 
   // CHART|PIE / DONUT slices (_buildPieLayers): one instance per slice — a
   // ScatterplotLayer circle (billboarded, pixel radius, pixel offset, the
@@ -375,6 +375,50 @@ in vec2 vFlowPhase;
     return Layer;
   }
 
+  // an IconLayer whose instances can stay out of the picking pass
+  // (getNoPick 1: discarded there): a chart's drop shadow drawn in the
+  // chart's own layer, right before it, so each chart shades the ones
+  // below it (flat draws the shadow in each chart's group), without the
+  // shadow taking the hover
+  function makeNoPickIconLayer(Base) {
+    class Layer extends Base {
+      getShaders() {
+        const shaders = super.getShaders();
+        const inject = Object.assign({}, shaders.inject || {});
+        inject['vs:#decl'] = (inject['vs:#decl'] || '') + `
+in float instanceNoPick;
+out float vNoPick;
+`;
+        inject['vs:#main-end'] = (inject['vs:#main-end'] || '') + `
+vNoPick = instanceNoPick;
+`;
+        inject['fs:#decl'] = (inject['fs:#decl'] || '') + `
+in float vNoPick;
+`;
+        inject['fs:DECKGL_FILTER_COLOR'] = (inject['fs:DECKGL_FILTER_COLOR'] || '') + `
+{
+  float noPickActive = 0.0;
+#ifdef MODULE_PICKING
+  noPickActive = picking.isActive;
+#endif
+  if (vNoPick > 0.5 && noPickActive > 0.5) discard;
+}
+`;
+        shaders.inject = inject;
+        return shaders;
+      }
+      initializeState() {
+        super.initializeState();
+        this.getAttributeManager().addInstanced({
+          instanceNoPick: { size: 1, accessor: 'getNoPick', defaultValue: 0 }
+        });
+      }
+    }
+    Layer.layerName = 'NoPickIconLayer';
+    Layer.defaultProps = { getNoPick: { type: 'accessor', value: 0 } };
+    return Layer;
+  }
+
   function makePieSliceLayer(Base) {
     class Layer extends Base {
       getShaders() {
@@ -383,6 +427,8 @@ in vec2 vFlowPhase;
         inject['vs:#decl'] = (inject['vs:#decl'] || '') + `
 in vec3 instancePieSlices;
 in float instancePieLineWidths;
+in float instancePieShadows;
+out float vPieShadow;
 out vec3 vPieSlice;
 out float vPieRadius;
 out float vPieLineWidth;
@@ -390,12 +436,14 @@ out vec4 vPieLineColor;
 `;
         inject['vs:#main-end'] = (inject['vs:#main-end'] || '') + `
 vPieSlice = instancePieSlices;
+vPieShadow = instancePieShadows;
 vPieRadius = outerRadiusPixels;
 vPieLineWidth = instancePieLineWidths;
 vPieLineColor = vec4(instanceLineColors.rgb, instanceLineColors.a * layer.opacity);
 `;
         inject['fs:#decl'] = (inject['fs:#decl'] || '') + `
 in vec3 vPieSlice;
+in float vPieShadow;
 in float vPieRadius;
 in float vPieLineWidth;
 in vec4 vPieLineColor;
@@ -407,6 +455,27 @@ in vec4 vPieLineColor;
   const float PIE_TAU = 6.283185307179586;
   vec2 pieP = geometry.uv * vPieRadius;
   float pieR = length(pieP);
+  // a slice's drop shadow (shadow = blur px): the slice's own shape — its sector, out to (radius - 3 blur), with the
+  // donut's hole (slice.z, a fraction of this radius) — softened by the blur at its outer and inner rim only. The
+  // sides stay sharp: the shadows of a pie's slices tile it as the slices do, with no seams, so a pie casts the
+  // shadow of its real outline (a ring for a donut, the rays of a starburst). Kept out of picking
+  if (vPieShadow > 0.0) {
+    float pieSig = vPieShadow;
+#ifdef MODULE_PICKING
+    if (picking.isActive > 0.5) discard;
+#endif
+    if (vPieSlice.y < PIE_TAU - 1e-5) {
+      float pieA = atan(pieP.x, pieP.y);
+      float pieRel = mod(pieA - vPieSlice.x + 2.0 * PIE_TAU, PIE_TAU);
+      if (pieRel >= vPieSlice.y) discard;
+    }
+    float pieOut = vPieRadius - 3.0 * pieSig;
+    float pieIn = vPieSlice.z * vPieRadius;
+    float pieDs = pieOut - pieR;
+    if (pieIn > 0.0) pieDs = min(pieDs, pieR - pieIn);
+    color.a *= 0.5 + 0.5 * tanh(1.2 * pieDs / pieSig);
+    if (color.a <= 0.003) discard;
+  } else {
   float pieInner = vPieSlice.z * vPieRadius;
   if (pieInner > 0.0 && pieR < pieInner - 1.0) discard;
   bool pieFull = vPieSlice.y >= PIE_TAU - 1e-5;
@@ -438,6 +507,7 @@ in vec4 vPieLineColor;
   float pieRim = clamp((vPieRadius - pieR) / pieAA + 0.5, 0.0, 1.0);
   color = vec4(mix(color.rgb, vPieLineColor.rgb, pieLine), mix(color.a, vPieLineColor.a * pieRim, pieLine));
   if (pieInner > 0.0) color.a *= clamp((pieR - pieInner) / pieAA + 0.5, 0.0, 1.0);
+  }
 }
 `;
         shaders.inject = inject;
@@ -447,7 +517,8 @@ in vec4 vPieLineColor;
         super.initializeState();
         this.getAttributeManager().addInstanced({
           instancePieSlices: { size: 3, accessor: 'getSlice', defaultValue: [0, 2 * Math.PI, 0] },
-          instancePieLineWidths: { size: 1, accessor: 'getSliceLineWidth', defaultValue: 0 }
+          instancePieLineWidths: { size: 1, accessor: 'getSliceLineWidth', defaultValue: 0 },
+          instancePieShadows: { size: 1, accessor: 'getSliceShadow', defaultValue: 0 }
         });
       }
     }
@@ -455,7 +526,8 @@ in vec4 vPieLineColor;
     // deck.gl merges a subclass's defaultProps over its base class's
     Layer.defaultProps = {
       getSlice: { type: 'accessor', value: [0, 2 * Math.PI, 0] },
-      getSliceLineWidth: { type: 'accessor', value: 0 }
+      getSliceLineWidth: { type: 'accessor', value: 0 },
+      getSliceShadow: { type: 'accessor', value: 0 }
     };
     return Layer;
   }
@@ -467,7 +539,8 @@ in vec4 vPieLineColor;
   // flat's outline along its edge, centered on it (an SVG stroke).
   //   getBarShape:  [half width, shaft half width, shaft length, band] px
   //   getBarShape2: [head length, direction (0 up, 1 right, 2 down,
-  //                  3 left; + 4: never picked), outline width px, the base's distance from
+  //                  3 left; + 4: never picked), outline width px (negative: a
+  //                  drop shadow blurred over that many px), the base's distance from
   //                  the circle's center along the direction] — the circle
   //                  centered on the shape, its radius covering it
   // A plain bar is a rectangle (shaft = half width, no band, no head); a
@@ -537,6 +610,14 @@ float barSegDist(vec2 p, vec2 a, vec2 b) {
   // value's bar is no line)
   barFill = min(barFill, clamp(min(2.0 * barW2, barL + barB + barH) / barAA, 0.0, 1.0));
   float barLW = vBarShape2.z;
+  // a NEGATIVE outline width: a drop shadow, the shape blurred over -width px (no outline)
+  if (barLW < 0.0) {
+    float barSig = -barLW;
+    barFill = 0.5 + (barIn ? 0.5 : -0.5) * tanh(1.2 * barD0 / barSig);
+    // a shape smaller than the blur casts a weaker shadow (no dark blot under a near-zero bar)
+    barFill *= clamp(min(2.0 * barW2, barL + barB + barH) / (2.0 * barSig), 0.0, 1.0);
+    barLW = 0.0;
+  }
   float barLine = barLW > 0.0 ? clamp(min(barLW * 0.5 / barAA + 0.5 - barD0 / barAA, barLW / barAA), 0.0, 1.0) : 0.0;
   color = vec4(mix(color.rgb, vBarLineColor.rgb, barLine), mix(color.a * barFill, vBarLineColor.a, barLine));
   if (color.a <= 0.0) discard;
@@ -634,7 +715,7 @@ float barSegDist(vec2 p, vec2 a, vec2 b) {
         global.Mustache ? Promise.resolve() : loadScript(LIB_URLS.mustache),
         [...document.styleSheets].some(s => s.href === LIB_URLS.maplibreCss) ? Promise.resolve() : loadStylesheet(LIB_URLS.maplibreCss)
       ]).then(() => {
-        ({ IconLayer, ScatterplotLayer, GeoJsonLayer, MapLibreOverlay, TextLayer, PathLayer, PathStyleExtension, HeatmapLayer, LineLayer } = global.deck);
+        ({ IconLayer, ScatterplotLayer, GeoJsonLayer, MapLibreOverlay, TextLayer, PathLayer, PathStyleExtension, HeatmapLayer, ColumnLayer, LineLayer } = global.deck);
         // deck.gl 9 gamma-encodes the layer-level `opacity` prop in its `layer` shader module
         // (Math.pow(opacity, 1/2.2); deck 8 and flat's SVG fill-opacity are linear), so a declared
         // fillopacity 0.2 would draw as 0.48. Hand deck opacity ** 2.2: it draws exactly the declared alpha.
@@ -646,11 +727,12 @@ float barSegDist(vec2 p, vec2 a, vec2 b) {
             return Reflect.construct(target, fixed, newTarget);
           }
         });
-        [IconLayer, ScatterplotLayer, GeoJsonLayer, TextLayer, PathLayer, HeatmapLayer, LineLayer] =
-          [IconLayer, ScatterplotLayer, GeoJsonLayer, TextLayer, PathLayer, HeatmapLayer, LineLayer].map(linearOpacity);
+        [IconLayer, ScatterplotLayer, GeoJsonLayer, TextLayer, PathLayer, HeatmapLayer, ColumnLayer, LineLayer] =
+          [IconLayer, ScatterplotLayer, GeoJsonLayer, TextLayer, PathLayer, HeatmapLayer, ColumnLayer, LineLayer].map(linearOpacity);
         PieSliceLayer = makePieSliceLayer(ScatterplotLayer);
         BarShapeLayer = makeBarShapeLayer(ScatterplotLayer);
         FlowPathLayer = makeFlowPathLayer(PathLayer);
+        NoPickIconLayer = makeNoPickIconLayer(IconLayer);
         // which engine and libraries this page really runs (a page may
         // bring its own MapLibre/deck.gl — the loaded ones are named)
         const ml = global.maplibregl && typeof global.maplibregl.getVersion === 'function' ? global.maplibregl.getVersion() : '?';
@@ -1539,13 +1621,29 @@ float barSegDist(vec2 p, vec2 a, vec2 b) {
       if (!isTrustedScriptUrl(url, engineOptions && engineOptions.trustedscripts)) {
         throw new Error(`[ixmaps-gl] broker script ${url} not run — not under .options({trustedscripts: [...]})`);
       }
-      if (!_scriptTextCache.has(url)) {
-        _scriptTextCache.set(url, fetch(url).then(r => {
-          if (!r.ok) throw new Error(`[ixmaps-gl] failed to fetch broker script ${url}: ${r.status}`);
-          return r.text();
-        }));
+      const fetchText = u => {
+        if (!_scriptTextCache.has(u)) {
+          _scriptTextCache.set(u, fetch(u).then(r => {
+            if (!r.ok) throw new Error(`[ixmaps-gl] failed to fetch broker script ${u}: ${r.status}`);
+            return r.text();
+          }));
+        }
+        return _scriptTextCache.get(u);
+      };
+      try {
+        text = await fetchText(url);
+      } catch (e) {
+        // an embedMap page (legacyscriptfallback): flat resolved data.ext
+        // against its embedded map frame (<ixmaps root>/ui/html/), not the
+        // page — "../../app/<region>/<page>/dbbroker.js" there. A ported
+        // page has no such tree; the script of that name next to the page
+        // is taken instead, if trusted too
+        const local = engineOptions && engineOptions.legacyscriptfallback ? resolveScriptUrl(String(ext).split(/[?#]/)[0].split('/').pop()) : null;
+        if (!local || local === url || !isTrustedScriptUrl(local, engineOptions.trustedscripts)) throw e;
+        warnOnce('brokerfallback:' + url, `[ixmaps-gl] broker script ${url} not found — using ${local}`);
+        url = local;
+        text = await fetchText(url);
       }
-      text = await _scriptTextCache.get(url);
     }
     // without a script, ixmaps.<name> must be a function the page defined —
     // never gl's own API, which a project could otherwise call by name
@@ -2310,6 +2408,7 @@ self.onmessage = e => {
     if (classes.TextLayer) TextLayer = classes.TextLayer;
     if (classes.PathLayer) PathLayer = classes.PathLayer;
     if (classes.HeatmapLayer) HeatmapLayer = classes.HeatmapLayer;
+    if (classes.ColumnLayer) ColumnLayer = classes.ColumnLayer;
     if (classes.LineLayer) LineLayer = classes.LineLayer;
   }
   function kdeCompute(points, bwKm, maxCells) {
@@ -3343,6 +3442,29 @@ self.onmessage = e => {
     if (typeof opt === 'string' && opt.trim() && !/^(true|1|on|yes)$/i.test(opt.trim())) return opt.trim();
     return ENGINE_SRC ? ENGINE_SRC.replace(/[^/?#]*([?#].*)?$/, 'ixmaps-gl-tools.js') : null;
   }
+  // the add-on's script, loaded once per URL (a promise, rejected when it cannot load)
+  function loadThemeToolsScript(url) {
+    if (!_themeToolsScripts.has(url)) {
+      _themeToolsScripts.set(url, new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = url;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error('could not load ' + url));
+        document.head.appendChild(s);
+      }));
+      _themeToolsScripts.get(url).catch(err => console.warn('[ixmaps-gl] theme tools:', err.message));
+    }
+    return _themeToolsScripts.get(url);
+  }
+  // fn(ixmaps.themeTools): now when the add-on is there, else once it has loaded from next to the engine
+  // (a page's legacy UI — the chart menu, its dialog — uses the add-on's drawing without a map's own option)
+  function withThemeTools(fn, onFail) {
+    const now = global.ixmaps && global.ixmaps.themeTools;
+    if (now) { fn(now); return; }
+    const url = themeToolsUrl(undefined);
+    if (!url) { if (onFail) onFail(); return; }
+    loadThemeToolsScript(url).then(() => { const t = global.ixmaps && global.ixmaps.themeTools; if (t) fn(t); else if (onFail) onFail(); }, () => { if (onFail) onFail(); });
+  }
   // map container -> openTools(x, y, theme): the way into the tools menu for a map's own buttons (the tools
   // button among the map controls, the legend panels' ⋮), loading the add-on on first use
   const _themeToolOpeners = new WeakMap();
@@ -3361,17 +3483,7 @@ self.onmessage = e => {
     const openTools = (x, y, theme) => {
       const open = () => { const t = global.ixmaps.themeTools; if (t && t.menu) t.menu(api, x, y, theme); };
       if (global.ixmaps.themeTools) { open(); return; }
-      if (!_themeToolsScripts.has(url)) {
-        _themeToolsScripts.set(url, new Promise((resolve, reject) => {
-          const s = document.createElement('script');
-          s.src = url;
-          s.onload = resolve;
-          s.onerror = () => reject(new Error('could not load ' + url));
-          document.head.appendChild(s);
-        }));
-        _themeToolsScripts.get(url).catch(err => console.warn('[ixmaps-gl] theme tools:', err.message));
-      }
-      _themeToolsScripts.get(url).then(open, () => {});
+      loadThemeToolsScript(url).then(open, () => {});
     };
     _themeToolOpeners.set(box, openTools);
     // a button among the map controls (below zoom and compass, in their group), with the option toolsbutton: the
@@ -3580,10 +3692,11 @@ self.onmessage = e => {
   const CHART_RASTER_CONCURRENCY = 3;    // chart sheets decoded at a time
   // a chart's raster level for px per chart unit f: half octaves, log2(f) rounded to .5
   const chartRasterLevel = f => Math.round(Math.log2(Math.max(1e-6, f)) * 2) / 2;
-  // a mounted chart's box in chart units (its measured extent, it.ext in px at scale it.s), with a margin
+  // a mounted chart's box in chart units (its measured extent, it.ext in px at scale it.s — or it.drawExt, the
+  // whole drawing, where the picked extent is less: a PLOT's curve without its axes), with a margin
   // for strokes and glyphs outside the measured box
   function chartUnitBox(it) {
-    const s = it.s || 1, e = it.ext || [0, 0, 0, 0];
+    const s = it.s || 1, e = it.drawExt || it.ext || [0, 0, 0, 0];
     const x0 = it.ox + e[0] / s, y0 = it.oy + e[1] / s, x1 = it.ox + e[2] / s, y1 = it.oy + e[3] / s;
     const m = 0.06 * Math.max(x1 - x0, y1 - y0) + 3 / s;
     return [x0 - m, y0 - m, x1 + m, y1 + m];
@@ -4493,7 +4606,10 @@ self.onmessage = e => {
     'shadowblur', 'shadowdx', 'shadowdy', 'maxshadow', 'offsetx', 'offsety', 'gridx', 'boxmargin', 'borderwidth',
     'dashlength', 'dashgap', 'dashspeed', 'dynamicscalepow', 'borderradius', 'maxcharts', 'minlength', 'bubblemax', 'archeight', 'alignmargin',
     // HEATMAP / MLHEATMAP / KDE (a project JSON writes them as strings)
-    'radiuspx', 'intensity', 'threshold', 'weightmax', 'bandwidth', 'bandwidthscale', 'bandwidthzoompow', 'bandwidthzoomref'];
+    'radiuspx', 'intensity', 'threshold', 'weightmax', 'bandwidth', 'bandwidthscale', 'bandwidthzoompow', 'bandwidthzoomref',
+    // read with styleNum / num() too: a theme written as strings ("fadenegative": "0.5") lost them to the fallbacks
+    'fadenegative', 'fadevaluepow', 'minvaluesize', 'minvaluevalue', 'treebias', 'treebiasfar', 'dopacitymin', 'field100min',
+    'gapsize', 'dashcount', 'labelscale'];
   function toNumberIfNumeric(v) {
     if (typeof v !== 'string' || !v.trim()) return v;
     const n = Number(v);
@@ -4626,7 +4742,7 @@ self.onmessage = e => {
     // BAR variants _buildBarLayers doesn't draw (the bars are drawn plain)
     if (isBarChart(flags)) {
       flags.forEach(flag => {
-        if (BAR_INERT_FLAGS.some(re => re.test(flag)) && !_warnedFlags.has('BAR:' + flag)) {
+        if (BAR_INERT_FLAGS.some(re => re.test(flag)) && !(isColumnBars(flags) && /^(3D|COLUMN)$/.test(flag)) && !_warnedFlags.has('BAR:' + flag)) {
           _warnedFlags.add('BAR:' + flag);
           console.info(`[ixmaps-gl] type flag "${flag}" on a BAR chart recognized, not ported yet — the bars are drawn plain`);
         }
@@ -4869,6 +4985,15 @@ self.onmessage = e => {
       tiles: 'https://services.arcgisonline.com/ArcGIS/rest/services/Ocean_Basemap/MapServer/tile/{z}/{y}/{x}.png' },
     { name: 'ArcGIS - Hillshade', maxzoom: 16,
       tiles: 'https://server.arcgisonline.com/arcgis/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}.png' },
+    // the OpenStreetMap standard tiles — flat's "OpenStreetMap - Osmarenderer" (htmlgui_sync_Leaflet.js 232-239); OSM's tile
+    // usage policy applies (no heavy use, attribution)
+    { name: 'OpenStreetMap - Osmarenderer', maxzoom: 19,
+      tiles: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+      attribution: '&copy; <a href="https://openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors' },
+    // OpenStreetMap France's Humanitarian (HOT) style — flat's "OpenStreetMap - FR" (htmlgui_sync_Leaflet.js 276-283)
+    { name: 'OpenStreetMap - FR', aliases: ['OpenStreetMap - Humanitarian'], maxzoom: 19,
+      tiles: ['a', 'b', 'c'].map(s => `https://${s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png`),
+      attribution: '&copy; <a href="https://openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors, tiles <a href="https://www.hotosm.org/" target="_blank">HOT</a> / <a href="https://openstreetmap.fr/" target="_blank">OSM France</a>' },
     // community server (fair use); same tiles and attribution as flat's "OpenTopoMap". Also the
     // keyless stand-in for flat's MapTiler VT_TOPO* styles.
     { name: 'OpenTopoMap', aliases: ['VT_TOPO', 'VT_TOPO_SHINY', 'VT_TOPO_TOPOGRAPHIQUE'], maxzoom: 17,
@@ -7517,7 +7642,7 @@ self.onmessage = e => {
         return runtimes.find(r => {
           if (base === `ix-bubbles-${r.name}`) return isSymbolChart(r.flags);
           if (base === `ix-pie-${r.name}`) return r._isPieChart();
-          if (base === `ix-bar-${r.name}`) return r._isBarChart();
+          if (base === `ix-bar-${r.name}` || base === `ix-bar-columns-${r.name}`) return r._isBarChart();
           if (base === `ix-waffle-${r.name}`) return r._isWaffleChart();
           if (base === `ix-vector-${r.name}` || base === `ix-vector-heads-${r.name}`) return r._isVectorChart();
           if (base === `ix-dot-${r.name}`) return r.flags.has('DOT');
@@ -7922,7 +8047,7 @@ self.onmessage = e => {
         // same id —, replace(id, theme, flag), remove(id); replace() also takes a theme's
         // runtime object (api.runtimes) for the id, to replace that one theme of several sharing an id
         add: (layerBuilder, flag) => {
-          layerBuilder = unwrapLayer(layerBuilder);
+          layerBuilder = asLayerBuilder(layerBuilder);
           _chainedLayers = _chainedLayers.then(() => {
             let slot = null;
             const f = String(flag || '');
@@ -7943,7 +8068,7 @@ self.onmessage = e => {
           return engineApi;
         },
         replace: (id, layerBuilder, flag) => {
-          layerBuilder = unwrapLayer(layerBuilder);
+          layerBuilder = asLayerBuilder(layerBuilder);
           _chainedLayers = _chainedLayers.then(() => { const slot = captureSlot(id); removeThemeById(id); return engineApi.defineLayer(layerBuilder, slot); })
             .catch(err => console.error('[ixmaps-gl] map.replace():', err));
           return engineApi;
@@ -7954,9 +8079,12 @@ self.onmessage = e => {
         // same id goes first, "clearcharts" every CHART theme, "clear" /
         // "clearall" every theme — LOCKED themes stay (flat's
         // Themes.removeAll, maptheme.js 3047-3050: the fuel-price page's
-        // nuts2 base) — then the theme is added; "force" removes nothing
+        // nuts2 base) — then the theme is added; "force" removes nothing.
+        // The theme may be flat's own plain object ({layer, field, style:
+        // {dbtable, lookupfield, ...}}, a one-page's themes.js), wrapped
+        // by asLayerBuilder as add / replace / defineLayer do
         newTheme: (title, layerBuilder, flag) => {
-          layerBuilder = unwrapLayer(layerBuilder);
+          layerBuilder = asLayerBuilder(layerBuilder);
           const f = String(flag || '');
           _chainedLayers = _chainedLayers.then(() => {
             let slot = null;
@@ -8126,7 +8254,46 @@ self.onmessage = e => {
           const key = colonIdx === -1 ? String(styleKeyValue) : styleKeyValue.slice(0, colonIdx);
           const value = colonIdx === -1 ? '' : styleKeyValue.slice(colonIdx + 1);
           if (key === 'type') {
-            console.warn(`[ixmaps-gl] changeThemeStyle: changing the type ("${value}") is not supported`);
+            // flat's flag edits (maptheme.js 4559-4598): "add" appends the flags the type lacks, "remove" drops the
+            // flag named, "toggle" drops it if there, else appends it — the legend's value button (VALUES,
+            // NOINLINETEXT, VALUEBACKGROUND), its lock (LOCKED), the chart menu's FADEIN / NONEGATIVE. They act at
+            // draw time: the theme's flags change in place, its data stays. A plain set (flat rebuilds the theme
+            // with the new type) is not ported.
+            const words = String(value).split(/[|;]/).map(w => w.trim().toUpperCase()).filter(Boolean);
+            const mode = /add/.test(action || '') ? 'add' : /remove/.test(action || '') ? 'remove' : /toggle/.test(action || '') ? 'toggle' : null;
+            if (!words.length) return engineApi;
+            if (!mode) {
+              // a whole new type ("set", or no flag — the chart menu's choice): flat (maptheme.js 4598-4640) keeps
+              // the data flags of the old type (FRACTION … AUTO100, tested as substrings) and redraws the theme
+              // with the rest of its style as it is. Here the theme is defined again with that type, its runtime
+              // style changes included, in its place in the stack (replace: its data comes from the cache)
+              targets.forEach(rt => {
+                if (!rt._definition) return;
+                const old = [...rt.flags].join('|');
+                const flags = String(value).split('|').map(w => w.trim()).filter(Boolean);
+                ['FRACTION', 'PERMILLE', 'CALCVAL', 'CALC100', 'PRODUCT', 'RELATIVE', 'INVERT', 'INVERTSIZE', 'DENSITY', 'SUM', 'CALCMEAN', 'AUTO100']
+                  .forEach(k => { if (old.includes(k) && !flags.includes(k)) flags.push(k); });
+                const def = rt._definition;
+                const style = Object.assign({}, def.style || {}, rt._styleSet || {}, { type: flags.join('|') });
+                engineApi.replace(rt, Object.assign({}, def, { style }));
+              });
+              return engineApi;
+            }
+            targets.forEach(rt => {
+              const flags = new Set(rt.flags);
+              for (const w of words) {
+                if (mode === 'add' || (mode === 'toggle' && !flags.has(w))) flags.add(w);
+                else flags.delete(w);
+              }
+              rt.flags = flags;
+              // a later reload (refreshTheme) parses the definition's type again: keep it in step
+              if (rt._definition && rt._definition.style && rt._definition.style.type != null) {
+                rt._definition = Object.assign({}, rt._definition, { style: Object.assign({}, rt._definition.style, { type: [...flags].join('|') }) });
+              }
+              // drawing caches built from the old flags
+              rt._svgChartCache = null; rt._choroplethValueCache = null; rt._vectorItemsCache = null;
+            });
+            refresh();
             return engineApi;
           }
           let changed = false;
@@ -8143,8 +8310,31 @@ self.onmessage = e => {
               changed = true;
               return;
             }
-            // any other style key, as flat: "set" writes it, "remove" drops it
-            const next = /remove/.test(action || '') ? undefined : flatChangedStyleValue(key, rt.style[key], value, action);
+            // opacity by a factor (the legends' transparency buttons): flat means MapTheme.opacity(nDelta)
+            // (maptheme.js 26592) — fill and overall opacity times the factor, clamped to 0..1. flat itself
+            // never gets there from changeThemeStyle: its fOpacity starts unset, __calcNewValue makes 0·factor
+            // = 0 and execute() skips a falsy one, so the buttons do nothing on a choropleth. gl does it.
+            if (key === 'opacity' && /factor/.test(action || '')) {
+              const f = Number(value);
+              if (!(f > 0)) return;
+              const clamp = v => Math.min(1, Math.max(0.001, v));
+              const fo = styleNum(rt.style.fillopacity), op = styleNum(rt.style.opacity);
+              rt.setStyle({ fillopacity: clamp((fo > 0 ? fo : 1) * f), opacity: clamp((op > 0 ? op : 1) * f) });
+              changed = true;
+              return;
+            }
+            // any other style key, as flat: "set" writes it, "remove" drops it. A factor / add on a key the
+            // theme does not set starts from the value drawn with: dopacityscale / dopacitypow 1 (read as
+            // `|| 1`), normalsizevalue the theme's max as flat (maptheme.js 5070: nMaxSize or nMax). flat starts
+            // the first two from 0 — 0·factor stays 0 and the legend's amplify / scale buttons do nothing on a
+            // DOPACITY choropleth; gl makes them work
+            let current = rt.style[key];
+            const unset = current == null || String(current).trim() === '' || !(Number(current) > 0);
+            if (unset && /factor|add|pow|delta/.test(action || '')) {
+              if (key === 'dopacityscale' || key === 'dopacitypow') current = 1;
+              else if (key === 'normalsizevalue') current = rt._maxSizeValue || rt._valueMax || undefined;
+            }
+            const next = /remove/.test(action || '') ? undefined : flatChangedStyleValue(key, current, value, action);
             if (next === null) return;
             rt.setStyle({ [key]: next });
             changed = true;
@@ -8209,7 +8399,7 @@ self.onmessage = e => {
         // exact name match), so nothing is removed by layer name; a
         // re-defined THEME ID (meta.name / style.name) replaces its
         // previous theme in place, keeping its stack slot.
-        defineLayer: (layerBuilder, slot) => defineFromDefinition(unwrapLayer(layerBuilder).definition(), slot),
+        defineLayer: (layerBuilder, slot) => defineFromDefinition(asLayerBuilder(layerBuilder).definition(), slot),
         // GL-PORT COMPAT: real ixmaps-flat's map handle, as a page gets it
         // from `myMap.then(map => map.view(...).options(...).layer(a)
         // .layer(b))` — the common multi-layer idiom — is chainable on the
@@ -8303,7 +8493,9 @@ self.onmessage = e => {
         // compounding opacity (same semantics removeThemeById already
         // implements for the handle's .remove(id)).
         removeTheme: (name) => {
-          const byLayer = runtimes.filter(r => r.name === name);
+          // by layer name: the themes on that layer — not a legacy SVG map's own layer of that name (embedMap's
+          // loadMap: meta.svgmaplayer, the map itself, as flat's clear keeps it; its id "svgmap:<name>" removes it)
+          const byLayer = runtimes.filter(r => r.name === name && !(r.meta && r.meta.svgmaplayer));
           if (byLayer.length) return removeRuntimes(name, byLayer);
           const byId = runtimes.filter(r => (r.style && r.style.name === name) || (r.meta && r.meta.name === name));
           return byId.length ? removeRuntimes(byId[0].name, byId) : false;
@@ -8367,6 +8559,10 @@ self.onmessage = e => {
         tooltips.unpinRuntimes(removedRuntimes);
         removedRuntimes.forEach(rt => {
           const i = runtimes.indexOf(rt); if (i >= 0) runtimes.splice(i, 1);
+          // a removed CHOROPLETH gives its FEATURE geometry donor its own
+          // look back (flat: the base layer shows again once the choropleth
+          // over it is gone); a later CHOROPLETH marks it a donor anew
+          runtimes.forEach(d => { if (d._choroplethConsumer === rt) { d._isChoroplethGeometryDonor = false; d._choroplethConsumer = null; } });
           if (rt._unlisten) rt._unlisten();
           if (rt._cancelWait) rt._cancelWait();
           clearTimeout(rt._dependentTimer);
@@ -8410,7 +8606,7 @@ self.onmessage = e => {
       // theme after them (null = they were on top). Taken BEFORE the removal, handed to defineLayer.
       function captureSlot(id) {
         const named = isRuntimeRef(id) ? [] : runtimes.filter(r => (r.style && r.style.name === id) || (r.meta && r.meta.name === id));
-        const doomed = isRuntimeRef(id) ? [id] : named.length ? named : runtimes.filter(r => r.name === id);
+        const doomed = isRuntimeRef(id) ? [id] : named.length ? named : runtimes.filter(r => r.name === id && !(r.meta && r.meta.svgmaplayer));
         if (!doomed.length) return null;
         const last = Math.max(...doomed.map(r => runtimes.indexOf(r)));
         const anchor = runtimes.slice(last + 1).find(r => !doomed.includes(r) && !doomed.some(d => d._subTheme === r)) || null;
@@ -9215,7 +9411,13 @@ self.onmessage = e => {
           inDrawThemeHook = true;
           try {
             for (const rt of runtimes.slice()) {
-              if (rt._hidden) continue;
+              // a legacy SVG map's layers (embedMap's loadMap) are the map, not themes
+              if (rt._hidden || (rt.meta && rt.meta.svgmaplayer)) continue;
+              // ixmaps.themeObj: the theme drawn last, as a page's legend script sets it (theme_legend.js) and the
+              // chart menu reads it — a page that makes its own legend never sets it (flat's htmlgui_dialog.js
+              // falls back to getThemeObj(szId), a page's copy of it may not)
+              const pi = pageIxmaps();
+              if (pi && !rt.flags.has('FEATURE') && !rt.flags.has('FEATURES')) { try { pi.themeObj = getThemeObj(themeIdOf(rt)); } catch (e) { /* read-only */ } }
               try { hookNow.call(global.ixmaps, themeIdOf(rt)); } catch (e) { console.error('[ixmaps-gl] htmlgui_onDrawTheme:', e); }
             }
           } finally { inDrawThemeHook = false; }
@@ -9709,6 +9911,12 @@ self.onmessage = e => {
   // the longitude of flat's map x origin (generic Mercator map, see
   // snapToAggregationGrid): 1355.1779834773333 / 26.666666666667
   const FLAT_GRID_ORIGIN_LON = -50.81917438040;
+  // the aggregation grid's origin in force: flat's generic Mercator map's
+  // (lon FLAT_GRID_ORIGIN_LON, the equator), or that of the SVG map a page
+  // loaded (loadMap, LEGACY_SVG_GRID_ORIGINS) — mercY in flat's Mercator
+  // degrees (180/π · ln tan(π/4 + φ/2)). Read by snapToAggregationGrid, here
+  // and in the stats worker (sent with every request)
+  let FLAT_GRID_ORIGIN = { lon: FLAT_GRID_ORIGIN_LON, mercY: 0 };
   const FLAT_DEFAULT_NORMAL_SIZE_SCALE = 177165354;
   // A flat-convention zoom (see FLAT_ZOOM_OFFSET), like every zoom a page
   // passes in; flatToMapLibreZoom() before comparing with the live map.
@@ -11035,14 +11243,16 @@ self.onmessage = e => {
       }
       return { x: i, y: yOf(v), v, r, c: opts.classOf ? opts.classOf(v) : null };
     });
-    const lineWidth = (styleNum(style.linewidth) || 1) / 30;
+    // flat's LINES stroke: normalX(linewidth || 3) — 1 for a STACKED AREA band (maptheme.js 22857, 22862)
+    const lineWidth = (flags.has('STACKED') && flags.has('AREA') ? 1 : (styleNum(style.linewidth) || 3)) / 30;
     const defined = points.filter(Boolean);
     // LASTPOP: flat's circle on the last point (maptheme.js 22888-22897) — radius
     // linewidth × markersize (default 1.5), none for a missing or 0 value
     let lastPop = null;
     if (flags.has('LASTPOP')) {
       const p = points[n - 1];
-      if (p && p.v) lastPop = { x: p.x, y: p.y, r: lineWidth * (styleNum(style.markersize) || 1.5) };
+      // (its own linewidth default, 1 — as before the curves' default became flat's 3)
+      if (p && p.v) lastPop = { x: p.x, y: p.y, r: (styleNum(style.linewidth) || 1) / 30 * (styleNum(style.markersize) || 1.5) };
     }
     let area = null;
     // AREA fills to the value-0 level (flat); opts.areaToAxis (the tooltip's own-range copy): not below the axis
@@ -11067,7 +11277,8 @@ self.onmessage = e => {
       const a = defined[defined.length - 2], b = defined[defined.length - 1];
       const len = Math.hypot(b.x - a.x, b.y - a.y);
       if (len > 0) {
-        const s = 5 * (styleNum(style.markersize) || 3) * lineWidth;
+        // flat sizes the arrow by linewidth || 1 (22914), not by the curve's default 3
+        const s = 5 * (styleNum(style.markersize) || 3) * (styleNum(style.linewidth) || 1) / 30;
         const ux = (b.x - a.x) / len, uy = (b.y - a.y) / len;
         const at = (u, v) => [b.x + ux * u - uy * v, b.y + uy * u + ux * v];
         lastArrow = [at(-s / 1.7, s / 2), at(s - s / 1.7, 0), at(-s / 1.7, -s / 2)];
@@ -11075,7 +11286,7 @@ self.onmessage = e => {
       }
     }
     // PLOTVAR: the theme's mean ± standard deviation of each value field, at its x. With LINES (flat's lines
-    // branch, maptheme.js 22946-22972) a band from mean − σ to mean + σ (#d8d8dd, under the curve; opacity 0.4 — flat's 0.2 read too faint)
+    // branch, maptheme.js 22946-22972) a band from mean − σ to mean + σ (#d8d8dd, under the curve, opacity 0.2 as flat)
     // and the means as a dotted line (#888, 2 units, round caps, dashes 10 / gaps 80 raw); without LINES (23065-
     // 23113) at every x a bar from mean − σ to mean + σ (1 unit), a tick at the mean (±40 raw, 2 units), ticks at
     // mean ± σ (±80 raw, 1 unit), a light vertical line over the plot and the means joined (#888, 1 unit). A unit
@@ -11191,7 +11402,8 @@ self.onmessage = e => {
     const normal = styleNum(style.normalsizevalue) || 1;
     const pow = resolveSizePow(style, flags);
     const zeroIsValue = flags.has('ZEROISVALUE') && !flags.has('ZEROISNOTVALUE');
-    const lineWidth = (stacked ? 1 : (styleNum(style.linewidth) || 1)) / 30;
+    // flat: normalX(linewidth || 3), STACKED 1 (maptheme.js 23048)
+    const lineWidth = (stacked ? 1 : (styleNum(style.linewidth) || 3)) / 30;
     const sum = new Array(nx).fill(0);   // STACKED: the curves' running sum per x
     const curves = [];
     for (let c = 0; c < gx; c++) curves.push({ c, points: new Array(nx).fill(null), lower: new Array(nx).fill(null) });
@@ -11930,14 +12142,15 @@ self.onmessage = e => {
   // this ports over with no unit conversion.
   //
   // The grid's origin is flat's map origin (zoom given): flat rounds in
-  // its SVG map coordinates, whose 0,0 lies on the equator at lon
-  // FLAT_GRID_ORIGIN_LON (maptheme.js 10591-10595; read from flat's
-  // generic Mercator map: x = 1355.178 + 26.667·lon). Without zoom the
-  // world-pixel origin is used.
+  // its SVG map coordinates (maptheme.js 10591-10595), whose 0,0 is
+  // FLAT_GRID_ORIGIN — on flat's generic Mercator map the equator at lon
+  // FLAT_GRID_ORIGIN_LON (x = 1355.178 + 26.667·lon), on a map loaded by
+  // loadMap that map's own center. Without zoom the world-pixel origin is
+  // used.
   function snapToAggregationGrid(x, y, cellPx, flags, zoom) {
     if (zoom != null) {
       const world = 512 * Math.pow(2, zoom);
-      const ox = (FLAT_GRID_ORIGIN_LON + 180) / 360 * world, oy = world / 2;
+      const ox = (FLAT_GRID_ORIGIN.lon + 180) / 360 * world, oy = world / 2 - FLAT_GRID_ORIGIN.mercY / 360 * world;
       const s = snapToAggregationGrid(x - ox, y - oy, cellPx, flags);
       return { x: s.x + ox, y: s.y + oy };
     }
@@ -12415,6 +12628,13 @@ self.onmessage = e => {
     const t = flags.typeString != null ? flags.typeString : [...flags].join('|');
     return /BAR/.test(t) && !/\bUSER\b|PIE|WAFFLE|BUBBLE|SYMBOL|BUFFER/.test(t);
   }
+  // CHART|BAR|COLUMN|3D (ixmaps-gl only; flat draws the bars flat): each bar a 3D column, a deck.gl ColumnLayer
+  // standing on the item's position — cylinders (SQUARE: square footprint), the height the bar's length
+  function isColumnBars(flags) {
+    if (!isBarChart(flags)) return false;
+    const t = flags.typeString != null ? flags.typeString : [...flags].join('|');
+    return /\bCOLUMN\b/.test(t) && /\b3D\b/.test(t);
+  }
 
   // CHART|WAFFLE: flat's drawChart WAFFLE branch (maptheme.js 20533) comes
   // after USER and PIE and before BUBBLE, SYMBOL and BAR; flat tests /WAFFLE/
@@ -12513,7 +12733,7 @@ self.onmessage = e => {
   //          'white' — #fefeff —, or 'bar' — the bar's color at 0.5),
   //          cls, part }
   //   lines: STACKED leader lines { x0, y0, x1, y1 }
-  // Divergences (not drawn here): 3D, VOLUME, COLUMN's cylinders, DOTTED,
+  // Divergences (not drawn here; COLUMN with 3D is drawn by _columnLayersFrom): 3D and COLUMN alone, VOLUME, DOTTED,
   // SMALLARROW (drawn as ARROW), TRENDLINE, the
   // mean/median marks, CLIP / MORPH frames, showparts / clipparts, ZOOM /
   // NORMSIZE / MENUSIZE, INVERT, DIAGLEFT / DIAGRIGHT — bars are drawn
@@ -14948,6 +15168,15 @@ self.onmessage = e => {
   // RELATIVE − 100 / INVERT 100 − v for positive values : 0. A percent of
   // the sums, not a sum of per-record percents. (flat's PERMILLE divides by
   // a 0 sum → Infinity; 0 here.)
+  // the post step of a multi-field AGGREGATE theme with field100: every
+  // field's cell sum against its own field100 sum (aggregateField100), the
+  // value (draw order) the first field's
+  function multiFieldPost(flags, style) {
+    const one = (x, x100) => aggregateField100(x, x100 || 0, flags, style);
+    const post = (v, v100, series, series100) => (series && series100 ? one(series[0], series100[0]) : v);
+    post.series = (series, series100) => series.map((x, i) => one(x, series100[i]));
+    return post;
+  }
   function aggregateField100(v, v100, flags, style) {
     if (flags.has('DIFFERENCE') && !flags.has('RELATIVE')) return v - v100;
     if (flags.has('FRACTION')) return v100 > 0 ? v / v100 * (styleNum(style && style.fractionscale) || 1) : 0;
@@ -15100,6 +15329,11 @@ self.onmessage = e => {
         props = Object.assign({}, props);
         if (hasClass) props.classValue = post(cell.n > 1 ? cell.classValue : props.classValue, cell.value100, props.series, props.series100);
         else props.value = post(cell.n > 1 ? cell.value : props.value, cell.value100, props.series, props.series100);
+        // a multi-field theme's per-field values (multiFieldPost)
+        if (post.series && props.series && props.series100) {
+          props.series = post.series(props.series, props.series100);
+          if (props.parts) props.parts = props.series;
+        }
       }
       out.push({ type: 'Feature', geometry, properties: props });
     }
@@ -15118,7 +15352,7 @@ self.onmessage = e => {
   let statsWorker = null, statsWorkerDisabled = false, statsWorkerKeys = 0, statsWorkerIds = 0;
   const statsWorkerWaiting = new Map();
   function statsWorkerSource() {
-    return `const FLAT_GRID_ORIGIN_LON = ${FLAT_GRID_ORIGIN_LON};
+    return `let FLAT_GRID_ORIGIN = ${JSON.stringify(FLAT_GRID_ORIGIN)};
 ${lngLatToWorldPixel.toString()}
 ${snapToAggregationGrid.toString()}
 ${worldPixelToLngLat.toString()}
@@ -15126,6 +15360,7 @@ ${cellAnchor.toString()}
 const data = new Map();
 onmessage = function (e) {
   const m = e.data;
+  if (m.origin) FLAT_GRID_ORIGIN = m.origin;
   if (m.op === 'load') { data.set(m.key, m); return; }
   if (m.op === 'drop') { data.delete(m.key); return; }
   if (m.op === 'cells') { cells(m); return; }
@@ -15285,7 +15520,7 @@ function cells(m) {
         if (req.wanted != null && req.wanted !== zoom && !this._tables.has(req.wanted)) this._requestCells(req.wanted);
         if (typeof this.onCells === 'function') this.onCells();
       });
-      w.postMessage({ op: 'cells', key: this.wkey, id, zoom, cellPx: this.cellPx, flags: Array.from(this.flags), rawAll: this.columns().rawAll });
+      w.postMessage({ op: 'cells', origin: FLAT_GRID_ORIGIN, key: this.wkey, id, zoom, cellPx: this.cellPx, flags: Array.from(this.flags), rawAll: this.columns().rawAll });
     }
     // the cells of a worker table inside bbox, as aggregateOnGrid builds them
     _featuresFromTable(T, bbox) {
@@ -16067,11 +16302,19 @@ function cells(m) {
         // MAX/MIN/sum). Its value — the draw order — is the first field's,
         // as flat's chart node value (NYC status: value="63" = e-bikes)
         const sizeField = this.binding.size && this.binding.size !== '$item$' ? this.binding.size : null;
+        // field100 of an AGGREGATE theme: flat sums each field's value and
+        // its field100 (one per field, the last repeated) per cell and takes
+        // the arithmetic on the sums (maptheme.js 11002-11052) — FRACTION
+        // Σ(v × weight) / Σv100, e.g. kg per inhabitant of the cell; see
+        // the post step in _ensureClusterIndices
+        const f100List = this.flags.has('AGGREGATE') && this.binding.field100 && this.binding.field100 !== '$item$' ? String(this.binding.field100).split('|') : null;
+        this._multiField100 = !!f100List;
         this._featuresByCategory = [sourceFeatures.map(f => {
           const parts = this._multiFields.map(k => scanValue(f.properties[k]) || 0);
           const size = sizeField ? Math.abs(scanValue(f.properties[sizeField]) || 0) : undefined;
+          const series100 = f100List ? parts.map((_, i) => scanValue(f.properties[f100List[Math.min(i, f100List.length - 1)]]) || 0) : null;
           return { type: 'Feature', geometry: f.geometry,
-            properties: { value: parts[0], parts, series: parts, ...(size !== undefined ? { size } : {}), raw: f.properties } };
+            properties: { value: parts[0], parts, series: parts, ...(series100 ? { series100 } : {}), ...(size !== undefined ? { size } : {}), raw: f.properties } };
         })];
         this._clusterIndices = null;
         this._clusterRadiusPx = null;
@@ -16575,7 +16818,8 @@ function cells(m) {
         ? (v, v100, series, series100) => (series
           ? (this._series100 && series100 ? cellFieldSeriesValue(series, series100, this.flags, this.style) : cellAggregatedValues({ sums: series, counts: series.map(() => 1) }, this.flags, this.style)[0])
           : v)
-        : this._aggregateField100 ? (v, v100) => aggregateField100(v, v100, this.flags, this.style) : undefined;
+        : this._aggregateField100 ? (v, v100) => aggregateField100(v, v100, this.flags, this.style)
+        : this._multiField100 ? multiFieldPost(this.flags, this.style) : undefined;
       // flat's weights multiply every record's value fields as they are
       // accumulated (maptheme.js 10506-10508), before the sums' field100
       // arithmetic above — a weighted SUM, not a sum weighted afterward
@@ -16641,6 +16885,32 @@ function cells(m) {
     // bubbles more). The disc spans 2/3 of the canvas: the rest is room for the blur.
     // `shape`: the symbol's own (drawSymbolPath, as _buildSingleIcon) — flat's filter shadows
     // whatever the symbol is, e.g. a RECT square
+    // a box's drop shadow as a MASK icon: a blurred rectangle of the box's
+    // aspect (quarter steps) at one height step (log2 of the box height), so
+    // the blur stays ~blurPx on screen and the atlas holds a few dozen icons.
+    // The box spans BOX px of the icon's height (pad PAD on every side):
+    // draw it at the box height · (BOX + 2 PAD) / BOX
+    _getRectShadowIcon(wPx, hPx, blurPx) {
+      const step = Math.max(0, Math.min(7, Math.round(Math.log2(Math.max(1, hPx)))));
+      const aspect = Math.max(0.25, Math.min(16, Math.round(4 * wPx / Math.max(1, hPx)) / 4));
+      const key = `rshadow-${aspect}-${step}-${blurPx}`;
+      if (!this._glowIconCache.has(key)) {
+        const BOX = 32, PAD = 32, bw = Math.round(BOX * aspect);
+        const W = bw + 2 * PAD, H = BOX + 2 * PAD;
+        const sigma = Math.max(0.5, Math.min(12, blurPx * BOX / Math.pow(2, step)));
+        const canvas = document.createElement('canvas');
+        canvas.width = W; canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        ctx.shadowColor = 'rgba(255,255,255,1)';
+        ctx.shadowBlur = sigma * 2;
+        ctx.shadowOffsetX = W * 4;
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(PAD - W * 4, PAD, bw, BOX);
+        this._glowIconCache.set(key, { url: canvas.toDataURL(), width: W, height: H, anchorX: W / 2, anchorY: H / 2, mask: true, id: key, k: H / BOX });
+      }
+      return this._glowIconCache.get(key);
+    }
+
     _getShadowIcon(radiusPx, blurPx, shape) {
       shape = shape || 'circle';
       const step = Math.max(0, Math.min(7, Math.round(Math.log2(Math.max(1, radiusPx)))));
@@ -16932,7 +17202,10 @@ function cells(m) {
       const aggregated = !!(props.counts || props.cluster);
       // a PLOT cell of several records with different titles: flat's "<aggregation> of <n>"
       if (props.plotMixedTitles && props.plotCount > 1) {
-        return (this.flags.has('MAX') ? 'max' : this.flags.has('MEAN') ? 'mean' : 'sum') + ' of ' + props.plotCount;
+        // flat's word is szAggregation: style.aggregation (a mode word), else the SUM/MEAN/MAX flag, else "sum". The
+        // constructor sets "sum" first (maptheme.js 6417), so the later "mean with a field100" default (6664) never applies
+        const mode = /^(sum|mean|max|min)$/i.test(String(this.style.aggregation || '')) ? String(this.style.aggregation).toLowerCase() : null;
+        return (mode || (this.flags.has('MAX') ? 'max' : this.flags.has('MEAN') ? 'mean' : 'sum')) + ' of ' + props.plotCount;
       }
       // MAX / MIN aggregation: the item IS one defined record — the one
       // holding the max (min) — so it carries that record's real title;
@@ -17077,6 +17350,17 @@ function cells(m) {
           values.forEach((v, i) => { if (v != null && !isNaN(v)) own[Math.floor(i / gx)] += v; });
           own.push(0);
         }
+        // PLOTVAR: the theme's mean ± deviation is drawn too — the axis takes it in (a deviation below 0 stops at 0
+        // when the values do not go below it)
+        const pv = !gx && this._plotVar;
+        if (pv && pv.mean) {
+          const lo0 = own.length && Math.min(...own) >= 0;
+          pv.mean.forEach((m, i) => {
+            if (!isFinite(m)) return;
+            const d = isFinite(pv.dev[i]) ? pv.dev[i] : 0;
+            own.push(m + d, lo0 ? Math.max(0, m - d) : m - d);
+          });
+        }
         let range = { min: Math.min(...own), max: Math.max(...own) };
         if (!(range.max > range.min)) range = tip.rangeFor(values);
         // the map's aspect: over its own range the curve keeps the map's height per value (rangescale × own span /
@@ -17087,8 +17371,19 @@ function cells(m) {
         const wSteps = Math.max(1, nx - 1), hSteps = gx || wSteps;
         const rsTip = (styleNum(this.style.rangescale) || 1) * ownSpan / mapSpan;
         view.style.rangescale = Math.min(1.5 * wSteps / hSteps, Math.max(0.2 * wSteps / hSteps, rsTip));
-        const chart = view._buildPlotChart(values, range, tip.sizeMax, Object.assign(view._plotLook(labels), { areaToAxis: true }), SVG_PLOT_UNIT,
-          svgStyleSig(view.style, view.flags) + '|tip');
+        // each point's hover text: [curve ·] x label · value units [(mean m ± σ) with PLOTVAR]
+        const unitTxt = this.style.units ? ' ' + this.style.units : '';
+        const lab = this.style.label;
+        const names = Array.isArray(lab) ? lab.map(String) : typeof lab === 'string' && lab.includes('|') ? lab.split('|') : [];
+        const fmt = v => this._formatTooltipValue(v);
+        const pointTip = (x, v, c) => {
+          const head = [c != null && names[c] != null ? names[c] : null, labels[x] != null ? labels[x] : String(x + 1)].filter(t => t != null && t !== '').join(' · ');
+          let t = head + ' · ' + fmt(v) + unitTxt;
+          if (pv && pv.mean && isFinite(pv.mean[x])) t += ` (${fmt(pv.mean[x])}${isFinite(pv.dev[x]) && pv.dev[x] ? ' ± ' + fmt(pv.dev[x]) : ''}${unitTxt})`;
+          return t;
+        };
+        const chart = view._buildPlotChart(values, range, tip.sizeMax, Object.assign(view._plotLook(labels), { areaToAxis: true, pointTip }), SVG_PLOT_UNIT,
+          svgStyleSig(view.style, view.flags) + '|tip|pt');
         // lines at their enlarged width, 1.2 … 4 px
         return chart && chart.markup ? svgPlotTipMarkup(chart, null) : '';
       } catch (e) { return ''; }
@@ -18013,7 +18308,7 @@ function cells(m) {
       const isolating = !!(this._markedClasses.size && !this._onMarksChanged && evidenceMode === 'isolate');
       const lineW = styleNum(this.style.linewidth)
         || (donorStyle && styleNum(donorStyle.linewidth)) || 1;
-      return [new GeoJsonLayer({
+      const layers = [new GeoJsonLayer({
         id: this._dataLayerId(`ix-choropleth-${this.name}`),
         data: collection,
         updateTriggers: { getFillColor: colorKey, getLineColor: colorKey },
@@ -18038,6 +18333,69 @@ function cells(m) {
         // only settles the fight against the map's own surface.
         parameters: { depthCompare: 'always' }
       })];
+      // |VALUES: flat's labelShape (maptheme.js 15560-15655) writes each painted shape's value at its shape center while
+      // the scale is within valueupper/valuelower (13881-13883) — formatValue(value, valuedecimals || 0), plus "%" when
+      // the unit has one; flat draws 11 px verdana in the class colour × 1.3 over a halo × 0.7 — gl restyles that for
+      // readability (below); with DOPACITY the text takes the shape's fill-opacity (at least 0.3).
+      // NOZERO leaves zeros out
+      if (this.flags.has('VALUES') && !this.flags.has('COMPOSECOLOR') && !valuesHiddenByScale(this.style, zoom)) {
+        const decimals = Math.trunc(styleNum(this.style.valuedecimals)) || 0;
+        const pct = /%/.test(String(this.style.units || '')) ? '%' : '';
+        const dop = dopacityActive;
+        const labelKey = [collection, decimals, pct];
+        if (!this._choroplethValueCache || this._choroplethValueCache.key.some((k, i) => k !== labelKey[i])) {
+          const items = [];
+          for (const d of collection.features) {
+            const v = d.properties.value;
+            if (!hasData(d) || typeof v !== 'number' || !isFinite(v)) continue;
+            if (v === 0 && this.flags.has('NOZERO')) continue;
+            const c = flatShapeCenter(d.geometry);
+            if (c) items.push({ d, position: c, text: flatGroupedValue(v, decimals) + pct });
+          }
+          this._choroplethValueCache = { key: labelKey, items };
+        }
+        const shown = this._choroplethValueCache.items.filter(it => unmarkedEvidence(it.d) !== 'hide');
+        const fillOf = it => { const c = valueColorOf(it.d); return { rgb: c.slice(0, 3), a: dop ? Math.max(0.3, (c[3] == null ? 255 : c[3]) / 255) : 1 }; };
+        // valuescale sizes the values, as it does a chart's value texts (flat's labelShape reads only labelscale; gl takes
+        // both, multiplied)
+        const scale = (styleNum(this.style.valuescale) || 1) * (styleNum(this.style.labelscale) || 1);
+        // Readability over flat's look (a deliberate difference): flat writes the class colour × 1.3 over a halo × 0.7, which
+        // on these semi-transparent pale fills reads poorly. gl keeps the class hue in the text — saturated (≥ 0.85) at
+        // lightness 0.42, semibold 12 px — over a white halo, so the class colour stays recognisable and every class
+        // reads against the map; style.valuecolor / textcolor still win
+        const override = this.style.valuecolor || this.style.textcolor;
+        const overrideRgb = override ? hexOrNamedToRgb(override) : null;
+        const hslOf = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+          if (!d) return [0, 0, l]; const s2 = d / (1 - Math.abs(2 * l - 1)); let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60 < 0 ? h * 60 + 360 : h * 60, s2, l]; };
+        const rgbOf = ([h, s2, l]) => { const c = (1 - Math.abs(2 * l - 1)) * s2, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+          const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x]; return [r, g, b].map(v => Math.round((v + m) * 255)); };
+        const tone = (rgb, l, sMin) => { const [h, s2] = hslOf(rgb); return rgbOf([h, Math.max(s2, sMin), l]); };
+        const items = shown.map(it => {
+          const f = fillOf(it);
+          const rgb = overrideRgb ? overrideRgb.slice(0, 3) : tone(f.rgb, 0.42, 0.85);
+          return { position: it.position, text: it.text, color: [...rgb, Math.round(255 * f.a)] };
+        });
+        if (items.length) layers.push(new TextLayer({
+          id: `ix-choropleth-values-${this.name}`,
+          data: items,
+          pickable: false,
+          getPosition: it => it.position,
+          getText: it => it.text,
+          getSize: 12 * scale,
+          getColor: it => it.color,
+          sizeUnits: 'pixels',
+          fontFamily: 'verdana, arial, sans-serif',
+          fontWeight: 600,
+          characterSet: 'auto',
+          getTextAnchor: 'middle',
+          getAlignmentBaseline: 'center',
+          fontSettings: { sdf: true, fontSize: 64, buffer: 8, radius: 16 },
+          outlineWidth: 5,
+          outlineColor: [255, 255, 255, 220],
+          parameters: ICON_LAYER_GLOBE_PARAMETERS
+        }));
+      }
+      return layers;
     }
 
     // .type("GRIDSIZE") — bins ACTIVE features into a world-pixel grid
@@ -18535,6 +18893,16 @@ function cells(m) {
       return (explicit || list).map(String);
     }
 
+    // SORT|BYMEAN / BYMEDIAN of a PLOT's value fields: the indices ordered by the theme's mean (median) per field, ascending;
+    // null without those flags, or with gridx (the curves keep their order)
+    _plotSortOrder(items, n) {
+      if (!this.flags.has('SORT') || !(this.flags.has('BYMEAN') || this.flags.has('BYMEDIAN')) || n < 2) return null;
+      if ((Math.trunc(styleNum(this.style.gridx)) || 0) > 1) return null;
+      const byMedian = this.flags.has('BYMEDIAN');
+      const st = !byMedian && this._plotVar ? this._plotVar : plotVarStats(items.map(d => d.properties.values), null, byMedian);
+      const key = st.mean;
+      return Array.from({ length: n }, (_, i) => i).sort((a, b) => ((+key[a] || 0) - (+key[b] || 0)) || a - b);
+    }
     // flat's value range of a chart (maptheme.js 22451-22470): style minvalue / maxvalue, else the theme's data
     // (min(nMin, nAllMinValue), nAllMaxValue || nMax); maxvalue "auto": the item's own maximum
     _plotRangeOf(dMin, dMax) {
@@ -18562,9 +18930,9 @@ function cells(m) {
         const G = cellPx / (flatFlag(this.flags, 'GAP') ? 1.2 : 1) * scale;
         // one value: no span — 2/3 of the cell, as measured
         step = n > 1 ? G / steps : G * 2 / 3;
-        // PLOTVAR with gridx (columns, gridxVarPlotGeometry): the chart is the 10 steps between its first and last x,
-        // 1.2 × the cell wide (measured on flat: 150 px cell → 18 px step, 223 px box)
-        if (n > gx && gx > 1 && this.flags.has('PLOTVAR')) step = G * 1.2 / Math.max(1, steps - 1);
+        // PLOTVAR with gridx (columns, gridxVarPlotGeometry): the same G / steps (measured on flat, the Piemonte
+        // plotvarianz theme, 24 values / gridx 6 = 4 steps: 150 px cell × scale 0.5 → columns 18.75 px apart, a
+        // 142 px box; × scale 1 → 37.5 px and 285 px)
         // a PLOT fills its cell: flat shifts it by half the cell left and down (maptheme.js 18568, /\bPLOT\b/ — PLOTVAR does not match,
         // so a PLOTVAR chart stays on its anchor with or without GRIDSIZE)
         if (!this.flags.has('PLOTVAR')) base = [-G / 2, G / 2];
@@ -18584,7 +18952,23 @@ function cells(m) {
       if (!this.flags.has('PLOTVAR') || (Math.trunc(styleNum(this.style.gridx)) || 0) > 1) return null;
       if (this._plotVarCache && this._plotVarCache.items === items) return this._plotVarCache.stats;
       const fields = String(this.binding.value || '').split('|');
-      const recordMeans = fields.length > 1 ? computeDominantStats(this.features || [], this.binding, this.style, this.flags)._dominantMeans : null;
+      // FRACTION with a field100: flat's nMeanA (maptheme.js 13140-13142) — Σ the field's weighted values / Σ field100 ×
+      // fractionscale over every record (kg per capita of the whole region); computeDominantStats would pool the raw
+      // fields by field100 (tonnes, not kg per capita)
+      let recordMeans = null;
+      if (fields.length > 1 && this.flags.has('FRACTION') && this.binding.field100 && !this.flags.has('DIFFERENCE')) {
+        const f100 = String(this.binding.field100).split('|')[0], weightOf = fieldWeightOf(this.style, fields.length, false);
+        const sums = fields.map(() => 0);
+        let sum100 = 0;
+        for (const f of this.features || []) {
+          const p = f.properties || {};
+          const v100 = scanValue(p[f100]);
+          if (!isFinite(v100)) continue;
+          sum100 += v100;
+          fields.forEach((k, i) => { const v = scanValue(p[k]); if (isFinite(v)) sums[i] += v * (weightOf ? weightOf(i) : 1); });
+        }
+        recordMeans = sums.map(x => aggregateField100(x, sum100, this.flags, this.style));
+      } else if (fields.length > 1) recordMeans = computeDominantStats(this.features || [], this.binding, this.style, this.flags)._dominantMeans;
       const stats = plotVarStats(items.map(d => d.properties.values), recordMeans, flatFlag(this.flags, 'MEDIAN'));
       stats.sig = svgHash(stats.mean.concat(stats.dev).map(v => (+v).toFixed(4)).join(','));
       this._plotVarCache = { items, stats };
@@ -18609,9 +18993,23 @@ function cells(m) {
           const cs = this.style.colorscheme, gxN = Math.trunc(styleNum(this.style.gridx)) || 0;
           const list = Array.isArray(cs) && gxN > 1 && isGeneratedColorScheme(cs)
             ? resolveColorScheme(cs, Array.from({ length: gxN }, (_, i) => String(i)), undefined) : cs;
-          return Array.isArray(list) ? list.map(c => { const rgb = Array.isArray(c) ? c : parseCssColor(c); return rgb ? rgb.slice(0, 3) : null; }) : null;
+          const rgbs = Array.isArray(list) ? list.map(c => { const rgb = Array.isArray(c) ? c : parseCssColor(c); return rgb ? rgb.slice(0, 3) : null; }) : null;
+          // SORT|BYMEAN (_plotSortOrder): the value fields are drawn in that order, their colours with them
+          const ord = this._plotOrder;
+          return rgbs && ord ? ord.map(i => rgbs[i] || rgbs[i % rgbs.length]) : rgbs;
         })(),
         fillOpacity: (() => { const fo = styleNum(this.style.fillopacity); return isNaN(fo) ? 0.15 : fo; })(),
+        // gridx curves and a class marked from the legend (ixmaps.markThemeClass; flat's markClass shows the
+        // marked curves' nodes only, 14350-14420): the drawn curves (index c, in _plotOrder) whose value field is
+        // not marked — hidden, or grey under style.evidence "isolate_gray"
+        marks: (() => {
+          const gxN = Math.trunc(styleNum(this.style.gridx)) || 0;
+          if (gxN < 2 || !this._markedClasses || !this._markedClasses.size || this._onMarksChanged) return null;
+          const ord = this._plotOrder, hidden = new Set();
+          for (let c = 0; c < gxN; c++) if (!this._markedClasses.has(ord ? ord[c] : c)) hidden.add(c);
+          const gray = String(this.style.evidence || 'isolate') === 'isolate_gray';
+          return { hidden, gray, sig: [...hidden].join(',') + (gray ? 'g' : '') };
+        })(),
         plotVar: this._plotVar || null,
         // flat: a linecolor is the colour of a PLOT's line and of its markers' outline (the series colour / a white outline without one)
         lineRgb: (() => { const lc = this.style.linecolor ? styleLineColor(this.style.linecolor) : null;
@@ -18628,7 +19026,7 @@ function cells(m) {
     _buildPlotLayers(zoom, liveZoom = zoom, bbox = null, globeCenter = null) {
       const data = this._plotChartItems(zoom, globeCenter);
       if (!data || !data.items.length) return [];
-      const { items, dMin, dMax, labels, axis } = data;
+      let { items, dMin, dMax, labels, axis } = data;
       const n = items[0].properties.values.length;
       const rangeFor = this._plotRangeOf(dMin, dMax);
       const sizeMax = styleNum(this.style.normalsizevalue) || Math.max(Math.abs(dMin), Math.abs(dMax)) || 1;
@@ -18653,12 +19051,27 @@ function cells(m) {
       const offAt = !autoSized ? () => off : d => { const a = stepOf(d) / step; return [off[0] * a, off[1] * a]; };
       // PLOTVAR: the theme's mean ± deviation per value field, over every item (not only those in view)
       this._plotVar = this._plotVarOf(items);
+      // SORT|BYMEAN / BYMEDIAN (flat maptheme.js 21191-21219, sortMeanUp): the value fields in the order of the theme's
+      // mean (median) per field, smallest first — one order for every chart; values, labels, colours and the PLOTVAR
+      // marks follow it
+      const order = this._plotSortOrder(items, n);
+      this._plotOrder = order;   // _plotLook puts the colours in this order — the map's charts and the tooltip's
+      if (order) {
+        const perm = a => (Array.isArray(a) && a.length === n ? order.map(i => a[i]) : a);
+        items.forEach(d => { d.properties.values = perm(d.properties.values); });
+        labels = perm(labels); axis = perm(axis);
+        if (this._plotVar) this._plotVar = Object.assign({}, this._plotVar, { mean: perm(this._plotVar.mean), dev: perm(this._plotVar.dev),
+          sig: this._plotVar.sig + '|o' + order.join(',') });
+      }
       const look = this._plotLook(labels, liveZoom);
       // style.shadow: flat's drop shadow of every chart (same gate as the shapes': maxshadow, shadowupper / shadowlower)
       look.shadow = flatShadowOn(this.style, items.length, liveZoom);
       const geomOf = d => itemPlotGeometry(d.properties.values, rangeFor(d.properties.values), this.style, this.flags, sizeMax, look);
       // the tooltip's {{theme.item.chart}}: the same chart with flat's coordinate grid (_plotTipChartHtml)
       this._plotTip = { rangeFor, sizeMax, labels, axis };
+      // flat's nMin / nMax of an AGGREGATE chart theme are its items' — the cells' — range (getThemeObj, a
+      // page's own legend: "11.80 … 629.20"), not the records'
+      this._itemValueRange = this.flags.has('AGGREGATE') ? { min: dMin, max: dMax } : null;
       // icons only for the items in view plus a margin (each distinct curve is an icon in deck.gl's atlas)
       const padX = bbox ? (bbox[2] - bbox[0]) * 0.15 : 0, padY = bbox ? (bbox[3] - bbox[1]) * 0.15 : 0;
       const visible = bbox && isFinite(bbox[0] + bbox[1] + bbox[2] + bbox[3])
@@ -18721,7 +19134,8 @@ function cells(m) {
     _buildPlotChart(values, range, sizeMax, look, raster, svg = '') {
       const RASTER = raster || 24;
       const key = (svg ? 'svg|' + svg + '|' : '') + 'plot|' + values.join(',') + '|' + range.min + ':' + range.max + '|' + sizeMax
-        + '|r' + RASTER + (look.axes ? '|axes:' + (look.xaxis || []).join(',') : '') + (look.plotVar ? '|pv:' + look.plotVar.sig : '') + (look.shadow ? '|shadow' : '');
+        + '|r' + RASTER + (look.axes ? '|axes:' + (look.xaxis || []).join(',') : '') + (look.plotVar ? '|pv:' + look.plotVar.sig : '') + (look.shadow ? '|shadow' : '')
+        + (look.marks ? '|mk:' + look.marks.sig : '');
       const cache = svg ? this._svgChartCacheMap() : this._iconCache;
       if (cache.has(key)) return cache.get(key);
       const g = itemPlotGeometry(values, range, this.style, this.flags, sizeMax, look);
@@ -18737,6 +19151,19 @@ function cells(m) {
       if (svg) {
         if (look.shadow) ctx.setShadow(SH * RASTER, SH * RASTER, SH * RASTER);
         this._drawPlotChart(ctx, g, px, py, RASTER, look, false);
+        // the tooltip's chart (look.pointTip): over every point an invisible circle with its own hover text (data-tip),
+        // shown next to the pointer by the pinned tooltip's mouse handler — as a BAR chart's bars
+        if (look.pointTip) {
+          const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+          const minR = 0.18 * RASTER;
+          const hit = (p, c) => {
+            if (!p || p.v == null || isNaN(p.v)) return;
+            const t = look.pointTip(p.x, p.v, c);
+            if (t) ctx.out.push(`<circle class="ix-tip-point" cx="${ctx.n(px(p.x))}" cy="${ctx.n(py(p.y))}" r="${ctx.n(Math.max(minR, (p.r || 0) * RASTER * 1.4))}" fill="#fff" fill-opacity="0" style="pointer-events:all;cursor:default" data-tip="${esc(t)}"/>`);
+          };
+          if (g.curves) g.curves.forEach(cv => cv.points.forEach(p => hit(p, cv.c)));
+          else (g.points || []).forEach(p => hit(p, null));
+        }
       } else if (look.shadow) {
         // a canvas has no filter: the chart on its own canvas, then drawn with the canvas shadow (0.1 × (R+G+B) of the chart's colour)
         const own = document.createElement('canvas'); own.width = W; own.height = H;
@@ -18750,7 +19177,8 @@ function cells(m) {
         // pick on the curve (points, area to its base); the tooltip shows axes and labels too
         const c = g.curveExt || g.ink;
         const ext = [px(c.x0), py(c.y1), px(c.x1), py(c.y0)];
-        return this._cacheSvgChart(key, { markup: ctx.markup(W, H), ox: px(0), oy: py(0), ext, tipExt: [0, 0, W, H], key });
+        // ext: what is picked; drawExt: what is drawn (the canvas pane crops to it — the coordinate grid too)
+        return this._cacheSvgChart(key, { markup: ctx.markup(W, H), ox: px(0), oy: py(0), ext, tipExt: [0, 0, W, H], drawExt: [0, 0, W, H], key });
       }
       const icon = { url: canvas.toDataURL(), width: W, height: H, anchorX: px(0), anchorY: py(0), id: key, heightUnits: y1 - y0 };
       return this._cacheIcon(key, icon);
@@ -18769,15 +19197,19 @@ function cells(m) {
       if (g.curves) {
         // gridx: each curve in its own color (gridxPlotGeometry)
         for (const cv of g.curves) {
-          const rgb = (look.seriesRgb && look.seriesRgb[cv.c]) || look.rgb;
+          const off = look.marks && look.marks.hidden.has(cv.c);
+          if (off && !look.marks.gray) continue;
+          const rgb = off ? [0xbb, 0xbb, 0xbb] : (look.seriesRgb && look.seriesRgb[cv.c]) || look.rgb;
+          // the markers in their curve's colour too: _drawPlotCurve's SEQUENCE marker colour is by point index, which
+          // here is the x (the year), not the value field
           this._drawPlotCurve(ctx, { points: cv.points, area: null, band: cv.band, baseY: g.baseY, lineWidth: g.lineWidth, lastPop: null, lastArrow: null },
-            px, py, R, Object.assign({}, look, { rgb }), raster);
+            px, py, R, Object.assign({}, look, { rgb, markerSeries: false }), raster);
         }
         return;
       }
       // PLOTVAR with LINES: the deviation band under the curve
       if (g.plotVar && g.plotVar.band) {
-        ctx.fillStyle = 'rgba(216,216,221,0.4)';
+        ctx.fillStyle = 'rgba(216,216,221,0.2)';
         ctx.beginPath();
         g.plotVar.band.forEach(([x, y], i) => (i ? ctx.lineTo(px(x), py(y)) : ctx.moveTo(px(x), py(y))));
         ctx.closePath(); ctx.fill();
@@ -18803,16 +19235,19 @@ function cells(m) {
       ctx.save();
       ctx.lineCap = 'butt';
       const line = (x0, y0, x1, y1, color, w) => { ctx.strokeStyle = color; ctx.lineWidth = w * R; ctx.beginPath(); ctx.moveTo(px(x0), py(y0)); ctx.lineTo(px(x1), py(y1)); ctx.stroke(); };
+      const colOff = col => look.marks && look.marks.hidden.has(col.c);
       for (const col of g.columns) line(col.c, col.axis[0], col.c, col.axis[1], '#dddddd', cs.axisW);
       for (const col of g.columns) {
-        const color = `rgb(${rgbOf(col.c)})`;
+        if (colOff(col) && !look.marks.gray) continue;
+        const color = colOff(col) ? 'rgb(187,187,187)' : `rgb(${rgbOf(col.c)})`;
         col.marks.forEach((m, i) => {
           if (i) line(col.marks[i - 1].x, col.marks[i - 1].y, m.x, m.y, color, cs.segW);
           line(m.x - cs.tickHalf, m.y, m.x + cs.tickHalf, m.y, color, cs.tickW);
         });
       }
       for (const col of g.columns) {
-        const rgb = rgbOf(col.c);
+        if (colOff(col) && !look.marks.gray) continue;
+        const rgb = colOff(col) ? '187,187,187' : rgbOf(col.c);
         col.marks.forEach(m => {
           if (!(m.r > 0)) return;
           ctx.fillStyle = `rgba(${rgb},${m.last ? 1 : 0.2})`;
@@ -19091,6 +19526,8 @@ function cells(m) {
         const e = c.chart.ext;
         const it = { d: c.d, coords: c.d.geometry.coordinates, ox: c.chart.ox, oy: c.chart.oy, s: c.s, off: c.off, pick: c.pick !== false,
           ext: [(e[0] - c.chart.ox) * c.s, (e[1] - c.chart.oy) * c.s, (e[2] - c.chart.ox) * c.s, (e[3] - c.chart.oy) * c.s] };
+        const de = c.chart.drawExt;
+        if (de) it.drawExt = [(de[0] - c.chart.ox) * c.s, (de[1] - c.chart.oy) * c.s, (de[2] - c.chart.ox) * c.s, (de[3] - c.chart.oy) * c.s];
         pane.add(it, c.chart.key, c.chart.markup);
         items.push(it);
       }
@@ -19971,6 +20408,23 @@ function cells(m) {
 
     // BOX (see the BOX block in _buildChartLayers): a rectangle icon
     // w×h px, rounded corners rx, stroke sw px; drawn at twice the size
+    // A CHART|LABEL box's raster, independent of its size on screen: drawn at the power-of-2 height at or above
+    // the box's own (min 8 px), its width, corners and stroke scaled with it, and shown at 1/s of that. A label's
+    // box changes size at every redraw of a zoom (objectscaling dynamic), and a raster per pixel size made new
+    // icons at each step: deck.gl loads a new icon asynchronously and draws nothing for it meanwhile, so the boxes
+    // blinked during a zoom (their text, a TextLayer, stayed). The width/height ratio depends only on the value's
+    // text length, the corners are a fixed part of the height; the stroke (flat's linewidth · √(r / normal r)) is
+    // rounded to 1/64 of the height, so one zoom level rarely makes a new icon (the bubbles' rasters are likewise
+    // cached by proportions, never by size). Returns { icon, s }.
+    _labelBoxIcon(w, h, rx, sw, look) {
+      const hh = Math.max(h, 0.5);
+      const hb = Math.max(8, Math.pow(2, Math.ceil(Math.log2(hh))));
+      const s = hb / hh, sr = Math.round(sw / hh * 64) / 64;
+      const at = b => this._buildBoxIcon(w * b / hh, b, rx * b / hh, sr * b, look);
+      // the next step up and down too: a box that grows or shrinks into it during the zoom finds its raster loaded
+      // (drawn at size 0 in the same IconLayer, whose atlas holds them; never picked)
+      return { icon: at(hb), s, near: [at(hb * 2), at(Math.max(8, hb / 2))] };
+    }
     _buildBoxIcon(w, h, rx, sw, look) {
       const q = v => Math.max(0.5, Math.round(v * 2) / 2);
       const W = q(w), H = q(h), R = Math.round(rx * 2) / 2, S = Math.round(sw * 4) / 4;
@@ -20628,7 +21082,7 @@ function cells(m) {
         this._statsFromTotals(req.zoom, totals, totals);
         if (typeof this._requestRefresh === 'function') this._requestRefresh();
       });
-      w.postMessage({ op: 'stats', key: index.wkey, id, zoom, cellPx: this._clusterRadiusPx, flags: Array.from(this.flags) });
+      w.postMessage({ op: 'stats', origin: FLAT_GRID_ORIGIN, key: index.wkey, id, zoom, cellPx: this._clusterRadiusPx, flags: Array.from(this.flags) });
     }
 
     // liveZoom (defaults to `zoom` for callers that don't distinguish,
@@ -21382,8 +21836,16 @@ function cells(m) {
         }
         this._seqAuto100Max = m || 1;
       }
+      // AGGREGATE with field100 (multiFieldPost): the parts are the cells'
+      // per-field ratios (kg per inhabitant), not the records' raw values —
+      // flat's nMax is measured on its aggregated items (maptheme.js nMaxA),
+      // so here on the drawn cells' values
+      let cellPartMax = 0;
+      if (multi && this._multiField100 && !auto100) {
+        for (const d of charts) for (const v of (d.properties.series || d.properties.parts || [])) { const a = Math.abs(v); if (a > cellPartMax) cellPartMax = a; }
+      }
       const seqMax = multi
-        ? (auto100 ? this._seqAuto100Max : (styleNum(st.normalsizevalue) || this._multiFieldPartMax))
+        ? (auto100 ? this._seqAuto100Max : (styleNum(st.normalsizevalue) || cellPartMax || this._multiFieldPartMax))
         : this._sequenceMaxValue(zoom);
       const unit = objectZoomFactor(liveZoom, this.mapOptions) * (styleNum(st.scale) || 1);
       const normalR = NORMAL_RADIUS_PX * unit;
@@ -21650,12 +22112,33 @@ function cells(m) {
             parameters: ICON_LAYER_GLOBE_PARAMETERS
           }));
         }
-        layers.push(new IconLayer({
+        // SHADOW (style.shadow, flat's gate — flatShadowOn): flat's chart drop shadow (maptheme.js 18709-18749) under every
+        // part, the same blurred silhouette the SYMBOL charts get (_getShadowIcon), in 0.1·(R+G+B) of the part's colour.
+        // In the bubbles' own layer, each chart's shadows right before its parts: as in flat, a chart on top shades the
+        // charts below it. Shadow instances stay out of picking (NoPickIconLayer).
+        const shadowOn = parts.length && flatShadowOn(st, charts.length, liveZoom);
+        const sBlur = styleNum(st.shadowblur) || 3;
+        const sNum = (v, d) => (isNaN(styleNum(v)) ? d : styleNum(v));
+        const sdx = sNum(st.shadowdx, 1.5), sdy = sNum(st.shadowdy, 2.5);
+        let bubbleData = parts;
+        if (shadowOn) {
+          bubbleData = [];
+          for (let i = 0; i < parts.length;) {
+            let j = i;
+            while (j < parts.length && parts[j].chart === parts[i].chart) j++;
+            for (let k = i; k < j; k++) bubbleData.push(Object.assign({}, parts[k], { __shadow: true }));
+            for (let k = i; k < j; k++) bubbleData.push(parts[k]);
+            i = j;
+          }
+        }
+        layers.push(new NoPickIconLayer({
           id: `ix-bubbles-${this.name}${bs}-g${this._iconGeneration}`,
-          data: parts, pickable: true,
+          data: bubbleData, pickable: true,
           getPosition: d => d.geometry.coordinates,
+          getNoPick: d => (d.__shadow ? 1 : 0),
           // the stroke, in the icon raster's pixels (the icon is drawn at 2r)
           getIcon: d => {
+            if (d.__shadow) return this._getShadowIcon(d.part.r, sBlur, shapeOf(d.part.i));
             // an external symbol file: the URL icon as flat's <image> (see
             // urlSymbolOf above), scaled to the part's diameter like flat's
             // fu.scale(nRadius / nMaxRadius) on a nChartSize image
@@ -21665,11 +22148,19 @@ function cells(m) {
             return this._buildSingleIcon(partRgb(d.part), noFill.has(d.part.i) ? 0 : fillOpacity, shapeOf(d.part.i), lineRgb,
               lineRgb ? Math.round(lineWidth * unit * Math.min(2 * d.part.r / normalR, 0.2) * BUBBLE_ICON_SIZE / Math.max(1, 2 * d.part.r) * 4) / 4 : 0);
           },
-          getSize: d => d.part.r * 2,
-          getPixelOffset: offsetOf,
-          getColor: d => [255, 255, 255, alphaOf(d)],
+          getSize: d => d.part.r * (d.__shadow ? 3 : 2), // a shadow disc = 2/3 of its icon → its diameter is 2r
+          getPixelOffset: d => {
+            const o = typeof offsetOf === 'function' ? offsetOf(d) : (offsetOf || [0, 0]);
+            return d.__shadow ? [o[0] + sdx, o[1] + sdy] : o;
+          },
+          getColor: d => {
+            if (!d.__shadow) return [255, 255, 255, alphaOf(d)];
+            const rgb = partRgb(d.part), gray = Math.round(Math.min(255, 0.1 * (rgb[0] + rgb[1] + rgb[2])));
+            return [gray, gray, gray, Math.round(alphaOf(d) * fillOpacity)];
+          },
           sizeUnits: 'pixels', billboard: true,
-          parameters: ICON_LAYER_GLOBE_PARAMETERS
+          parameters: ICON_LAYER_GLOBE_PARAMETERS,
+          updateTriggers: { getIcon: [liveZoom, sBlur, shadowOn] }
         }));
         // VALUES on each part (maptheme.js 22188-22260): the part's value — with
         // COUNT its record count, with valuefield on the categorical field the
@@ -21884,6 +22375,34 @@ function cells(m) {
         : { value: values[0], cat: this.partsA ? this._resolvePartsClass(values[0]) : 0, raw };
     }
     // bar and waffle shapes (BarShapeLayer): rectangles, pointers and arrows as one shader shape each
+    // style.shadow on BAR / WAFFLE charts: flat's chart drop shadow (maptheme.js 18709-18749) — the shapes again, under
+    // them, in 0.1·(R+G+B) of their colour, shifted (shadowdx/dy) and blurred (shadowblur) by BarShapeLayer's shadow mode
+    // flat draws each chart's shadow in that chart's own group, right under
+    // it: a chart on top shades the one below. The shadows go in the shapes'
+    // own instance list, each chart's (its shapes share one position array)
+    // just before that chart's shapes, so one draw keeps that order. A shadow
+    // instance is not pickable (direction + 4: discarded in the picking pass).
+    _withBarShadows(shapes, count, liveZoom) {
+      if (!shapes.length || !flatShadowOn(this.style, count, liveZoom)) return shapes;
+      const blur = styleNum(this.style.shadowblur) || 3;
+      const num = (v, d) => (isNaN(styleNum(v)) ? d : styleNum(v));
+      const dx = num(this.style.shadowdx, 1.5), dy = num(this.style.shadowdy, 2.5);
+      const shadowOf = d => {
+        const g = Math.round(Math.min(255, 0.1 * (d.fill[0] + d.fill[1] + d.fill[2])));
+        // the shapes' pixel offset has y UP (the screen's dy is down)
+        return { position: d.position, r: d.r + 3 * blur, off: [d.off[0] + dx, d.off[1] - dy], fill: [g, g, g, d.fill[3]],
+          line: [0, 0, 0, 0], shape: d.shape, shape2: [d.shape2[0], d.shape2[1] % 4 + 4, -blur, d.shape2[3]] };
+      };
+      const out = [];
+      for (let i = 0; i < shapes.length;) {
+        let j = i;
+        while (j < shapes.length && shapes[j].position === shapes[i].position) j++;
+        for (let k = i; k < j; k++) if (shapes[k].fill && shapes[k].fill[3] > 0) out.push(shadowOf(shapes[k]));
+        for (let k = i; k < j; k++) out.push(shapes[k]);
+        i = j;
+      }
+      return out;
+    }
     _barShapeLayer(id, shapes) {
       return new BarShapeLayer({
         id, data: shapes, pickable: true,
@@ -22055,6 +22574,27 @@ function cells(m) {
       // span stays R)
       const starInnerOf = ch => (ch.layout.inner || 0) * ch.r;
       const starRadius = (v, R, inner) => Math.max(1, inner + (R - inner) * Math.sqrt(Math.max(0, v) / starRef) * starScale);
+      // a class marked from the legend (ixmaps.markThemeClass; flat's MapTheme.markClass 14350-14500): a pie
+      // coloured by the class of its value IS that class — it shows only if marked; a pie of several parts
+      // keeps the marked parts. Not marked: hidden ("isolate"), or grey, nearly transparent ("isolate_gray")
+      const sliceCls = sl => {
+        if (sl.complement) return null;
+        if (byClass || sl.single) {
+          const parts = this.partsA || [];
+          for (let x = 0; x < parts.length; x++) if (cat ? sl.value === parts[x].min : sl.value < parts[x].max) return x;
+          return parts.length ? parts.length - 1 : sl.i;
+        }
+        return sl.i;
+      };
+      const pieMarking = this._markedClasses.size > 0 && !this._onMarksChanged;
+      const pieGray = pieMarking && String(st.evidence || 'isolate') === 'isolate_gray';
+      const sliceUnmarked = sl => { const k = sliceCls(sl); return pieMarking && k != null && !this._markedClasses.has(k); };
+      if (pieMarking && !pieGray) {
+        for (let k = charts.length - 1; k >= 0; k--) {
+          const sl = charts[k].layout.slices.filter(x => !x.complement);
+          if (sl.length && sl.every(sliceUnmarked)) charts.splice(k, 1);
+        }
+      }
       for (const ch of charts) {
         const starInner = star ? starInnerOf(ch) : 0;
         if (star && has(/POLAR/)) {
@@ -22108,7 +22648,9 @@ function cells(m) {
           }
         }
         for (const sl of ch.layout.slices) {
-          const rgb = sliceRgb(sl);
+          const off = sliceUnmarked(sl);
+          if (off && !pieGray) continue;
+          const rgb = off ? [0xbb, 0xbb, 0xbb] : sliceRgb(sl);
           // STARBURST: this ray's own radius (the value), its inner the
           // px starInner as a fraction of that radius — the shader takes
           // a fraction of the instance radius, which varies per ray here
@@ -22116,7 +22658,7 @@ function cells(m) {
           slices.push({
             position: ch.c, r: rayR, off: ch.off, properties: ch.properties, chart: ch, part: sl,
             slice: [sl.start * Math.PI / 180, sl.sweep >= 360 ? TAU : sl.sweep * Math.PI / 180, star ? starInner / rayR : ch.layout.inner],
-            fill: [...rgb.slice(0, 3), !sl.complement && noFill.has(sl.i) ? 0 : Math.round(255 * fillAlpha)]
+            fill: [...rgb.slice(0, 3), !sl.complement && noFill.has(sl.i) ? 0 : off ? Math.round(255 * 0.05) : Math.round(255 * fillAlpha)]
           });
         }
         const center = ch.layout.center;
@@ -22199,9 +22741,45 @@ function cells(m) {
           }));
         }
       }
+      // SHADOW (style.shadow, flat's gate — flatShadowOn): flat's chart drop shadow (maptheme.js 18709-18749), the
+      // pie's own outline blurred, in 0.1·(R+G+B) of its slices' mean colour: one shadow per slice, in the slice's
+      // shape (its radius, the donut's hole), so a donut casts a ring and a starburst its rays. Drawn in the slices'
+      // own layer right before each pie's slices (the shader's shadow mode): as in flat, a pie on top shades the pies
+      // below it. Not picked.
+      let pieData = slices;
+      if (slices.length && flatShadowOn(st, charts.length, liveZoom)) {
+        const blurPx = styleNum(st.shadowblur) || 3;
+        const num = (v, d) => (isNaN(styleNum(v)) ? d : styleNum(v));
+        const sdx = num(st.shadowdx, 1.5), sdy = num(st.shadowdy, 2.5);
+        pieData = [];
+        for (let i = 0; i < slices.length;) {
+          let j = i;
+          while (j < slices.length && slices[j].chart === slices[i].chart) j++;
+          let r = 0, w = 0, a = 0; let rgb = [0, 0, 0];
+          for (let k = i; k < j; k++) {
+            const d = slices[k];
+            if (!d.fill[3]) continue;
+            const wk = Math.max(1e-6, d.slice[1]);
+            r = Math.max(r, d.r); w += wk; a = a || d.fill[3]; rgb = rgb.map((v, n) => v + d.fill[n] * wk);
+          }
+          if (w > 0) {
+            const g = Math.round(Math.min(255, 0.1 * (rgb[0] + rgb[1] + rgb[2]) / w));
+            for (let k = i; k < j; k++) {
+              const d = slices[k];
+              if (!d.fill[3]) continue;
+              const R = d.r + 3 * blurPx;
+              // the pie layers' pixel offset has y UP (the screen's dy is down)
+              pieData.push({ position: d.position, r: R, off: [d.off[0] + sdx, d.off[1] - sdy],
+                fill: [g, g, g, d.fill[3]], slice: [d.slice[0], d.slice[1], (d.slice[2] || 0) * d.r / R], shadow: blurPx });
+            }
+          }
+          for (let k = i; k < j; k++) pieData.push(slices[k]);
+          i = j;
+        }
+      }
       layers.push(new PieSliceLayer(Object.assign({}, discProps, {
         id: `ix-pie-${this.name}`,
-        data: slices, pickable: true,
+        data: pieData, pickable: true,
         getLineColor: lineRgba,
         getSlice: d => d.slice,
         // flat's pie outline (piechart.js: normalX(linewidth) · R / 300)
@@ -22213,7 +22791,8 @@ function cells(m) {
         // device pixel ratio first
         // CSS px: the shader divides by fwidth (CSS px per device px) itself, so the width must not be scaled by the
         // device pixel ratio here (it was, which doubled the hairline on a 2x screen); the floor is ONE device pixel
-        getSliceLineWidth: d => (lineWidthOf(d.r) > 0 ? Math.max(lineWidthOf(d.r), 1 / (global.devicePixelRatio || 1)) : 0)
+        getSliceLineWidth: d => (d.shadow ? 0 : lineWidthOf(d.r) > 0 ? Math.max(lineWidthOf(d.r), 1 / (global.devicePixelRatio || 1)) : 0),
+        getSliceShadow: d => d.shadow || 0
       })));
       if (centers.length) {
         layers.push(new PieSliceLayer(Object.assign({}, discProps, { id: `ix-pie-center-${this.name}`, data: centers, pickable: true })));
@@ -22581,6 +23160,10 @@ function cells(m) {
       const classAlpha = Array.isArray(cs) && cs.length && !/^\d+$/.test(String(cs[0])) ? cs.map(cssColorAlpha) : null;
       const alphaOfClass = i => (classAlpha && classAlpha[i] != null ? classAlpha[i] : 1);
 
+      // CHART|BAR|COLUMN|3D: the bars' layout (their length, width and class, every SIZE / normalsizevalue /
+      // sizepow / rangescale as for the flat bars) drawn as columns: world metres from the chart units at this
+      // zoom (a column keeps its size relative to the map, as a dynamically scaled symbol does)
+      if (isColumnBars(this.flags)) return this._columnLayersFrom(charts, { unit, liveZoom, alphaOfClass, num });
       const shapes = [], texts = [], titles = [], lines = [];
       // a shape in chart units → the instance (px; the circle around it)
       const shape = (ch, s, fill, line, width, props, noPick) => {
@@ -22601,8 +23184,18 @@ function cells(m) {
         const e = ch.layout.extent, m = 4 * unit;
         return [e[0] * unit - m, e[1] * unit - m, e[2] * unit + m, e[3] * unit + m];
       }, liveZoom);
+      // a class marked from the legend (ixmaps.markThemeClass, maptheme.js MapTheme.markClass 14350-14500):
+      // a one-value chart IS its class — the whole chart (box, title, value) shows only if its class is marked;
+      // a chart of several parts keeps its other parts. Not marked: hidden ("isolate", flat's default
+      // evidence), or grey and nearly transparent (style.evidence "isolate_gray")
+      const marking = this._markedClasses.size > 0 && !this._onMarksChanged;
+      const grayMarks = marking && String(st.evidence || 'isolate') === 'isolate_gray';
+      const unmarked = cls => marking && !this._markedClasses.has(cls);
       for (const ch of charts) {
         const L = ch.layout;
+        const oneClass = L.bars.length <= 1 && L.texts.every(tx => !L.bars.length || tx.cls === L.bars[0].cls);
+        const chartCls = L.bars.length ? L.bars[0].cls : L.texts.length ? L.texts[0].cls : null;
+        if (oneClass && chartCls != null && unmarked(chartCls) && !grayMarks) continue;
         let box = null;
         if (boxSpec) {
           const title = boxSpec.titleShown ? this._itemTitle(ch.properties) : '';
@@ -22635,6 +23228,12 @@ function cells(m) {
             top: box.title.top * unit, f: box.title.f * unit } });
         }
         for (const b of L.bars) {
+          if (unmarked(b.cls)) {
+            if (!grayMarks) continue;
+            // flat's isolate_gray: fill #bbbbbb at fill-opacity 0.05, stroke #888888
+            shape(ch, b, [0xbb, 0xbb, 0xbb, Math.round(255 * 0.05)], [0x88, 0x88, 0x88, 255], b.line.width || 0.5, ch.properties, false);
+            continue;
+          }
           const rgb = this.classRgb(b.cls), ca = alphaOfClass(b.cls);
           const a = Math.round(255 * b.fill.opacity * b.opacity * ca);
           // a bar outlined in its own color (flat's stroke: nColor) keeps that alpha too
@@ -22643,7 +23242,7 @@ function cells(m) {
         }
         for (const tx of L.texts) {
           const font = tx.font * unit;
-          if (font <= VALUES_MIN_FONT_PX) continue;
+          if (font <= VALUES_MIN_FONT_PX || unmarked(tx.cls)) continue;
           const rgb = this.classRgb(tx.cls);
           const color = tx.color === 'value' ? [0x79, 0x86, 0x97] : tx.color === 'contrast' ? flatChartTextRgb(rgb) : hexOrNamedToRgb(tx.color);
           // the baseline's start → the text's middle-left (arial: 0.35 font
@@ -22657,7 +23256,8 @@ function cells(m) {
         for (const l of L.lines) lines.push({ c: ch.c, o: ch.off, sg: [l.x0 * unit, l.y0 * unit, l.x1 * unit, l.y1 * unit] });
       }
 
-      const layers = [...this._declutterLeaderLayers(dcBar.leaders, liveZoom, `ix-leaders-${this.name}`), this._barShapeLayer(`ix-bar-${this.name}`, shapes)];
+      const layers = [...this._declutterLeaderLayers(dcBar.leaders, liveZoom, `ix-leaders-${this.name}`),
+        this._barShapeLayer(`ix-bar-${this.name}`, this._withBarShadows(shapes, charts.length, liveZoom))];
       if (lines.length) {
         const feature = d => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [
           pixelOffsetLngLat(d.c, [d.o[0] + d.sg[0], d.o[1] + d.sg[1]], liveZoom),
@@ -22699,6 +23299,72 @@ function cells(m) {
         ids: { titles: `ix-bar-titles-${this.name}` }
       }).titles);
       return layers;
+    }
+
+    // CHART|BAR|COLUMN|3D (see isColumnBars): one ColumnLayer instance per bar. The footprint is a cylinder
+    // (the engine default of flat's COLUMN) or, with SQUARE, a square of the bar's width; the height is the bar's
+    // length. A column is a real 3D object standing on the map, as a native deck.gl ColumnLayer: its metres are
+    // fixed in the world, so it does NOT follow the ixmaps object scaling when the map zooms (a symbol drawn in px
+    // would) — it grows and shrinks with the map like the ground under it. The metres come from the bars' layout
+    // at the theme's reference zoom (_columnReferenceZoom): the zoom the object scale is 1 at (objectscaling
+    // "dynamic": normalSizeScale), else the zoom of the first draw.
+    // Not drawn: VALUES texts, BOX / TITLE, DECLUTTER, a negative bar's direction (its length is drawn up).
+    // deck.gl's ColumnLayer has one radius for all: the mean of the bars' widths.
+    _columnReferenceZoom(liveZoom) {
+      if (this._columnRefZoom != null) return this._columnRefZoom;
+      const o = this.mapOptions || {};
+      let z = liveZoom;
+      const f0 = objectZoomFactor(0, o), f1 = objectZoomFactor(22, o);
+      if (isFinite(f0) && isFinite(f1) && Math.abs(f1 - f0) > 1e-6 && f0 < 1 && f1 > 1) {
+        let lo = 0, hi = 22;
+        for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (objectZoomFactor(mid, o) < 1) lo = mid; else hi = mid; }
+        z = (lo + hi) / 2;
+      }
+      return (this._columnRefZoom = z);
+    }
+    _columnLayersFrom(charts, { unit, liveZoom, alphaOfClass, num }) {
+      // the sizes at the reference zoom: the bars' px (unit) there, in metres there; the object scale of the live zoom is left out
+      const refZoom = this._columnReferenceZoom(liveZoom);
+      unit = objectZoomFactor(refZoom, this.mapOptions || {}) * (styleNum(this.style.scale) || 1);
+      liveZoom = refZoom;
+      const square = /\bSQUARE\b/.test(this.flags.typeString != null ? this.flags.typeString : [...this.flags].join('|'));
+      const st = this.style;
+      const lc = st.linecolor != null && st.linecolor !== '' ? styleLineColor(st.linecolor) : null;
+      const lineAlpha = lc && lc !== 'none' ? 255 : 0;
+      const data = [];
+      let wSum = 0;
+      for (const ch of charts) {
+        // metres per px at the chart's latitude (Web Mercator, 512 px world tiles at MapLibre zoom liveZoom)
+        const mpp = 40075016.686 * Math.cos(ch.c[1] * Math.PI / 180) / (512 * Math.pow(2, liveZoom));
+        for (const b of ch.layout.bars) {
+          const h = Math.abs(b.len) * unit * mpp;
+          if (!(h > 0)) continue;
+          const rgb = this.classRgb(b.cls), ca = alphaOfClass(b.cls);
+          const a = Math.round(255 * b.fill.opacity * b.opacity * ca);
+          data.push({
+            position: pixelOffsetLngLat(ch.c, [b.base[0] * unit, -b.base[1] * unit], liveZoom),
+            height: h, w2: b.w2 * unit * mpp,
+            fill: [...rgb.slice(0, 3), a],
+            line: lineAlpha ? [...hexOrNamedToRgb(lc).slice(0, 3), 255] : [0, 0, 0, 0],
+            properties: ch.properties, geometry: { type: 'Point', coordinates: ch.c }
+          });
+          wSum += b.w2 * unit * mpp;
+        }
+      }
+      if (!data.length) return [];
+      const halfWidth = wSum / data.length;
+      return [new ColumnLayer({
+        id: `ix-bar-columns-${this.name}`, data, pickable: true,
+        getPosition: d => d.position, getElevation: d => d.height,
+        getFillColor: d => d.fill, getLineColor: d => d.line,
+        // a square of half-width w: its corners at radius w·√2 on a 45° vertex ring
+        ...(square ? { diskResolution: 4, vertices: [[0.7071, 0.7071], [-0.7071, 0.7071], [-0.7071, -0.7071], [0.7071, -0.7071]], radius: halfWidth * Math.SQRT2 }
+          : { diskResolution: 24, radius: halfWidth }),
+        extruded: true, flatShading: true, stroked: lineAlpha > 0, getLineWidth: 1, lineWidthUnits: 'pixels', wireframe: false,
+        material: { ambient: 0.5, diffuse: 0.7, shininess: 20 },
+        // 3D columns need the depth buffer (the icon layers' 'always' would draw back over front); the metres
+        // do not depend on the live zoom, so there is nothing to re-evaluate when it changes
+      })];
     }
 
     // CHART|WAFFLE: a waffle per record, or per item with AGGREGATE /
@@ -22798,7 +23464,8 @@ function cells(m) {
         ids: { circle: `ix-waffle-box-${this.name}`, icon: `ix-waffle-box-${this.name}`,
           polygons: `ix-waffle-box-polygons-${this.name}`, titles: `ix-waffle-titles-${this.name}` }
       }) : { box: [], titles: [] };
-      return [...boxL.box, ...this._declutterLeaderLayers(dcWaffle.leaders, liveZoom, `ix-leaders-${this.name}`), this._barShapeLayer(`ix-waffle-${this.name}`, shapes), ...boxL.titles];
+      return [...boxL.box, ...this._declutterLeaderLayers(dcWaffle.leaders, liveZoom, `ix-leaders-${this.name}`),
+        this._barShapeLayer(`ix-waffle-${this.name}`, this._withBarShadows(shapes, charts.length, liveZoom)), ...boxL.titles];
     }
 
     // CHART|VECTOR / CHART|BEZIER — the theme's classes as flat has them:
@@ -23668,6 +24335,14 @@ function cells(m) {
         'which reads as 0 — as in flat the labels are not visible. To show a text keep a numeric value (or size) binding ' +
         'and name the text field in style.valuefield (or "$title$" for the title).');
     }
+    // style.shadow on LABEL charts — a deliberate addition (flat's label shadow never draws, see above): the drop shadow
+    // the other charts get (flatShadowOn's gate), in 0.1·(R+G+B) of the item colour, shifted by shadowdx/dy and blurred
+    _labelShadowSpec(count, liveZoom) {
+      if (!flatShadowOn(this.style, count, liveZoom)) return null;
+      const num = (v, d) => (isNaN(styleNum(v)) ? d : styleNum(v));
+      return { blur: styleNum(this.style.shadowblur) || 3, dx: num(this.style.shadowdx, 1.5), dy: num(this.style.shadowdy, 2.5),
+        gray: rgb => { const g = Math.round(Math.min(255, 0.1 * (rgb[0] + rgb[1] + rgb[2]))); return [g, g, g]; } };
+    }
     _buildLabelChartLayers(combined, zoom, liveZoom, sizeValueOf) {
       const textOnly = this.flags.has('TEXTONLY');
       const showValues = this.flags.has('VALUES') && !valuesHiddenByScale(this.style, zoom);
@@ -23758,7 +24433,26 @@ function cells(m) {
             parameters: ICON_LAYER_GLOBE_PARAMETERS
           }));
         });
-        return [...dcLeaders, ...haloLayers, ...[...byHalo.values()].map((data, i) => new TextLayer({
+        // SHADOW: a gray copy of each text under its halo, shifted and softened (a wide SDF smoothing stands for the blur)
+        const sh = this._labelShadowSpec(labels.length, liveZoom);
+        const shadowLayers = sh && labels.length ? [new TextLayer({
+          id: `ix-label-shadow-${this.name}`,
+          data: labels, pickable: false,
+          getPosition: d => d.geometry.coordinates,
+          getText: d => d.text,
+          getSize: d => d.fontSize,
+          getColor: d => [...sh.gray(d.halo), Math.round(this._iconAlpha(d) * 0.6)],
+          getPixelOffset: d => [d.pixelOffset[0] + sh.dx, d.pixelOffset[1] + sh.dy],
+          sizeUnits: 'pixels',
+          fontFamily: 'arial',
+          fontWeight: 'normal',
+          characterSet: 'auto',
+          fontSettings: { sdf: true, fontSize: 64, buffer: 10, radius: 20, smoothing: Math.min(0.5, 0.08 * sh.blur) },
+          getTextAnchor: 'middle',
+          getAlignmentBaseline: 'center',
+          parameters: ICON_LAYER_GLOBE_PARAMETERS
+        })] : [];
+        return [...dcLeaders, ...shadowLayers, ...haloLayers, ...[...byHalo.values()].map((data, i) => new TextLayer({
           // the ix-bubbles- id (generation-like suffix) routes hover/click to this theme
           id: `ix-bubbles-${this.name}-g${i}`,
           data, pickable: true,
@@ -23791,6 +24485,8 @@ function cells(m) {
       // the box is sized by the value's own text, not the valuefield's
       const boxStyle = Object.assign({}, this.style, { valuefield: undefined });
       const boxes = [], texts = [];
+      // the neighbouring size steps' box rasters (_labelBoxIcon), once each, appended after the boxes
+      const preload = [], preloadSeen = new Set();
       // the label's drawn extent for the chart-group BOX (below): x from -r
       // to 1.05r, y from -0.83f to 0.77f around the chart origin
       const labelExtent = new Map();
@@ -23802,12 +24498,13 @@ function cells(m) {
         const boxText = flatValueText(null, null, valueOf(props), boxStyle, this.flags, opts);
         const f = Math.min(r * 0.8, r * 3.4 / Math.max(1, boxText.length));
         const ratio = r / normalR;
-        const icon = this._buildBoxIcon(2.05 * r, 1.6 * f, 2 * r / 15,
+        const { icon, s: iconScale, near } = this._labelBoxIcon(2.05 * r, 1.6 * f, 2 * r / 15,
           outline ? unit * Math.min(1, ratio) : unit * lineWidth * Math.sqrt(ratio),
           { fill: css(rgb), fillOpacity, stroke: noLines ? null : (lineColor || css(flatDerivateRgb(rgb, 0.7))), strokeOpacity });
         const o = alignOf(d);
         // the box's center relative to the chart's: x from −r to 1.05r, y from −0.83f to 0.77f
-        boxes.push({ ...d, icon, pixelOffset: [o[0] + 0.025 * r, o[1] - 0.03 * f] });
+        boxes.push({ ...d, icon, iconScale, pixelOffset: [o[0] + 0.025 * r, o[1] - 0.03 * f], boxW: 2.05 * r, boxH: 1.6 * f, rgb });
+        near.forEach(nIcon => { if (nIcon !== icon && !preloadSeen.has(nIcon)) { preloadSeen.add(nIcon); preload.push({ geometry: d.geometry, properties: d.properties, icon: nIcon, preload: true }); } });
         labelExtent.set(d, [-r, -0.83 * f, 1.05 * r, 0.77 * f]);
         if (showValues) {
           const text = textOf(props);
@@ -23823,16 +24520,29 @@ function cells(m) {
         ids: { circle: `ix-label-box-${this.name}`, icon: `ix-label-box-${this.name}`, polygons: `ix-label-box-polygons-${this.name}`, titles: `ix-label-titles-${this.name}` }
       }) : null;
       const layers = [...dcLeaders, ...(boxLayers ? boxLayers.box : [])];
+      // SHADOW: each box's blurred rectangle (_getRectShadowIcon) in the boxes' own layer, right before its box: as in
+      // flat, a label on top shades the labels below it. Shadow instances stay out of picking (NoPickIconLayer).
+      const sh = this._labelShadowSpec(boxes.length, liveZoom);
       if (boxes.length) {
-        layers.push(new IconLayer({
+        let boxData = boxes;
+        if (sh) {
+          boxData = [];
+          for (const d of boxes) {
+            boxData.push(Object.assign({}, d, { __shadow: true, __sIcon: this._getRectShadowIcon(d.boxW, d.boxH, sh.blur) }));
+            boxData.push(d);
+          }
+        }
+        layers.push(new NoPickIconLayer({
           id: `ix-bubbles-${this.name}-g${this._iconGeneration}`,
-          data: boxes, pickable: true,
+          data: preload.length && boxes.length <= 2000 ? boxData.concat(preload) : boxData, pickable: true,
           getPosition: d => d.geometry.coordinates,
-          getIcon: d => d.icon,
-          // the icon is drawn at 2× with a stroke padding around the box
-          getSize: d => d.icon.height / (d.icon.k || 2),   // the box icon's raster scale (_buildBoxIcon)
-          getPixelOffset: d => d.pixelOffset,
-          getColor: d => [255, 255, 255, this._iconAlpha(d)],
+          getNoPick: d => (d.__shadow ? 1 : 0),
+          getIcon: d => (d.__shadow ? d.__sIcon : d.icon),
+          // the icon is drawn at 2× with a stroke padding around the box, at iconScale × the box's size (_labelBoxIcon)
+          getSize: d => d.preload ? 0 : d.__shadow ? d.boxH * d.__sIcon.k : d.icon.height / ((d.icon.k || 2) * (d.iconScale || 1)),
+          getPixelOffset: d => (d.__shadow ? [d.pixelOffset[0] + sh.dx, d.pixelOffset[1] + sh.dy] : d.pixelOffset),
+          getColor: d => (d.__shadow ? [...sh.gray(d.rgb), Math.round(this._iconAlpha(d) * Math.min(1, fillOpacity))]
+            : [255, 255, 255, this._iconAlpha(d)]),
           sizeUnits: 'pixels',
           billboard: true,
           parameters: ICON_LAYER_GLOBE_PARAMETERS
@@ -24331,6 +25041,11 @@ function cells(m) {
       // flat stores the unit with a leading space unless it starts with "."
       szUnit: rt.style.units ? (String(rt.style.units)[0] === '.' ? '' : ' ') + rt.style.units : '',
       szTitleField: rt.binding.title || null,
+      // the theme's own title / snippet / description (flat: style.title …,
+      // read by a page's own legend — theme_legend.js's dialog title)
+      szTitle: (rt.meta && rt.meta.title) || rt.style.title || '',
+      szSnippet: (rt.meta && rt.meta.snippet) || rt.style.snippet || '',
+      szDescription: (rt.meta && rt.meta.description) || rt.style.description || '',
       szFieldsA: rt.binding.value ? String(rt.binding.value).split('|') : [],
       szSizeField: rt.binding.size || null,
       // the classes, as flat's facet / legend scripts read them:
@@ -24341,6 +25056,21 @@ function cells(m) {
       szLabelA: Array.isArray(rt.style.label) ? rt.style.label.map(String) : (rt.categoryDisplayLabels || null),
       szValuesA: Array.isArray(rt.style.values) ? rt.style.values.map(String) : null,
       partsA: rt.partsA || [],
+      // flat's per-class numbers, as a page's own color legend reads them
+      // (theme_legend.js of the 2015-2019 one-pages): exactCountA the
+      // items per class, exactSizeA their summed size (sizefield) or value,
+      // nMeanA the mean value per class, nOrigSumA per field the sum of a
+      // multi-field theme. Over all of the theme's records, computed when read
+      get exactCountA() { return legacyClassStats(rt).count; },
+      get exactSizeA() { return legacyClassStats(rt).size; },
+      get nMeanA() { return legacyClassStats(rt).mean; },
+      get nOrigSumA() { return legacyClassStats(rt).sum; },
+      nMin: rt._itemValueRange ? rt._itemValueRange.min : rt._valueMin, nMax: rt._itemValueRange ? rt._itemValueRange.max : rt._valueMax,
+      szRangesA: Array.isArray(rt.style.ranges) ? rt.style.ranges.map(String) : (rt.style.ranges ? String(rt.style.ranges).split(/[|,]/) : null),
+      szShowPartsA: rt.style.showparts != null ? String(rt.style.showparts).split('|') : null,
+      // flat's one marked class (markThemeClass)
+      // flat's themeObj.markedClass: the class marked last (Themes.markClass, maptheme.js 4198)
+      markedClass: rt._markedClasses && rt._markedClasses.size ? [...rt._markedClasses].pop() : undefined,
       // flat's own data surface, as a page's own facet / list scripts
       // (flat's ui/js/tools facet.js, list.js) read it: the theme's data
       // table (objTheme.dbTable/dbFields/dbRecords — records as arrays in
@@ -24349,10 +25079,149 @@ function cells(m) {
       // the theme within the current view (shown, in scale, facet filters
       // applied) — computed when read
       get objTheme() { return themeDbTable(rt); },
+      // flat's MapTheme.getChartTypeMenu(targetGroup, szType, nMaxWidth) (maptheme.js 25987): the chart menu's
+      // swatches drawn into an SVG group, one 60 px cell per chart type, nMaxWidth / 60 cells a row; returns the
+      // types, each with the theme's flags to keep, for changeThemeStyle(…, "type:…", "set")
+      getChartTypeMenu(target, szType, nMaxWidth) { return chartTypeMenu(rt, target, nMaxWidth); },
       // computed once per theme object (a page's loop reads itemA per record)
       get indexA() { return onMap().indexA; },
       get itemA() { return onMap().itemA; }
     };
+  }
+  // getThemeObj's per-class numbers, as flat fills them (measured against
+  // the flat Piemonte one-page, 2026-12-20):
+  //  - a multi-field theme (one class per field): nMeanA the mean of the
+  //    field's value over every record, zeros included (the record's value
+  //    as loaded — with FRACTION already per field100 × weight, e.g. kg per
+  //    inhabitant), nOrigSumA its sum; no exactCountA / exactSizeA (empty);
+  //  - a categorical theme (EXACT, one category per value): exactCountA the
+  //    records per category, exactSizeA their summed sizefield (else value);
+  //  - a range-classed one: nMeanA per class only.
+  // Cached per feature set.
+  // ---------------------------------------------------------------
+  // The chart menu (flat's getChartTypeMenu, as a page's legend calls it: ixmaps.makeChartMenueHTML) and flat's
+  // ixmaps.openDialog. Both are built by the tools add-on (ixmaps-gl-tools.js: chartTypeMenu, dialog), loaded
+  // when the user first asks for the menu. The page's menu code is synchronous — it opens the dialog, fills it,
+  // and reads the type list back at once — so here: the dialog's element exists at once (hidden, filled by the
+  // page), and once the add-on is there the add-on shows it and the page's ixmaps.makeChartMenueHTML runs
+  // again, now with the list.
+  // ---------------------------------------------------------------
+  // what the add-on needs to know of a theme for the menu
+  function chartMenuThemeInfo(rt) {
+    const fieldStr = rt._definition && rt._definition.field != null && rt._definition.field !== '' ? rt._definition.field : rt.binding.value;
+    return {
+      id: themeIdOf(rt),
+      flags: [...rt.flags],
+      defType: rt._definition && rt._definition.style ? String(rt._definition.style.type || '') : '',
+      fields: fieldStr ? String(fieldStr).split('|') : [],
+      nValues: (Array.isArray(rt.style.values) && rt.style.values.length) || (Array.isArray(rt.style.label) && rt.style.label.length) || 0,
+      colors: (rt.categoryColorsRgb || []).map(c => c.slice(0, 3))
+    };
+  }
+  let _chartMenuRerun = false;
+  function chartTypeMenu(rt, target, nMaxWidth) {
+    const tools = global.ixmaps && global.ixmaps.themeTools;
+    if (tools && typeof tools.chartTypeMenu === 'function') return tools.chartTypeMenu(chartMenuThemeInfo(rt), target, nMaxWidth);
+    // not loaded yet: load it, then the page's menu again (once)
+    if (!_chartMenuRerun) {
+      _chartMenuRerun = true;
+      withThemeTools(() => {
+        const pi = pageIxmaps();
+        try { if (pi && typeof pi.makeChartMenueHTML === 'function') pi.makeChartMenueHTML(themeIdOf(rt)); }
+        catch (e) { console.warn('[ixmaps-gl] chart menu:', e); }
+        finally { _chartMenuRerun = false; }
+      }, () => { _chartMenuRerun = false; });
+    }
+    return [];
+  }
+
+  // flat's ixmaps.openDialog (ui/js/htmlgui_dialog.js 30; flat_multi's without the leading event): a dialog that
+  // hosts the element szElement — opened again while it has content, it closes (a toggle, as flat). Here the
+  // element at once, in a hidden panel; the add-on (dialog) gives the panel its place, title bar and drag and
+  // shows it. The page then calls .dialog({close}) on it: where jQuery UI is not loaded, a small .dialog()
+  function legacyOpenDialog(...a) {
+    if (typeof a[0] === 'string') a.unshift(null);
+    const [event, szElement, szUrl, szTitle, szPosition, nWidth, nHeight] = a;
+    const id = szElement || 'dialog-' + String(Math.random()).slice(2, 12);
+    const existing = document.getElementById(id);
+    if (existing && existing.closest('.ix-gl-dialog') && existing.innerHTML.length > 10) { closeLegacyDialog(existing.closest('.ix-gl-dialog')); return; }
+    installJqueryDialogShim();
+    const panel = document.createElement('div');
+    panel.className = 'ix-gl-dialog';
+    panel.style.display = 'none';
+    panel._ixTitle = szTitle || '';
+    const body = existing || document.createElement('div');
+    body.id = id;
+    panel.appendChild(body);
+    document.body.appendChild(panel);
+    const opts = { event, url: szUrl, title: szTitle, position: szPosition, width: nWidth, height: nHeight, close: () => closeLegacyDialog(panel) };
+    withThemeTools(tools => { if (panel.parentNode && typeof tools.dialog === 'function') tools.dialog(panel, body, opts); });
+    return panel;
+  }
+  function closeLegacyDialog(panel) {
+    if (!panel || !panel.parentNode) return;
+    const cb = panel._ixOnClose;
+    panel.parentNode.removeChild(panel);
+    if (typeof cb === 'function') { try { cb(); } catch (e) { console.error('[ixmaps-gl] dialog close:', e); } }
+    const pi = pageIxmaps();
+    if (pi && typeof pi.onDialogClose === 'function') { try { pi.onDialogClose(); } catch (e) { /* the page's */ } }
+  }
+  function installJqueryDialogShim() {
+    const $ = global.jQuery;
+    if (!$ || !$.fn || $.fn.dialog) return;
+    $.fn.dialog = function (arg) {
+      this.each(function () {
+        let panel = this.closest && this.closest('.ix-gl-dialog');
+        if (arg === 'close' || arg === 'destroy') { if (panel) closeLegacyDialog(panel); return; }
+        if (arg && typeof arg === 'object') {
+          if (!panel) panel = legacyOpenDialog(null, this.id || null, '', arg.title || '', arg.position ? String(arg.position) : 'center', arg.width, arg.height);
+          if (!panel) return;
+          if (arg.close) panel._ixOnClose = arg.close;
+          if (arg.title) { panel._ixTitle = arg.title; const t = panel.querySelector('.ix-gl-dialog-title'); if (t) t.textContent = arg.title; }
+        }
+      });
+      return this;
+    };
+    $.fn.dialog.__ixgl = true;
+  }
+
+  function legacyClassStats(rt) {
+    const features = rt._activeFeatures || rt.features || [];
+    if (rt._legacyClassStatsFor === features) return rt._legacyClassStats;
+    const fields = rt.binding.value ? String(rt.binding.value).split('|') : [];
+    const rowOf = f => (f.properties && f.properties.raw) || f.properties || {};
+    let out;
+    if (fields.length > 1) {
+      // the records already hold the theme's values (FRACTION applied at load)
+      const vSum = new Array(fields.length).fill(0);
+      features.forEach(f => {
+        const row = rowOf(f);
+        fields.forEach((k, i) => { const v = scanValue(row[k]); if (Number.isFinite(v)) vSum[i] += v; });
+      });
+      out = { count: [], size: [], sum: vSum, mean: vSum.map(x => (features.length ? x / features.length : 0)) };
+    } else {
+      const n = Math.max((rt.categoryColorsRgb || []).length, (rt.categoryLabels || []).length);
+      const count = new Array(n).fill(0), sum = new Array(n).fill(0), size = new Array(n).fill(0);
+      const sizeField = rt.style && rt.style.sizefield;
+      const catIndex = !rt._rangeClassed && rt.categoryLabels ? new Map(rt.categoryLabels.map((l, i) => [String(l), i])) : null;
+      features.forEach(f => {
+        if (!fields.length) return;
+        const row = rowOf(f);
+        const raw = row[fields[0]];
+        const v = scanValue(raw);
+        const i = rt._rangeClassed && rt._resolvePartsClass ? rt._resolvePartsClass(v) : (catIndex && catIndex.has(String(raw)) ? catIndex.get(String(raw)) : null);
+        if (i == null || i < 0 || i >= n) return;
+        count[i]++;
+        if (Number.isFinite(v)) sum[i] += v;
+        const s = sizeField ? scanValue(row[sizeField]) : NaN;
+        size[i] += Number.isFinite(s) ? s : (Number.isFinite(v) ? v : 0);
+      });
+      const mean = sum.map((x, i) => (count[i] ? x / count[i] : 0));
+      out = catIndex ? { count, size, sum, mean } : { count: [], size: [], sum, mean };
+    }
+    rt._legacyClassStatsFor = features;
+    rt._legacyClassStats = out;
+    return out;
   }
   // the field whose value identifies an item on a click (flat's szSelectionField): binding.id, else the position field
   // (which a join to a geometry layer turns into binding.lookup)
@@ -24434,18 +25303,29 @@ function cells(m) {
   };
 
   // GL-PORT COMPAT: real ixmaps-flat's global ixmaps.markThemeClass(szId,
-  // index)/unmarkThemeClass(szId, index) (htmlgui.js 2196/2208): a bare
-  // add/remove pair; the toggle logic lives in the CALLER (a page's
-  // onclick). The native legend's row clicks use these same two, so a
-  // page's own UI drives the same isolate/dim behavior. An unknown szId
-  // is a silent no-op, as in getThemeObj.
+  // index)/unmarkThemeClass(szId, index) (htmlgui.js 2196/2208). flat's mark
+  // goes through Themes.markClass (mapapi.js 1483), which TOGGLES: a class
+  // already marked is unmarked ("GR 22.05.2015 toggle", maptheme.js) — a
+  // page's legend colour clicked twice restores the theme. unmarkThemeClass
+  // only removes. An unknown szId is a silent no-op, as in getThemeObj.
   function markThemeClass(szId, index) {
     const rt = registryTheme(szId);
-    if (rt) markRuntimeClass(rt, index);
+    if (!rt) return;
+    if (rt._markedClasses && rt._markedClasses.has(index)) unmarkRuntimeClass(rt, index);
+    else markRuntimeClass(rt, index);
   }
   function unmarkThemeClass(szId, index) {
     const rt = registryTheme(szId);
-    if (rt) unmarkRuntimeClass(rt, index);
+    if (!rt) return;
+    // no class: every marked class (flat's unmarkClass without one, the legends' undo button)
+    if (index == null || index === '') {
+      if (!rt._markedClasses || !rt._markedClasses.size) return;
+      rt._markedClasses.clear();
+      if (rt._onMarksChanged) rt._onMarksChanged();
+      else if (rt._triggerRedraw) rt._triggerRedraw();
+      return;
+    }
+    unmarkRuntimeClass(rt, index);
   }
   // the legend's own rows mark their theme directly: its .layer() name
   // may be shared with other themes of the page
@@ -24755,6 +25635,163 @@ function cells(m) {
     return _mapHandle.setBasemapOpacity(a[0], a[1]);
   }
 
+  // ---------------------------------------------------------------
+  // flat's oldest page API (ui/js/htmlgui_api.js, ~2015-2019 one-pages):
+  // ixmaps.embedMap(div, opt, callback(map)) embeds the map as an iframe
+  // and hands the callback a mapApi whose chain — setOptions / setView /
+  // loadMap(svg map URL) / newTheme — the page calls synchronously. Here
+  // the map is an ixmaps.Map() in a div of the iframe's size, and the
+  // same chain runs on it.
+  //
+  // loadMap: flat loads an ixmaps SVG map (.svgz) whose layers (e.g.
+  // "Comuni_2011") the page's themes name in their "layer" key. gl has no
+  // SVG-map reader: a known SVG map is mapped to the same ISTAT boundaries
+  // as TopoJSON, each SVG layer becoming a LOCKED FEATURE base of the same
+  // name (a CHOROPLETH borrows its geometry, a chart its positions); clear
+  // keeps them, as flat's clear keeps the map. meta.svgmaplayer marks them
+  // map layers, not themes: the page's htmlgui_onDrawTheme is not called
+  // for them (flat's SVG layers are no themes).
+  const LEGACY_SVG_GEO_2011 = 'https://raw.githubusercontent.com/gjrichter/geo/main/italy/boundaries/2011/';
+  const LEGACY_SVG_REGIONS = {
+    piemonte: 1, valle_d_aosta: 2, valledaosta: 2, lombardia: 3, trentino_alto_adige: 4, trentino: 4, veneto: 5,
+    friuli_venezia_giulia: 6, friuli: 6, liguria: 7, emilia_romagna: 8, emilia: 8, toscana: 9, umbria: 10,
+    marche: 11, lazio: 12, abruzzo: 13, molise: 14, campania: 15, puglia: 16, basilicata: 17, calabria: 18,
+    sicilia: 19, sardegna: 20
+  };
+  // The SVG maps' own coordinate origin (their 0,0, the map center), where flat's aggregation grid starts
+  // (snapToAggregationGrid): lon and Mercator-degree y, from each file's <xmap:extension> — minbound +
+  // (0 − min) · (maxbound − minbound) / (max − min) — read 2026-12-21 from maps.ixmaps.com/Istat/comuni_2011/
+  // (the files have no CORS header, so a page can't read them itself); checked on the Piemonte one-page:
+  // flat's map.Scale gives the same 13.6332 / 45.5800
+  const LEGACY_SVG_GRID_ORIGINS = {
+    italia_comuni_2011_g_nome_nsh: [16.6879664834, 45.4805523353],
+    italia_comuni_2011_g_procom: [16.6879664834, 45.4805523353],
+    italia_comuni_2011_g_procom_nsh: [16.6879664834, 45.4805523353],
+    italia_comuni_2011_s_cf: [16.6901566237, 45.4819477674],
+    italia_comuni_2011_s_cie: [16.6901566237, 45.4819477674],
+    italia_comuni_2011_s_nome: [16.0120695848, 45.4201527337],
+    italia_comuni_2011_s_nome_pure: [16.0120695848, 45.4201527337],
+    italia_comuni_2011_s_nome_upper: [13.9938979888, 45.2067205657],
+    italia_comuni_2011_s_procom: [13.633212877, 45.5799691346],
+    italia_comuni_province_2011_g_piemonte: [13.633212877, 45.5799691346]
+  };
+  // maps.ixmaps.com/Istat/comuni_2011/italia_comuni[_province]_2011_<g|s>[_<key>][_<regione>].svgz:
+  // the comuni layer "Comuni_2011" keyed by the ISTAT code (procom, the
+  // default) or the name (_nome); _province_ maps add the province layer
+  // "Limite"; a region suffix restricts both to that region
+  function legacySvgMapLayers(szUrl) {
+    const m = /\/comuni_2011\/(italia_comuni(_province)?_2011_[gs](?:_([a-z_]+))?)\.svgz?(?:[?#].*)?$/i.exec(String(szUrl || ''));
+    if (!m) return null;
+    const rest = String(m[3] || '').toLowerCase();
+    let reg = null;
+    for (const [name, code] of Object.entries(LEGACY_SVG_REGIONS)) {
+      if (rest === name || rest.endsWith('_' + name)) { reg = code; break; }
+    }
+    const byName = /(^|_)nome(_|$)/.test(rest);
+    const where = reg ? `WHERE reg_istat_code_num == ${reg}` : null;
+    const layers = [{
+      name: 'Comuni_2011',
+      data: { url: LEGACY_SVG_GEO_2011 + 'italy_istat_municipalities_4326_500m.topojson', type: 'topojson' },
+      binding: { geo: 'geometry', id: byName ? 'name' : 'com_istat_code_num', title: 'name' },
+      where,
+      // as the SVG map draws them (its Comuni-20110s1 entity): no fill, white outlines
+      style: { colorscheme: ['none'], fillopacity: 0, linecolor: '#ffffff', linewidth: 0.5, showdata: 'true' }
+    }];
+    if (m[2]) {
+      layers.push({
+        name: 'Limite',
+        data: { url: LEGACY_SVG_GEO_2011 + 'italy_istat_provinces_4326_500m.topojson', type: 'topojson' },
+        binding: { geo: 'geometry', id: 'prov_istat_code_num', title: 'name' },
+        where,
+        // the SVG map's Limite02s1: #999999, thin (dashed there — no dashed FEATURE lines in gl)
+        style: { colorscheme: ['none'], fillopacity: 0, linecolor: '#999999', linewidth: 1 }
+      });
+    }
+    return layers;
+  }
+  function defineLegacySvgMap(mapChain, szUrl) {
+    const layers = legacySvgMapLayers(szUrl);
+    if (!layers) {
+      warnOnce('loadMap:' + szUrl, `[ixmaps-gl] loadMap("${szUrl}"): no TopoJSON equivalent known for this ixmaps SVG map — its layers are not drawn`);
+      return;
+    }
+    // the aggregation grid starts where this map's coordinates do, as in flat
+    const base = /([^/]+?)\.svgz?(?:[?#].*)?$/i.exec(String(szUrl));
+    const origin = base && LEGACY_SVG_GRID_ORIGINS[base[1].toLowerCase()];
+    if (origin) FLAT_GRID_ORIGIN = { lon: origin[0], mercY: origin[1] };
+    else warnOnce('loadMapGrid:' + szUrl, `[ixmaps-gl] loadMap("${szUrl}"): this map's coordinate origin is not known — aggregation grids start at flat's world map origin`);
+    layers.forEach(l => {
+      let lb = mapChain.layer(l.name).data(l.data).binding(l.binding);
+      if (l.where) lb = lb.filter(l.where);
+      lb.type('FEATURE|LOCKED').style(l.style).meta({ name: 'svgmap:' + l.name, svgmaplayer: true }).define();
+    });
+  }
+  // flat's mapApi (htmlgui_api.js 2698-2830) over a gl map chain
+  function legacyMapApi(mapChain) {
+    const later = fn => { mapChain.then(fn, () => {}); };
+    const api = {
+      setOptions: (o) => { mapChain.options(o); return api; },
+      options: (o) => api.setOptions(o),
+      setView: (center, zoom) => { mapChain.view(Array.isArray(center) ? center : (center ? [center.lat, center.lng] : center), zoom); return api; },
+      view: (center, zoom) => api.setView(center, zoom),
+      loadMap: (szUrl) => { defineLegacySvgMap(mapChain, szUrl); return api; },
+      setMapTypeId: (id) => { later(a => a.setMapType(id)); return api; },
+      setMapType: (id) => api.setMapTypeId(id),
+      mapType: (id) => api.setMapTypeId(id),
+      newTheme: (title, theme, flag) => { later(a => a.newTheme(title, theme, flag)); return api; },
+      addTheme: (title, theme, flag) => api.newTheme(title, theme, flag),
+      layer: (theme, flag) => api.newTheme('layer', theme, flag),
+      add: (theme, flag) => api.newTheme('layer', theme, flag),
+      changeThemeStyle: (...a) => { later(() => compatChangeThemeStyle(...a)); return api; },
+      removeTheme: (...a) => { later(() => compatRemoveTheme(...a)); return api; },
+      then: (fn, err) => mapChain.then(fn, err)
+    };
+    return api;
+  }
+  // flat's ixmaps.embedMap(szTargetDiv, opt, callback) (htmlgui_api.js 3193):
+  // the target's content is replaced by the map, opt.width / opt.height
+  // sized (flat's iframe); the callback gets the mapApi synchronously, so
+  // its chain lands before the map is built
+  function embedMap(szTargetDiv, opt, callback) {
+    const target = document.getElementById(szTargetDiv);
+    if (!target) { console.error(`[ixmaps-gl] embedMap: target element "${szTargetDiv}" not found`); return null; }
+    opt = opt || {};
+    const div = document.createElement('div');
+    div.id = szTargetDiv + '-ixmaps-gl';
+    // isolation: the map's own layers (chart panes, tooltips — z-index 3-7) stay inside it, as flat's iframe
+    // kept them, under the page's elements that follow it (a legend panel over the map)
+    div.style.cssText = `position:relative;isolation:isolate;border:0;width:${opt.width || '100%'};height:${opt.height || '640px'}`;
+    target.innerHTML = '';
+    target.appendChild(div);
+    const mapOpts = { mapType: opt.mapType || opt.maptype || 'CartoDB - Positron' };
+    ['mode', 'tools', 'silent', 'align', 'footer', 'scrollsafe'].forEach(k => { if (opt[k] != null) mapOpts[k] = opt[k]; });
+    mapOpts.legend = opt.legend ? opt.legend : false;
+    if (opt.mapOpt) Object.assign(mapOpts, opt.mapOpt);
+    const mapChain = createMap(div.id, mapOpts);
+    // an embedMap page is a flat page: flat's own default object scaling
+    // (FIXED, see resolveZoomReference) unless its setOptions says otherwise;
+    // its themes' broker scripts (data.ext, e.g. dbbroker.js) run as in
+    // flat — trusted on the page's own origin only (flat ran any) — and are
+    // looked up next to the page when the flat frame path does not resolve
+    // (loadBrokerData)
+    mapChain.options({
+      objectscaling: 'fixed',
+      trustedscripts: [new URL('/', (global.document && global.document.baseURI) || undefined).href],
+      legacyscriptfallback: true
+    });
+    const mapApi = legacyMapApi(mapChain);
+    if (typeof callback === 'function') callback(mapApi);
+    return mapApi;
+  }
+  // flat's UI-frame calls a one-page makes (share / bookmark popups, the
+  // map's own UI): not part of gl — no-ops, said once
+  const legacyUiNoop = (name) => () => warnOnce('legacy:' + name, `[ixmaps-gl] ixmaps.${name}() is flat's embedded-map UI, not ported`);
+  // flat's ixmaps.embeddedApi: the embedded map frame's own Api (getThemeObj, openDialog, ...);
+  // one-pages reach it as ixmaps.embeddedApi.embeddedApi
+  const legacyEmbeddedApi = { getThemeObj: (id) => getThemeObj(id), openDialog: legacyUiNoop('embeddedApi.openDialog') };
+  // (the map frame's own openDialog above stays a no-op: the share / bookmark popups of flat's map UI)
+  legacyEmbeddedApi.embeddedApi = legacyEmbeddedApi;
+
   global.ixmaps = {
     layer, Layer: layer, theme: layer, Map: createMap, setExternalData: setExternalDataBridge, getThemeObj, data: ixmapsData,
     szResourceBase: ixmapsSzResourceBase, getProjectString, setProjectJSON, loadProject,
@@ -24780,6 +25817,25 @@ function cells(m) {
     htmlgui_setAttributionString: (text) => { if (_lastMapApi && _lastMapApi.setAttribution) _lastMapApi.setAttribution(text); },
     htmlgui_getAttributionString: () => (_lastMapApi && _lastMapApi.getAttribution ? _lastMapApi.getAttribution() : ''),
     changeThemeStyle: compatChangeThemeStyle,
+    openDialog: legacyOpenDialog,
+    // flat's ixmaps.getThemeStyleString([szMap,] szThemeId) (htmlgui_api.js 1515 → Themes.getMapThemeStyleString,
+    // maptheme.js 2143): "type:<flags>;colorscheme:<colors>;" and the style's other key:value pairs — the legend
+    // tests it for flags (CHOROPLETHE, GRIDSIZE, VALUES …) before its buttons change the style
+    getThemeStyleString: (...a) => {
+      const id = a.length >= 2 ? a[1] : a[0];
+      const rt = (id != null ? registryTheme(id) : null)
+        || [..._globalThemeRegistry.values()].reverse().find(r => r.flags.has('CHART') || r.flags.has('CHOROPLETH')) || null;
+      if (!rt) return null;
+      const st = rt.style || {};
+      const cs = st.colorscheme;
+      let out = 'type:' + [...rt.flags].join('|') + ';' + (cs != null ? 'colorscheme:' + [].concat(cs).join(',') + ';' : '');
+      for (const k of Object.keys(st)) {
+        const v = st[k];
+        if (k === 'colorscheme' || v == null || typeof v === 'object' && !Array.isArray(v) || typeof v === 'function') continue;
+        out += k + ':' + (Array.isArray(v) ? v.join(',') : String(v)) + ';';
+      }
+      return out;
+    },
     removeTheme: compatRemoveTheme,
     toggleTheme: compatToggleTheme,
     showTheme: compatShowTheme,
@@ -24799,6 +25855,14 @@ function cells(m) {
     // theme of the named layer on the last built map shown or hidden
     switchLayer: (szLayerName, fState) => _mapHandle.switchLayer(szLayerName, fState),
     setBasemapOpacity: compatSetBasemapOpacity,
+    // flat's oldest page API (htmlgui_api.js): embedMap + its mapApi chain,
+    // the embedded frame's Api, the basemap switch and the UI frame's popups
+    embedMap,
+    embeddedApi: legacyEmbeddedApi,
+    htmlgui_setMapTypeId: (id) => { if (_lastMapApi && _lastMapApi.setMapType) _lastMapApi.setMapType(id); },
+    showUi: legacyUiNoop('showUi'), hideUi: legacyUiNoop('hideUi'),
+    popupShare: legacyUiNoop('popupShare'), popupBookmarks: legacyUiNoop('popupBookmarks'),
+    popupInfo: legacyUiNoop('popupInfo'), popupEdit: legacyUiNoop('popupEdit'),
     // this engine's version (flat's own ixmaps.version numbers flat)
     glVersion: IXMAPS_GL_VERSION,
     // flat always has this page hook (its layer legend tool defines it,
@@ -24826,7 +25890,7 @@ function cells(m) {
   global.__ixmapsGlInternals = {
     EE_PLANE, PLANES, planeOfName, planeGeometry, projectFeaturesToPlane, planeViewBounds, isEqualEarthName,
     GridAggregateIndex, aggregateOnGrid, statsWorkerSource, panHoldApplies, GRID_RESTRICT_MIN_FEATURES, STATS_WORKER_MIN_FEATURES, WORKER_CELLS_MIN_RECORDS, PAN_HOLD_MS,
-    IXMAPS_GL_VERSION, applyFlatMaxCharts, flatSortCharts, flagsWithout, infoBubbleOffset, infoBubbleKey, infoBubbleRank, infoBubbleMax, youtubeClickToPlay, symbolsFlagCompat, tooltipTable, legendRowLabels, scaleDenom, cssColorAlpha, aggregatedCategoricalClass, dominantDopacityAlpha, isAggregatedCategoricalChoropleth, computeBubblePackLayout, isolatedBubblePackLayout, sequenceLayout, sequenceRandom, ringsLayout, pieSliceLayout, pieValueLabelLayout, isBarChart, flatBarLayout, isWaffleChart, flatWaffleLayout, gestureScaleProps, plotYAxis, flatValueRules, flatPieRecord, flatPartsAccumulate, flatPartsItemValues, flatVectorItems, orthographicPlane, vectorArcHeight, pathBackIndex, greatCircleMeters, cameraOptions, bezierVectorLayout, cubicBezierPoints, arrowMarkerTriangle, fadeGradientStops, flatToArray, hashUnit, flowDashPhase, multiQuadOffsets, declutterBoxes, declutterOn, worldPixel, stackTiers, backToFront, freezeOnPanOn, liftedPosition, pixelOffsetLngLat, chartTextTransmittance, insideSymbolShape,
+    IXMAPS_GL_VERSION, applyFlatMaxCharts, flatSortCharts, flagsWithout, infoBubbleOffset, infoBubbleKey, infoBubbleRank, infoBubbleMax, youtubeClickToPlay, symbolsFlagCompat, tooltipTable, legendRowLabels, scaleDenom, cssColorAlpha, aggregatedCategoricalClass, dominantDopacityAlpha, isAggregatedCategoricalChoropleth, computeBubblePackLayout, isolatedBubblePackLayout, sequenceLayout, sequenceRandom, ringsLayout, pieSliceLayout, pieValueLabelLayout, isBarChart, isColumnBars, flatBarLayout, isWaffleChart, flatWaffleLayout, gestureScaleProps, plotYAxis, flatValueRules, flatPieRecord, flatPartsAccumulate, flatPartsItemValues, flatVectorItems, orthographicPlane, vectorArcHeight, pathBackIndex, greatCircleMeters, cameraOptions, bezierVectorLayout, cubicBezierPoints, arrowMarkerTriangle, fadeGradientStops, flatToArray, hashUnit, flowDashPhase, multiQuadOffsets, declutterBoxes, declutterOn, worldPixel, stackTiers, backToFront, freezeOnPanOn, liftedPosition, pixelOffsetLngLat, chartTextTransmittance, insideSymbolShape,
     splitMapEvents, getBounds, chartBoxLayout, createInfoBubbles, choroplethOutlineColor, normalizeTheme, projectThemeToDefinition, withoutProjectCode, groupRecordCount, resolveBasemapStyleUrl, resolveMapTypeColor, LayerBuilder, LayerRuntime, MapBuilder, typeStyleNumbers, styleNum,
     resolveScriptUrl, isTrustedScriptUrl, loadProcessingScript, loadBrokerData, applyBrokerThemePatch, makeBrokerTheme,
     dataSourceKey, themeDataSourceKey,

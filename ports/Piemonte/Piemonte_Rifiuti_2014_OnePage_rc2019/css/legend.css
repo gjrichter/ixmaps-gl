@@ -1,0 +1,67 @@
+/*!
+ * CSS style for ixmaps onepage legends
+ * Code licensed under the Apache License v2.0.
+ * For details, see http://www.apache.org/licenses/LICENSE-2.0.
+ */
+
+	table.theme-legend {
+		line-height:1.4em;
+	}
+	table.theme-legend td {
+		padding: 0.2em;
+	}
+	.map-legend {
+		position:absolute;
+		top:10%;
+		left:66%;
+		right:20px;
+		min-width: 300px;
+		max-width: 33%;
+	}
+	.map-legend-pane:before {
+		content: ' ';
+		display: block;
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: 100%;
+		height: 100%;
+		z-index: 0;
+		background: white;
+		opacity: 0.9;
+		-webkit-box-shadow: 2px 2px 6px rgba(0,0,0,0.5);
+		box-shadow: 2px 2px 6px rgba(0,0,0,0.5);
+	}
+	.map-legend-pane .container {
+		width:100%;
+	}
+	#map-legend-content {
+		margin-right:1em;
+		margin-bottom:-0.5em;
+	}
+	#map-legend-title {
+		margin-top:0.5em;
+		margin-bottom:0.7em;
+	}
+	#map-legend-snippet {
+		margin-top:-0.5em;
+		margin-bottom:0.7em;
+	}
+	.theme-legend-item-selected {
+		background: #DBE6F4;
+	}
+	.theme-button {
+		padding:0 0.5em 0 0;
+		color:#666666;
+	}
+	.theme-tool-button {
+		padding:0.3em;
+		color:#666666;
+	}
+	.theme-legend-item-selected td.theme-legend {
+		font-size: 1.3em;
+		line-height: 1.1em;
+	}
+	.fa:focus {
+	 outline: none;
+	}

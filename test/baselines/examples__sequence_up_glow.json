@@ -162,7 +162,7 @@
     },
     {
      "id": "ix-bubbles-seq-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 6,
      "constants": {
       "billboard": true,
@@ -172,15 +172,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "c24c7ea4d8151903",
-     "setDigest": "038fd419b0eea885",
+     "digest": "87afad5568da36e9",
+     "setDigest": "531882dbd8685f0e",
      "columnDigests": {
       "getColor": "587f5d75dc721e2c",
       "getIcon": "095793eebb61190e",
+      "getNoPick": "ce828810f3f8eb98",
       "getPixelOffset": "e0e1bd038adf645d",
       "getPosition": "1db3cc87b9cbf960",
       "getSize": "3a99ba45509313a6"
@@ -189,6 +191,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -219,6 +225,7 @@
         "url": "#34c9235c:3510",
         "width": 96
        },
+       0,
        [
         0,
         0
@@ -244,6 +251,7 @@
         "url": "#8961f609:3510",
         "width": 96
        },
+       0,
        [
         0,
         0
@@ -269,6 +277,7 @@
         "url": "#34c9235c:3510",
         "width": 96
        },
+       0,
        [
         60.293203,
         31.02386
@@ -294,6 +303,7 @@
         "url": "#8961f609:3510",
         "width": 96
        },
+       0,
        [
         0,
         0
@@ -319,6 +329,7 @@
         "url": "#34c9235c:3510",
         "width": 96
        },
+       0,
        [
         60.293203,
         31.02386
@@ -344,6 +355,7 @@
         "url": "#75040d78:3546",
         "width": 96
        },
+       0,
        [
         0,
         0
@@ -550,7 +562,7 @@
     },
     {
      "id": "ix-bubbles-seq-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 5,
      "constants": {
       "billboard": true,
@@ -560,15 +572,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "dad7cd40629fd228",
-     "setDigest": "64434c7238e02512",
+     "digest": "5732f6fd49b4a99b",
+     "setDigest": "e1e354b7ba161c16",
      "columnDigests": {
       "getColor": "dc44885067785037",
       "getIcon": "96d778f7ae5cafcf",
+      "getNoPick": "605a24fda3506c2d",
       "getPixelOffset": "f50bce53eca662ac",
       "getPosition": "5de06bb07616af70",
       "getSize": "f0016725cfbaa96b"
@@ -577,6 +591,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -607,6 +625,7 @@
         "url": "#8961f609:3510",
         "width": 96
        },
+       0,
        [
         0,
         0
@@ -632,6 +651,7 @@
         "url": "#34c9235c:3510",
         "width": 96
        },
+       0,
        [
         75.964676,
         39.087614
@@ -657,6 +677,7 @@
         "url": "#8961f609:3510",
         "width": 96
        },
+       0,
        [
         0,
         0
@@ -682,6 +703,7 @@
         "url": "#34c9235c:3510",
         "width": 96
        },
+       0,
        [
         75.964676,
         39.087614
@@ -707,6 +729,7 @@
         "url": "#75040d78:3546",
         "width": 96
        },
+       0,
        [
         0,
         0
@@ -938,7 +961,7 @@
     },
     {
      "id": "ix-bubbles-seq-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 6,
      "constants": {
       "billboard": true,
@@ -948,15 +971,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "ee66f22457a4acb7",
-     "setDigest": "c649bade0e7c7082",
+     "digest": "41e8fc70224e5fe7",
+     "setDigest": "62f764183935125f",
      "columnDigests": {
       "getColor": "587f5d75dc721e2c",
       "getIcon": "8f81055c4ecf1638",
+      "getNoPick": "ce828810f3f8eb98",
       "getPixelOffset": "419f3707e8ef5ae8",
       "getPosition": "1db3cc87b9cbf960",
       "getSize": "a67fe266020c695c"
@@ -965,6 +990,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -995,6 +1024,7 @@
         "url": "#f679ed05:1766",
         "width": 48
        },
+       0,
        [
         0,
         0
@@ -1020,6 +1050,7 @@
         "url": "#73e5e0f7:1754",
         "width": 48
        },
+       0,
        [
         0,
         0
@@ -1045,6 +1076,7 @@
         "url": "#f679ed05:1766",
         "width": 48
        },
+       0,
        [
         47.854747,
         24.623654
@@ -1070,6 +1102,7 @@
         "url": "#73e5e0f7:1754",
         "width": 48
        },
+       0,
        [
         0,
         0
@@ -1095,6 +1128,7 @@
         "url": "#f679ed05:1766",
         "width": 48
        },
+       0,
        [
         47.854747,
         24.623654
@@ -1120,6 +1154,7 @@
         "url": "#3ace1365:1790",
         "width": 48
        },
+       0,
        [
         0,
         0

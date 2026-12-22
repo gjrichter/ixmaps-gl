@@ -147,7 +147,7 @@
     },
     {
      "id": "ix-bubbles-seq-rect-b5-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -157,15 +157,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "ca721c746abd6616",
-     "setDigest": "0a8a2660da2e6fe3",
+     "digest": "9c293a990209463d",
+     "setDigest": "3b2cd51c1f66d106",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "08e6f2883636a21c",
       "getPosition": "a59c73348b79ea8c",
       "getSize": "23c57f8f65e51483"
@@ -174,6 +176,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -149.909458,
@@ -204,6 +210,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         145.310448,
         105.027166
@@ -229,6 +236,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -149.909458,
         256.462082
@@ -254,6 +262,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -399,7 +408,7 @@
     },
     {
      "id": "ix-bubbles-seq-rect-b4-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -409,15 +418,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "f91a033675e332be",
-     "setDigest": "fb9ff3f9800f4750",
+     "digest": "9254f274903c91b8",
+     "setDigest": "d4248cdc9aacf0e1",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "8d5f0a5ae74d1284",
       "getPosition": "50e2c2959812d40f",
       "getSize": "12aeaddb6dbeb4f6"
@@ -426,6 +437,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -456,6 +471,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         260.368918,
         74.265421
@@ -481,6 +497,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         185.802567,
         266.79576
@@ -506,6 +523,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -651,7 +669,7 @@
     },
     {
      "id": "ix-bubbles-seq-rect-b3-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -661,15 +679,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "e402f9f65ca2dcc9",
-     "setDigest": "1f0d9ca42b4f5895",
+     "digest": "ae166af6e77c770b",
+     "setDigest": "e161a01b19408fc6",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "fb6cdb51448a4a6d",
       "getPosition": "3b29b6bf4ff302f7",
       "getSize": "a1c927e17afa3436"
@@ -678,6 +698,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -28.703352,
@@ -708,6 +732,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         265.678864,
         210.054332
@@ -733,6 +758,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -28.703352,
         200.856345
@@ -758,6 +784,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -903,7 +930,7 @@
     },
     {
      "id": "ix-bubbles-seq-rect-b2-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -913,15 +940,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "52016e1745abdc0f",
-     "setDigest": "0c26dd414e504b70",
+     "digest": "7695e804817b6363",
+     "setDigest": "644b6beebd2c5810",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "1fdc08b18704ca8e",
       "getPosition": "57050ff55c7557c2",
       "getSize": "7ef2db4fe9f31c8f"
@@ -930,6 +959,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -960,6 +993,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         340.326915,
         148.530843
@@ -985,6 +1019,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         134.162642,
         299.113
@@ -1010,6 +1045,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -1155,7 +1191,7 @@
     },
     {
      "id": "ix-bubbles-seq-rect-b1-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -1165,15 +1201,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "a50a2b8053a5ef78",
-     "setDigest": "c00b7aaf2b244a8c",
+     "digest": "cbf0b5176a4f5365",
+     "setDigest": "01751b0105c82957",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "39c234dbc341ebe5",
       "getPosition": "35ee88faa26510d9",
       "getSize": "9a9e4048f490528a"
@@ -1182,6 +1220,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -59.683971,
@@ -1212,6 +1254,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         267.193238,
         166.06253
@@ -1237,6 +1280,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -59.683971,
         353.583302
@@ -1262,6 +1306,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -1407,7 +1452,7 @@
     },
     {
      "id": "ix-bubbles-seq-rect-b0-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -1417,15 +1462,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "2aeed6bafb7b699c",
-     "setDigest": "339083ed4b41418f",
+     "digest": "d4596ae8ec3ba157",
+     "setDigest": "2b9100d9b3b3d6ba",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "7a8d5dd543494a4c",
       "getPosition": "f5466e0550b58509",
       "getSize": "8962629e69e7ab09"
@@ -1434,6 +1481,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -1464,6 +1515,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         315.081498,
         181.912388
@@ -1489,6 +1541,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         363.824776
@@ -1514,6 +1567,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -1652,7 +1706,7 @@
     },
     {
      "id": "ix-bubbles-seq-circular-b5-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -1662,15 +1716,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "82f48401d96939c9",
-     "setDigest": "1efc9f96b25dea2a",
+     "digest": "aac301067f5ad89f",
+     "setDigest": "b6b94f46c55b9d06",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "8d5f0a5ae74d1284",
       "getPosition": "c70a2c28aee554c5",
       "getSize": "12aeaddb6dbeb4f6"
@@ -1679,6 +1735,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -1709,6 +1769,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         260.368918,
         74.265421
@@ -1734,6 +1795,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         185.802567,
         266.79576
@@ -1759,6 +1821,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -1897,7 +1960,7 @@
     },
     {
      "id": "ix-bubbles-seq-circular-b4-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -1907,15 +1970,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "5d1fba0400fd1cd0",
-     "setDigest": "4a985552a81b89f2",
+     "digest": "184d2d5d9c51d399",
+     "setDigest": "9e92e0f56753d4d8",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "fb6cdb51448a4a6d",
       "getPosition": "454b7d82289967f3",
       "getSize": "a1c927e17afa3436"
@@ -1924,6 +1989,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -28.703352,
@@ -1954,6 +2023,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         265.678864,
         210.054332
@@ -1979,6 +2049,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -28.703352,
         200.856345
@@ -2004,6 +2075,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -2142,7 +2214,7 @@
     },
     {
      "id": "ix-bubbles-seq-circular-b3-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -2152,15 +2224,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "28b6761da2901b9a",
-     "setDigest": "83bcdb4c20e10437",
+     "digest": "9fb23a2a02fc0446",
+     "setDigest": "57b50fc40010146c",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "08e6f2883636a21c",
       "getPosition": "d83f5fba065b185f",
       "getSize": "23c57f8f65e51483"
@@ -2169,6 +2243,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -149.909458,
@@ -2199,6 +2277,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         145.310448,
         105.027166
@@ -2224,6 +2303,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -149.909458,
         256.462082
@@ -2249,6 +2329,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -2387,7 +2468,7 @@
     },
     {
      "id": "ix-bubbles-seq-circular-b2-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -2397,15 +2478,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "fcec4c72dc76aa04",
-     "setDigest": "207606ceb6d23b98",
+     "digest": "5722161a753abe4f",
+     "setDigest": "b7d375a839c4bccc",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "39c234dbc341ebe5",
       "getPosition": "eecf2af1660919ec",
       "getSize": "9a9e4048f490528a"
@@ -2414,6 +2497,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -59.683971,
@@ -2444,6 +2531,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         267.193238,
         166.06253
@@ -2469,6 +2557,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -59.683971,
         353.583302
@@ -2494,6 +2583,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -2632,7 +2722,7 @@
     },
     {
      "id": "ix-bubbles-seq-circular-b1-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -2642,15 +2732,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "62474a497f9a56ac",
-     "setDigest": "0b3a6406d5856e20",
+     "digest": "b22c126a4650f2f2",
+     "setDigest": "eefebbc29f1df0b4",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "1fdc08b18704ca8e",
       "getPosition": "621f551196493e53",
       "getSize": "7ef2db4fe9f31c8f"
@@ -2659,6 +2751,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -2689,6 +2785,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         340.326915,
         148.530843
@@ -2714,6 +2811,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         134.162642,
         299.113
@@ -2739,6 +2837,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -2877,7 +2976,7 @@
     },
     {
      "id": "ix-bubbles-seq-circular-b0-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -2887,15 +2986,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "3940c19f75e71db5",
-     "setDigest": "e49167968ea0f296",
+     "digest": "eabea0d4ca872d1d",
+     "setDigest": "dddf77ca8d6c3365",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "7a8d5dd543494a4c",
       "getPosition": "ebe6ae89f2269b09",
       "getSize": "8962629e69e7ab09"
@@ -2904,6 +3005,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -2934,6 +3039,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         315.081498,
         181.912388
@@ -2959,6 +3065,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         363.824776
@@ -2984,6 +3091,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -3122,7 +3230,7 @@
     },
     {
      "id": "ix-bubbles-seq-dtext-b5-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -3132,15 +3240,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "b53b2de35810c88d",
-     "setDigest": "e35f396369b45dc5",
+     "digest": "deaf21d286096d98",
+     "setDigest": "1264c5b2e1d48e6d",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "324037614dc2cdb7",
       "getPosition": "9aa5f2f492d4d2eb",
       "getSize": "c476e3aa95e58666"
@@ -3149,6 +3259,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -3179,6 +3293,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         148.530843,
         85.754322
@@ -3204,6 +3319,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         171.508644
@@ -3229,6 +3345,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -3367,7 +3484,7 @@
     },
     {
      "id": "ix-bubbles-seq-dtext-b4-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -3377,15 +3494,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "5662a872b44f9ec8",
-     "setDigest": "d032186435f9e0e4",
+     "digest": "ae95c12da306caac",
+     "setDigest": "e87e3aad2f59edc2",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "7c43c2ef051eb657",
       "getPosition": "9718df3afc35c7a6",
       "getSize": "d0616cf16fb8016e"
@@ -3394,6 +3513,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -3424,6 +3547,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         196.487836,
         85.754322
@@ -3449,6 +3573,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         77.458837,
         172.692971
@@ -3474,6 +3599,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -3612,7 +3738,7 @@
     },
     {
      "id": "ix-bubbles-seq-dtext-b3-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -3622,15 +3748,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "7fef9e9b592218e8",
-     "setDigest": "b756d2d264b4e018",
+     "digest": "8c622cd7b4374c3d",
+     "setDigest": "02e971f91cb27412",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "ca2df29243e1e902",
       "getPosition": "71460cf7db809693",
       "getSize": "01f7336c51d05e9b"
@@ -3639,6 +3767,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -3669,6 +3801,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         184.108628,
         52.513583
@@ -3694,6 +3827,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         131.382255,
         188.653091
@@ -3719,6 +3853,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -3857,7 +3992,7 @@
     },
     {
      "id": "ix-bubbles-seq-dtext-b2-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -3867,15 +4002,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "57eb3318b69b21e5",
-     "setDigest": "b6e9255b20c8d049",
+     "digest": "7bfd0ee792ed99cf",
+     "setDigest": "1f264acb0764f328",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "04a59e6346ea12bc",
       "getPosition": "5fb5befe7f2a4ab8",
       "getSize": "62351862bfab27a8"
@@ -3884,6 +4021,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -22.438442,
@@ -3914,6 +4055,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         207.690722,
         164.207025
@@ -3939,6 +4081,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -22.438442,
         157.016628
@@ -3964,6 +4107,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -4102,7 +4246,7 @@
     },
     {
      "id": "ix-bubbles-seq-dtext-b1-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -4112,15 +4256,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "9bd906df82d49772",
-     "setDigest": "2bfa3c8f94329ef5",
+     "digest": "196312f3ee8a3cff",
+     "setDigest": "ebbd9c2c8aeb81ef",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "5851bbc111b2464e",
       "getPosition": "ff01d74230f03446",
       "getSize": "b7b8cbc54d8b6e7c"
@@ -4129,6 +4275,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -132.207715,
@@ -4159,6 +4309,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         128.151769,
         92.625254
@@ -4184,6 +4335,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -132.207715,
         226.178296
@@ -4209,6 +4361,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -4347,7 +4500,7 @@
     },
     {
      "id": "ix-bubbles-seq-dtext-b0-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -4357,15 +4510,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "ad508ba7c4b65b1a",
-     "setDigest": "29c9a06cf3c1a82b",
+     "digest": "94c9d5ed91b99959",
+     "setDigest": "f1605d5abfcc4c97",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "39c234dbc341ebe5",
       "getPosition": "117d67aa9c3ae50a",
       "getSize": "9a9e4048f490528a"
@@ -4374,6 +4529,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -59.683971,
@@ -4404,6 +4563,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         267.193238,
         166.06253
@@ -4429,6 +4589,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -59.683971,
         353.583302
@@ -4454,6 +4615,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -4568,7 +4730,7 @@
     },
     {
      "id": "ix-bubbles-seq-sparse-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 9,
      "constants": {
       "billboard": true,
@@ -4578,15 +4740,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "bbaef901412e2b63",
-     "setDigest": "fa7cac30843e2ef3",
+     "digest": "ea83b44cde9d5bc9",
+     "setDigest": "6b984e144e7e009c",
      "columnDigests": {
       "getColor": "4e6055fa24ac426f",
       "getIcon": "62e0ae62d4385090",
+      "getNoPick": "1cf0711c7a67d8ca",
       "getPixelOffset": "ed729ec21ff21651",
       "getPosition": "793acabae3f84947",
       "getSize": "9706e654f2ee459b"
@@ -4595,6 +4759,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -4.305503,
@@ -4625,6 +4793,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         39.85183,
         31.50815
@@ -4650,6 +4819,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -4.305503,
         30.128452
@@ -4675,6 +4845,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -4700,6 +4871,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         47.262225,
         27.286858
@@ -4725,6 +4897,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         54.573716
@@ -4750,6 +4923,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -4775,6 +4949,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         51.049037,
         22.279626
@@ -4800,6 +4975,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         20.124396,
         44.86695
@@ -4825,6 +5001,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -5153,7 +5330,7 @@
     },
     {
      "id": "ix-bubbles-seq-rect-b5-g1",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -5163,15 +5340,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "713ce16779b6e888",
-     "setDigest": "d4251cb2ca111c21",
+     "digest": "88593bfe64dddf5f",
+     "setDigest": "3f703e811cb87fa1",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "0a2db11dc4ec2aaf",
       "getPosition": "a59c73348b79ea8c",
       "getSize": "4e86d79917f11f2e"
@@ -5180,6 +5359,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -188.874081,
@@ -5210,6 +5393,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         183.079692,
         132.325937
@@ -5235,6 +5419,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -188.874081,
         323.121975
@@ -5260,6 +5445,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -5405,7 +5591,7 @@
     },
     {
      "id": "ix-bubbles-seq-rect-b4-g1",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -5415,15 +5601,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "3d18007d38330d4b",
-     "setDigest": "87430cffe0e921b6",
+     "digest": "9f2590e42bef08e3",
+     "setDigest": "49ece71da82ece76",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "34a57e52a3755989",
       "getPosition": "50e2c2959812d40f",
       "getSize": "ef9e6c96555077c8"
@@ -5432,6 +5620,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -5462,6 +5654,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         328.044281,
         93.568568
@@ -5487,6 +5680,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         234.096565,
         336.141594
@@ -5512,6 +5706,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -5657,7 +5852,7 @@
     },
     {
      "id": "ix-bubbles-seq-rect-b3-g1",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -5667,15 +5862,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "48f8a3b0382a4e46",
-     "setDigest": "4707f5417324a256",
+     "digest": "bba210dba6c4fea5",
+     "setDigest": "563d38a3566a7e60",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "919a79f3c97390f0",
       "getPosition": "3b29b6bf4ff302f7",
       "getSize": "873daa40a53aa27b"
@@ -5684,6 +5881,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -36.163957,
@@ -5714,6 +5915,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         334.734394,
         264.651875
@@ -5739,6 +5941,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -36.163957,
         253.063137
@@ -5764,6 +5967,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -5909,7 +6113,7 @@
     },
     {
      "id": "ix-bubbles-seq-rect-b2-g1",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -5919,15 +6123,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "077d74310860ba4b",
-     "setDigest": "eb13007ccafec8a0",
+     "digest": "c3a00d9687a077af",
+     "setDigest": "9dbd2ee72ebeaab5",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "530308024de493e2",
       "getPosition": "57050ff55c7557c2",
       "getSize": "7ca35fb785d56509"
@@ -5936,6 +6142,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -5966,6 +6176,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         428.785044,
         187.137135
@@ -5991,6 +6202,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         169.034337,
         376.858765
@@ -6016,6 +6228,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -6161,7 +6374,7 @@
     },
     {
      "id": "ix-bubbles-seq-rect-b1-g1",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -6171,15 +6384,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "0f07a21ec70b5f42",
-     "setDigest": "7cb57f67dc65819a",
+     "digest": "82701fe8af34648c",
+     "setDigest": "b79c503ee64e5206",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "0ba1406e6a1dc01d",
       "getPosition": "35ee88faa26510d9",
       "getSize": "14fcaec7ac56934d"
@@ -6188,6 +6403,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -75.197092,
@@ -6218,6 +6437,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         336.642385,
         209.225678
@@ -6243,6 +6463,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -75.197092,
         445.487045
@@ -6268,6 +6489,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -6413,7 +6635,7 @@
     },
     {
      "id": "ix-bubbles-seq-rect-b0-g1",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -6423,15 +6645,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "9dbae4f56be79572",
-     "setDigest": "1449b1f0f06c6ad9",
+     "digest": "d92bc996e59a1b20",
+     "setDigest": "51a12710ccadb88c",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "098de13270652cda",
       "getPosition": "f5466e0550b58509",
       "getSize": "9df477eb54b5c0dc"
@@ -6440,6 +6664,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -6470,6 +6698,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         396.977812,
         229.195247
@@ -6495,6 +6724,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         458.390493
@@ -6520,6 +6750,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -6658,7 +6889,7 @@
     },
     {
      "id": "ix-bubbles-seq-circular-b5-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -6668,15 +6899,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "f7efc82147ed6576",
-     "setDigest": "d1969e7f4ab112e1",
+     "digest": "b7fa9706dc8df8a4",
+     "setDigest": "9dd6055cd65e9162",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "34a57e52a3755989",
       "getPosition": "c70a2c28aee554c5",
       "getSize": "ef9e6c96555077c8"
@@ -6685,6 +6918,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -6715,6 +6952,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         328.044281,
         93.568568
@@ -6740,6 +6978,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         234.096565,
         336.141594
@@ -6765,6 +7004,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -6903,7 +7143,7 @@
     },
     {
      "id": "ix-bubbles-seq-circular-b4-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -6913,15 +7153,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "02aeda6f50ddd9ea",
-     "setDigest": "98efa4fb1c34722a",
+     "digest": "003dc958a0ecd528",
+     "setDigest": "7b84bd9e45b1bb0a",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "919a79f3c97390f0",
       "getPosition": "454b7d82289967f3",
       "getSize": "873daa40a53aa27b"
@@ -6930,6 +7172,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -36.163957,
@@ -6960,6 +7206,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         334.734394,
         264.651875
@@ -6985,6 +7232,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -36.163957,
         253.063137
@@ -7010,6 +7258,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -7148,7 +7397,7 @@
     },
     {
      "id": "ix-bubbles-seq-circular-b3-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -7158,15 +7407,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "02ec2991e2779386",
-     "setDigest": "80ad58dc7cb90c2e",
+     "digest": "922b5b24e29d408d",
+     "setDigest": "23a8e495dce6b75e",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "0a2db11dc4ec2aaf",
       "getPosition": "d83f5fba065b185f",
       "getSize": "4e86d79917f11f2e"
@@ -7175,6 +7426,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -188.874081,
@@ -7205,6 +7460,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         183.079692,
         132.325937
@@ -7230,6 +7486,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -188.874081,
         323.121975
@@ -7255,6 +7512,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -7393,7 +7651,7 @@
     },
     {
      "id": "ix-bubbles-seq-circular-b2-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -7403,15 +7661,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "858fa5202d396487",
-     "setDigest": "cab45cf1b7fe18f5",
+     "digest": "8dcad487def63b3f",
+     "setDigest": "0fd0ad48b31b8e9e",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "0ba1406e6a1dc01d",
       "getPosition": "eecf2af1660919ec",
       "getSize": "14fcaec7ac56934d"
@@ -7420,6 +7680,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -75.197092,
@@ -7450,6 +7714,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         336.642385,
         209.225678
@@ -7475,6 +7740,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -75.197092,
         445.487045
@@ -7500,6 +7766,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -7638,7 +7905,7 @@
     },
     {
      "id": "ix-bubbles-seq-circular-b1-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -7648,15 +7915,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "1b4db868f33020f7",
-     "setDigest": "5f38c85f3df38722",
+     "digest": "7f4e1cfa10945d7c",
+     "setDigest": "f7bb4842057e29fc",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "530308024de493e2",
       "getPosition": "621f551196493e53",
       "getSize": "7ca35fb785d56509"
@@ -7665,6 +7934,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -7695,6 +7968,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         428.785044,
         187.137135
@@ -7720,6 +7994,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         169.034337,
         376.858765
@@ -7745,6 +8020,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -7883,7 +8159,7 @@
     },
     {
      "id": "ix-bubbles-seq-circular-b0-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -7893,15 +8169,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "b3def85d22b007ce",
-     "setDigest": "a7c9d6fc9203658a",
+     "digest": "730f96ef8e23026d",
+     "setDigest": "309b81a2e2b98121",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "098de13270652cda",
       "getPosition": "ebe6ae89f2269b09",
       "getSize": "9df477eb54b5c0dc"
@@ -7910,6 +8188,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -7940,6 +8222,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         396.977812,
         229.195247
@@ -7965,6 +8248,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         458.390493
@@ -7990,6 +8274,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -8128,7 +8413,7 @@
     },
     {
      "id": "ix-bubbles-seq-dtext-b5-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -8138,15 +8423,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "d0d07a210d4450e1",
-     "setDigest": "da254e769ece5cb5",
+     "digest": "1c8332428fa77180",
+     "setDigest": "e5f1400e4eeb8f81",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "72989fdff91699d6",
       "getPosition": "9aa5f2f492d4d2eb",
       "getSize": "f3d95a51772f43a4"
@@ -8155,6 +8442,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -8185,6 +8476,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         187.137135,
         108.043675
@@ -8210,6 +8502,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         216.087351
@@ -8235,6 +8528,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -8373,7 +8667,7 @@
     },
     {
      "id": "ix-bubbles-seq-dtext-b4-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -8383,15 +8677,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "a6ff9ce04d5d4c4a",
-     "setDigest": "e4a0ed0c956347a9",
+     "digest": "5ea5647fa420e77d",
+     "setDigest": "de07581e38d76019",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "d5dd07ab0a185e1c",
       "getPosition": "9718df3afc35c7a6",
       "getSize": "021028c7b70169bd"
@@ -8400,6 +8696,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -8430,6 +8730,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         247.55916,
         108.043675
@@ -8455,6 +8756,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         97.59202,
         217.579509
@@ -8480,6 +8782,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -8618,7 +8921,7 @@
     },
     {
      "id": "ix-bubbles-seq-dtext-b3-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -8628,15 +8931,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "6e5179af089e0b0f",
-     "setDigest": "b80d2a5d08c90d6b",
+     "digest": "a0a823e5aca49d62",
+     "setDigest": "a71b1d34bf55b39a",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "bb19da6bdb253d19",
       "getPosition": "71460cf7db809693",
       "getSize": "6cf747944735f506"
@@ -8645,6 +8950,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -8675,6 +8984,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         231.962335,
         66.162969
@@ -8700,6 +9010,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         165.531269,
         237.688001
@@ -8725,6 +9036,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -8863,7 +9175,7 @@
     },
     {
      "id": "ix-bubbles-seq-dtext-b2-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -8873,15 +9185,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "caa6908558a37a8f",
-     "setDigest": "c9a3d5e53984f63f",
+     "digest": "bc53a291ab4dfa48",
+     "setDigest": "5977ad7cd500cfbc",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "654d8959b92ce083",
       "getPosition": "5fb5befe7f2a4ab8",
       "getSize": "62afecb64546dc98"
@@ -8890,6 +9204,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -28.270666,
@@ -8920,6 +9238,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         261.673913,
         206.887887
@@ -8945,6 +9264,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -28.270666,
         197.828555
@@ -8970,6 +9290,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -9108,7 +9429,7 @@
     },
     {
      "id": "ix-bubbles-seq-dtext-b1-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -9118,15 +9439,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "74a8e7f9cdb2bf74",
-     "setDigest": "955c6b10f2a0cfab",
+     "digest": "137d21adc9a36b3e",
+     "setDigest": "e535db4b72750b26",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "e753f5fe0fc26bee",
       "getPosition": "ff01d74230f03446",
       "getSize": "2a3898eaf3cfb733"
@@ -9135,6 +9458,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -166.571283,
@@ -9165,6 +9492,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         161.461112,
         116.700507
@@ -9190,6 +9518,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -166.571283,
         284.966797
@@ -9215,6 +9544,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -9353,7 +9683,7 @@
     },
     {
      "id": "ix-bubbles-seq-dtext-b0-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -9363,15 +9693,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "bbba8e9cad705829",
-     "setDigest": "4991328186db8ec8",
+     "digest": "2ea1287d578ed586",
+     "setDigest": "91afd27aa57a418a",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "0ba1406e6a1dc01d",
       "getPosition": "117d67aa9c3ae50a",
       "getSize": "14fcaec7ac56934d"
@@ -9380,6 +9712,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -75.197092,
@@ -9410,6 +9746,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         336.642385,
         209.225678
@@ -9435,6 +9772,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -75.197092,
         445.487045
@@ -9460,6 +9798,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -9474,7 +9813,7 @@
     },
     {
      "id": "ix-bubbles-seq-sparse-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 0,
      "constants": {
       "billboard": true,
@@ -9484,6 +9823,7 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
@@ -9493,6 +9833,7 @@
      "columnDigests": {
       "getColor": "e3b0c44298fc1c14",
       "getIcon": "e3b0c44298fc1c14",
+      "getNoPick": "e3b0c44298fc1c14",
       "getPixelOffset": "e3b0c44298fc1c14",
       "getPosition": "e3b0c44298fc1c14",
       "getSize": "e3b0c44298fc1c14"
@@ -9811,7 +10152,7 @@
     },
     {
      "id": "ix-bubbles-seq-rect-b5-g1",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -9821,15 +10162,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "974647e65928989c",
-     "setDigest": "3d416e12ff730eac",
+     "digest": "a32b17ebe95894cc",
+     "setDigest": "0b76e1101a704675",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "72deddfd3acf3a64",
       "getPosition": "a59c73348b79ea8c",
       "getSize": "3427c03c80f6796d"
@@ -9838,6 +10181,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -118.983215,
@@ -9868,6 +10215,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         115.332979,
         83.360117
@@ -9893,6 +10241,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -118.983215,
         203.554089
@@ -9918,6 +10267,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -10063,7 +10413,7 @@
     },
     {
      "id": "ix-bubbles-seq-rect-b4-g1",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -10073,15 +10423,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "1a5bdd94564027f5",
-     "setDigest": "4769e3fd0f40b202",
+     "digest": "d0fec6fe2887d76d",
+     "setDigest": "073fe0000488dd33",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "42928b1f7ef71bf2",
       "getPosition": "50e2c2959812d40f",
       "getSize": "c1bb76c203fca3e7"
@@ -10090,6 +10442,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -10120,6 +10476,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         206.654947,
         58.944504
@@ -10145,6 +10502,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         147.471595,
         211.755935
@@ -10170,6 +10528,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -10315,7 +10674,7 @@
     },
     {
      "id": "ix-bubbles-seq-rect-b3-g1",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -10325,15 +10684,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "210c14c1413e75f9",
-     "setDigest": "f3fc78061faebbaa",
+     "digest": "80bf39763faf03fc",
+     "setDigest": "af4496df6534ac7c",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "b608bc6da038f280",
       "getPosition": "3b29b6bf4ff302f7",
       "getSize": "7f024c8fb85b1081"
@@ -10342,6 +10703,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -22.781866,
@@ -10372,6 +10737,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         210.869454,
         166.720234
@@ -10397,6 +10763,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -22.781866,
         159.419787
@@ -10422,6 +10789,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -10567,7 +10935,7 @@
     },
     {
      "id": "ix-bubbles-seq-rect-b2-g1",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -10577,15 +10945,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "54cf1ee903b38f9d",
-     "setDigest": "44ce41a8028b8409",
+     "digest": "cb36f89d3f5a0c26",
+     "setDigest": "0ea0d27b7e0849cf",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "ab7f1ec76911d82f",
       "getPosition": "57050ff55c7557c2",
       "getSize": "9e622e0e800c312b"
@@ -10594,6 +10964,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -10624,6 +10998,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         270.117651,
         117.889008
@@ -10649,6 +11024,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         106.48496,
         237.406145
@@ -10674,6 +11050,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -10819,7 +11196,7 @@
     },
     {
      "id": "ix-bubbles-seq-rect-b1-g1",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -10829,15 +11206,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "eed837c7d87db289",
-     "setDigest": "e845b767ff63c218",
+     "digest": "12093e9579233f27",
+     "setDigest": "3491941fb8318195",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "917f7be538c6e972",
       "getPosition": "35ee88faa26510d9",
       "getSize": "ed43607e4704bf34"
@@ -10846,6 +11225,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -47.371199,
@@ -10876,6 +11259,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         212.071414,
         131.803918
@@ -10901,6 +11285,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -47.371199,
         280.639252
@@ -10926,6 +11311,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -11071,7 +11457,7 @@
     },
     {
      "id": "ix-bubbles-seq-rect-b0-g1",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -11081,15 +11467,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "519f8d9812b38d67",
-     "setDigest": "c36c9536505e1ac9",
+     "digest": "c49a794ab83af67b",
+     "setDigest": "0ef44039ecdcecc6",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "726b41946cffafdc",
       "getPosition": "f5466e0550b58509",
       "getSize": "cf714810af809273"
@@ -11098,6 +11486,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -11128,6 +11520,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         250.080351,
         144.383958
@@ -11153,6 +11546,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         288.767916
@@ -11178,6 +11572,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -11316,7 +11711,7 @@
     },
     {
      "id": "ix-bubbles-seq-circular-b5-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -11326,15 +11721,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "593a5adcc13509f3",
-     "setDigest": "94dea880a85037ee",
+     "digest": "2120c27fed8607e1",
+     "setDigest": "62f680f25ae0255b",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "42928b1f7ef71bf2",
       "getPosition": "c70a2c28aee554c5",
       "getSize": "c1bb76c203fca3e7"
@@ -11343,6 +11740,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -11373,6 +11774,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         206.654947,
         58.944504
@@ -11398,6 +11800,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         147.471595,
         211.755935
@@ -11423,6 +11826,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -11561,7 +11965,7 @@
     },
     {
      "id": "ix-bubbles-seq-circular-b4-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -11571,15 +11975,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "cd8bca1f8248380f",
-     "setDigest": "5cb034555e731cce",
+     "digest": "bc495bf744e294f3",
+     "setDigest": "2e91e97c4f4ef417",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "b608bc6da038f280",
       "getPosition": "454b7d82289967f3",
       "getSize": "7f024c8fb85b1081"
@@ -11588,6 +11994,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -22.781866,
@@ -11618,6 +12028,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         210.869454,
         166.720234
@@ -11643,6 +12054,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -22.781866,
         159.419787
@@ -11668,6 +12080,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -11806,7 +12219,7 @@
     },
     {
      "id": "ix-bubbles-seq-circular-b3-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -11816,15 +12229,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "d05b86d1a7be6447",
-     "setDigest": "4b21713933af5c48",
+     "digest": "69aaf35e73dc9253",
+     "setDigest": "9670b41da5f738d6",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "72deddfd3acf3a64",
       "getPosition": "d83f5fba065b185f",
       "getSize": "3427c03c80f6796d"
@@ -11833,6 +12248,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -118.983215,
@@ -11863,6 +12282,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         115.332979,
         83.360117
@@ -11888,6 +12308,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -118.983215,
         203.554089
@@ -11913,6 +12334,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -12051,7 +12473,7 @@
     },
     {
      "id": "ix-bubbles-seq-circular-b2-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -12061,15 +12483,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "393b31c9d1d801f0",
-     "setDigest": "9caf8afaaa8cb67a",
+     "digest": "3efb408bfa3d7a8f",
+     "setDigest": "b7a9ae6586a8ba6d",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "917f7be538c6e972",
       "getPosition": "eecf2af1660919ec",
       "getSize": "ed43607e4704bf34"
@@ -12078,6 +12502,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -47.371199,
@@ -12108,6 +12536,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         212.071414,
         131.803918
@@ -12133,6 +12562,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -47.371199,
         280.639252
@@ -12158,6 +12588,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -12296,7 +12727,7 @@
     },
     {
      "id": "ix-bubbles-seq-circular-b1-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -12306,15 +12737,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "ce1ee826d63a87a8",
-     "setDigest": "d59d0bd505b16ec4",
+     "digest": "aae7ec3f21da7188",
+     "setDigest": "f00c248db175aa66",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "ab7f1ec76911d82f",
       "getPosition": "621f551196493e53",
       "getSize": "9e622e0e800c312b"
@@ -12323,6 +12756,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -12353,6 +12790,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         270.117651,
         117.889008
@@ -12378,6 +12816,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         106.48496,
         237.406145
@@ -12403,6 +12842,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -12541,7 +12981,7 @@
     },
     {
      "id": "ix-bubbles-seq-circular-b0-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -12551,15 +12991,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "2ffc7639ea346307",
-     "setDigest": "c31920d6d6fa7341",
+     "digest": "de455216a63d7bc3",
+     "setDigest": "b49d6b3abcb609e9",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "726b41946cffafdc",
       "getPosition": "ebe6ae89f2269b09",
       "getSize": "cf714810af809273"
@@ -12568,6 +13010,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -12598,6 +13044,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         250.080351,
         144.383958
@@ -12623,6 +13070,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         288.767916
@@ -12648,6 +13096,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -12786,7 +13235,7 @@
     },
     {
      "id": "ix-bubbles-seq-dtext-b5-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -12796,15 +13245,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "419bff364a51ea10",
-     "setDigest": "54acc1238878003a",
+     "digest": "8deeb67637210977",
+     "setDigest": "0061c502e9393856",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "4bc08792c500a79b",
       "getPosition": "9aa5f2f492d4d2eb",
       "getSize": "af34dbc7b08253b1"
@@ -12813,6 +13264,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -12843,6 +13298,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         117.889008,
         68.06325
@@ -12868,6 +13324,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         136.126501
@@ -12893,6 +13350,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -13031,7 +13489,7 @@
     },
     {
      "id": "ix-bubbles-seq-dtext-b4-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -13041,15 +13499,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "597824148aafbffe",
-     "setDigest": "503c75f6db2c124a",
+     "digest": "03cb662f98f549c8",
+     "setDigest": "ea8183da101b2860",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "c28f0cc765a3b985",
       "getPosition": "9718df3afc35c7a6",
       "getSize": "0a40e6ba40714d1f"
@@ -13058,6 +13518,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -13088,6 +13552,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         155.952499,
         68.06325
@@ -13113,6 +13578,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         61.47912,
         137.066502
@@ -13138,6 +13604,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -13276,7 +13743,7 @@
     },
     {
      "id": "ix-bubbles-seq-dtext-b3-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -13286,15 +13753,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "411aa202b6392cce",
-     "setDigest": "78cf007a7025c0c5",
+     "digest": "78b7d45beebbc5ba",
+     "setDigest": "fec8c8d6409b7850",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "b19b984906e94c54",
       "getPosition": "71460cf7db809693",
       "getSize": "40e1b9bf16cd7eba"
@@ -13303,6 +13772,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        0,
@@ -13333,6 +13806,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         146.127115,
         41.680058
@@ -13358,6 +13832,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         104.278165,
         149.734058
@@ -13383,6 +13858,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -13521,7 +13997,7 @@
     },
     {
      "id": "ix-bubbles-seq-dtext-b2-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -13531,15 +14007,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "b1033215633f3324",
-     "setDigest": "e357dd7e0e0fb17f",
+     "digest": "68583dc41431208f",
+     "setDigest": "1ccd198acc233d89",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "99afec777b80fed6",
       "getPosition": "5fb5befe7f2a4ab8",
       "getSize": "dbd79b5f709a5e3d"
@@ -13548,6 +14026,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -17.809404,
@@ -13578,6 +14060,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         164.844235,
         130.331202
@@ -13603,6 +14086,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -17.809404,
         124.62418
@@ -13628,6 +14112,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -13766,7 +14251,7 @@
     },
     {
      "id": "ix-bubbles-seq-dtext-b1-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -13776,15 +14261,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "a130bab1f2e7c13e",
-     "setDigest": "c027e23224e5a95b",
+     "digest": "73848843a3634346",
+     "setDigest": "9261a59111685a14",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "430c9d9e3a5e1b00",
       "getPosition": "ff01d74230f03446",
       "getSize": "ffd299da4599b028"
@@ -13793,6 +14280,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -104.933333,
@@ -13823,6 +14314,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         101.714127,
         73.516713
@@ -13848,6 +14340,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -104.933333,
         179.517833
@@ -13873,6 +14366,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -14011,7 +14505,7 @@
     },
     {
      "id": "ix-bubbles-seq-dtext-b0-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -14021,15 +14515,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "2fbe8e19d925f1c7",
-     "setDigest": "92c0fe597a0ad40d",
+     "digest": "be0387b9c6c82d33",
+     "setDigest": "d8cecd185263f319",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "917f7be538c6e972",
       "getPosition": "117d67aa9c3ae50a",
       "getSize": "ed43607e4704bf34"
@@ -14038,6 +14534,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -47.371199,
@@ -14068,6 +14568,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         212.071414,
         131.803918
@@ -14093,6 +14594,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -47.371199,
         280.639252
@@ -14118,6 +14620,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -14192,7 +14695,7 @@
     },
     {
      "id": "ix-bubbles-seq-sparse-b1-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 3,
      "constants": {
       "billboard": true,
@@ -14202,15 +14705,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "60f975084cae0578",
-     "setDigest": "28e75ff3d7a997ba",
+     "digest": "7877be4af9e2b150",
+     "setDigest": "917598edf555e9be",
      "columnDigests": {
       "getColor": "4bdd37889df299db",
       "getIcon": "67979d2afabd4e07",
+      "getNoPick": "cffb57f282df1536",
       "getPixelOffset": "e170c5dd53dcad91",
       "getPosition": "fb163a31471b5bf1",
       "getSize": "5f966fea13d7415d"
@@ -14219,6 +14724,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -17.847482,
@@ -14249,6 +14758,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         17.299947,
         12.504018
@@ -14274,6 +14784,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -17.847482,
         30.533113
@@ -14299,6 +14810,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -14453,7 +14965,7 @@
     },
     {
      "id": "ix-bubbles-seq-sparse-b0-g0",
-     "type": "IconLayer",
+     "type": "NoPickIconLayer",
      "count": 15,
      "constants": {
       "billboard": true,
@@ -14463,15 +14975,17 @@
      "columns": [
       "getColor",
       "getIcon",
+      "getNoPick",
       "getPixelOffset",
       "getPosition",
       "getSize"
      ],
-     "digest": "299dd11eab1a014a",
-     "setDigest": "a4b45135f163bf8d",
+     "digest": "4574e7651887c57f",
+     "setDigest": "3712696db7d68bf0",
      "columnDigests": {
       "getColor": "d7ae61da9783344f",
       "getIcon": "73bdc8971878c2d3",
+      "getNoPick": "934246c067bb0ed2",
       "getPixelOffset": "316e29f983be7278",
       "getPosition": "28378a834f7412b6",
       "getSize": "84e329095777d2f6"
@@ -14480,6 +14994,10 @@
       "getColor": [
        255,
        255
+      ],
+      "getNoPick": [
+       0,
+       0
       ],
       "getPixelOffset": [
        -7.10568,
@@ -14510,6 +15028,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         31.630418,
         25.008035
@@ -14535,6 +15054,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -3.41728,
         23.912968
@@ -14560,6 +15080,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -14585,6 +15106,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         31.810712,
         19.770588
@@ -14610,6 +15132,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         -7.10568,
         42.095888
@@ -14635,6 +15158,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -14660,6 +15184,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         37.512053,
         21.657594
@@ -14685,6 +15210,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         0,
         43.315187
@@ -14710,6 +15236,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -14735,6 +15262,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         30.998242,
         8.841676
@@ -14760,6 +15288,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         22.120739,
         31.76339
@@ -14785,6 +15314,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0
@@ -14810,6 +15340,7 @@
         "url": "#de259b62:5478",
         "width": 144
        },
+       0,
        [
         40.517648,
         17.683351
@@ -14835,6 +15366,7 @@
         "url": "#f0ad5fe7:5378",
         "width": 144
        },
+       0,
        [
         15.972744,
         35.610922
@@ -14860,6 +15392,7 @@
         "url": "#dc7e45cc:5322",
         "width": 144
        },
+       0,
        [
         0,
         0

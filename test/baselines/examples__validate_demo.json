@@ -150,17 +150,19 @@
       "getPosition",
       "getRadius",
       "getSlice",
-      "getSliceLineWidth"
+      "getSliceLineWidth",
+      "getSliceShadow"
      ],
-     "digest": "84c44d2c6c024a77",
-     "setDigest": "bc832c4e16313004",
+     "digest": "28b8962ec24eeba2",
+     "setDigest": "d9c4eb854f80aaae",
      "columnDigests": {
       "getFillColor": "333383d2f01831bd",
       "getPixelOffset": "e0ffd1920c9cc044",
       "getPosition": "4c28149854a8aaae",
       "getRadius": "8c617d878c5fdd3c",
       "getSlice": "e00c764ff658177d",
-      "getSliceLineWidth": "995d040cfb7dd737"
+      "getSliceLineWidth": "995d040cfb7dd737",
+      "getSliceShadow": "cffb57f282df1536"
      },
      "stats": {
       "getFillColor": [
@@ -186,6 +188,10 @@
       "getSliceLineWidth": [
        1.485308,
        1.485308
+      ],
+      "getSliceShadow": [
+       0,
+       0
       ]
      },
      "sample": [
@@ -210,7 +216,8 @@
         6.283185,
         0
        ],
-       1.485308
+       1.485308,
+       0
       ],
       [
        [
@@ -233,7 +240,8 @@
         6.283185,
         0
        ],
-       1.485308
+       1.485308,
+       0
       ],
       [
        [
@@ -256,7 +264,8 @@
         6.283185,
         0
        ],
-       1.485308
+       1.485308,
+       0
       ]
      ]
     },
@@ -717,17 +726,19 @@
       "getPosition",
       "getRadius",
       "getSlice",
-      "getSliceLineWidth"
+      "getSliceLineWidth",
+      "getSliceShadow"
      ],
-     "digest": "a7138f60acc55ec0",
-     "setDigest": "7cf708fb3a308d0e",
+     "digest": "821fdaab160de2e9",
+     "setDigest": "b7ebc45398f37a32",
      "columnDigests": {
       "getFillColor": "333383d2f01831bd",
       "getPixelOffset": "e0ffd1920c9cc044",
       "getPosition": "4c28149854a8aaae",
       "getRadius": "26adfed79c415c00",
       "getSlice": "e00c764ff658177d",
-      "getSliceLineWidth": "c39d52d74f2a25c6"
+      "getSliceLineWidth": "c39d52d74f2a25c6",
+      "getSliceShadow": "cffb57f282df1536"
      },
      "stats": {
       "getFillColor": [
@@ -753,6 +764,10 @@
       "getSliceLineWidth": [
        1.871371,
        1.871371
+      ],
+      "getSliceShadow": [
+       0,
+       0
       ]
      },
      "sample": [
@@ -777,7 +792,8 @@
         6.283185,
         0
        ],
-       1.871371
+       1.871371,
+       0
       ],
       [
        [
@@ -800,7 +816,8 @@
         6.283185,
         0
        ],
-       1.871371
+       1.871371,
+       0
       ],
       [
        [
@@ -823,7 +840,8 @@
         6.283185,
         0
        ],
-       1.871371
+       1.871371,
+       0
       ]
      ]
     },
@@ -1302,17 +1320,19 @@
       "getPosition",
       "getRadius",
       "getSlice",
-      "getSliceLineWidth"
+      "getSliceLineWidth",
+      "getSliceShadow"
      ],
-     "digest": "71dbd2b0e67fa587",
-     "setDigest": "555a7b03c68786e8",
+     "digest": "8b2535efe68e44a2",
+     "setDigest": "23195ff536c8699f",
      "columnDigests": {
       "getFillColor": "333383d2f01831bd",
       "getPixelOffset": "e0ffd1920c9cc044",
       "getPosition": "4c28149854a8aaae",
       "getRadius": "8354dc10db37273a",
       "getSlice": "e00c764ff658177d",
-      "getSliceLineWidth": "e07e325d787667ba"
+      "getSliceLineWidth": "e07e325d787667ba",
+      "getSliceShadow": "cffb57f282df1536"
      },
      "stats": {
       "getFillColor": [
@@ -1338,6 +1358,10 @@
       "getSliceLineWidth": [
        1.17889,
        1.17889
+      ],
+      "getSliceShadow": [
+       0,
+       0
       ]
      },
      "sample": [
@@ -1362,7 +1386,8 @@
         6.283185,
         0
        ],
-       1.17889
+       1.17889,
+       0
       ],
       [
        [
@@ -1385,7 +1410,8 @@
         6.283185,
         0
        ],
-       1.17889
+       1.17889,
+       0
       ],
       [
        [
@@ -1408,7 +1434,8 @@
         6.283185,
         0
        ],
-       1.17889
+       1.17889,
+       0
       ]
      ]
     },

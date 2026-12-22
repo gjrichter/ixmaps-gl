@@ -1,0 +1,840 @@
+﻿	<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="iXMaps interactive visualization">
+    <meta name="author" content="@grichter">
+    <title>iXMaps</title>
+    <!-- Bootstrap Core CSS -->
+    <link rel="stylesheet" href="css/bootstrap.min.css" type="text/css">
+
+    <!-- Custom Fonts -->
+    <link href='http://fonts.googleapis.com/css?family=Open+Sans:300italic,400italic,600italic,700italic,800italic,400,300,600,700,800' rel='stylesheet' type='text/css'>
+    <link href='http://fonts.googleapis.com/css?family=Merriweather:400,300,300italic,400italic,700,700italic,900,900italic' rel='stylesheet' type='text/css'>
+    <link rel="stylesheet" href="font-awesome/css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="css/icomoon.css" rel="stylesheet" />    
+
+    <!-- Plugin CSS -->
+    <link rel="stylesheet" href="css/animate.min.css" type="text/css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/creative.css" type="text/css">
+
+    <!-- Yamm styles-->
+    <link href="yamm/yamm.css" rel="stylesheet">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="css/main.css" type="text/css">
+
+    <!--[if IE]><![endif]-->
+    <meta charset="utf-8">
+
+	<!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+        <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+        <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
+    <![endif]-->
+	<style type="text/css">
+		h4 {
+			font-size: 16px;
+			line-height: 1.2em;
+		}
+		
+		#dialog{
+			-moz-box-shadow: 0px 2px 4px /*{global-box-shadow-size}*/ 			rgba(0,0,0,.5) /*{global-box-shadow-color}*/ ;
+			-webkit-box-shadow: 0px 2px 4px /*{global-box-shadow-size}*/ 		rgba(0,0,0,.5) /*{global-box-shadow-color}*/ ;
+			box-shadow: 0px 2px 4px /*{global-box-shadow-size}*/ 				rgba(0,0,0,.5) /*{global-box-shadow-color}*/ ;
+		}
+		#about{
+			-moz-box-shadow: 0px 2px 4px /*{global-box-shadow-size}*/ 			rgba(0,0,0,.5) /*{global-box-shadow-color}*/ ;
+			-webkit-box-shadow: 0px 2px 4px /*{global-box-shadow-size}*/ 		rgba(0,0,0,.5) /*{global-box-shadow-color}*/ ;
+			box-shadow: 0px 2px 4px /*{global-box-shadow-size}*/ 				rgba(0,0,0,.5) /*{global-box-shadow-color}*/ ;
+		}
+
+		.search-box {
+			width: 250px;
+			margin: 0;
+			padding: 8px;
+			float: left;
+			outline: none;
+			border: 1px solid #ccc;
+			font-size: 1.1em;
+			line-height: 0.9em;
+			color: #000;
+			x-moz-box-shadow: 0px 2px 4px /*{global-box-shadow-size}*/ 			rgba(0,0,0,.2) /*{global-box-shadow-color}*/ ;
+			x-webkit-box-shadow: 0px 2px 4px /*{global-box-shadow-size}*/ 		rgba(0,0,0,.2) /*{global-box-shadow-color}*/ ;
+			xbox-shadow: 0px 2px 4px /*{global-box-shadow-size}*/ 				rgba(0,0,0,.32) /*{global-box-shadow-color}*/ ;
+		}
+
+		.search-btn {
+			background-color: #3697F7/* #0079c6 */;
+			border: 1px solid #3697F7;
+			padding: 8px 20px 8px 20px;
+			color: white;
+			float: left;
+			font-size: 0.9em;
+			cursor: pointer;
+			x-moz-box-shadow: 0px 2px 4px /*{global-box-shadow-size}*/ 			rgba(0,0,0,.2) /*{global-box-shadow-color}*/ ;
+			x-webkit-box-shadow: 0px 2px 4px /*{global-box-shadow-size}*/ 		rgba(0,0,0,.2) /*{global-box-shadow-color}*/ ;
+			xbox-shadow: 0px 2px 4px /*{global-box-shadow-size}*/ 				rgba(0,0,0,.2) /*{global-box-shadow-color}*/ ;
+		}
+		.menu-btn {
+			background-color: #fff;
+			border: 1px solid #fff;
+			padding: 8px 12px;
+			color: black;
+			float: left;
+			font-size: 0.9em;
+			cursor: pointer;
+			x-moz-box-shadow: 0px 2px 4px /*{global-box-shadow-size}*/ 			rgba(0,0,0,.2) /*{global-box-shadow-color}*/ ;
+			x-webkit-box-shadow: 0px 2px 4px /*{global-box-shadow-size}*/ 		rgba(0,0,0,.2) /*{global-box-shadow-color}*/ ;
+			xbox-shadow: 0px 2px 4px /*{global-box-shadow-size}*/ 				rgba(0,0,0,.2) /*{global-box-shadow-color}*/ ;
+		}
+		.up-btn {
+			background-color: #fff;
+			border: 1px solid #fff;
+			border-radius: 3px;
+			padding: 8px 12px;
+			color: black;
+			float: left;
+			font-size: 0.9em;
+			cursor: pointer;
+			x-moz-box-shadow: 0px 2px 4px /*{global-box-shadow-size}*/ 			rgba(0,0,0,.2) /*{global-box-shadow-color}*/ ;
+			x-webkit-box-shadow: 0px 2px 4px /*{global-box-shadow-size}*/ 		rgba(0,0,0,.2) /*{global-box-shadow-color}*/ ;
+			xbox-shadow: 0px 2px 4px /*{global-box-shadow-size}*/ 				rgba(0,0,0,.2) /*{global-box-shadow-color}*/ ;
+		}
+
+		.result-list {
+			font-family: Verdana,Helvetica,arial;
+			display: none;
+			border: 1px solid lightgray;
+			border-top: none;
+			position: absolute;
+			z-index: 9999;
+			box-sizing: border-box;
+			font-size: 0.9em;
+			text-align: left;
+		}
+
+		.result-item {
+			background-color: white;
+			border-bottom: 1px solid lightgray;
+			padding: 8px;
+			cursor: pointer;
+			width: auto;
+			overflow: hidden;
+			white-space: nowrap;
+			text-overflow: ellipsis;
+		}
+
+		.result-item:last-child {
+			border: none;
+		}
+
+		.result-item.selected {
+			background-color: whitesmoke;
+		}
+
+		.shareIcon{
+			font-size: 18px;
+			border:none;
+		}
+		a:hover{
+			text-decoration:none;
+		}
+		img	{
+			border-style: none;
+		}
+
+		  /* Modal example */
+	   .modal {
+			position: relative;
+			top: auto;
+			right: auto;
+			bottom: auto;
+			left: auto;
+		}
+		li.dropdown-header{
+			font-size: 1em;
+			color: #F05F40;
+		}
+
+		.dropdown-menu .divider {
+			margin: 6px 0;
+		}
+
+		.dropdown-submenu {
+			position:relative;
+		}
+		.dropdown-submenu>.dropdown-menu {
+			top:0;
+			right:100%;
+			margin-top:-6px;
+			margin-left:-1px;
+			-webkit-border-radius:0 6px 6px 6px;
+			-moz-border-radius:0 6px 6px 6px;
+			border-radius:0 6px 6px 6px;
+		}
+		.dropdown-submenu>a:after {
+			display:block;
+			content:" ";
+			float:right;
+			width:0;
+			height:0;
+			border-color:transparent;
+			border-style:solid;
+			border-width:5px 0 5px 5px;
+			border-left-color:#cccccc;
+			margin-top:5px;
+			margin-right:-10px;
+		}
+		.dropdown-submenu:hover>a:after {
+			border-left-color:#555;
+		}
+		.dropdown-submenu.pull-left {
+			float:none;
+		}
+		.dropdown-submenu.pull-left>.dropdown-menu {
+			left:-100%;
+			margin-left:10px;
+			-webkit-border-radius:6px 0 6px 6px;
+			-moz-border-radius:6px 0 6px 6px;
+			border-radius:6px 0 6px 6px;
+		}
+		.shadow {
+			-webkit-box-shadow: 2px 2px 6px rgba(0,0,0,0.5);
+			box-shadow: 2px 2px 6px rgba(0,0,0,0.5);
+		}
+		table.theme-legend {
+			line-height:1.4em;
+		}
+		table.theme-legend td {
+			padding: 0.2em;
+		}
+		.map-legend {
+			position:absolute;
+			top:10%;
+			left:66%;
+			right:20px;
+			min-width: 300px;
+			max-width: 33%;
+		}
+		.map-legend-pane:before {
+			content: ' ';
+			display: block;
+			position: absolute;
+			left: 0;
+			top: 0;
+			width: 100%;
+			height: 100%;
+			z-index: 0;
+			background: white;
+			opacity: 0.9;
+			-webkit-box-shadow: 2px 2px 6px rgba(0,0,0,0.5);
+			box-shadow: 2px 2px 6px rgba(0,0,0,0.5);
+		}
+		.map-legend-pane .container {
+			width:100%;
+		}
+		#map-legend-content {
+			margin-right:1em;
+		}
+		#map-legend-title {
+			margin-top:0.5em;
+		}
+		.theme-legend-item-selected {
+			background: #DBE6F4;
+		}
+		.theme-button {
+			padding:0.3em;
+			color:#666666;
+		}
+		.fa:focus {
+		 outline: none;
+		}
+
+		#myModal {
+			top:0px;
+			left:auto;
+		}
+	</style>
+  </head>
+  <body id="page-top">
+    <!-- Demo navbar -->
+    <nav id="mainNav"  class="navbar yamm navbar-default navbar-fixed-top">
+      <div class="container">
+        <div class="navbar-header">
+          <button type="button" data-toggle="collapse" data-target="#navbar-collapse-1" class="navbar-toggle"><span class="icon-bar"></span><span class="icon-bar"></span><span class="icon-bar"></span></button><a href="#" class="navbar-brand">iXMaps</a>
+        </div>
+        <div id="navbar-collapse-1" class="navbar-collapse collapse">
+			<div class="linkSocialContainer" style="float:left;margin-left:13px;margin-top:6px;">
+				<span class="linkContainer"></span>
+				<span class="shareBtns" style="font-size:24px">
+				</span>
+			</div>
+          <ul class="nav navbar-nav navbar-right">
+			<li>
+					<a href="javascript:ixmaps.popupShare()">
+					<i class="shareIcon blackHover share_bitly icon-share" title="condividere" tabindex="-1"></i></a>
+			</li>
+			<li>
+					<a href="javascript:ixmaps.popupBookmarks()">
+					<i class="shareIcon blackHover share_bitly icon-bookmark" title="crei segnalibri" tabindex="-1"></i></a>
+			</li>
+			<li>
+					<a href="javascript:__aboutDialog(1)" class="smoothScroll">
+					<i class="shareIcon blackHover share_bitly icon-info" title="info" tabindex="-1" style="margin-left:0.2em" ></i></a>
+			</li>
+            <!-- Pictures -->
+            <li class="dropdown yamm-fw"><a href="#" data-toggle="dropdown" class="dropdown-toggle"><span style="font-size:1.5em"><b>temi</b> <b class="caret"></b></span></a>
+              <ul class="dropdown-menu">
+                <li>
+                  <div class="yamm-content" style="max-height:600px;overflow:auto">
+                    <div class="row" >
+                      <div class="col-xs-6 col-sm-2"><a href="javascript:ixmaps.newTheme('rifiuti',theme_aree_consorzi_percentuale_RD);" class="thumbnail"><img alt="150x190" src="img/aree_consorzi.jpg" >Consorzi</a></div>
+                      <div class="col-xs-6 col-sm-2"><a href="javascript:ixmaps.newTheme('Raccolta differenziata',theme_percentuale_RD,'clear');" class="thumbnail"><img alt="150x190" src="img/percentuale_rd.jpg" >% racc. differenziata</a></div>
+                      <div class="col-xs-6 col-sm-2"><a href="javascript:ixmaps.newTheme('rifiuti',theme_frazione_dominante,'clear');" class="thumbnail"><img alt="150x190" src="img/frazioni_dominanti.jpg" >Frazioni dominanti</a></div>
+                      <div class="col-xs-6 col-sm-2"><a href="javascript:ixmaps.newTheme('rifiuti',theme_frazione_deviazioni,'clear');" class="thumbnail"><img alt="150x190" src="img/frazioni_deviation.jpg" >Frazioni prevalenti</a></div>
+                      <div class="col-xs-6 col-sm-2"><a href="javascript:ixmaps.newTheme('rifiuti',theme_frazione_stella_aggregato,'clear');" class="thumbnail"><img alt="150x190" src="img/frazioni_stella_aggregato.jpg" >Tutte le frazioni</a></div>
+                      <div class="col-xs-6 col-sm-2"><a href="javascript:ixmaps.newTheme('rifiuti',theme_frazione_dotplot_aggregato,'clear');" class="thumbnail"><img alt="150x190" src="img/frazioni_dotplot.jpg" >Tutte le frazioni</a></div>
+					</div>
+                    <div class="row">
+                      <div class="col-xs-6 col-sm-2"><a href="javascript:ixmaps.newTheme('rifiuti',theme_RD_2011_2014,'clear');" class="thumbnail"><img alt="150x190" src="img/diff_rd_2011_2014.jpg" >% RD 2011-2014</a></div>
+                      <div class="col-xs-6 col-sm-2"><a href="javascript:ixmaps.newTheme('rifiuti',theme_percentuale_RD_2011_2014,'clear');" class="thumbnail"><img alt="150x190" src="img/percentuale_rd_2011_2014.jpg" >% RD 2011-2014</a></div>
+                      <div class="col-xs-6 col-sm-2"><a href="javascript:ixmaps.newTheme('rifiuti',theme_frazioni_6_2011_2014,'clear');" class="thumbnail"><img alt="150x190" src="img/frazioni_2011_2014_2.jpg" >Frazioni 2011-2014</a></div>
+                      <div class="col-xs-6 col-sm-2"><a href="javascript:ixmaps.newTheme('rifiuti',theme_frazioni_6_2011_2014_area_chart,'clear');" class="thumbnail"><img alt="150x190" src="img/frazioni_2011_2014.jpg" >Frazioni 2011-2014</a></div>
+                      <div class="col-xs-6 col-sm-2"><a href="javascript:ixmaps.newTheme('rifiuti',theme_frazione_6_area_chart_nobox,'clear');" class="thumbnail"><img alt="150x190" src="img/frazioni_2011_2014_3.jpg" >Frazioni 2011-2014</a></div>
+                      <div class="col-xs-6 col-sm-2"><a href="javascript:ixmaps.newTheme('rifiuti',theme_frazione_plotvar_aggregato,'clear');" class="thumbnail"><img alt="150x190" src="img/frazioni_plotvar.jpg" >Tutte le frazioni</a></div>
+					</div>
+                    <div class="row">
+                      <div class="col-xs-6 col-sm-2"><a href="javascript:ixmaps.newTheme('rifiuti',theme_frazioni_pallini_up,'clear');" class="thumbnail"><img alt="150x190" src="img/frazioni_pallini_up.jpg" >Frazioni dominanti</a></div>
+                      <div class="col-xs-6 col-sm-2"><a href="javascript:ixmaps.newTheme('rifiuti',theme_frazioni_pallini,'clear');" class="thumbnail"><img alt="150x190" src="img/frazioni_pallini.jpg" >Frazioni dominanti</a></div>
+                      <div class="col-xs-6 col-sm-2"><a href="javascript:ixmaps.newTheme('rifiuti',theme_frazioni_pallini_a_caso,'clear');" class="thumbnail"><img alt="150x190" src="img/frazioni_pallini_a_caso.jpg" >tutti frazioni</a></div>
+                      <div class="col-xs-6 col-sm-2"><a href="javascript:ixmaps.newTheme('rifiuti',theme_RD_2011_2014_materiale_plotvarianz,'clear');" class="thumbnail"><img alt="150x190" src="img/frazioni_2011_2014_plotvar.jpg" >tutti frazioni</a></div>
+
+                    </div>
+                  </div>
+                </li>
+              </ul>
+			</li>
+
+			<li>
+				<a href="javascript:__fullscreen()" class="smoothScroll">
+				<i class="shareIcon blackHover share_bitly icon-expand" title="pagina grande x stampare manifesto" tabindex="-1" style="margin-left:0.2em" ></i></a>
+			</li>
+
+			<li class="dropdown"><a href="#" data-toggle="dropdown" class="dropdown-toggle"><span><b>mappa di fondo</b></a>
+			  <ul class="dropdown-menu" role="menu" aria-labelledby="dropdownMenu">
+
+				<li><a href="javascript:ixmaps.htmlgui_setMapTypeId('white');">white</a></li>
+				<li><a href="javascript:ixmaps.htmlgui_setMapTypeId('black');">black</a></li>
+
+				<li role="separator" class="divider"></li>
+				<li><a href="javascript:ixmaps.htmlgui_setMapTypeId('OpenStreetMap - Osmarenderer');">OpenStreetMap - Osmarenderer</a></li>
+				<li><a href="javascript:ixmaps.htmlgui_setMapTypeId('OpenStreetMap - roads');">OpenStreetMap - Roads</a></li>
+				<li><a href="javascript:ixmaps.htmlgui_setMapTypeId('OpenStreetMap - FR');">OpenStreetMap - Humanitarian</a></li>
+				<li><a href="javascript:ixmaps.htmlgui_setMapTypeId('OpenStreetMap - Transport');">OpenStreetMap - Transport</a></li>
+				<li><a href="javascript:ixmaps.htmlgui_setMapTypeId('OpenStreetMap - wikipedia');">OpenStreetMap - Wikipedia</a></li>
+				<li><a href="javascript:ixmaps.htmlgui_setMapTypeId('OpenStreetMap - gray');">OpenStreetMap - Gray</a></li>
+
+				<li role="separator" class="divider"></li>
+				<li><a href="javascript:ixmaps.htmlgui_setMapTypeId('Stamen - toner-lite');">Stamen - toner-lite</a></li>
+				<li><a href="javascript:ixmaps.htmlgui_setMapTypeId('Stamen - watercolor');">Stamen - watercolor</a></li>
+
+				<li role="separator" class="divider"></li>
+				<li><a href="javascript:ixmaps.htmlgui_setMapTypeId('CartoDB - Positron');">CartoDB - Positron</a></li>
+				<li><a href="javascript:ixmaps.htmlgui_setMapTypeId('CartoDB - Dark matter');">CartoDB - Dark matter</a></li>
+
+				<li role="separator" class="divider"></li>
+				<li><a href="javascript:ixmaps.htmlgui_setMapTypeId('ArcGIS - Topo');">ArcGIS - Topo</a></li>
+				<li><a href="javascript:ixmaps.htmlgui_setMapTypeId('ArcGIS - Light Gray Base');">ArcGIS - Light Gray Base</a></li>
+				<li><a href="javascript:ixmaps.htmlgui_setMapTypeId('ArcGIS - Ocean Basemap');">ArcGIS - Ocean Basemap</a></li>
+				<li><a href="javascript:ixmaps.htmlgui_setMapTypeId('ArcGIS - Hillshade');">ArcGIS - Hillshade</a></li>
+
+				<li role="separator" class="divider"></li>
+				<li><a href="javascript:ixmaps.htmlgui_setMapTypeId('MapQuest - OSM (EU)');">MapQuest - OSM (EU)</a></li>
+				<li><a href="javascript:ixmaps.htmlgui_setMapTypeId('ThunderForest - pioneer');">ThunderForest - pioneer</a></li>
+			  </ul>	
+			</li>
+
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <header id="header" style="min-height:11.5em;" class="shadow">
+        <div class="header-content">
+            <div class="header-content-inner">
+				<h3 style='margin:0;padding:0'>“Raccolta differenziata nei comuni della Regione Piemonte"</h3>
+				<p><b>Visualizzazioni</b> basati sui dati del <b>2011-2014</b>
+				 pubblicati sul portale <a href="http://www.dati.piemonte.it/catalogodati/dato/1014572-.html" target="_blank"><b style="color:#005AA1">Open Data</b></a></br> della Regione Piemonte con licenza CC BY</p>
+
+
+            </div>
+        </div>
+    </header>
+
+		<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" style="display:none">
+		  <div class="modal-dialog">
+			<div class="modal-content">
+			  <div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+				<h4 class="modal-title" id="myModalLabel">scegli nuova zona per la mappa ...</h4>
+			  </div>
+			  <div class="modal-body">
+				<div id="modal-body-content" style="overflow:auto">
+				</div>
+			  </div>
+			</div>
+		  </div>
+		</div>
+
+    <section id="map-frame" >
+
+		<div id="map-div" >
+			<iframe id="map" frameborder="0" marginwidth="0px" style="border:0;margin:0;padding:0;overflow:hidden" height="500px" src= ></iframe>
+		</div>
+
+		<div id="map-legend" class="map-legend" style="display:none;">
+			<div id="map-legend-pane" class="map-legend-pane">
+				<div style="position:absolute;top:0em;right:0px;width:2em;float:right;z-index:1;font-size:1em;padding:0.3em 0.5em;border:solid #ddd 1px">
+					<a href="javascript:__toggleLegendPane()">
+						<i id="map-legend-pane-switch" class="fa fa-chevron-up" style="color:black" title="close" tabindex="-1"></i></a>
+				</div>
+				<div class="container">
+				  <div class="row">
+					<div class="col-lg-12 col-md-12 col-xs-0">
+						<div id="map-legend-content"></div>
+					</div>
+				  </div>
+				</div>    
+			</div>
+		</div>
+
+    </section>
+
+    <section id="hero" style="margin-top:1em">
+      <div class="container ">
+      </div> <!-- /container -->
+    </section>
+
+
+    <section id="contact" style="margin-top:2em">
+        <div class="container">
+			<div class="row">
+			
+			  <div class="col-md-4">
+				<h4>attribuzione</h4>
+					DATI: <a href='http://www.dati.piemonte.it/catalogodati/dato/100669-produzione-rifiuti-urbani-a-livello-comunale-anno-2014.html' target='_top'>Open Data</a> della Regione di Piemonte; licenza <b>CC-by</b>,
+					<br><br>
+					Confini comunali: ISTAT<br>
+			  </div>	
+			  <div class="col-md-4">
+				<h4>credits</h4>
+					bootstrap template: <a href="http://startbootstrap.com/template-overviews/creative/" target="_blank">startbootstrap creative</a> Licence: <a href="http://www.apache.org/licenses/" target="_blank">Apache license</a>
+				<br>icons: <a href="http://icomoon.io">icomoon.io</a> e 
+									<a href="http://fortawesome.github.io/Font-Awesome" target="_blanc">Font-Awesome</a>
+				<br>code editor <a href="https://github.com/ajaxorg/ace" target="_blank">github.com/ajaxorg/ace</a>
+
+			  </div>	
+			  <div class="col-md-4">
+				<h4>creato da <a href="http://ixmaps.com">iXmaps</a> - CC BY</h4>
+					<p>  <a href="#"><i class="fa fa-envelope-o"></i> info@ixmaps.com</a> <br/>
+						 <a href="#"><i class="fa fa-twitter"></i> @grichter </a> <br/>
+						 <a href="javascript:__fullscreen()"><i class="fa fa-expand"></i> fullscreen </a> <br/>
+					</p>
+			  </div>	
+
+			</div>
+        </div>
+    </section>
+
+
+    <!-- /container -->
+    <!-- jQuery -->
+    <script src="./js/jquery.js"></script>
+
+    <!-- Bootstrap Core JavaScript -->
+    <script src="./js/bootstrap.min.js"></script>
+
+    <!-- Plugin JavaScript -->
+    <script src="./js/jquery.easing.min.js"></script>
+    <script src="./js/jquery.fittext.js"></script>
+    <script src="./js/wow.min.js"></script>
+
+    <!-- Custom Theme JavaScript -->
+    <script src="./js/creative.js"></script>
+
+	<!-- ixmaps-gl port: engine swapped for the flat htmlgui_api.js (+ getUrlParam, htmlgui_story), everything else unchanged -->
+	<script type="text/javascript" src = "../../../ixmaps-gl.js"></script>
+	<script type="text/javascript" src = "./theme_legend.js"></script>
+
+
+    <script>
+      $(function() {
+        window.prettyPrint && prettyPrint()
+        $(document).on('click', '.yamm .dropdown-menu', function(e) {
+          //e.stopPropagation()
+        })
+      })
+    </script>
+    <!-- tweet and share :)-->
+    <script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0];if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src="https://platform.twitter.com/widgets.js";fjs.parentNode.insertBefore(js,fjs);}}(document,"script","twitter-wjs");</script>
+	<script>
+
+	__actualThemeId = null;
+	__longmap = false;
+	__fullmap = false;
+	__mobilemap = false;
+
+	__resize = function(){
+			
+		var width = $(window).innerWidth();
+		var height = $(window).innerHeight();
+
+		var mapHeight = $("#map").height();
+		var mapTop    = $("#map").offset().top;
+		
+		if ( width < 1024 ){
+
+			// small screens
+			// -------------
+			if ( height > width || width < 500 ){
+				// small portrait screens (typical cellphones)
+				// -------------------------------------------
+				$("#map-legend").css("top",(mapHeight+mapTop+65)+"px");
+				$("#map-legend").css("left",(10)+"px");
+				$("#map-legend").css("z-index","999");
+				$("#map-legend").css("max-width","100%");
+				__mobilemap = true;
+
+				$("#header").css("margin-top","3.5em");
+
+			}
+		}else{
+			// big screens
+			//
+			$("#header").css("margin-top","0");
+
+			$("#map-legend").css("max-width","33%");
+			$("#map-legend").css("left","auto");
+
+			if ( __fullmap ){
+				$("#map").attr("height",(window.innerHeight-$("#mainNav").height())+"px");
+				$("#map-legend").css("top",$("#map").position().top+10);
+				$("#map-legend").css("right","40px");
+			}else
+			if ( __longmap ){
+				$("#map").attr("height",(window.innerWidth*1.2)+"px");
+				$("#map-legend").css("top",$("#map").position().top+10);
+				$("#map-legend").css("right","40px");
+				ixmaps.hideUi();
+			}else{
+				$("#map-legend").css("top","70px");
+				$("#map-legend").css("right","40px");
+				$("#map").attr("height",Math.min(1024,(window.innerHeight-$("#map").offset().top)-15)+"px");
+				ixmaps.showUi();
+			}
+			//$("#map").attr("height",Math.min((((window.innerHeight-($("#mainNav").height())-15))),(600))+"px");
+		}
+		$("#map-div").css("width",(window.innerWidth-17)+"px");
+		$("#map").attr("width",(window.innerWidth-17)+"px");
+
+	}
+	__fullscreen = function(){
+		__longmap = !__longmap;
+//		__fullmap = !__fullmap;
+		__resize();
+		$("#page-top").scrollTop($("#map-frame").position().top-50);
+	}
+
+    $('#mainNav').on('affixed.bs.affix', function(){
+		if ( !__mobilemap ){
+			$("#map-legend").css("top",$("#map").position().top+10);
+			$("#map-legend").css("right","40px");
+		}
+    });
+
+    $('#mainNav').on('affixed-top.bs.affix', function(){
+		if ( !__mobilemap ){
+			$("#map-legend").css("top",$("#map").position().top-40);
+		}
+    });
+
+
+
+
+	$(document).ready(function() {
+
+			$.getScript("./themes.js",function(){
+
+                /**
+                 * create the map
+                 */
+
+                ixmaps.embedMap("map-div",
+                    { 
+                    "mapService":  "ll",
+                    "mapType":  "OpenStreetMap - FR",
+                    "width":	"100%",
+                    "height":	(window.innerHeight-180) + "px",
+                    "legend":	false,
+                    "silent":	false,	
+                    "autoSwitchInfo": true,
+                    "search":   "Italy"
+                    }, 
+                    function(map) {
+                        map.setOptions({
+							"objectscaling":"dynamic",
+							"normalSizeScale":1000000,
+                            "autoSwitchInfo":true,
+                            "panHidden":true })
+                           .setView([45.12982116457932,8.389434814453125],9)
+                           .loadMap("https://s3.eu-central-1.amazonaws.com/maps.ixmaps.com/Istat/comuni_2011/italia_comuni_province_2011_g_piemonte.svgz")    
+                           .newTheme("Raccolta differenziata",theme_percentuale_RD,"clear");
+                    }
+                );
+             
+            });
+
+			__resize();
+
+			/**
+			 * intercept theme creation, to make the theme legend
+			 */
+
+			ixmaps.htmlgui_onDrawTheme = function(szId){ 
+
+				var themeObj = ixmaps.embeddedApi.embeddedApi.getThemeObj(szId);
+				if ( !themeObj ) {
+					return;
+				}
+				// in case szId is not giveb, set it from themeObj
+				szId = szId || themeObj.szId;	
+
+				var	szHtml = "";
+				szHtml += "<h2 id='map-legend-title'>"+themeObj.szTitle||"Color Legend"+"</h2>";
+				szHtml += "<h4 id='map-legend-snippet'>"+(themeObj.szSnippet||"")+"</h4>";
+
+				szHtml += "<div id='map-legend-body'>";
+				szHtml += "<div style='max-height:300px;overflow:auto'>";
+				szHtml += ixmaps.legend.makeColorLegendHTML(szId,"generic");
+				szHtml += "</div>";
+				szHtml += "<br>";
+
+				//szHtml += ixmaps.legend.makeLegendButtons(szId,"generic");
+				//szHtml += "<br>";
+
+				if( themeObj.szDescription ){
+					szHtml += "<p>"+(themeObj.szDescription||"")+"</p>";
+					}
+			
+				szHtml += "</div>";
+				szHtml += "<div id='map-legend-footer'>";
+
+				szHtml += "<p style='color:#444444;margin-left:2px;margin-top:-10px;margin-bottom:0.5em'><i class='icon-arrow-up' title='arrow up' ></i> clicca sui colori per evidenziare</p>";
+
+				if ( themeObj.szFlag.match(/LINES/)){
+				szHtml += "<div class='dropdown' >&nbsp;o&nbsp;"+
+							"<button class='btn btn-default dropdown-toggle' type='button' id='dropdownMenu1' data-toggle='dropdown' aria-haspopup='true' aria-expanded='true'>"+
+							"scegli un grouppo "+
+							"<span class='caret'></span>"+
+							"</button>"+
+							 "<ul class='dropdown-menu' aria-labelledby='dropdownMenu1'>"+
+								"<li><a href='javascript:ixmaps.changeThemeStyle(\""+szId+"\",\"showparts:0|1|2|3|4|5|6|7|8|9\",\"set\")'>tutti</a></li>"+
+								"<li><a href='javascript:ixmaps.changeThemeStyle(\""+szId+"\",\"showparts:0|1\",\"set\")'>Potatura + Organico</a></li>"+
+								"<li><a href='javascript:ixmaps.changeThemeStyle(\""+szId+"\",\"showparts:2|3|4\",\"set\")'>Carta + Vetro + Multimateriale</a></li>"+
+								"<li><a href='javascript:ixmaps.changeThemeStyle(\""+szId+"\",\"showparts:4|5\",\"set\")'>Multimateriale + Raee</a></li>"+
+							"</ul>"+
+						 "</div><br>";
+				}
+				if ( themeObj.szFlag.match(/SORT\|MEAN/)){
+					szHtml += "<p style='color:#666666;font-size:1em;margin:0 0 0.5em 0'>Le categorie sono in ordine crescente rispetto ai loro valori medi indicati nella grafica con varianza standard</p>";
+				}
+				if ( themeObj.szFlag.match(/AGGREGATE/)){
+					szHtml += "<p style='color:#666666;font-size:1em;margin:0 0 0.5em 0'>I valori sono aggregati su una griglia dinamica. Zoomando si ricalcola l'aggregazione ogni volta, finche si arriva a vedere i valori originali al livello comunale</p>";
+				}
+				if ( themeObj.szFlag.match(/AUTOGRID|AUTOSIZE/)){
+					szHtml += "<p style='color:#666666;font-size:1em;margin:0 0 0.5em 0'><a href='javascript:ixmaps.changeThemeStyle(null,\"type:CENTER\",\"toggle\");'>espandi/comprimi</a></p>";
+				}			
+				if ( 0 && themeObj.szFlag.match(/PLOT/)){
+					szHtml += "<p style='color:#444444'>aggregazione per griglia: "+
+							" <a href='javascript:ixmaps.changeThemeStyle(null,\"type:AGGREGATE|GRID|CLEAR\",\"add\");ixmaps.changeThemeStyle(null,\"type:AUTOGRID\",\"remove\");ixmaps.changeThemeStyle(null,\"gridwidth:50000\",\"toggle\");'> 50km </a><a href='javascript:ixmaps.changeThemeStyle(null,\"type:AGGREGATE|GRID|CLEAR\",\"add\");ixmaps.changeThemeStyle(null,\"type:AUTOGRID\",\"remove\");ixmaps.changeThemeStyle(null,\"gridwidth:100000\",\"toggle\");'> 100km </a><a href='javascript:ixmaps.changeThemeStyle(null,\"type:AGGREGATE|GRID|CLEAR\",\"add\");ixmaps.changeThemeStyle(null,\"type:AUTOGRID\",\"remove\");ixmaps.changeThemeStyle(null,\"gridwidth:150000\",\"toggle\");'> 150km </a> <a href='javascript:ixmaps.changeThemeStyle(null,\"type:AGGREGATE|AUTOGRID|CLEAR\",\"add\");'> automatica </a> <a href='javascript:ixmaps.changeThemeStyle(null,\"type:AGGREGATE\",\"remove\");ixmaps.changeThemeStyle(null,\"gridwidth: \",\"toggle\");'> senza</a></p>";
+				}
+				if ( themeObj.szFlag.match(/CHOROPLETHE/) && !themeObj.szFlag.match(/DOMINANT/) && !themeObj.szFlag.match(/EXACT/) ){
+					szHtml += "<p style='color:#444444;margin-top:-0.5em;line-height:2em'>o scegli l'intensità per: <br>" +
+							"<button type='button' class='btn btn-default' onclick='javascript:ixmaps.newTheme(\"raccolta differenziata\",theme_percentuale_RD_densita,\"clear\");'>densità&nbsp;popolazione</button>"+
+							"<button type='button' class='btn btn-default' onclick='javascript:ixmaps.newTheme(\"raccolta differenziata\",theme_percentuale_RD_pro_capite,\"clear\");'> kg&nbsp;pro&nbsp;capite </button>"+
+							"<button type='button' class='btn btn-default' onclick='javascript:ixmaps.newTheme(\"raccolta differenziata\",theme_percentuale_RD_totale,\"clear\");'> totale&nbsp;rifiuti </button>"+
+							"<button type='button' class='btn btn-default' onclick='javascript:ixmaps.newTheme(\"raccolta differenziata\",theme_percentuale_RD_min_max,\"clear\");'> minimi & massimi </button>"+
+							"<button type='button' class='btn ' onclick='javascript:ixmaps.newTheme(\"raccolta differenziata\",theme_percentuale_RD,\"clear\");'> reset </button></p>";
+				}
+				if ( themeObj.szFlag.match(/CHOROPLETHE/) && themeObj.szFlag.match(/DOMINANT/) ){
+					szHtml += "<p style='color:#444444'>o scegli l'intensità per: <br>" +
+							"<button type='button' class='btn btn-default' onclick='javascript:ixmaps.newTheme(\"rifiuti\",theme_frazione_dominante_densita,\"clear\");'>densità&nbsp;popol.</button>"+
+							"<button type='button' class='btn btn-default' onclick='javascript:ixmaps.newTheme(\"rifiuti\",theme_frazione_dominante_pro_capite,\"clear\");'> kg&nbsp;pro&nbsp;capite </button>"+
+							"<button type='button' class='btn btn-default' onclick='javascript:ixmaps.newTheme(\"rifiuti\",theme_frazione_dominante_totale,\"clear\");'> totale&nbsp;rifiuti </button>"+
+							"<button type='button' class='btn btn-default' onclick='javascript:ixmaps.newTheme(\"rifiuti\",theme_frazione_dominante_RD,\"clear\");'> %&nbsp;differenziata </button></p>";
+				}
+
+			var id = szId.replace(/\./g,'');
+
+			szHtml += 		"<div style='margin-left:-2px;margin-top:0.2em;margin-bottom:1em;' >";
+			szHtml += 		"<span id='legend-buttons"+szId+"'>";
+				
+			szHtml += 		"<a id='highbutton"+id+"' class='theme-button' href='javascript:ixmaps.changeThemeDynamic(\""+szId+"\",\"amplify\",\"0.66\");' title='smooth chart' >";
+			szHtml += 			"<span class='icon icon-arrow-down theme-button' ></span>";
+			szHtml += 			"</a>&nbsp;";
+
+			szHtml += 		"<a id='lowbutton"+id+"' class='theme-button' href='javascript:ixmaps.changeThemeDynamic(\""+szId+"\",\"amplify\",\"1.5\");' title='amplify chart'>";
+			szHtml += 			"<span class='icon icon-arrow-up theme-button' ></span>";
+			szHtml += 			"</a>&nbsp;";
+
+			szHtml += 		"<a id='minusbutton"+id+"' class='theme-button' href='javascript:ixmaps.changeThemeDynamic(\""+szId+"\",\"scale\",\"0.66\");' title='smaller charts'>";
+			szHtml += 			"<span class='icon icon-minus theme-button' ></span>";
+			szHtml += 			"</a>&nbsp;";
+
+			szHtml += 		"<a id='plusbutton"+id+"' class='theme-button' href='javascript:ixmaps.changeThemeDynamic(\""+szId+"\",\"scale\",\"1.5\");' title='bigger charts'>";
+			szHtml += 			"<span class='icon icon-plus theme-button' ></span>";
+			szHtml += 			"</a>&nbsp;";
+
+			szHtml += 		"<a id='valuebutton"+id+"' class='theme-button' href='javascript:ixmaps.toggleValueDisplay(\""+szId+"\");' title='add/remove textual values'>";
+			szHtml += 			"<span class='icon icon-spell-check theme-button' ></span>";
+			szHtml += 			"</a>&nbsp;";
+
+			szHtml += 		"<a id='opminusbutton"+id+"' class='theme-button' href='javascript:ixmaps.changeThemeDynamic(\""+szId+"\",\"opacity\",\"0.66\");' title='more transparency'>";
+			szHtml += 			"<span class='icon icon-checkbox-unchecked theme-button' style='padding:0.5em;'></span>";
+			szHtml += 			"</a>&nbsp;";
+
+			szHtml += 		"<a id='opplusbutton"+id+"' class='theme-button' href='javascript:ixmaps.changeThemeDynamic(\""+szId+"\",\"opacity\",\"1.5\");' title='less transparency'>";
+			szHtml += 			"<span class='icon icon-checkbox-partial theme-button' ></span>";
+			szHtml += 			"</a>&nbsp;";
+
+			szHtml += 		"<a id='chartmenubutton"+id+"' class='theme-button'  href='javascript:ixmaps.makeChartMenueHTML(\""+szId+"\");' title='chart menu'>";
+			szHtml += 			"<span class='icon icon-pie theme-button' ></span>";
+			szHtml += 			"</a>&nbsp;";
+
+			szHtml += 		"<a id='lockbutton"+id+"' class='theme-button'  href='javascript:ixmaps.changeThemeStyle(\""+szId+"\",\"type:LOCKED\",\"toggle\");' title='chart menu'>";
+			if ( themeObj.szFlag.match(/LOCKED/) ) {
+				szHtml += 			"<span class='icon icon-lock theme-tool-button' ></span>";
+				szHtml += 			"</a>&nbsp;";
+			}else{
+				szHtml += 			"<span class='icon icon-unlocked theme-tool-button' ></span>";
+				szHtml += 			"</a>&nbsp;";
+			}
+
+			szHtml += 		"<a id='deletebutton"+id+"' class='theme-button'  href='javascript:ixmaps.removeTheme(\""+szId+"\");' title='remove theme'>";
+			szHtml += 			"<span class='icon icon-remove theme-button' ></span>";
+			szHtml += 			"</a>&nbsp;";
+
+
+			szHtml += 		"</ span>";
+			szHtml += 		"</ div>";
+
+				szHtml += "</div>";
+
+				$("#map-legend-content").html(szHtml);
+
+				$("#map-legend").show();
+
+				__actualThemeId = szId;
+			};
+
+			// intercept theme deletion, to remove active themes mark
+			ixmaps.htmlgui_onRemoveTheme = function(szId){
+
+				if ( !__actualThemeId || (__actualThemeId == szId) ){
+					$("#map-legend-content").html("");
+					$("#map-legend").hide();
+				}
+			};
+
+			ixmaps.execFilter = function(szId,szFilter){
+				ixmaps.changeThemeStyle(szId,"filter:"+szFilter,"set")
+			};
+
+
+	});
+
+	$(window).resize(function() {
+			__resize();
+	});
+
+	(function ($) {
+		$(document).ready(function () {
+			$('ul.dropdown-menu [data-toggle=dropdown]').on('click', function (event) {
+				event.preventDefault();
+				event.stopPropagation();
+				$(this).parent().siblings().removeClass('open');
+				$(this).parent().toggleClass('open');
+			});
+		});
+	})(jQuery);
+
+	/**
+	 * open/close the legend overlay
+	 * @param flag 'show' or 'hide'
+	 * @type void
+	 */
+	__toggleLegendPane = function(){
+		if ( $("#map-legend-body").css("display") == "none" ){
+			$("#map-legend-body").show();
+			$("#map-legend-footer").show();
+			$("#map-legend-pane-switch").removeClass("fa-chevron-down");
+			$("#map-legend-pane-switch").addClass("fa-chevron-up");
+		}else
+		if ( $("#map-legend-footer").css("display") == "none" ){
+			$("#map-legend-body").hide();
+			$("#map-legend-pane-switch").removeClass("fa-chevron-up");
+			$("#map-legend-pane-switch").addClass("fa-chevron-down");
+		}else{
+			$("#map-legend-footer").hide();
+		}
+	};
+	/**
+	 * open/close the about dialog 
+	 * @param flag 'show' or 'hide'
+	 * @type void
+	 */
+	__aboutDialog = function(flag){
+		if (1){
+			$('#modal-body-content').load('./about.html', function(response, status, xhr) {
+			  if (status == "error") {
+				var msg = "Sorry but there was an error: ";
+				alert(msg + xhr.status + "\n" + xhr.statusText);
+			  }
+			  $('#myModalLabel').html("di questa mappa ...");
+			  $('#myModal').modal({backdrop:false});
+
+			  $('#modal-body-content').css("height",(window.innerHeight-350)+"px");
+			});
+		}
+	};
+	ixmaps.popupBookmarks = function(){
+		var szElement = "bookmarks";	
+		ixmaps.embeddedApi.embeddedApi.openDialog(null,'bookmarks','./tools/history.html','Bookmarks','10,103',250,380);
+	};
+
+	ixmaps.popupShare = function(){
+		var szElement = "bookmarks";	
+		ixmaps.embeddedApi.embeddedApi.openDialog(null,'share','./tools/share_new.html','Share','10,103',400,500);
+	};
+
+	ixmaps.popupEdit = function(){
+		var szElement = "bookmarks";	
+		ixmaps.embeddedApi.embeddedApi.openDialog(null,'editor','./tools/theme_editor.html','Theme Editor','10,63',450,750);
+	};
+
+	ixmaps.popupInfo = function(){
+		var szElement = "bookmarks";
+		ixmaps.embeddedApi.embeddedApi.openDialog(null,'info','../doc/help_en.html','Help','10,103',500,600);
+	};
+
+
+
+
+	</script>
+  </body>
+</html>
