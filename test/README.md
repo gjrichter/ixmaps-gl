@@ -23,6 +23,7 @@ npm run teardown                 # live check of a map built again in the same d
 npm run userchart                # live check of the value a USER chart gets over DIFFERENCE|RELATIVE|AGGREGATE fields
 npm run resize                   # live check that polygons stay in place when the map container changes size
 npm run userchart-resize         # live check that resizing USER charts (changeThemeStyle "scale") draws none of them again
+npm run userchart-pan            # live check that USER charts are drawn in the same frame as the map in a pan or zoom
 ```
 
 The first run needs network access: it records remote data into `.cache/` (see below).

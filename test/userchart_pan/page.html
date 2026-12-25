@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>USER charts follow the camera</title>
+<script src="../../ixmaps-gl.js"></script>
+<style>html, body { margin: 0; } #map_div { width: 800px; height: 600px; }</style>
+</head>
+<body>
+<div id="map_div"></div>
+<script>
+  // one USER chart (a square centred on its position) in the middle of the map; ?svg: the SVG chart pane
+  window.AT = [9.2, 45.45];
+  ixmaps.panChart = function (doc, a) {
+    var r = doc.createElementNS("http://www.w3.org/2000/svg", "rect");
+    r.setAttribute("x", -10); r.setAttribute("y", -10); r.setAttribute("width", 20); r.setAttribute("height", 20);
+    r.setAttribute("fill", "red");
+    a.target.appendChild(r);
+    return { x: 0, y: 0 };   // drawn around the position
+  };
+  ixmaps.Map("map_div", { mapType: "white", mode: "pan", legend: "closed", tools: false })
+    .view({ center: { lat: 45.45, lng: 9.2 }, zoom: 8 })
+    .options({ basemapopacity: 0, objectscaling: "fixed", chartcanvas: !/svg/.test(location.search) })
+    .layer(ixmaps.layer("c").data({ obj: [{ lat: 45.45, lon: 9.2, v: 1 }], type: "json" })
+      .binding({ geo: "lat|lon", value: "v" }).type("CHART|USER|NOLEGEND")
+      .style({ userdraw: "panChart", colorscheme: ["red"], showdata: "true" }).meta({ name: "c-theme" }).define());
+</script>
+</body>
+</html>

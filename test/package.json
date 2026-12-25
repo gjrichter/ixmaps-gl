@@ -16,6 +16,7 @@
     "userchart": "node userchart.mjs",
     "resize": "node resize.mjs",
     "userchart-resize": "node userchart_resize.mjs",
+    "userchart-pan": "node userchart_pan.mjs",
     "legacy": "node legacy.mjs"
   },
   "devDependencies": {

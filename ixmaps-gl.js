@@ -120,7 +120,7 @@
   // ---------------------------------------------------------------
   // this engine's release (= package.json "version", checked by
   // test/unit/version.test.mjs); ixmaps.glVersion, and logged once at start
-  const IXMAPS_GL_VERSION = '0.2.81';
+  const IXMAPS_GL_VERSION = '0.2.82';
 
   const LIB_URLS = {
     // Native globe projection (map.setProjection({type:'globe'})) needs
@@ -3964,7 +3964,17 @@ self.onmessage = e => {
       }
       host.hits = _lastChartHits = hits;
     };
-    map.on('move', host.requestUpdate);
+    // MapLibre fires 'move' inside the frame it is about to draw: a requestAnimationFrame asked for there runs one
+    // frame later, and the charts trailed the map by a frame in every pan and zoom. So a move is drawn on the same
+    // frame's 'render'; the requested frame stays as the fallback for a move no render follows
+    let moved = false;
+    map.on('move', () => { moved = true; host.requestUpdate(); });
+    map.on('render', () => {
+      if (!moved) return;
+      moved = false;
+      if (host.raf) { global.cancelAnimationFrame(host.raf); host.raf = 0; }
+      host.update();
+    });
     map.on('resize', host.requestUpdate);
     // the canvas pane re-rasterizes the charts at their settled size once the camera stops
     map.on('moveend', host.requestUpdate);
