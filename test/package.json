@@ -14,6 +14,7 @@
     "loader-camera": "node loader_camera.mjs",
     "teardown": "node teardown.mjs",
     "userchart": "node userchart.mjs",
+    "resize": "node resize.mjs",
     "userchart-resize": "node userchart_resize.mjs",
     "legacy": "node legacy.mjs"
   },

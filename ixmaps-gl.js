@@ -120,7 +120,7 @@
   // ---------------------------------------------------------------
   // this engine's release (= package.json "version", checked by
   // test/unit/version.test.mjs); ixmaps.glVersion, and logged once at start
-  const IXMAPS_GL_VERSION = '0.2.79';
+  const IXMAPS_GL_VERSION = '0.2.80';
 
   const LIB_URLS = {
     // Native globe projection (map.setProjection({type:'globe'})) needs
@@ -7678,6 +7678,17 @@ self.onmessage = e => {
         onClick: tooltips.onClick
       });
       map.addControl(overlay);
+      // deck.gl 9 draws into MapLibre's canvas through a framebuffer object that remembers the canvas size. On a resize
+      // MapLibre sizes the canvas first, luma then finds it already right and leaves the framebuffer at the old height:
+      // deck's viewport starts at (old - new) and every polygon and line slides by that much against charts and basemap
+      map.on('resize', () => {
+        const deckNow = overlay._deck || overlay.deck;
+        const context = deckNow && deckNow.device && deckNow.device.getDefaultCanvasContext && deckNow.device.getDefaultCanvasContext();
+        if (!context || !context.getCurrentFramebuffer) return;      // deck.gl 8, or not initialised yet
+        const canvas = map.getCanvas();
+        context.getCurrentFramebuffer().resize([canvas.width, canvas.height]);
+        map.triggerRepaint();
+      });
       tooltips.mount();
       infoBubbles.mount();
       // the page's attribution (.attribution(), Map option attribution)
@@ -16459,6 +16470,27 @@ function cells(m) {
       };
     }
 
+    // the features inside the active time frame, as _timePredicate would keep them. The record times are parsed
+    // once per features array: a time slider or animation filters the same records at every step, and parsing
+    // the date strings again each time was nearly all of a step's cost on large tables
+    _filterByTime(features) {
+      const field = this.binding.time, { min, max } = this._timeFrame;
+      if (this._timesOf !== features || this._timesField !== field) {
+        const times = new Float64Array(features.length), parsed = new Map();
+        for (let i = 0; i < features.length; i++) {
+          const v = features[i].properties && features[i].properties[field];
+          let t = typeof v === 'number' ? v : parsed.get(v);
+          if (t === undefined) { t = new Date(v).getTime(); parsed.set(v, t); }
+          times[i] = t;
+        }
+        this._timesOf = features; this._timesField = field; this._times = times;
+      }
+      const times = this._times, out = [];
+      const lo = isNaN(min) ? -Infinity : min, hi = isNaN(max) ? Infinity : max;
+      for (let i = 0; i < features.length; i++) if (times[i] >= lo && times[i] < hi) out.push(features[i]);
+      return out;
+    }
+
     // `_featuresByCategory` (plain per-category bucketing — NOT yet
     // grid-aggregated; that's a separate, later step gated by AGGREGATE
     // alone, see _computeAggregatedItems) is needed whenever this runtime
@@ -16582,7 +16614,7 @@ function cells(m) {
         ? applyWhereFilter({ type: 'FeatureCollection', features: this.features }, this._runtimeFilterExpr).features
         : this.features;
       const timePred = this._timePredicate();
-      if (timePred) base = base.filter(f => timePred(f.properties));
+      if (timePred) base = this._filterByTime(base);
       if (this.facetFilters.size === 0) {
         this._activeFeatures = (this._runtimeFilterExpr || timePred) ? base : null;
       } else {

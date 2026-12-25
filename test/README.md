@@ -21,6 +21,7 @@ npm run camera                   # live check of the camera API: view / setCamer
 npm run loader-camera            # live check that the loader's generated page and view JSON carry the map's tilt and rotation
 npm run teardown                 # live check of a map built again in the same div, and of map.destroy()
 npm run userchart                # live check of the value a USER chart gets over DIFFERENCE|RELATIVE|AGGREGATE fields
+npm run resize                   # live check that polygons stay in place when the map container changes size
 npm run userchart-resize         # live check that resizing USER charts (changeThemeStyle "scale") draws none of them again
 ```
 

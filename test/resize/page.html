@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>container resize</title>
+<script src="../../ixmaps-gl.js"></script>
+<style>html, body { margin: 0; } #map_div { width: 700px; height: 500px; }</style>
+</head>
+<body>
+<div id="map_div"></div>
+<script>
+  // one red polygon on a plain background: its top left corner is NW
+  window.NW = [9.0, 45.6];
+  window.myMap = ixmaps.Map("map_div", { mapType: "white", mode: "info", legend: "closed", tools: false })
+    .view({ center: { lat: 45.45, lng: 9.2 }, zoom: 9 }).options({ basemapopacity: 0 });
+  myMap.layer("box")
+    .data({ obj: { type: "FeatureCollection", features: [{ type: "Feature", properties: { name: "box" },
+      geometry: { type: "Polygon", coordinates: [[[9.0, 45.3], [9.4, 45.3], [9.4, 45.6], [9.0, 45.6], [9.0, 45.3]]] } }] }, type: "geojson" })
+    .binding({ geo: "geometry" }).type("FEATURE|NOLEGEND")
+    .style({ colorscheme: ["#ff0000"], fillopacity: 1, linecolor: "#ff0000", linewidth: 0.1, showdata: "true" })
+    .meta({ name: "box-theme" }).define();
+</script>
+</body>
+</html>
