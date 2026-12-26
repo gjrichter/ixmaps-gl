@@ -120,7 +120,7 @@
   // ---------------------------------------------------------------
   // this engine's release (= package.json "version", checked by
   // test/unit/version.test.mjs); ixmaps.glVersion, and logged once at start
-  const IXMAPS_GL_VERSION = '0.2.82';
+  const IXMAPS_GL_VERSION = '0.2.83';
 
   const LIB_URLS = {
     // Native globe projection (map.setProjection({type:'globe'})) needs
@@ -21322,7 +21322,7 @@ function cells(m) {
       const singleBorderColorRgb = this.style.linecolor && styleLineColor(this.style.linecolor) !== 'none' ? hexOrNamedToRgb(styleLineColor(this.style.linecolor)) : null;
       const singleBorderWidthPx = styleNum(this.style.linewidth) || 0;
 
-      const itemRgb = d => this.classRgb(d.properties.counts ? dominant(d.properties.counts) : d.properties.cat);
+      const itemRgb = d => this.classRgb(this._itemClass(d.properties));
       const radiusOf = d => rK(d);
       // DOPACITY on a dominant item (flat's SYMBOL DOPACITY, maptheme.js 22142-22146): only
       // the FILL fades — ((v − nMin) / (nMax − nMin))^(1/dopacitypow) · fillopacity ·
@@ -21391,7 +21391,7 @@ function cells(m) {
           id: `ix-glow-${this.name}-g${this._iconGeneration}`,
           data: combined, pickable: false,
           getPosition: d => d.geometry.coordinates,
-          getIcon: d => this._getGlowIcon((this.categoryColorsRgb || [])[d.properties.counts ? dominant(this._groupIsolation(d) ? d.properties.counts.map((c, i) => (this._markedClasses.has(i) ? c : 0)) : d.properties.counts) : d.properties.cat], haloShapeOf(d)),
+          getIcon: d => this._getGlowIcon((this.categoryColorsRgb || [])[this._itemClass(d.properties, this._groupIsolation(d))], haloShapeOf(d)),
           getSize: d => rK(d) * (d.properties.counts ? 9 : 11),
           getColor: d => [255, 255, 255, Math.round(this._iconAlpha(d) * glowOpacityOf(this.style))],
           ...(alignOf.active ? { getPixelOffset: alignOf } : {}),
@@ -24420,7 +24420,7 @@ function cells(m) {
       const valueScale = styleNum(this.style.valuescale) || 1;
       const textOverride = this.style.valuecolor || this.style.textcolor;
       const opts = this._valueTextOpts();
-      const itemRgb = props => this.classRgb(props.counts ? dominant(props.counts) : props.cat);
+      const itemRgb = props => this.classRgb(this._itemClass(props));
       const valueOf = props => (props.counts ? props.total : (props.classValue !== undefined ? props.classValue : props.value));
       const textOf = props => flatValueText(props.counts ? this._categoryValueRecord(dominant(props.counts)) : props.raw,
         this.binding.title && props.raw ? props.raw[this.binding.title] : undefined, valueOf(props), this.style, this.flags, opts);
@@ -24428,17 +24428,20 @@ function cells(m) {
       this._warnTextValue(combined);
       if (textOnly) {
         const textRgb = textOverride ? hexOrNamedToRgb(textOverride) : [0, 0, 0];
+        // a class color of "none" (or a fully transparent one) is no halo: flat strokes it with the color as written (stroke:none)
+        const cs = [].concat(this.style.colorscheme == null ? [] : this.style.colorscheme);
+        const noHalo = i => cs.length > 0 && !/^\d+$/.test(String(cs[0])) && cssColorAlpha(String(cs[(i || 0) % cs.length])) === 0;
         const labels = [];
         for (const d of combined) {
           const r = radiusOf(d);
           const fontSize = r * 0.8 * valueScale;
           if (!(fontSize > 0)) continue;
-          labels.push({ ...d, text: textOf(d.properties), fontSize, halo: itemRgb(d.properties), pixelOffset: alignOf(d) });
+          labels.push({ ...d, text: textOf(d.properties), fontSize, halo: itemRgb(d.properties), noHalo: noHalo(this._itemClass(d.properties)), pixelOffset: alignOf(d) });
         }
         // TextLayer's outlineColor is one per layer: a layer per halo color
         const byHalo = new Map();
         for (const l of labels) {
-          const key = l.halo.slice(0, 3).join(',');
+          const key = l.noHalo ? 'none' : l.halo.slice(0, 3).join(',');
           if (!byHalo.has(key)) byHalo.set(key, []);
           byHalo.get(key).push(l);
         }
@@ -24449,6 +24452,7 @@ function cells(m) {
         const RINGS = labels.length > 1500 ? [1] : [0.5, 1];
         const haloLayers = [];
         if (nCopies) [...byHalo.values()].forEach((data, i) => {
+          if (data[0].noHalo) return;
           const copies = [];
           for (const l of data) {
             const r = Math.max(1, l.fontSize * 0.07);
@@ -24610,6 +24614,14 @@ function cells(m) {
       }
       if (boxLayers) layers.push(...boxLayers.titles);
       return layers;
+    }
+
+    // The class an item is painted in: its own (cat), for a group of categories the largest part. A range-classed group has
+    // its class in cat too: its one-hot counts hold the total, and with a total ≤ 0 (a mean of -1 °C) the empty classes (0)
+    // are the largest entries, so dominant() named the first class. isolated: only the marked classes count.
+    _itemClass(props, isolated = false) {
+      if (!props.counts || (this._rangeClassed && props.cat != null)) return props.cat;
+      return dominant(isolated ? props.counts.map((c, i) => (this._markedClasses.has(i) ? c : 0)) : props.counts);
     }
 
     // pure: oneHot → see the pure-function sections above the class
