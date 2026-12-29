@@ -265,13 +265,13 @@
       "getPath",
       "getWidth"
      ],
-     "digest": "350885f482ce8f41",
-     "setDigest": "e99d66a7da55583e",
+     "digest": "083e09ee7c8a72e3",
+     "setDigest": "beac87932131ad48",
      "columnDigests": {
-      "getColor": "2eb76a03a8b334d6",
+      "getColor": "3c0abd4c6f1a09cb",
       "getDashArray": "89bc7e047772d1c4",
       "getFlowPhase": "89bc7e047772d1c4",
-      "getPath": "e94ad4a38a59872a",
+      "getPath": "6fc15378e38bcc18",
       "getWidth": "719570d5c6892ed1"
      },
      "stats": {
@@ -7192,9 +7192,9 @@
      ]
     },
     {
-     "id": "ix-vector-heads-countries-n4306",
+     "id": "ix-vector-heads-countries-n4297",
      "type": "GeoJsonLayer",
-     "count": 4306,
+     "count": 4297,
      "constants": {
       "filled": true,
       "pickable": true,
@@ -7204,11 +7204,11 @@
       "getFillColor",
       "~geometry"
      ],
-     "digest": "11c2a31bb610a64b",
-     "setDigest": "d2964d63a976bb7e",
+     "digest": "be3d959f42e1b9ce",
+     "setDigest": "4956cfc50fffb21f",
      "columnDigests": {
-      "getFillColor": "219cfa56078a7973",
-      "~geometry": "773cad2e5c221f89"
+      "getFillColor": "3242063c7152b0eb",
+      "~geometry": "4d197394b981fff6"
      },
      "stats": {
       "getFillColor": [
@@ -14484,9 +14484,9 @@
      ]
     },
     {
-     "id": "ix-vector-heads-countries-n80",
+     "id": "ix-vector-heads-countries-n79",
      "type": "GeoJsonLayer",
-     "count": 80,
+     "count": 79,
      "constants": {
       "filled": true,
       "pickable": true,
@@ -14496,11 +14496,11 @@
       "getFillColor",
       "~geometry"
      ],
-     "digest": "a47e952509f7bc40",
-     "setDigest": "cf96688b9e2dfca5",
+     "digest": "d1b9a29bec0db204",
+     "setDigest": "43a320d3bed87abe",
      "columnDigests": {
-      "getFillColor": "7b609c5ca55fdc1c",
-      "~geometry": "937d1fa085dfd148"
+      "getFillColor": "01ced9d84393ec37",
+      "~geometry": "db81293915eab809"
      },
      "stats": {
       "getFillColor": [
@@ -14744,22 +14744,6 @@
         "Polygon",
         4,
         [
-         30.724764,
-         48.559751
-        ]
-       ]
-      ],
-      [
-       [
-        204,
-        51,
-        102,
-        255
-       ],
-       [
-        "Polygon",
-        4,
-        [
          -64.986239,
          -15.778156
         ]
@@ -14826,6 +14810,22 @@
         [
          73.035217,
          41.006763
+        ]
+       ]
+      ],
+      [
+       [
+        204,
+        51,
+        102,
+        255
+       ],
+       [
+        "Polygon",
+        4,
+        [
+         -83.731487,
+         10.044326
         ]
        ]
       ]
@@ -15273,13 +15273,13 @@
       "getPath",
       "getWidth"
      ],
-     "digest": "14150cc9fbd3e257",
-     "setDigest": "be862311e2b73eed",
+     "digest": "5bcf2fb72f5420e9",
+     "setDigest": "9b2b60d7bda15cac",
      "columnDigests": {
-      "getColor": "d7d22051923c7ba3",
+      "getColor": "0ba61c4206b63f3b",
       "getDashArray": "d8a92a670277f978",
       "getFlowPhase": "d8a92a670277f978",
-      "getPath": "d2443b0a1463084b",
+      "getPath": "567b546b2ce32512",
       "getWidth": "b369668ae26a02a5"
      },
      "stats": {
@@ -22200,9 +22200,9 @@
      ]
     },
     {
-     "id": "ix-vector-heads-countries-n3778",
+     "id": "ix-vector-heads-countries-n3774",
      "type": "GeoJsonLayer",
-     "count": 3778,
+     "count": 3774,
      "constants": {
       "filled": true,
       "pickable": true,
@@ -22212,11 +22212,11 @@
       "getFillColor",
       "~geometry"
      ],
-     "digest": "8bd5387a7fa24886",
-     "setDigest": "833cd9bb04598155",
+     "digest": "c661a8211036f013",
+     "setDigest": "2f4575e8b662af69",
      "columnDigests": {
-      "getFillColor": "6883e6c7abbc36ae",
-      "~geometry": "2c16f568ccc54541"
+      "getFillColor": "03fa2e1d96feb129",
+      "~geometry": "0d139efb9e287083"
      },
      "stats": {
       "getFillColor": [
@@ -29492,9 +29492,9 @@
      ]
     },
     {
-     "id": "ix-vector-heads-countries-n80",
+     "id": "ix-vector-heads-countries-n79",
      "type": "GeoJsonLayer",
-     "count": 80,
+     "count": 79,
      "constants": {
       "filled": true,
       "pickable": true,
@@ -29504,11 +29504,11 @@
       "getFillColor",
       "~geometry"
      ],
-     "digest": "fa69afe6f3ce3c5f",
-     "setDigest": "90542067ee867619",
+     "digest": "ec20b459ec0836f0",
+     "setDigest": "61719bca22c7e83d",
      "columnDigests": {
-      "getFillColor": "7b609c5ca55fdc1c",
-      "~geometry": "73b63fb6b02e5043"
+      "getFillColor": "01ced9d84393ec37",
+      "~geometry": "082ec6c6d311e506"
      },
      "stats": {
       "getFillColor": [
@@ -29752,22 +29752,6 @@
         "Polygon",
         4,
         [
-         30.935702,
-         48.629506
-        ]
-       ]
-      ],
-      [
-       [
-        204,
-        51,
-        102,
-        255
-       ],
-       [
-        "Polygon",
-        4,
-        [
          -65.091628,
          -15.981082
         ]
@@ -29834,6 +29818,22 @@
         [
          73.265647,
          41.044635
+        ]
+       ]
+      ],
+      [
+       [
+        204,
+        51,
+        102,
+        255
+       ],
+       [
+        "Polygon",
+        4,
+        [
+         -83.888048,
+         9.87061
         ]
        ]
       ]
@@ -30281,13 +30281,13 @@
       "getPath",
       "getWidth"
      ],
-     "digest": "c7a2ca3c71ec7239",
-     "setDigest": "635efe27e382f255",
+     "digest": "10ee99956aaeed70",
+     "setDigest": "3cd3849c4311204a",
      "columnDigests": {
-      "getColor": "686194bced3ac8d4",
+      "getColor": "e6b12adc98ba4ef7",
       "getDashArray": "661c9c59fdbc1580",
       "getFlowPhase": "661c9c59fdbc1580",
-      "getPath": "8f1c410796c1428d",
+      "getPath": "612691d9417c85fa",
       "getWidth": "152ed7deeca3babc"
      },
      "stats": {
@@ -37208,9 +37208,9 @@
      ]
     },
     {
-     "id": "ix-vector-heads-countries-n4524",
+     "id": "ix-vector-heads-countries-n4495",
      "type": "GeoJsonLayer",
-     "count": 4524,
+     "count": 4495,
      "constants": {
       "filled": true,
       "pickable": true,
@@ -37220,11 +37220,11 @@
       "getFillColor",
       "~geometry"
      ],
-     "digest": "55b8685d163dc1b2",
-     "setDigest": "852b3b64f591e195",
+     "digest": "3e0147b40b5da321",
+     "setDigest": "f56439b0eed2f736",
      "columnDigests": {
-      "getFillColor": "4b617f7b5e1fffc2",
-      "~geometry": "f72aa467ec12514c"
+      "getFillColor": "373f244d7e181ea6",
+      "~geometry": "707de03fb567a4bf"
      },
      "stats": {
       "getFillColor": [
@@ -44500,9 +44500,9 @@
      ]
     },
     {
-     "id": "ix-vector-heads-countries-n80",
+     "id": "ix-vector-heads-countries-n79",
      "type": "GeoJsonLayer",
-     "count": 80,
+     "count": 79,
      "constants": {
       "filled": true,
       "pickable": true,
@@ -44512,11 +44512,11 @@
       "getFillColor",
       "~geometry"
      ],
-     "digest": "83e4856762c67f2e",
-     "setDigest": "6b9813a586ebb64e",
+     "digest": "0956430183712996",
+     "setDigest": "19552aa2ad2d7bb4",
      "columnDigests": {
-      "getFillColor": "7b609c5ca55fdc1c",
-      "~geometry": "c1ef526fca187fa0"
+      "getFillColor": "01ced9d84393ec37",
+      "~geometry": "07f9fce8464ae7ac"
      },
      "stats": {
       "getFillColor": [
@@ -44760,22 +44760,6 @@
         "Polygon",
         4,
         [
-         30.302889,
-         48.419952
-        ]
-       ]
-      ],
-      [
-       [
-        204,
-        51,
-        102,
-        255
-       ],
-       [
-        "Polygon",
-        4,
-        [
          -64.77546,
          -15.371697
         ]
@@ -44842,6 +44826,22 @@
         [
          72.574356,
          40.930953
+        ]
+       ]
+      ],
+      [
+       [
+        204,
+        51,
+        102,
+        255
+       ],
+       [
+        "Polygon",
+        4,
+        [
+         -83.418366,
+         10.391475
         ]
        ]
       ]

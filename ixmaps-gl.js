@@ -120,7 +120,7 @@
   // ---------------------------------------------------------------
   // this engine's release (= package.json "version", checked by
   // test/unit/version.test.mjs); ixmaps.glVersion, and logged once at start
-  const IXMAPS_GL_VERSION = '0.2.83';
+  const IXMAPS_GL_VERSION = '0.2.84';
 
   const LIB_URLS = {
     // Native globe projection (map.setProjection({type:'globe'})) needs
@@ -2134,6 +2134,8 @@ float barSegDist(vec2 p, vec2 a, vec2 b) {
         features.push(f);
       }
     }
+    // VECTOR + RELOCATE: a cell's node is the mean of ALL base positions in it (flowCellAggregate)
+    if (lookup2) features.basePositions = indexes.reduce((all, index) => { for (const v of index.values()) all.push(v.pos); return all; }, []);
     return { type: 'FeatureCollection', features };
   }
 
@@ -7696,6 +7698,9 @@ self.onmessage = e => {
         const context = deckNow && deckNow.device && deckNow.device.getDefaultCanvasContext && deckNow.device.getDefaultCanvasContext();
         if (!context || !context.getCurrentFramebuffer) return;      // deck.gl 8, or not initialised yet
         const canvas = map.getCanvas();
+        // luma's own size first: a resize it still has pending (its first one waits for the first deck draw) would
+        // otherwise put the canvas back to the old size inside getCurrentFramebuffer()
+        if (context.setDrawingBufferSize) context.setDrawingBufferSize(canvas.width, canvas.height);
         context.getCurrentFramebuffer().resize([canvas.width, canvas.height]);
         map.triggerRepaint();
       });
@@ -12217,6 +12222,16 @@ self.onmessage = e => {
     return { x: newX, y: newY };
   }
 
+  // THE grid cell of a position, for every aggregation (AGGREGATE charts and their worker, the category / RELOCATE
+  // regrouping, the GRIDSIZE mesh, the flows): world pixels at `zoom`, cells of cellPx on snapToAggregationGrid
+  // (hexagons, or RECT squares); without a cell width the position itself. x, y: the cell's point; px, py: the
+  // position's own world pixel (cellAnchor's sums). The stats worker's source takes this function's text
+  function gridCell(lng, lat, zoom, cellPx, flags) {
+    const p = lngLatToWorldPixel(lng, lat, zoom);
+    const s = cellPx ? snapToAggregationGrid(p.x, p.y, cellPx, flags, zoom) : p;
+    return { key: s.x + ':' + s.y, x: s.x, y: s.y, px: p.x, py: p.y };
+  }
+
   function packBubbles(radii) {
     const n = radii.length;
     if (n <= 1) return [{ x: 0, y: 0 }];
@@ -13595,6 +13610,7 @@ self.onmessage = e => {
       return items;
     }
     const byId = new Map();
+    const combine = aggCombiner({ has: f => (f === 'MAX' && !!o.max) || (f === 'MIN' && !!o.min) });
     for (const r of records) {
       const s = r.size;
       if (isNaN(s) || (s === 0 && o.zeroIsNotValue) || (s < 0 && o.negativeIsNotValue)) continue;
@@ -13610,18 +13626,16 @@ self.onmessage = e => {
         items.push(it);
         continue;
       }
-      if (o.max) {
-        item.nSize = Math.max(item.nSize, s);
-        item.value = Math.max(item.value || 0, r.value || 0);
-      } else if (o.min) {
-        item.nSize = Math.min(item.nSize, s);
-        item.value = Math.min(item.value || 0, r.value || 0);
-      } else {
-        item.nSize += Math.abs(s);
-        item.value = (item.value || 0) + (r.value || 0);
-      }
+      // flat adds up |size|; MAX / MIN compare the size as it is
+      item.nSize = combine(item.nSize, o.max || o.min ? s : Math.abs(s), false);
+      item.value = combine(item.value || 0, r.value || 0, false);
       item.count++;
       item.raws.push(r.raw);
+    }
+    // MEAN: per record of the item (maptheme.js 11061-11093); SIZESUM keeps the size summed, not so under CATEGORICAL
+    if (o.mean) for (const it of items) {
+      it.value = (it.value || 0) / it.count;
+      if (!o.sizeSum || o.multiParts) it.nSize /= it.count;
     }
     return items;
   }
@@ -13709,28 +13723,57 @@ self.onmessage = e => {
   // raws all the records, raw / cat those of the biggest member, p1 / p2 the size-weighted centres of the members' ends.
   // The grid lies on the 512 px Web Mercator world at the zoom rounded to a quarter, so it stays put while panning and
   // changes in steps while zooming. cellPx <= 0 returns the items as they are.
-  function flowCellAggregate(items, cellPx, zoom) {
+  // grid = { flags, zoom, relocate, positions }: the cells are gridCell's, those of AGGREGATE at the same zoom. With
+  // relocate (flag RELOCATE) every cell has ONE node, the mean of the base layer's positions in it, which is where an
+  // AGGREGATE|RELOCATE chart of those positions stands; without it a bundle ends at the weighted centre of its flows
+  function flowCellAggregate(items, cellPx, grid) {
     if (!(cellPx > 0)) return items;
-    const world = 512 * Math.pow(2, Math.round(zoom * 4) / 4);
-    const cell = c => { const sn = Math.sin(Math.max(-85.0511, Math.min(85.0511, c[1])) * Math.PI / 180);
-      return Math.floor((c[0] + 180) / 360 * world / cellPx) + ',' + Math.floor((0.5 - Math.log((1 + sn) / (1 - sn)) / (4 * Math.PI)) * world / cellPx); };
+    const { flags, zoom, relocate } = grid;
+    const cell = c => gridCell(c[0], c[1], zoom, cellPx, flags).key;
+    const nodes = new Map();
+    if (relocate) {
+      let positions = grid.positions;
+      if (!positions) { positions = []; for (const it of items) if (it.p1 && it.p2) positions.push(it.p1, it.p2); }
+      for (const c of positions) {
+        const g = gridCell(c[0], c[1], zoom, cellPx, flags);
+        let m = nodes.get(g.key);
+        if (!m) nodes.set(g.key, m = { n: 0, x: 0, y: 0 });
+        m.n++; m.x += g.px; m.y += g.py;
+      }
+      for (const m of nodes.values()) { const ll = worldPixelToLngLat(m.x / m.n, m.y / m.n, zoom); m.ll = [ll.lng, ll.lat]; }
+    }
+    const node = p => { const m = nodes.get(cell(p)); return m ? m.ll : p; };
+    // values combine as in every aggregation (aggCombiner). Under MEAN the items come in as means, so a bundle's
+    // mean weights each with its record count: flat's one mean over all records of the cell
+    const combine = aggCombiner(flags);
+    const typeString = flags.typeString != null ? flags.typeString : [...flags].join('|');
+    const mean = flags.has('MEAN');
+    const meanSize = mean && (!/SIZESUM/.test(typeString) || flags.has('CATEGORICAL'));
     const groups = new Map();
     for (const it of items) {
       if (!it.p1 || !it.p2) continue;
       const k = cell(it.p1) + '>' + cell(it.p2);
       let g = groups.get(k);
       if (!g) groups.set(k, g = { members: [], w: 0, x1: 0, y1: 0, x2: 0, y2: 0, big: it });
-      const w = Math.abs(it.nSize) || 1e-9;
+      const w = (Math.abs(it.nSize) || 1e-9) * (meanSize ? it.count || 1 : 1);   // the bundle's ends: weighted by total size
       g.members.push(it); g.w += w;
       g.x1 += it.p1[0] * w; g.y1 += it.p1[1] * w; g.x2 += it.p2[0] * w; g.y2 += it.p2[1] * w;
       if (Math.abs(it.nSize) > Math.abs(g.big.nSize)) g.big = it;
     }
     const out = [];
     for (const g of groups.values()) {
-      if (g.members.length === 1) { out.push(g.members[0]); continue; }
+      if (g.members.length === 1) { const m = g.members[0]; out.push(relocate ? Object.assign({}, m, { p1: node(m.p1), p2: node(m.p2) }) : m); continue; }
       let nSize = 0, value = 0, count = 0; const raws = [];
-      for (const m of g.members) { nSize += m.nSize; value += m.value || 0; count += m.count || 1; for (const r of m.raws || [m.raw]) raws.push(r); }
-      out.push({ p1: [g.x1 / g.w, g.y1 / g.w], p2: [g.x2 / g.w, g.y2 / g.w], cat: g.big.cat, nSize, value, count, raw: g.big.raw, raws });
+      g.members.forEach((m, i) => {
+        const c = m.count || 1;
+        nSize = combine(nSize, meanSize ? m.nSize * c : m.nSize, i === 0);
+        value = combine(value, mean ? (m.value || 0) * c : m.value || 0, i === 0);
+        count += c;
+        for (const r of m.raws || [m.raw]) raws.push(r);
+      });
+      if (meanSize) nSize /= count;
+      if (mean) value /= count;
+      out.push({ p1: relocate ? node(g.big.p1) : [g.x1 / g.w, g.y1 / g.w], p2: relocate ? node(g.big.p2) : [g.x2 / g.w, g.y2 / g.w], cat: g.big.cat, nSize, value, count, raw: g.big.raw, raws });
     }
     return out;
   }
@@ -15268,16 +15311,10 @@ self.onmessage = e => {
     const cells = new Map();
     for (const f of features) {
       const [lng, lat] = f.geometry.coordinates;
-      const p = lngLatToWorldPixel(lng, lat, zoom);
-      let key, snapped;
-      if (field) {
-        const raw = f.properties.raw || f.properties;
-        key = 'f:' + String(raw[field]);
-        snapped = p;
-      } else {
-        snapped = cellPx ? snapToAggregationGrid(p.x, p.y, cellPx, flags, zoom) : p;
-        key = `${snapped.x}:${snapped.y}`;
-      }
+      // a field aggregation's cell is the field value, not a place
+      const g = gridCell(lng, lat, zoom, field ? null : cellPx, flags);
+      const p = { x: g.px, y: g.py }, snapped = g;
+      const key = field ? 'f:' + String((f.properties.raw || f.properties)[field]) : g.key;
       let cell = cells.get(key);
       if (!cell) { cell = { key, snapped, sumX: 0, sumY: 0, n: 0, value: 0, classValue: 0, value100: 0, series: null, first: f, raws: null }; cells.set(key, cell); }
       // the members' own records, for the tooltip's {{theme.item.data}}
@@ -15378,6 +15415,7 @@ ${lngLatToWorldPixel.toString()}
 ${snapToAggregationGrid.toString()}
 ${worldPixelToLngLat.toString()}
 ${cellAnchor.toString()}
+${gridCell.toString()}
 const data = new Map();
 onmessage = function (e) {
   const m = e.data;
@@ -15390,9 +15428,8 @@ onmessage = function (e) {
   const flags = new Set(m.flags), cellPx = m.cellPx, max = flags.has('MAX'), min = flags.has('MIN');
   const idx = new Map(), vals = [], cnt = [];
   for (let i = 0; i < d.val.length; i++) {
-    const p = lngLatToWorldPixel(d.lng[i], d.lat[i], m.zoom);
-    const s = cellPx ? snapToAggregationGrid(p.x, p.y, cellPx, flags, m.zoom) : p;
-    const key = s.x + ':' + s.y, v = d.val[i], k = idx.get(key);
+    const g = gridCell(d.lng[i], d.lat[i], m.zoom, cellPx, flags);
+    const key = g.key, v = d.val[i], k = idx.get(key);
     if (k === undefined) { idx.set(key, vals.length); vals.push(v); cnt.push(1); }
     else { vals[k] = max ? Math.max(vals[k] || 0, v) : min ? Math.min(vals[k] || 0, v) : vals[k] + v; cnt[k]++; }
   }
@@ -15411,12 +15448,11 @@ function cells(m) {
   const flags = new Set(m.flags), cellPx = m.cellPx, relocate = flags.has('RELOCATE'), n = d.val.length;
   const idx = new Map(), cellOf = new Int32Array(n), vals = [], cnt = [], first = [], sx = [], sy = [], px = [], py = [];
   for (let i = 0; i < n; i++) {
-    const p = lngLatToWorldPixel(d.lng[i], d.lat[i], m.zoom);
-    const s = cellPx ? snapToAggregationGrid(p.x, p.y, cellPx, flags, m.zoom) : p;
-    const key = s.x + ':' + s.y, v = d.val[i];
-    let k = idx.get(key);
-    if (k === undefined) { k = vals.length; idx.set(key, k); vals.push(v); cnt.push(1); first.push(i); sx.push(s.x); sy.push(s.y); px.push(p.x); py.push(p.y); }
-    else { vals[k] = vals[k] + v; cnt[k]++; px[k] += p.x; py[k] += p.y; }
+    const g = gridCell(d.lng[i], d.lat[i], m.zoom, cellPx, flags);
+    const v = d.val[i];
+    let k = idx.get(g.key);
+    if (k === undefined) { k = vals.length; idx.set(g.key, k); vals.push(v); cnt.push(1); first.push(i); sx.push(g.x); sy.push(g.y); px.push(g.px); py.push(g.py); }
+    else { vals[k] = vals[k] + v; cnt[k]++; px[k] += g.px; py[k] += g.py; }
     cellOf[i] = k;
   }
   const nc = vals.length, lng = new Float64Array(nc), lat = new Float64Array(nc), val = new Float64Array(nc), count = new Int32Array(nc), firstI = new Int32Array(nc), off = new Int32Array(nc + 1);
@@ -15649,8 +15685,8 @@ function cells(m) {
     const n = nCategories;
     clusterFeatures.forEach(f => {
       const [lng, lat] = f.geometry.coordinates;
-      const p = lngLatToWorldPixel(lng, lat, zoom);
-      // Same shared snapToAggregationGrid as GRIDSIZE (hex by default,
+      const g = gridCell(lng, lat, zoom, cellPx, flags), p = { x: g.px, y: g.py };
+      // The shared gridCell (hex by default,
       // RECT if set) decides ONLY which same-spot clusters get grouped
       // together — the group's final position below still comes from
       // the mean of the members' own ORIGINAL (unsnapped) positions,
@@ -15658,10 +15694,10 @@ function cells(m) {
       // to grid shape (confirmed against the real source: RELOCATE
       // recomputes ptPos as the mean of ptPosA regardless of which
       // grid produced the grouping key).
-      const snapped = cellPx ? snapToAggregationGrid(p.x, p.y, cellPx, flags, zoom) : p;
+      const snapped = g;
       // a field aggregation's categories each sit at the mean of their own
       // records — merged by the field value, not by (float) position
-      const key = f.properties.aggKey != null ? f.properties.aggKey : `${snapped.x}:${snapped.y}`;
+      const key = f.properties.aggKey != null ? f.properties.aggKey : g.key;
       let cell = cells.get(key);
       if (!cell) { cell = { sumX: 0, sumY: 0, n: 0, cx: snapped.x, cy: snapped.y, counts: new Array(n).fill(0), recordCounts: new Array(n).fill(0), classTotal: undefined }; cells.set(key, cell); }
       cell.sumX += p.x; cell.sumY += p.y; cell.n++;
@@ -16755,7 +16791,9 @@ function cells(m) {
     // latitude extent (see _prepare)
     _scanGridRefLat() {
       let minLat = Infinity, maxLat = -Infinity;
-      this.features.forEach(f => {
+      // VECTOR: all base positions, so the flows get the same cells as an AGGREGATE chart of those positions
+      const base = this.features.basePositions;
+      (base ? base.map(c => ({ geometry: { coordinates: c } })) : this.features).forEach(f => {
         const lat = f.geometry && f.geometry.coordinates && f.geometry.coordinates[1];
         if (typeof lat === 'number' && !isNaN(lat)) {
           if (lat < minLat) minLat = lat;
@@ -16803,7 +16841,7 @@ function cells(m) {
       // flat: gridwidthpx is the AGGREGATE grid width in screen pixels too
       // (maptheme.js:1906, nGridWidthPx), default 50 when not a number
       if (this.style.gridwidthpx != null && this.style.gridwidthpx !== '') {
-        radiusPx = styleNum(this.style.gridwidthpx) || 50;
+        radiusPx = parseFloat(this.style.gridwidthpx) || 50;
         fixedZoom = false;
       } else if (gridwidthPxMatch) {
         radiusPx = parseFloat(gridwidthPxMatch[1]);
@@ -18473,14 +18511,12 @@ function cells(m) {
         // a record whose bound value is not in the explicit category list is excluded
         if (this._gridCategoryIndex(f.properties[this.binding.value]) == null) continue;
         const [lng, lat] = f.geometry.coordinates;
-        const p = lngLatToWorldPixel(lng, lat, zoom);
-        const snapped = snapToAggregationGrid(p.x, p.y, cellPx, this.flags, zoom);
-        const key = `${snapped.x}:${snapped.y}`;
+        const g = gridCell(lng, lat, zoom, cellPx, this.flags), key = g.key;
         const v = this._resolveAggregateValue(f.properties);
         let cell = cells.get(key);
-        if (!cell) { cell = { x: snapped.x, y: snapped.y, sumX: 0, sumY: 0, n: 0, sum: v }; cells.set(key, cell); }
+        if (!cell) { cell = { x: g.x, y: g.y, sumX: 0, sumY: 0, n: 0, sum: v }; cells.set(key, cell); }
         else cell.sum = combine(cell.sum, v, false);
-        cell.sumX += p.x; cell.sumY += p.y; cell.n++;
+        cell.sumX += g.px; cell.sumY += g.py; cell.n++;
       }
       this._gridIndex = Array.from(cells.values(), c => {
         const a = cellAnchor(c.x, c.y, c.sumX, c.sumY, c.n, relocate);
@@ -21650,6 +21686,8 @@ function cells(m) {
         const valueScale = styleNum(this.style.valuescale) || 1;
         const textOpts = this._valueTextOpts();
         const pointValueOf = valueTextOf || this._chartValueTextFn();
+        // flat's .style({minvaluesize: 7}) (older: clipvaluesize): bubble values whose font would be smaller (px) are left out
+        const minFontPx = Math.max(VALUES_MIN_FONT_PX, styleNum(this.style.minvaluesize != null ? this.style.minvaluesize : this.style.clipvaluesize) || 0);
 
         // draw order of each chart (see chartTextTransmittance below); an
         // item maxcharts left out draws no chart, so no text either
@@ -21660,7 +21698,7 @@ function cells(m) {
           // flat's VALUES label prints the value (nValuesA), not the size;
           // its font by flat's chart branch (_chartValueTextFn)
           const { text, fontSize, bold, baseline } = pointValueOf(d, radius);
-          if (fontSize > VALUES_MIN_FONT_PX) {
+          if (fontSize > minFontPx) {
             const o = alignOf(d);
             out.push({ geometry: d.geometry, text, fontSize, bold, color: resolveTextColor(this.style, contrastTextColor((this.categoryColorsRgb || [])[d.properties.cat])),
               pixelOffset: baseline ? [o[0], o[1] + baseline - 0.35 * fontSize] : o, order: orderOf.get(d) });
@@ -21690,7 +21728,7 @@ function cells(m) {
           if (this._rangeClassed && d.properties.cat != null) {
             const value = d.properties.classTotal !== undefined ? d.properties.classTotal : d.properties.total;
             const v = pointValueOf({ properties: { value, cat: d.properties.cat } }, outerRadiusPx);
-            if (v.fontSize > VALUES_MIN_FONT_PX) {
+            if (v.fontSize > minFontPx) {
               const o = alignOf(d);
               out.push({ geometry: d.geometry, text: v.text, fontSize: v.fontSize, bold: v.bold,
                 color: resolveTextColor(this.style, contrastTextColor((this.categoryColorsRgb || [])[d.properties.cat])),
@@ -21705,7 +21743,7 @@ function cells(m) {
             const text = flatValueText(this._categoryValueRecord(p.i), null, d.properties.classTotal !== undefined && present.length === 1 ? d.properties.classTotal : p.c, this.style, this.flags, textOpts);
             const subRadiusPx = radii[i] * fitScale * pxPerCanvasUnit;
             const fontSize = valuesFontSizePx(subRadiusPx, text, valueScale);
-            if (fontSize > VALUES_MIN_FONT_PX) {
+            if (fontSize > minFontPx) {
               out.push({
                 geometry: d.geometry, text, fontSize,
                 color: resolveTextColor(this.style, contrastTextColor((this.categoryColorsRgb || [])[p.i])),
@@ -23605,6 +23643,7 @@ function cells(m) {
         vectorKey: /VECTOR/.test(t),
         multiParts: this.flags.has('CATEGORICAL'),
         max: /\bMAX\b/.test(t), min: /\bMIN\b/.test(t),
+        mean: this.flags.has('AGGREGATE') && this.flags.has('MEAN'), sizeSum: /SIZESUM/.test(t),
         zeroIsNotValue: /ZEROISNOTVALUE/.test(t), negativeIsNotValue: /NEGATIVEISNOTVALUE/.test(t)
       });
       let min = Infinity, max = -Infinity, maxSize = -Infinity;
@@ -23622,16 +23661,25 @@ function cells(m) {
       return items;
     }
 
-    // the vector items, merged into the cells of style gridwidthpx (flowCellAggregate) when it is given; cached per
-    // items / cell / zoom step. _vectorMaxSize follows the items returned (the widths relate to the biggest)
-    _cellAggItems(items, liveZoom) {
-      const cellPx = styleNum(this.style.gridwidthpx) > 0 ? styleNum(this.style.gridwidthpx) : 0;
+    // the vector items, merged into the cells of style gridwidthpx or gridwidth (flowCellAggregate) when one is given:
+    // gridwidthpx and "Npx" are screen px, a bare gridwidth is metres with cells that stay put at every zoom
+    // (_gridPitchSpec, as AGGREGATE); cached per items / cell / zoom step. _vectorMaxSize follows the items returned (the widths relate to the biggest)
+    _cellAggItems(items, liveZoom, zoom = liveZoom) {
+      // the width is AGGREGATE's (_gridPitchSpec): aggregation / aggregationscale brackets, gridwidthpx, gridwidth,
+      // aggregationupper / lower. Own to flows: gridwidthpx 0 is "no grid" (a slider's off), and a grouping by field
+      // (aggregationfield) does not apply to a line with two ends
+      const off = parseFloat(this.style.gridwidthpx) === 0 && !this.style.aggregation && !this.style.aggregationscale;
+      const spec = off ? { radiusPx: null } : this._gridPitchSpec(zoom);
+      const cellPx = spec.radiusPx > 0 ? spec.radiusPx : 0, fixedZoom = !!spec.fixedZoom && cellPx > 0;
+      // a metres grid is laid out at the fixed reference zoom, not at the map's
+      if (fixedZoom) zoom = GRIDWIDTH_METERS_REFERENCE_ZOOM;
       if (this._vectorMaxSizeRaw == null) this._vectorMaxSizeRaw = this._vectorMaxSize;
       if (!cellPx) { this._vectorMaxSize = this._vectorMaxSizeRaw; return items; }
-      const key = cellPx + '@' + Math.round(liveZoom * 4);
+      const grid = { flags: this.flags, zoom, relocate: this.flags.has('RELOCATE'), positions: this.features && this.features.basePositions };
+      const key = cellPx + '@' + (fixedZoom ? 'm' : zoom);
       if (this._cellAggOf !== items || this._cellAggKey !== key) {
         this._cellAggOf = items; this._cellAggKey = key;
-        this._cellAggCache = flowCellAggregate(items, cellPx, liveZoom);
+        this._cellAggCache = flowCellAggregate(items, cellPx, grid);
         let mx = -Infinity;
         for (const it of this._cellAggCache) if (isFinite(it.nSize) && it.nSize > mx) mx = it.nSize;
         this._cellAggMax = mx;
@@ -23702,8 +23750,8 @@ function cells(m) {
         }
         return [];
       }
-      if (has(/\bTREE\b/)) return this._buildTreeLayers(liveZoom, globeCenter, bbox);
-      const items = this._cellAggItems(this._vectorItems(), liveZoom);
+      if (has(/\bTREE\b/)) return this._buildTreeLayers(liveZoom, globeCenter, bbox, zoom);
+      const items = this._cellAggItems(this._vectorItems(), liveZoom, zoom);
       const oz = objectZoomFactor(liveZoom, this.mapOptions);
       const scale = styleNum(st.scale) || 1;
       const unit = oz * scale;
@@ -23814,7 +23862,7 @@ function cells(m) {
         if (minValue && it.nSize < minValue) continue;
         if (!inBox(p1) && !inBox(p2)) continue;
         const rgb = colorOf(it);
-        let pts, end, tan, sw, headS, refX, refY, headAlpha, lineAlpha, stops = null, dashArr = null;
+        let pts, end, tan, sw, headS, refX, refY, headAlpha, lineAlpha, stops = null, dashArr = null, headFits = true;
         if (bezier) {
           if (p1[0] === p2[0] && p1[1] === p2[1]) continue;
           const w = rawLw != null && rawLw !== '' && lwNum ? lwNum
@@ -23829,11 +23877,16 @@ function cells(m) {
           if (has(/\bRANDOM\b/)) bow -= rs * 0.66 * hashUnit(p1[0] + ',' + p1[1] + '&' + p2[0] + ',' + p2[1]);
           const gapAdd = has(/\bGAP\b/) ? gapSize : 3;
           const ll = typeof rawLw === 'string' && lwNum ? Number(rawLw + String(gapAdd)) : w + gapAdd;
-          const lay = bezierVectorLayout(dx, dy, { w, ll, unit, oz, bow, t, marker: markerSize, gap: gapSize });
+          headS = Math.min(5, 2.5 + 5 / (w * scale)) * markerSize;
+          // gl-only: a head never takes more than a third of its flow (on screen); the line is shortened
+          // for the head by the same factor. One that would be tiny (under 4 px or 1.5 line widths) is left out
+          const fit = arrow ? Math.min(1, Math.hypot(dx, dy) / (3 * headS * sw)) : 1;
+          headS *= fit;
+          headFits = fit === 1 || (headS >= 1.5 && headS * sw >= 4);
+          const lay = bezierVectorLayout(dx, dy, { w, ll, unit, oz, bow, t, marker: headFits ? markerSize * fit : 1e-9, gap: gapSize });
           pts = cubicBezierPoints(lay.start, lay.c1, lay.c2, lay.end, N);
           end = lay.end;
           tan = [lay.end[0] - lay.c2[0], lay.end[1] - lay.c2[1]];
-          headS = Math.min(5, 2.5 + 5 / (w * scale)) * markerSize;
           refX = headS / 1.7; refY = headS / 2;
           lineAlpha = fo || 0.3;
           headAlpha = Math.min(1, (fo || 0.3) * 2);
@@ -23851,7 +23904,9 @@ function cells(m) {
           for (let i = 0; i <= N; i++) pts.push([a[0] + (b[0] - a[0]) * i / N, a[1] + (b[1] - a[1]) * i / N]);
           end = b;
           tan = [b[0] - a[0], b[1] - a[1]];
-          headS = 4; refX = 4; refY = 2;
+          const fit = arrow ? Math.min(1, Math.hypot(b[0] - a[0], b[1] - a[1]) / (3 * 4 * sw)) : 1;
+          headS = 4 * fit; refX = headS; refY = headS / 2;
+          headFits = fit === 1 || (headS >= 1.5 && headS * sw >= 4);
           lineAlpha = fo || 0.3;
           headAlpha = Math.min(1, (fo || 0.3) * 2);
         }
@@ -23921,7 +23976,7 @@ function cells(m) {
           ? [p1, p2].map(q => equalEarthByOptions.get(this.mapOptions).inverse(q[0], q[1]) || q) : [p1, p2])) : 0;
         ll.forEach((c, i) => { if (visible(c)) { run.push(lift ? [c[0], c[1], vectorArcHeight(i, ll.length - 1, chordM, archRatio)] : c); runColors.push(vertexColor(i)); } else flush(); });
         flush();
-        if (arrow && visible(toLngLat(end))) {
+        if (arrow && headFits && visible(toLngLat(end))) {
           const triPx = arrowMarkerTriangle(end, tan[0], tan[1], sw, headS, refX, refY);
           let tri = triPx.map(toLngLat);
           if (lift) {
@@ -23995,11 +24050,11 @@ function cells(m) {
     // fillopacity (default 1). Direction (segments run origin side -> hub): flag ARROW / POINTER draws arrowheads
     // along the segments, DASH animates a flow toward the hub. Not drawn here: the legend (the flow legend sums the size field), VALUES.
     // The tree is cached per feature set; only the widths follow the zoom.
-    _flowTree(liveZoom) {
+    _flowTree(liveZoom, zoom = liveZoom) {
       const st = this.style;
       // style minlength: only the flows (origin -> hub) at least that long on the screen (px, the zoom in quarter steps) enter the tree
       const minLen = styleNum(st.minlength) > 0 ? styleNum(st.minlength) : 0;
-      let items = this._cellAggItems(this._vectorItems(), liveZoom);
+      let items = this._cellAggItems(this._vectorItems(), liveZoom, zoom);
       if (minLen) {
         const zq = Math.round(liveZoom * 4), mkey = minLen + '@' + zq;
         if (this._minLenOf !== items || this._minLenKey !== mkey) {
@@ -24040,11 +24095,11 @@ function cells(m) {
       return this._distCache;
     }
 
-    _buildTreeLayers(liveZoom, globeCenter, bbox) {
+    _buildTreeLayers(liveZoom, globeCenter, bbox, zoom = liveZoom) {
       const st = this.style;
       const t = this.flags.typeString != null ? this.flags.typeString : [...this.flags].join('|');
       const arrow = /\bPOINTER|ARROW\b/.test(t), dash = flowDashOn(st, /\bDASH\b/.test(t));
-      const tree = this._flowTree(liveZoom);
+      const tree = this._flowTree(liveZoom, zoom);
       const { n, colors, maxCum } = tree;
       // maxcharts: only the biggest n segments IN THE VIEW are drawn (a segment is in view when its box meets
       // the view box). The tree, its classes and its widths stay those of the whole dataset, so panning
