@@ -322,7 +322,7 @@
      "active": null,
      "hidden": false,
      "categoryLabels": [
-      "10.00 - 60.00"
+      "10 - 60"
      ],
      "categoryColorsRgb": [
       [
@@ -347,9 +347,9 @@
    "legend": [],
    "tooltips": {
     "bubbles": [
-     "<b>Delta</b>: 40.00",
-     "<b>Epsilon</b>: 50.00",
-     "<b>Zeta</b>: 60.00"
+     "<b>Delta</b>: 40",
+     "<b>Epsilon</b>: 50",
+     "<b>Zeta</b>: 60"
     ]
    },
    "validation": null
@@ -693,7 +693,7 @@
      "active": null,
      "hidden": false,
      "categoryLabels": [
-      "10.00 - 60.00"
+      "10 - 60"
      ],
      "categoryColorsRgb": [
       [
@@ -718,9 +718,9 @@
    "legend": [],
    "tooltips": {
     "bubbles": [
-     "<b>Delta</b>: 40.00",
-     "<b>Epsilon</b>: 50.00",
-     "<b>Zeta</b>: 60.00"
+     "<b>Delta</b>: 40",
+     "<b>Epsilon</b>: 50",
+     "<b>Zeta</b>: 60"
     ]
    },
    "validation": null
@@ -1046,7 +1046,7 @@
      "active": null,
      "hidden": false,
      "categoryLabels": [
-      "10.00 - 60.00"
+      "10 - 60"
      ],
      "categoryColorsRgb": [
       [
@@ -1071,9 +1071,9 @@
    "legend": [],
    "tooltips": {
     "bubbles": [
-     "<b>Delta</b>: 40.00",
-     "<b>Epsilon</b>: 50.00",
-     "<b>Zeta</b>: 60.00"
+     "<b>Delta</b>: 40",
+     "<b>Epsilon</b>: 50",
+     "<b>Zeta</b>: 60"
     ]
    },
    "validation": null

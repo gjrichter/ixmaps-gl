@@ -17977,27 +17977,20 @@ function cells(m) {
       return !isNaN(parseFloat(v)) && isFinite(v);
     }
 
-    // Tooltip decimals: style.valuedecimals when set, else 2. A deliberate
-    // divergence from flat: an explicit 0 is honoured here, while flat's
-    // tooltip (tooltip_mustache.js 428, 442: `nValueDecimals || 2`) turns a
-    // numeric 0 into 2. gl also keeps its own number format here rather than
-    // flat's tooltip formatter (ui/js/tools/format.js, which drops the
-    // decimals of whole results: "1" where gl prints "1.00"). Thousands
-    // grouped with spaces, matching the real formatValue()'s own convention
-    // (not comma/dot grouping).
+    // Legend and tooltip numbers. style.valuedecimals when set, also a numeric 0 (flat's tooltip,
+    // tooltip_mustache.js 428, turns that into 2). Not set: flat's default (legend.js 451, 610) — up to 2
+    // decimals, none on a whole number ("1 507"), more on a small one, so that it does not become 0.
+    // Thousands grouped with spaces.
     _formatTooltipValue(value) {
       const num = Number(value);
       if (isNaN(num)) return String(value);
       const vd = this.style.valuedecimals;
-      const rawDecimals = vd == null || vd === '' ? NaN : Number(vd);
-      const decimals = isNaN(rawDecimals) ? 2 : rawDecimals;
-      // flat's __formatValue (mapscript.js 6268ff) rounds twice: first to
-      // one decimal more (toFixed), then to the precision (Math.round) —
-      // 25.446 → "25.45" → 25.5, where a single toFixed(1) gives 25.4
-      // 0 keeps its decimals here (the class labels follow flat's legend
-      // toFixed(2), legend.js 636), unlike the chart values' formatValue
-      if (num === 0) return num.toFixed(decimals);
-      return flatGroupedValue(num, decimals);
+      const given = vd == null || vd === '' ? NaN : Number(vd);
+      if (!isNaN(given)) return num === 0 ? num.toFixed(given) : flatGroupedValue(num, given);
+      let decimals = 2;
+      const size = Math.abs(num);
+      if (size > 1e-7) while (Number(size.toFixed(decimals - 1)) === 0) decimals++;
+      return flatGroupedValue(num, decimals).replace(/(\.\d\d\d*?)0+$/, '$1').replace(/\.00$/, '');
     }
 
     // Per-icon alpha for the legend's isolate-on-click behavior (see

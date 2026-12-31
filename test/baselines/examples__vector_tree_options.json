@@ -1220,9 +1220,9 @@
    "legend": [],
    "tooltips": {
     "commuters_options": [
-     "<b>Village 21 (to B)</b><br>cumulative: 4.00",
-     "<b>Village 26 (to B)</b><br>cumulative: 122.00",
-     "<b>Village 33 (to C)</b><br>cumulative: 859.00"
+     "<b>Village 21 (to B)</b><br>cumulative: 4",
+     "<b>Village 26 (to B)</b><br>cumulative: 122",
+     "<b>Village 33 (to C)</b><br>cumulative: 859"
     ]
    },
    "validation": null
@@ -2446,9 +2446,9 @@
    "legend": [],
    "tooltips": {
     "commuters_options": [
-     "<b>Village 21 (to B)</b><br>cumulative: 4.00",
-     "<b>Village 26 (to B)</b><br>cumulative: 122.00",
-     "<b>Village 33 (to C)</b><br>cumulative: 859.00"
+     "<b>Village 21 (to B)</b><br>cumulative: 4",
+     "<b>Village 26 (to B)</b><br>cumulative: 122",
+     "<b>Village 33 (to C)</b><br>cumulative: 859"
     ]
    },
    "validation": null
@@ -3480,9 +3480,9 @@
    "legend": [],
    "tooltips": {
     "commuters_options": [
-     "<b>Village 21 (to B)</b><br>cumulative: 4.00",
-     "<b>Village 26 (to B)</b><br>cumulative: 122.00",
-     "<b>Village 33 (to C)</b><br>cumulative: 859.00"
+     "<b>Village 21 (to B)</b><br>cumulative: 4",
+     "<b>Village 26 (to B)</b><br>cumulative: 122",
+     "<b>Village 33 (to C)</b><br>cumulative: 859"
     ]
    },
    "validation": null

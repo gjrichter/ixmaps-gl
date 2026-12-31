@@ -471,6 +471,7 @@
      "type": "IconLayer",
      "count": 34,
      "constants": {
+      "alphaCutoff": 0.004,
       "billboard": true,
       "pickable": true,
       "sizeUnits": "pixels"
@@ -481,11 +482,11 @@
       "getPosition",
       "getSize"
      ],
-     "digest": "6baa37a5c62a6451",
-     "setDigest": "956b2f10b64b022d",
+     "digest": "bed663fb98b0f0b2",
+     "setDigest": "3c336eba917f3ced",
      "columnDigests": {
       "getColor": "c755a500d7dd44b1",
-      "getIcon": "a427ad23a52a1f40",
+      "getIcon": "28930cc420e60bf2",
       "getPosition": "de6ffa24eb60805e",
       "getSize": "cfbab1d7655f7a65"
      },
@@ -515,8 +516,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-78,121,167-0-78,121,167-2.75",
-        "url": "#5347517a:2090",
+        "id": "single-hexagon-78,121,167-0.01-78,121,167-2.75",
+        "url": "#f6e45e9c:2146",
         "width": 48
        },
        [
@@ -536,8 +537,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-78,121,167-0-78,121,167-2.75",
-        "url": "#5347517a:2090",
+        "id": "single-hexagon-78,121,167-0.01-78,121,167-2.75",
+        "url": "#f6e45e9c:2146",
         "width": 48
        },
        [
@@ -557,8 +558,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-160,203,232-0-160,203,232-2.75",
-        "url": "#a4f51553:2086",
+        "id": "single-hexagon-160,203,232-0.01-160,203,232-2.75",
+        "url": "#e01c398a:2086",
         "width": 48
        },
        [
@@ -578,8 +579,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-78,121,167-0-78,121,167-2.75",
-        "url": "#5347517a:2090",
+        "id": "single-hexagon-78,121,167-0.01-78,121,167-2.75",
+        "url": "#f6e45e9c:2146",
         "width": 48
        },
        [
@@ -599,8 +600,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-255,190,125-0-255,190,125-2.75",
-        "url": "#2423f5fa:1974",
+        "id": "single-hexagon-255,190,125-0.01-255,190,125-2.75",
+        "url": "#597226a1:1994",
         "width": 48
        },
        [
@@ -620,8 +621,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-78,121,167-0-78,121,167-2.75",
-        "url": "#5347517a:2090",
+        "id": "single-hexagon-78,121,167-0.01-78,121,167-2.75",
+        "url": "#f6e45e9c:2146",
         "width": 48
        },
        [
@@ -641,8 +642,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-255,190,125-0-255,190,125-2.75",
-        "url": "#2423f5fa:1974",
+        "id": "single-hexagon-255,190,125-0.01-255,190,125-2.75",
+        "url": "#597226a1:1994",
         "width": 48
        },
        [
@@ -662,8 +663,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-78,121,167-0-78,121,167-2.75",
-        "url": "#5347517a:2090",
+        "id": "single-hexagon-78,121,167-0.01-78,121,167-2.75",
+        "url": "#f6e45e9c:2146",
         "width": 48
        },
        [
@@ -683,8 +684,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-242,142,43-0-242,142,43-2.75",
-        "url": "#36edb1ed:2050",
+        "id": "single-hexagon-242,142,43-0.01-242,142,43-2.75",
+        "url": "#f3824d6e:2074",
         "width": 48
        },
        [
@@ -704,8 +705,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-160,203,232-0-160,203,232-2.75",
-        "url": "#a4f51553:2086",
+        "id": "single-hexagon-160,203,232-0.01-160,203,232-2.75",
+        "url": "#e01c398a:2086",
         "width": 48
        },
        [
@@ -725,8 +726,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-160,203,232-0-160,203,232-2.75",
-        "url": "#a4f51553:2086",
+        "id": "single-hexagon-160,203,232-0.01-160,203,232-2.75",
+        "url": "#e01c398a:2086",
         "width": 48
        },
        [
@@ -746,8 +747,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-160,203,232-0-160,203,232-2.75",
-        "url": "#a4f51553:2086",
+        "id": "single-hexagon-160,203,232-0.01-160,203,232-2.75",
+        "url": "#e01c398a:2086",
         "width": 48
        },
        [
@@ -767,8 +768,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-160,203,232-0-160,203,232-2.75",
-        "url": "#a4f51553:2086",
+        "id": "single-hexagon-160,203,232-0.01-160,203,232-2.75",
+        "url": "#e01c398a:2086",
         "width": 48
        },
        [
@@ -788,8 +789,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-242,142,43-0-242,142,43-2.75",
-        "url": "#36edb1ed:2050",
+        "id": "single-hexagon-242,142,43-0.01-242,142,43-2.75",
+        "url": "#f3824d6e:2074",
         "width": 48
        },
        [
@@ -809,8 +810,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-89,161,79-0-89,161,79-2.75",
-        "url": "#5631d2a1:2066",
+        "id": "single-hexagon-89,161,79-0.01-89,161,79-2.75",
+        "url": "#bbc201b2:2106",
         "width": 48
        },
        [
@@ -830,8 +831,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-242,142,43-0-242,142,43-2.75",
-        "url": "#36edb1ed:2050",
+        "id": "single-hexagon-242,142,43-0.01-242,142,43-2.75",
+        "url": "#f3824d6e:2074",
         "width": 48
        },
        [
@@ -851,8 +852,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-242,142,43-0-242,142,43-2.75",
-        "url": "#36edb1ed:2050",
+        "id": "single-hexagon-242,142,43-0.01-242,142,43-2.75",
+        "url": "#f3824d6e:2074",
         "width": 48
        },
        [
@@ -872,8 +873,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-242,142,43-0-242,142,43-2.75",
-        "url": "#36edb1ed:2050",
+        "id": "single-hexagon-242,142,43-0.01-242,142,43-2.75",
+        "url": "#f3824d6e:2074",
         "width": 48
        },
        [
@@ -893,8 +894,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-242,142,43-0-242,142,43-2.75",
-        "url": "#36edb1ed:2050",
+        "id": "single-hexagon-242,142,43-0.01-242,142,43-2.75",
+        "url": "#f3824d6e:2074",
         "width": 48
        },
        [
@@ -914,8 +915,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-255,190,125-0-255,190,125-2.75",
-        "url": "#2423f5fa:1974",
+        "id": "single-hexagon-255,190,125-0.01-255,190,125-2.75",
+        "url": "#597226a1:1994",
         "width": 48
        },
        [
@@ -2043,24 +2044,24 @@
    "legend": [],
    "tooltips": {
     "gridsize-circle": [
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(78,121,167)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"oak\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">oak</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1.00</td></tr></table>",
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(242,142,43)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"pine\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">pine</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1.00</td></tr></table>",
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(255,190,125)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"larch\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">larch</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">7.00</td></tr></table>"
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(78,121,167)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"oak\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">oak</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1</td></tr></table>",
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(242,142,43)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"pine\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">pine</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1</td></tr></table>",
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(255,190,125)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"larch\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">larch</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">7</td></tr></table>"
     ],
     "gridsize-hexagon": [
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(78,121,167)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"oak\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">oak</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1.00</td></tr></table>",
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(242,142,43)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"pine\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">pine</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1.00</td></tr></table>",
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(255,190,125)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"larch\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">larch</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">6.00</td></tr></table>"
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(78,121,167)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"oak\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">oak</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1</td></tr></table>",
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(242,142,43)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"pine\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">pine</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1</td></tr></table>",
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(255,190,125)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"larch\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">larch</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">6</td></tr></table>"
     ],
     "autosize": [
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(78,121,167)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"oak\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">oak</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1.00</td></tr></table>",
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(89,161,79)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"chestnut\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">chestnut</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1.00</td></tr></table>",
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(255,190,125)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"larch\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">larch</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">5.00</td></tr></table>"
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(78,121,167)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"oak\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">oak</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1</td></tr></table>",
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(89,161,79)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"chestnut\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">chestnut</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1</td></tr></table>",
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(255,190,125)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"larch\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">larch</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">5</td></tr></table>"
     ],
     "no-size-flag": [
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(78,121,167)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"oak\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">oak</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1.00</td></tr></table>",
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(255,190,125)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"larch\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">larch</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1.00</td></tr></table>",
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(242,142,43)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"pine\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">pine</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">5.00</td></tr></table>"
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(78,121,167)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"oak\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">oak</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1</td></tr></table>",
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(255,190,125)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"larch\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">larch</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1</td></tr></table>",
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(242,142,43)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"pine\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">pine</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">5</td></tr></table>"
     ]
    },
    "validation": null
@@ -2083,6 +2084,7 @@
      "type": "IconLayer",
      "count": 0,
      "constants": {
+      "alphaCutoff": 0.004,
       "billboard": true,
       "pickable": true,
       "sizeUnits": "pixels"
@@ -2109,6 +2111,7 @@
      "type": "IconLayer",
      "count": 40,
      "constants": {
+      "alphaCutoff": 0.004,
       "billboard": true,
       "pickable": true,
       "sizeUnits": "pixels"
@@ -2119,11 +2122,11 @@
       "getPosition",
       "getSize"
      ],
-     "digest": "5ada340fa1729910",
-     "setDigest": "d2873cd52e91e306",
+     "digest": "ba512578735fdfda",
+     "setDigest": "6212e20b9e96b430",
      "columnDigests": {
       "getColor": "626888f124471841",
-      "getIcon": "14dfa2eaffcab4c2",
+      "getIcon": "1dcaab5b85a166bf",
       "getPosition": "6bbb6f1a4e5ae7be",
       "getSize": "7b96917b34cd0e5b"
      },
@@ -2153,8 +2156,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-78,121,167-0-78,121,167-3.25",
-        "url": "#b0ef8a63:2078",
+        "id": "single-hexagon-78,121,167-0.01-78,121,167-3.25",
+        "url": "#485f54d:2174",
         "width": 48
        },
        [
@@ -2174,8 +2177,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-160,203,232-0-160,203,232-3.25",
-        "url": "#8c9262eb:2082",
+        "id": "single-hexagon-160,203,232-0.01-160,203,232-3.25",
+        "url": "#ce428ba5:2146",
         "width": 48
        },
        [
@@ -2195,8 +2198,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-242,142,43-0-242,142,43-3.25",
-        "url": "#3d218f21:2066",
+        "id": "single-hexagon-242,142,43-0.01-242,142,43-3.25",
+        "url": "#9242b040:2146",
         "width": 48
        },
        [
@@ -2216,8 +2219,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-78,121,167-0-78,121,167-3.25",
-        "url": "#b0ef8a63:2078",
+        "id": "single-hexagon-78,121,167-0.01-78,121,167-3.25",
+        "url": "#485f54d:2174",
         "width": 48
        },
        [
@@ -2237,8 +2240,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-242,142,43-0-242,142,43-3.25",
-        "url": "#3d218f21:2066",
+        "id": "single-hexagon-242,142,43-0.01-242,142,43-3.25",
+        "url": "#9242b040:2146",
         "width": 48
        },
        [
@@ -2258,8 +2261,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-78,121,167-0-78,121,167-3.25",
-        "url": "#b0ef8a63:2078",
+        "id": "single-hexagon-78,121,167-0.01-78,121,167-3.25",
+        "url": "#485f54d:2174",
         "width": 48
        },
        [
@@ -2279,8 +2282,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-78,121,167-0-78,121,167-3.25",
-        "url": "#b0ef8a63:2078",
+        "id": "single-hexagon-78,121,167-0.01-78,121,167-3.25",
+        "url": "#485f54d:2174",
         "width": 48
        },
        [
@@ -2300,8 +2303,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-242,142,43-0-242,142,43-3.25",
-        "url": "#3d218f21:2066",
+        "id": "single-hexagon-242,142,43-0.01-242,142,43-3.25",
+        "url": "#9242b040:2146",
         "width": 48
        },
        [
@@ -2321,8 +2324,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-78,121,167-0-78,121,167-3.25",
-        "url": "#b0ef8a63:2078",
+        "id": "single-hexagon-78,121,167-0.01-78,121,167-3.25",
+        "url": "#485f54d:2174",
         "width": 48
        },
        [
@@ -2342,8 +2345,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-242,142,43-0-242,142,43-3.25",
-        "url": "#3d218f21:2066",
+        "id": "single-hexagon-242,142,43-0.01-242,142,43-3.25",
+        "url": "#9242b040:2146",
         "width": 48
        },
        [
@@ -2363,8 +2366,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-78,121,167-0-78,121,167-3.25",
-        "url": "#b0ef8a63:2078",
+        "id": "single-hexagon-78,121,167-0.01-78,121,167-3.25",
+        "url": "#485f54d:2174",
         "width": 48
        },
        [
@@ -2384,8 +2387,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-160,203,232-0-160,203,232-3.25",
-        "url": "#8c9262eb:2082",
+        "id": "single-hexagon-160,203,232-0.01-160,203,232-3.25",
+        "url": "#ce428ba5:2146",
         "width": 48
        },
        [
@@ -2405,8 +2408,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-160,203,232-0-160,203,232-3.25",
-        "url": "#8c9262eb:2082",
+        "id": "single-hexagon-160,203,232-0.01-160,203,232-3.25",
+        "url": "#ce428ba5:2146",
         "width": 48
        },
        [
@@ -2426,8 +2429,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-242,142,43-0-242,142,43-3.25",
-        "url": "#3d218f21:2066",
+        "id": "single-hexagon-242,142,43-0.01-242,142,43-3.25",
+        "url": "#9242b040:2146",
         "width": 48
        },
        [
@@ -2447,8 +2450,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-242,142,43-0-242,142,43-3.25",
-        "url": "#3d218f21:2066",
+        "id": "single-hexagon-242,142,43-0.01-242,142,43-3.25",
+        "url": "#9242b040:2146",
         "width": 48
        },
        [
@@ -2468,8 +2471,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-242,142,43-0-242,142,43-3.25",
-        "url": "#3d218f21:2066",
+        "id": "single-hexagon-242,142,43-0.01-242,142,43-3.25",
+        "url": "#9242b040:2146",
         "width": 48
        },
        [
@@ -2489,8 +2492,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-242,142,43-0-242,142,43-3.25",
-        "url": "#3d218f21:2066",
+        "id": "single-hexagon-242,142,43-0.01-242,142,43-3.25",
+        "url": "#9242b040:2146",
         "width": 48
        },
        [
@@ -2510,8 +2513,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-242,142,43-0-242,142,43-3.25",
-        "url": "#3d218f21:2066",
+        "id": "single-hexagon-242,142,43-0.01-242,142,43-3.25",
+        "url": "#9242b040:2146",
         "width": 48
        },
        [
@@ -2531,8 +2534,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-242,142,43-0-242,142,43-3.25",
-        "url": "#3d218f21:2066",
+        "id": "single-hexagon-242,142,43-0.01-242,142,43-3.25",
+        "url": "#9242b040:2146",
         "width": 48
        },
        [
@@ -2552,8 +2555,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-242,142,43-0-242,142,43-3.25",
-        "url": "#3d218f21:2066",
+        "id": "single-hexagon-242,142,43-0.01-242,142,43-3.25",
+        "url": "#9242b040:2146",
         "width": 48
        },
        [
@@ -3521,19 +3524,19 @@
    "legend": [],
    "tooltips": {
     "gridsize-hexagon": [
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(78,121,167)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"oak\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">oak</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1.00</td></tr></table>",
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(242,142,43)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"pine\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">pine</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1.00</td></tr></table>",
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(255,190,125)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"larch\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">larch</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">3.00</td></tr></table>"
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(78,121,167)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"oak\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">oak</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1</td></tr></table>",
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(242,142,43)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"pine\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">pine</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1</td></tr></table>",
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(255,190,125)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"larch\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">larch</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">3</td></tr></table>"
     ],
     "autosize": [
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(78,121,167)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"oak\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">oak</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1.00</td></tr></table>",
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(255,190,125)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"larch\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">larch</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1.00</td></tr></table>",
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(255,190,125)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"larch\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">larch</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">5.00</td></tr></table>"
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(78,121,167)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"oak\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">oak</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1</td></tr></table>",
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(255,190,125)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"larch\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">larch</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1</td></tr></table>",
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(255,190,125)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"larch\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">larch</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">5</td></tr></table>"
     ],
     "no-size-flag": [
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(78,121,167)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"oak\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">oak</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1.00</td></tr></table>",
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(242,142,43)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"pine\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">pine</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1.00</td></tr></table>",
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(242,142,43)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"pine\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">pine</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">2.00</td></tr></table>"
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(78,121,167)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"oak\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">oak</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1</td></tr></table>",
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(242,142,43)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"pine\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">pine</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1</td></tr></table>",
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(242,142,43)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"pine\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">pine</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">2</td></tr></table>"
     ]
    },
    "validation": null
@@ -3988,6 +3991,7 @@
      "type": "IconLayer",
      "count": 22,
      "constants": {
+      "alphaCutoff": 0.004,
       "billboard": true,
       "pickable": true,
       "sizeUnits": "pixels"
@@ -3998,11 +4002,11 @@
       "getPosition",
       "getSize"
      ],
-     "digest": "23836e2e45e64202",
-     "setDigest": "6fccb03b878ace36",
+     "digest": "7ef6d11bda35f736",
+     "setDigest": "a94e69b413c13555",
      "columnDigests": {
       "getColor": "e2463313a4f19208",
-      "getIcon": "d482f0536aa7fed6",
+      "getIcon": "0e1a2cbb7f6bf34f",
       "getPosition": "698291301a1be72c",
       "getSize": "18525e8df3365319"
      },
@@ -4032,8 +4036,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-78,121,167-0-78,121,167-2",
-        "url": "#f6ebf56c:1962",
+        "id": "single-hexagon-78,121,167-0.01-78,121,167-2",
+        "url": "#cbd18dc8:2002",
         "width": 48
        },
        [
@@ -4053,8 +4057,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-160,203,232-0-160,203,232-2",
-        "url": "#7b43cb90:1938",
+        "id": "single-hexagon-160,203,232-0.01-160,203,232-2",
+        "url": "#96049a17:1974",
         "width": 48
        },
        [
@@ -4074,8 +4078,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-89,161,79-0-89,161,79-2",
-        "url": "#2499f876:1962",
+        "id": "single-hexagon-89,161,79-0.01-89,161,79-2",
+        "url": "#4db147c5:1998",
         "width": 48
        },
        [
@@ -4095,8 +4099,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-160,203,232-0-160,203,232-2",
-        "url": "#7b43cb90:1938",
+        "id": "single-hexagon-160,203,232-0.01-160,203,232-2",
+        "url": "#96049a17:1974",
         "width": 48
        },
        [
@@ -4116,8 +4120,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-242,142,43-0-242,142,43-2",
-        "url": "#b3ef740d:1942",
+        "id": "single-hexagon-242,142,43-0.01-242,142,43-2",
+        "url": "#13e428a9:1974",
         "width": 48
        },
        [
@@ -4137,8 +4141,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-242,142,43-0-242,142,43-2",
-        "url": "#b3ef740d:1942",
+        "id": "single-hexagon-242,142,43-0.01-242,142,43-2",
+        "url": "#13e428a9:1974",
         "width": 48
        },
        [
@@ -4158,8 +4162,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-89,161,79-0-89,161,79-2",
-        "url": "#2499f876:1962",
+        "id": "single-hexagon-89,161,79-0.01-89,161,79-2",
+        "url": "#4db147c5:1998",
         "width": 48
        },
        [
@@ -4179,8 +4183,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-242,142,43-0-242,142,43-2",
-        "url": "#b3ef740d:1942",
+        "id": "single-hexagon-242,142,43-0.01-242,142,43-2",
+        "url": "#13e428a9:1974",
         "width": 48
        },
        [
@@ -4200,8 +4204,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-89,161,79-0-89,161,79-2",
-        "url": "#2499f876:1962",
+        "id": "single-hexagon-89,161,79-0.01-89,161,79-2",
+        "url": "#4db147c5:1998",
         "width": 48
        },
        [
@@ -4221,8 +4225,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-255,190,125-0-255,190,125-2",
-        "url": "#e399d2ba:1870",
+        "id": "single-hexagon-255,190,125-0.01-255,190,125-2",
+        "url": "#bf1d625a:1898",
         "width": 48
        },
        [
@@ -4242,8 +4246,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-89,161,79-0-89,161,79-2",
-        "url": "#2499f876:1962",
+        "id": "single-hexagon-89,161,79-0.01-89,161,79-2",
+        "url": "#4db147c5:1998",
         "width": 48
        },
        [
@@ -4263,8 +4267,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-255,190,125-0-255,190,125-2",
-        "url": "#e399d2ba:1870",
+        "id": "single-hexagon-255,190,125-0.01-255,190,125-2",
+        "url": "#bf1d625a:1898",
         "width": 48
        },
        [
@@ -4284,8 +4288,8 @@
         "anchorX": 24,
         "anchorY": 24,
         "height": 48,
-        "id": "single-hexagon-89,161,79-0-89,161,79-2",
-        "url": "#2499f876:1962",
+        "id": "single-hexagon-89,161,79-0.01-89,161,79-2",
+        "url": "#4db147c5:1998",
         "width": 48
        },
        [
@@ -5560,24 +5564,24 @@
    "legend": [],
    "tooltips": {
     "gridsize-circle": [
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(78,121,167)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"oak\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">oak</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1.00</td></tr></table>",
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(89,161,79)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"chestnut\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">chestnut</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1.00</td></tr></table>",
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(242,142,43)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"pine\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">pine</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">7.00</td></tr></table>"
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(78,121,167)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"oak\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">oak</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1</td></tr></table>",
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(89,161,79)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"chestnut\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">chestnut</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1</td></tr></table>",
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(242,142,43)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"pine\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">pine</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">7</td></tr></table>"
     ],
     "gridsize-hexagon": [
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(78,121,167)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"oak\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">oak</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1.00</td></tr></table>",
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(255,190,125)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"larch\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">larch</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1.00</td></tr></table>",
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(255,190,125)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"larch\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">larch</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">7.00</td></tr></table>"
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(78,121,167)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"oak\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">oak</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1</td></tr></table>",
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(255,190,125)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"larch\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">larch</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1</td></tr></table>",
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(255,190,125)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"larch\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">larch</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">7</td></tr></table>"
     ],
     "autosize": [
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(78,121,167)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"oak\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">oak</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1.00</td></tr></table>",
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(78,121,167)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"oak\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">oak</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">2.00</td></tr></table>",
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(255,190,125)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"larch\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">larch</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">7.00</td></tr></table>"
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(78,121,167)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"oak\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">oak</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1</td></tr></table>",
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(78,121,167)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"oak\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">oak</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">2</td></tr></table>",
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(255,190,125)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"larch\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">larch</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">7</td></tr></table>"
     ],
     "no-size-flag": [
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(78,121,167)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"oak\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">oak</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1.00</td></tr></table>",
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(89,161,79)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"chestnut\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">chestnut</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1.00</td></tr></table>",
-     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(242,142,43)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"pine\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">pine</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">7.00</td></tr></table>"
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(78,121,167)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"oak\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">oak</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1</td></tr></table>",
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(89,161,79)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"chestnut\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">chestnut</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">1</td></tr></table>",
+     "<table style=\"border-collapse:collapse;border:none;background:transparent;margin:0.2em 0;font-size:1em;line-height:1.15\"><tr><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.4em 0.05em 0;vertical-align:middle\"><span style=\"display:inline-block;width:0.75em;height:0.75em;border-radius:50%;background:rgb(242,142,43)\"></span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0.8em 0.05em 0;text-align:left\"><span title=\"pine\" style=\"display:inline-block;max-width:13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom\">pine</span></td><td style=\"border:none;background:transparent;font:inherit;color:inherit;line-height:1.15;padding:0.05em 0;text-align:right;white-space:nowrap\">7</td></tr></table>"
     ]
    },
    "validation": null

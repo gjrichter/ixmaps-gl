@@ -670,7 +670,7 @@
    ],
    "legend": [
     "count ▾ red 4 green 4 blue 4 Chart size: 100%",
-    "nocount ▾ red 4.00€ green 4.00€ blue 4.00€ Chart size: 100%"
+    "nocount ▾ red 4€ green 4€ blue 4€ Chart size: 100%"
    ],
    "tooltips": {
     "count": [
@@ -1355,7 +1355,7 @@
    ],
    "legend": [
     "count ▾ red 4 green 4 blue 4 Chart size: 100%",
-    "nocount ▾ red 4.00€ green 4.00€ blue 4.00€ Chart size: 100%"
+    "nocount ▾ red 4€ green 4€ blue 4€ Chart size: 100%"
    ],
    "tooltips": {
     "count": [
@@ -2040,7 +2040,7 @@
    ],
    "legend": [
     "count ▾ red 4 green 4 blue 4 Chart size: 100%",
-    "nocount ▾ red 4.00€ green 4.00€ blue 4.00€ Chart size: 100%"
+    "nocount ▾ red 4€ green 4€ blue 4€ Chart size: 100%"
    ],
    "tooltips": {
     "count": [

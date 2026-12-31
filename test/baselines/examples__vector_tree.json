@@ -1218,9 +1218,9 @@
    "legend": [],
    "tooltips": {
     "commuters": [
-     "<b>Village 51</b><br>cumulative: 3.00",
-     "<b>Village 14</b><br>cumulative: 116.00",
-     "<b></b><br>cumulative: 1 985.00"
+     "<b>Village 51</b><br>cumulative: 3",
+     "<b>Village 14</b><br>cumulative: 116",
+     "<b></b><br>cumulative: 1 985"
     ]
    },
    "validation": null
@@ -2442,9 +2442,9 @@
    "legend": [],
    "tooltips": {
     "commuters": [
-     "<b>Village 51</b><br>cumulative: 3.00",
-     "<b>Village 14</b><br>cumulative: 116.00",
-     "<b></b><br>cumulative: 1 985.00"
+     "<b>Village 51</b><br>cumulative: 3",
+     "<b>Village 14</b><br>cumulative: 116",
+     "<b></b><br>cumulative: 1 985"
     ]
    },
    "validation": null
@@ -3394,9 +3394,9 @@
    "legend": [],
    "tooltips": {
     "commuters": [
-     "<b>Village 51</b><br>cumulative: 3.00",
-     "<b>Village 14</b><br>cumulative: 116.00",
-     "<b></b><br>cumulative: 1 985.00"
+     "<b>Village 51</b><br>cumulative: 3",
+     "<b>Village 14</b><br>cumulative: 116",
+     "<b></b><br>cumulative: 1 985"
     ]
    },
    "validation": null

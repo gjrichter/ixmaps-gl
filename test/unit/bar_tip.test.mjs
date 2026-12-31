@@ -79,8 +79,8 @@ test('bar tooltip: every bar has its own hover text (data-tip) — its value, th
   const html = rt._barTipChartHtml({ counts: VALUES });
   const tips = [...html.matchAll(/<g class="ix-tip-bar" data-tip="([^"]*)"><polygon /g)].map(m => m[1]);
   assert.equal(tips.length, 8, 'one per bar');
-  assert.ok(tips.includes('10.00 · Industry 1975'), tips.join(' | '));
-  assert.ok(tips.includes('3.00 · Energy 2012'), tips.join(' | '));
+  assert.ok(tips.includes('10 · Industry 1975'), tips.join(' | '));
+  assert.ok(tips.includes('3 · Energy 2012'), tips.join(' | '));
   assert.match(html, /<polygon [^>]*class="ix-tip-part">/, 'a class the hover highlight styles');
   assert.match(html, /\.ix-tip-bar:hover \.ix-tip-part\{stroke:#fff/);
   assert.ok(!/<text class="ix-tip-val"/.test(html), 'the label is the page\'s floating one, not in the chart');

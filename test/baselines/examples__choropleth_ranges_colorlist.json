@@ -126,10 +126,10 @@
      "active": null,
      "hidden": false,
      "categoryLabels": [
-      "0.00 - 10.00",
-      "10.00 - 20.00",
-      "20.00 - 30.00",
-      "30.00 - 40.00"
+      "0 - 10",
+      "10 - 20",
+      "20 - 30",
+      "30 - 40"
      ],
      "categoryColorsRgb": [
       [
@@ -181,9 +181,9 @@
    "legend": [],
    "tooltips": {
     "squares": [
-     "range 1: 5.00",
-     "range 3: 25.00",
-     "range 4: 35.00"
+     "range 1: 5",
+     "range 3: 25",
+     "range 4: 35"
     ]
    },
    "validation": null
@@ -313,10 +313,10 @@
      "active": null,
      "hidden": false,
      "categoryLabels": [
-      "0.00 - 10.00",
-      "10.00 - 20.00",
-      "20.00 - 30.00",
-      "30.00 - 40.00"
+      "0 - 10",
+      "10 - 20",
+      "20 - 30",
+      "30 - 40"
      ],
      "categoryColorsRgb": [
       [
@@ -368,9 +368,9 @@
    "legend": [],
    "tooltips": {
     "squares": [
-     "range 1: 5.00",
-     "range 3: 25.00",
-     "range 4: 35.00"
+     "range 1: 5",
+     "range 3: 25",
+     "range 4: 35"
     ]
    },
    "validation": null
@@ -500,10 +500,10 @@
      "active": null,
      "hidden": false,
      "categoryLabels": [
-      "0.00 - 10.00",
-      "10.00 - 20.00",
-      "20.00 - 30.00",
-      "30.00 - 40.00"
+      "0 - 10",
+      "10 - 20",
+      "20 - 30",
+      "30 - 40"
      ],
      "categoryColorsRgb": [
       [
@@ -555,9 +555,9 @@
    "legend": [],
    "tooltips": {
     "squares": [
-     "range 1: 5.00",
-     "range 3: 25.00",
-     "range 4: 35.00"
+     "range 1: 5",
+     "range 3: 25",
+     "range 4: 35"
     ]
    },
    "validation": null
