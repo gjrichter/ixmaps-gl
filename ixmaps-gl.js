@@ -3255,14 +3255,21 @@ self.onmessage = e => {
       return labels.map((_, i) => colorscheme[i % colorscheme.length]);
     }
     if (typeof colorscheme === 'string') {
-      try {
-        const fn = new Function('return (' + colorscheme + ')')();
-        if (typeof fn === 'function') {
-          const objTheme = { szLabelA: labels, colorScheme: new Array(labels.length) };
+      let fn = null, codeError = null;
+      try { fn = new Function('return (' + colorscheme + ')')(); } catch (err) { codeError = err; /* not code — a flat color-list string, below */ }
+      const shortName = colorscheme.replace(/\s+/g, ' ').trim().slice(0, 60);
+      if (typeof fn === 'function') {
+        // szExactA: flat's class numbers 1..n, which some page functions loop over
+        const objTheme = { szLabelA: labels, szExactA: labels.map((_, i) => i + 1), colorScheme: new Array(labels.length) };
+        try {
           fn(objTheme);
           return objTheme.colorScheme;
+        } catch (err) {
+          // the error object too: the console links it to the line in the page's function
+          console.warn(`[ixmaps-gl] colorscheme function "${shortName}" threw "${err}" — using the fallback palette`, err);
+          return labels.map((_, i) => FALLBACK_PALETTE[i % FALLBACK_PALETTE.length]);
         }
-      } catch (err) { /* not code — a flat color-list string, below */ }
+      }
       // GL-PORT COMPAT: flat's Themes.toArray (maptheme.js 999-1017) — a
       // string colorscheme that isn't a colorscheme FUNCTION is a COLOR
       // LIST: '|' separated, or ',' separated when there's no RGB() token
@@ -3272,7 +3279,8 @@ self.onmessage = e => {
       const list = (/\|/.test(colorscheme) || /rgb/i.test(colorscheme)) ? colorscheme.split('|') : colorscheme.split(',');
       if (list.length === 1 && list[0].trim() === 'none') return null; // no fill, the array branch's ['none']
       if (list.every(c => parseCssColor(c))) return labels.length ? labels.map((_, i) => list[i % list.length]) : list;
-      console.warn('[ixmaps-gl] colorscheme "' + colorscheme + '" is neither a colorscheme function nor a color list, using the fallback palette');
+      if (codeError && /\bfunction\b|=>/.test(colorscheme)) console.warn(`[ixmaps-gl] colorscheme function "${shortName}" cannot be read: "${codeError}" — using the fallback palette`);
+      else console.warn('[ixmaps-gl] colorscheme "' + colorscheme + '" is neither a colorscheme function nor a color list, using the fallback palette');
     }
     return labels.map((_, i) => FALLBACK_PALETTE[i % FALLBACK_PALETTE.length]);
   }
@@ -3315,6 +3323,16 @@ self.onmessage = e => {
     } catch (e) { rgb = null; }
     _cssColorCache.set(c, rgb);
     return rgb;
+  }
+
+  // the category a record's value names: text is trimmed. With UNDEFINEDISVALUE an empty value is the category
+  // "undefined" (flat's getStringValueIndex). Without it a shape of a FEATURE theme has none (flat: -1, no class
+  // color), while charts keep the empty value as a category of its own: flat draws those records too
+  function categoryOf(value, flags) {
+    const v = typeof value === 'string' ? value.trim() : value;
+    if (v != null && v !== '') return v;
+    if (flags.has('UNDEFINEDISVALUE')) return 'undefined';
+    return flags.has('FEATURE') || flags.has('FEATURES') ? null : v;
   }
 
   // resolveColorScheme returns either hex/CSS strings (plain array /
@@ -4648,13 +4666,17 @@ self.onmessage = e => {
     const n = Number(v);
     return Number.isFinite(n) ? n : v;
   }
-  // types STYLE_NUMBER_KEYS of `style` in place (callers pass their own copy)
+  // style keys that hold one color: a project JSON writes it as a list of one (textcolor: ["#ffffff"]), which flat's
+  // string building turns into the color. colorscheme and linecolor (styleLineColor) are real lists
+  const STYLE_COLOR_KEYS = ['textcolor', 'valuecolor', 'bordercolor', 'boxcolor', 'nodatacolor'];
+  // types STYLE_NUMBER_KEYS and unwraps STYLE_COLOR_KEYS of `style` in place (callers pass their own copy)
   function typeStyleNumbers(style) {
     for (const k of STYLE_NUMBER_KEYS) {
       if (!(k in style)) continue;
       const v = style[k];
       style[k] = Array.isArray(v) ? v.map(toNumberIfNumeric) : toNumberIfNumeric(v);
     }
+    for (const k of STYLE_COLOR_KEYS) if (Array.isArray(style[k]) && style[k].length === 1) style[k] = style[k][0];
     return style;
   }
   // read side of a typed key: the number, a list's first number, else NaN
@@ -16240,8 +16262,7 @@ function cells(m) {
           const seen = keep ? new Map(this.categoryIndexByLabel) : new Map();
           this._autoCategoryField = this.binding.value;
           this.features.forEach(f => {
-            let v = f.properties[this.binding.value];
-            if (typeof v === 'string') v = v.trim();   // flat: getStringValueIndex strips trailing blanks
+            const v = categoryOf(f.properties[this.binding.value], this.flags);
             if (v != null && !seen.has(v)) seen.set(v, seen.size);
           });
           this.categoryLabels = Array.from(seen.keys());
@@ -16475,7 +16496,7 @@ function cells(m) {
     // bucket, for any other theme).
     _resolveClassIndex(rawValue) {
       if (this.categoryIndexByLabel) {
-        const i = this.categoryIndexByLabel.get(rawValue);
+        const i = this.categoryIndexByLabel.get(rawValue) ?? this.categoryIndexByLabel.get(categoryOf(rawValue, this.flags));
         if (i !== undefined || rawValue == null) return i;
         // explicit style.values keys are strings (explicit.map(String)); a
         // GeoJSON/JSON number must match them too, as _gridCategoryIndex does
@@ -18359,6 +18380,10 @@ function cells(m) {
         ? withAlpha(hexOrNamedToRgb(styleLineColor(this.style.linecolor)), cssColorAlpha(styleLineColor(this.style.linecolor)))
         : [130, 130, 130];
       const nodataRgb = parseCssColor(this.style.nodatacolor) || [255, 255, 255];
+      // flat paints a line shape as fill:none;stroke:class color, whatever the linecolor (which is a polygon's outline);
+      // the LINES flag makes line shapes of the polygons too (maptheme.js 8425, 13991-14018)
+      const classed = byCategory || byClass, asLines = !!classed && this.flags.has('LINES');
+      const isLine = f => asLines || /LineString$/.test((f.geometry || {}).type);
       const shadow = filled && flatShadowOn(this.style, this.features.length, zoom)
         ? this._buildShadowLayers(hexOrNamedToRgb(raw), zoom, bbox) : [];
       return shadow.concat([new GeoJsonLayer({
@@ -18368,8 +18393,8 @@ function cells(m) {
         pickable: !!byCategory,
         // linecolor "none": no outline (a FEATURES theme of points with
         // colorscheme and linecolor "none" draws nothing, as flat)
-        stroked: styleLineColor(this.style.linecolor) !== 'none',
-        filled,
+        stroked: asLines || styleLineColor(this.style.linecolor) !== 'none',
+        filled: filled && !asLines,
         // A FEATURES/FEATURE base layer has one flat fill color for every
         // polygon (style.colorscheme[0], or plain style.colorscheme) —
         // unlike CHOROPLETH, there's no per-feature classification here.
@@ -18388,6 +18413,11 @@ function cells(m) {
           // flat's paintShape strokes a line shape with its class color
           // (fill:none;stroke:class-color), at stroke-opacity fillopacity
           ? f => (classOf(f) == null ? plainLine : [...classColorOf(f).slice(0, 3), catAlpha])
+          : byCategory ? f => {
+            const cat = isLine(f) ? this._resolveClassIndex(f.properties[this.binding.value]) : null;
+            const rgb = cat != null && this.categoryColorsRgb[cat];
+            return rgb ? [...rgb.slice(0, 3), catAlpha] : plainLine;
+          }
           : plainLine,
         lineWidthMinPixels: styleNum(this.style.linewidth) || 1,
         // Under globe projection (never flat Mercator) this layer's fill
@@ -26236,6 +26266,15 @@ function cells(m) {
   const legacyEmbeddedApi = { getThemeObj: (id) => getThemeObj(id), openDialog: legacyUiNoop('embeddedApi.openDialog') };
   // (the map frame's own openDialog above stays a no-op: the share / bookmark popups of flat's map UI)
   legacyEmbeddedApi.embeddedApi = legacyEmbeddedApi;
+
+  // flat's global ColorScheme, which a page's own colorscheme functions call (colorscheme.js): its generated and named
+  // color lists as "#RRGGBB" (undefined for "spectrum", not ported). A page's own ColorScheme stays
+  if (!global.ColorScheme) {
+    global.ColorScheme = {
+      createColorScheme: (cc1, cc2, nSteps, nParam1, nParam2) => (flatColorSweep(cc1, cc2, nSteps, nParam1, nParam2) || undefined)
+        ?.map(rgb => '#' + rgb.map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase())
+    };
+  }
 
   global.ixmaps = {
     layer, Layer: layer, theme: layer, Map: createMap, setExternalData: setExternalDataBridge, getThemeObj, data: ixmapsData,
