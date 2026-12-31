@@ -2208,12 +2208,33 @@ float barSegDist(vec2 p, vec2 a, vec2 b) {
   // (max-min)^(1/pow) · fillopacity(|| 1) · dopacityscale, clamped to 0..1 —
   // min/max are the theme-wide extremes of the cell values, one pair for all
   // cells (not the CHOROPLETH|DOPACITY median ramp, not a per-class max)
-  function symbolDopacityAlpha(style, v, min, max, fillopacity) {
+  // DEVIATION: with `flags`, DOPACITYMIN inverts the ramp and DOPACITYMINMAX fades towards the median, as their
+  // names say and as on a CHOROPLETH; flat's charts draw every variant as the plain ramp
+  function symbolDopacityAlpha(style, v, min, max, fillopacity, flags, median) {
     const pow = 1 / (styleNum(style.dopacitypow) || 1);
     const scale = styleNum(style.dopacityscale) || 1;
     const fo = fillopacity || 1;
-    const o = Math.pow(v - min, pow) / Math.pow(max - min, pow) * fo * scale;
+    let d = v - min, range = max - min;
+    if (range && flags && flags.has('DOPACITYMIN')) d = max - v;
+    else if (range && flags && flags.has('DOPACITYMINMAX')) {
+      d = Math.abs(v - median);
+      range = (v >= median ? max - median : median - min) || 1;
+    }
+    const o = Math.pow(d, pow) / Math.pow(range, pow) * fo * scale;
     return isFinite(o) ? Math.max(0, Math.min(1, o)) : fo;
+  }
+  function fillRangeOf(values) {
+    const s = Float64Array.from(values.filter(v => !isNaN(v))).sort();
+    return { min: s[0], max: s[s.length - 1], median: s[Math.floor((s.length - 1) / 2)] };
+  }
+  const alphaMaxOf = items => items.reduce((m, d) => Math.max(m, d.properties.alpha || 0), 0);
+  const hasDopacity = flags => [...flags].some(f => /^DOPACITY/.test(f));
+  // a record's alpha value (.binding({alpha})): "$item$" counts 1; no number is 0 (flat, maptheme.js 9853-9857)
+  function recordAlpha(binding, props) {
+    if (binding.alpha === '$item$') return 1;
+    const v = scanValue(props[binding.alpha]) || 0;
+    const v100 = binding.alpha100 && binding.alpha100 !== '$density$' ? scanValue(props[binding.alpha100]) : NaN;
+    return v100 ? 100 / v100 * v : v;
   }
 
   // .type("KDE") — kernel density estimate as stacked bands (the fire pages' KDE, done in the
@@ -6658,7 +6679,17 @@ self.onmessage = e => {
                 ? flatFormatValue(vMin, 2, 'BLANK') + ' &nbsp;... ' + flatFormatValue(vMax, 2, 'BLANK') + ' ' + unit
                 : label;
               const marked = rt._markedClasses.has(0);
-              rowsEl.innerHTML = '<div class="ix-legend-row" data-idx="0" style="display:flex;align-items:center;gap:5px;padding:4px 3px;cursor:pointer;border-radius:4px;'
+              // DOPACITY: a line of patches from the palest to the fullest, the range below
+              const fade = rt._legendFillSteps();
+              const fmt = v => flatFormatValue(v, 2, 'BLANK');
+              const fadeUnit = fade && fade.alpha ? String(rt.style.alphavalueunits || '') : unit;
+              if (fade) rowsEl.innerHTML = '<div class="ix-legend-row" data-idx="0" style="padding:4px 3px;cursor:pointer;border-radius:4px;'
+                + 'background:' + (marked ? legendColors.rowMarked : 'transparent') + ';"><div style="display:flex;gap:3px;">'
+                + fade.steps.map(p => '<span title="' + fmt(p.from) + ' ... ' + fmt(p.to) + '" style="flex:1 1 0;height:14px;background:rgba('
+                  + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + (Math.round(p.opacity * 100) / 100) + ');"></span>').join('')
+                + '</div><div style="display:flex;justify-content:space-between;margin-top:3px;"><span>' + fmt(fade.min) + ' ' + fadeUnit
+                + '</span><span>' + fmt(fade.max) + ' ' + fadeUnit + '</span></div></div>';
+              else rowsEl.innerHTML = '<div class="ix-legend-row" data-idx="0" style="display:flex;align-items:center;gap:5px;padding:4px 3px;cursor:pointer;border-radius:4px;'
                 + 'background:' + (marked ? legendColors.rowMarked : 'transparent') + ';">'
                 + '<span style="flex:0 0 auto;width:1.6em;height:0.8em;background:rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ');"></span>'
                 + '<span>' + text + '</span></div>';
@@ -14528,16 +14559,11 @@ self.onmessage = e => {
     out._alphaByFeature = new WeakMap();
     let maxAlpha = -Infinity, minAlpha = Infinity;
     features.forEach(f => {
-      // flat: an alpha that is no number is 0 (maptheme.js 9853-9857)
-      let v = scanValue(f.properties[binding.alpha]);
-      if (isNaN(v)) v = 0;
+      let v = recordAlpha(binding, f.properties);
       if (isDensity) {
         const areaKm2 = featureAreaKm2(f);
         if (!areaKm2) return;
         v = v / areaKm2;
-      } else if (alpha100) {
-        const v100 = scanValue(f.properties[alpha100]);
-        if (!isNaN(v100) && v100) v = 100 / v100 * v;
       }
       out._alphaByFeature.set(f, v);
       if (v > maxAlpha) maxAlpha = v;
@@ -15491,6 +15517,7 @@ self.onmessage = e => {
       // a multi-field SEQUENCE record's size-field value (flat's
       // nValueSize): MAX/MIN/summed into the item's nSize, as flat does
       if (f.properties.size !== undefined) cell.size = combine(typeof cell.size === 'number' ? cell.size : 0, f.properties.size, first);
+      if (f.properties.alpha !== undefined) cell.alpha = combine(cell.alpha || 0, f.properties.alpha, first);
       // MAX / MIN: which record the cell's title belongs to (see the
       // comment at the top — the size field carries the magnitude, else
       // the combined value)
@@ -15526,6 +15553,7 @@ self.onmessage = e => {
       if (cell.series100 && cell.n > 1) props = Object.assign({}, props, { series100: cell.series100 });
       if (cell.agg) props = Object.assign({}, props, { agg: cell.agg });
       if (typeof cell.size === 'number' && cell.n > 1) props = Object.assign({}, props, { size: cell.size });
+      if (cell.alpha !== undefined && cell.n > 1) props = Object.assign({}, props, { alpha: cell.alpha });
       // a field aggregation's cell key (the field value): the categories of
       // one cell are merged by it (groupCoLocated), not by their positions
       // — nor, with RELOCATE, by their mean positions: the mean of equal positions is not exactly that position
@@ -15676,7 +15704,7 @@ function cells(m) {
       for (let i = 0; i < n; i++) {
         const f = F[i], c = f.geometry.coordinates, pr = f.properties;
         lng[i] = c[0]; lat[i] = c[1]; val[i] = pr.value;
-        if (pr.agg !== undefined || pr.series !== undefined || pr.series100 !== undefined || pr.size !== undefined || pr.classValue !== undefined || pr.noMean || pr.noMeanSeries) plain = false;
+        if (pr.agg !== undefined || pr.series !== undefined || pr.series100 !== undefined || pr.size !== undefined || pr.classValue !== undefined || pr.alpha !== undefined || pr.noMean || pr.noMeanSeries) plain = false;
         if (pr.raw) raws++;
       }
       const f = this.flags;
@@ -15914,6 +15942,7 @@ function cells(m) {
       if (typeof f.properties.size === 'number') {
         cell.size = combineSeries(typeof cell.size === 'number' ? cell.size : 0, f.properties.size, cell.n === 1);
       }
+      if (f.properties.alpha !== undefined) cell.alpha = combineSeries(cell.alpha || 0, f.properties.alpha, cell.n === 1);
       // point_count is the aggregated-record count of a multi-record
       // cell (aggregateOnGrid; absent on a single-record cell)
       // — tracked separately from counts (the summed bound VALUE) purely
@@ -15931,6 +15960,7 @@ function cells(m) {
           ...(cell.titleRaw ? { titleRaw: cell.titleRaw } : {}), ...commonTitleProp(cell),
           ...(cell.series ? { series: cell.series } : {}),
           ...(cell.noMean ? { noMean: cell.noMean } : {}), ...(cell.noMeanSeries ? { noMeanSeries: cell.noMeanSeries } : {}),
+          ...(cell.alpha !== undefined ? { alpha: cell.alpha } : {}),
           ...(typeof cell.size === 'number' ? { size: cell.size } : {}) }
       };
     });
@@ -16474,7 +16504,16 @@ function cells(m) {
       return props => fields.map(f => scanValue(props[f[0] === '!' ? f.slice(1) : f]) || 0);
     }
 
+    // DOPACITY by the alpha field instead of the value
+    _usesAlpha() { return !!this.binding.alpha && hasDopacity(this.flags); }
     _buildAggregationIndex(sourceFeatures) {
+      this._buildAggregationRecords(sourceFeatures);
+      // each record's alpha, combined per cell like its size (flat's nAlpha)
+      if (this._usesAlpha()) {
+        for (const feats of this._featuresByCategory || []) for (const f of feats) f.properties.alpha = recordAlpha(this.binding, f.properties.raw || f.properties);
+      }
+    }
+    _buildAggregationRecords(sourceFeatures) {
       // only records with a point position are drawn: a GeoJSON feature may
       // have geometry null (RFC 7946 — open-data exports of unlocated
       // records), or a shape chartAnchoredFeatures could not anchor; they
@@ -18711,7 +18750,7 @@ function cells(m) {
       // the mesh needs only a cell's position and sum: a minimal loop (one pass over up to a million records, at every zoom
       // step) on the SAME rule as aggregateOnGrid — snapToAggregationGrid for the cell, cellAnchor for where it stands
       const source = this._activeFeatures || this.features;
-      const combine = aggCombiner(this.flags);
+      const combine = aggCombiner(this.flags), alpha = this._usesAlpha();
       const cells = new Map();
       for (const f of source) {
         // a record whose bound value is not in the explicit category list is excluded
@@ -18725,6 +18764,7 @@ function cells(m) {
         let cell = cells.get(key);
         if (!cell) { cell = { x: g.x, y: g.y, sumX: 0, sumY: 0, n: 0, sum: v }; cells.set(key, cell); }
         else cell.sum = combine(cell.sum, v, false);
+        if (alpha) cell.alpha = combine(cell.alpha || 0, recordAlpha(this.binding, f.properties), !cell.n);
         cell.sumX += g.px; cell.sumY += g.py; cell.n++;
       }
       let kept = Array.from(cells.values());
@@ -18735,7 +18775,7 @@ function cells(m) {
       this._gridIndex = kept.map(c => {
         const a = cellAnchor(c.x, c.y, c.sumX, c.sumY, c.n, relocate);
         const ll = worldPixelToLngLat(a.x, a.y, zoom);
-        return { lng: ll.lng, lat: ll.lat, sum: c.sum };
+        return { lng: ll.lng, lat: ll.lat, sum: c.sum, ...(alpha ? { alpha: c.alpha } : {}) };
       });
     }
 
@@ -19902,9 +19942,10 @@ function cells(m) {
         // cell-level value stats (the grid IS the dataset for DOPACITY here)
         const vals = cells.map(c => c.sum).filter(v => v != null && !isNaN(v)).sort((a, b) => a - b);
         const vMin = vals[0], vMax = vals[vals.length - 1];
+        const alphaMax = this._usesAlpha() ? cells.reduce((m, c) => Math.max(m, c.alpha), 0) : null;
         const data = cells.map(cell => {
           const center = { lng: cell.lng, lat: cell.lat };
-          const a = dopacity ? symbolDopacityAlpha(this.style, cell.sum, vMin, vMax, baseOpacity) : base;
+          const a = alphaMax != null ? composedDopacityAlpha(this.style, this.flags, cell.alpha, alphaMax) : dopacity ? symbolDopacityAlpha(this.style, cell.sum, vMin, vMax, baseOpacity, this.flags, vals[Math.floor((vals.length - 1) / 2)]) : base;
           return { geometry: { type: 'Point', coordinates: [center.lng, center.lat] }, alpha: a == null ? base : a };
         });
         // style.symbols[0] per cell, the full-cell square without symbols
@@ -21203,6 +21244,7 @@ function cells(m) {
             ...(f.properties.series ? { series: f.properties.series } : {}),
             ...(f.properties.noMean ? { noMean: f.properties.noMean } : {}),
             ...(f.properties.noMeanSeries ? { noMeanSeries: f.properties.noMeanSeries } : {}),
+            ...(f.properties.alpha !== undefined ? { alpha: f.properties.alpha } : {}),
             ...(typeof f.properties.size === 'number' ? { size: f.properties.size } : {}) }
         };
       });
@@ -21266,7 +21308,65 @@ function cells(m) {
       if (this._rangeClassed && this._classSeparate) {
         totals = individual.map(d => d.properties.classValue).concat(groups.map(d => d.properties.classTotal));
       }
-      return this._statsFromTotals(zoom, totals, rawSizeTotals);
+      const stats = this._statsFromTotals(zoom, totals, rawSizeTotals);
+      if (stats.fill && this._usesAlpha()) stats.fill.alphaMax = alphaMaxOf(individual.concat(groups));
+      return stats;
+    }
+
+    // what a chart's DOPACITY fill ramps over: the smallest, biggest and median value of ALL items (never only the
+    // visible ones) and the biggest alpha
+    _fillRange(zoom) {
+      const f = this.flags;
+      if (f.has('AGGREGATE') || f.has('NOOUTLIER') || f.has('NORMALIZE') || this._rangeClassed) return this._ensureAggregateStats(zoom).fill;
+      // one item per record: the same at every zoom
+      if (!this._recordFill || this._recordFill.of !== this._featuresByCategory) {
+        const all = this._featuresByCategory.flat();
+        this._recordFill = Object.assign(fillRangeOf(all.map(d => d.properties.value)), { of: this._featuresByCategory, alphaMax: alphaMaxOf(all) });
+      }
+      return this._recordFill;
+    }
+    // DOPACITY on symbols, bubbles and labels: item → the opacity of its fill (its outline and text stay), null
+    // without the flag. The ramp is over the value the classes use (never the size field), or the alpha field's.
+    // In steps: every opacity is an icon of its own
+    _fillDopacity(zoom) {
+      if (!hasDopacity(this.flags)) return null;
+      const steps = this._fastLook ? 20 : 50, step = o => Math.round(o * steps) / steps;
+      if (this._usesAlpha()) { const max = this._fillRange(zoom).alphaMax; return d => step(composedDopacityAlpha(this.style, this.flags, d.properties.alpha || 0, max)); }
+      const fo = styleNum(this.style.fillopacity);
+      // a dominant item: its part, over the cells' totals (flat)
+      if (this._isCategoricalDominant()) {
+        const s = this._dominantStats(zoom);
+        return d => step(symbolDopacityAlpha(this.style, d.properties.value, s.totalMin, s.totalMax, fo));
+      }
+      const { min, max, median } = this._fillRange(zoom), sep = this._rangeClassed && this._classSeparate;
+      return ({ properties: p }) => step(symbolDopacityAlpha(this.style,
+        p.counts ? (sep ? p.classTotal : p.total) : (sep ? p.classValue : p.value), min, max, fo, this.flags, median));
+    }
+
+    // the legend of a one-colour DOPACITY theme: n steps between the smallest and the biggest value (the alpha
+    // field's with one), each at the opacity the map gives the middle of its step; null where nothing fades
+    // DEVIATION: flat's seven steps have fixed opacities (1/7 ... 1, legend.js 1099) that don't follow the map's
+    _legendFillSteps(n = 7) {
+      const fl = this.flags, choropleth = fl.has('CHOROPLETH');
+      if (!hasDopacity(fl) || (this.partsA || []).length !== 1 || fl.has('SEQUENCE') || fl.has('USER') || fl.has('COMPOSECOLOR')
+        || this._isPieChart() || this._isBarChart() || !(choropleth || isSymbolChart(fl))) return null;
+      // only from what the last drawing counted: the panel is built before the first one, and a legend must not
+      // start an aggregation of its own
+      const drawn = this._aggregateStatsCache;
+      if (!choropleth && !(drawn && drawn.fill)) return null;
+      const zoom = choropleth ? this._lastZoom || 0 : drawn.zoom, alpha = !!this.binding.alpha;
+      const range = choropleth ? { min: this._valueMin, max: this._valueMax, alphaMax: this._alphaMax } : drawn.fill;
+      const min = alpha ? 0 : range.min, max = alpha ? range.alphaMax : range.max;
+      if (!(max > min)) return null;
+      const base = choropleth ? resolveFillOpacity(this.style, this.mapOptions, zoom) : 1;
+      const of = !choropleth ? this._fillDopacity(zoom)
+        : alpha ? d => Math.min(base, composedDopacityAlpha(this.style, fl, d.properties.alpha, max))
+        : d => resolveDopacityAlpha(this, null, d.properties.value, base);
+      const at = i => min + (max - min) * i / n;
+      return { min, max, alpha, steps: Array.from({ length: n }, (_, i) => {
+        const v = at(i + 0.5);
+        return { from: at(i), to: at(i + 1), opacity: of({ properties: { value: v, classValue: v, alpha: v } }) };
+      }) };
     }
 
     // the dataset-wide statistics from the cells' totals (see _ensureAggregateStats)
@@ -21289,6 +21389,8 @@ function cells(m) {
         const range = nMax - nMin;
         totals = totals.map(v => (range ? (v - nMin) / range : (v ? 1 : 0)));
       }
+
+      const fill = hasDopacity(this.flags) ? fillRangeOf(totals) : null;
 
       // Range-classed AGGREGATE color breaks — see the dataset-wide
       // statistics note above. Computed on whatever the
@@ -21331,7 +21433,7 @@ function cells(m) {
       let sizeMax = 0;
       for (const v of rawSizeTotals) if (Math.abs(v) > sizeMax) sizeMax = Math.abs(v);
 
-      this._aggregateStatsCache = { zoom, outlier, normalize, breaks, sizeMax };
+      this._aggregateStatsCache = { zoom, outlier, normalize, breaks, sizeMax, fill };
       const ci = this._clusterIndices;
       if (ci && ci.length === 1) this._statsLast = { features: ci[0].features, radius: this._clusterRadiusPx, field: this._clusterField, cache: this._aggregateStatsCache };
       return this._aggregateStatsCache;
@@ -21356,7 +21458,7 @@ function cells(m) {
       if (!(ci && ci.length === 1 && ci[0] instanceof GridAggregateIndex)) return null;
       const x = ci[0];
       if (x.field || x.post || x.features.length < STATS_WORKER_MIN_FEATURES) return null;
-      if (!f.has('AGGREGATE') || f.has('CATEGORICAL') || f.has('MEAN') || f.has('SEQUENCE') || this._domCellsOnly || this._classSeparate
+      if (!f.has('AGGREGATE') || this._usesAlpha() || f.has('CATEGORICAL') || f.has('MEAN') || f.has('SEQUENCE') || this._domCellsOnly || this._classSeparate
           || this._seriesDifference || this._aggregateField100 || (this._multiFields && this._multiFields.length > 1)) return null;
       return x;
     }
@@ -21581,14 +21683,8 @@ function cells(m) {
 
       const itemRgb = d => this.classRgb(this._itemClass(d.properties));
       const radiusOf = d => rK(d);
-      // DOPACITY on a dominant item (flat's SYMBOL DOPACITY, maptheme.js 22142-22146): only
-      // the FILL fades — ((v − nMin) / (nMax − nMin))^(1/dopacitypow) · fillopacity ·
-      // dopacityscale, v the dominant part, nMin / nMax the cells' totals; the outline keeps
-      // full opacity. In 1/50 steps (the icon cache)
-      const dopacity = domStats && !this.binding.alpha && [...this.flags].some(f => /^DOPACITY/.test(f));
-      const fillOf = d => (dopacity && d.properties.dominant
-        ? Math.round(symbolDopacityAlpha(this.style, d.properties.value, domStats.totalMin, domStats.totalMax, styleNum(this.style.fillopacity)) * 50) / 50
-        : fillOpacity);
+      const dop = this._fillDopacity(zoom);
+      const fillOf = d => (dop ? dop(d) : fillOpacity);
       // align / offsetx / offsety: the whole chart moves (flatChartAlignOffset)
       // MULTIQUAD / MULTISQUARE: the items at one position side by side
       // (multiQuadOffsets), added to the chart position
@@ -21621,7 +21717,7 @@ function cells(m) {
           getColor: d => {
             const rgb = itemRgb(d);
             const gray = Math.round(Math.min(255, 0.1 * (rgb[0] + rgb[1] + rgb[2])));
-            return [gray, gray, gray, Math.round(this._iconAlpha(d) * fillOpacity)];
+            return [gray, gray, gray, Math.round(this._iconAlpha(d) * fillOf(d))];
           },
           sizeUnits: 'pixels',
           billboard: true,
@@ -21749,22 +21845,23 @@ function cells(m) {
       // see flatBubbleLook; the icon carries both opacities
       const flatLook = flatChartBranch(this.flags) === 'bubble' && this.flags.has('CATEGORICAL')
         ? (() => {
+          const faded = look => (dop ? d => Object.assign({}, look(d), { fillOpacity: dop(d) }) : look);
           const lookUnit = objectZoomFactor(liveZoom, this.mapOptions) * (styleNum(this.style.scale) || 1);
           // the fast look is the same for every bubble: once per build, not per item and frame (the per-item
           // look cost ~27 ms of every pan frame on 8000 bubbles)
-          if (this._fastLook) { const L = bubbleIconLook(0, lookUnit, this.style, this.flags, BUBBLE_ICON_SIZE, true); return () => L; }
-          return d => bubbleIconLook(radiusOf(d), lookUnit, this.style, this.flags, BUBBLE_ICON_SIZE, false);
+          if (this._fastLook) { const L = bubbleIconLook(0, lookUnit, this.style, this.flags, BUBBLE_ICON_SIZE, true); return faded(() => L); }
+          return faded(d => bubbleIconLook(radiusOf(d), lookUnit, this.style, this.flags, BUBBLE_ICON_SIZE, false));
         })()
         : null;
       const singleIcon = d => {
         const rgb = (this.categoryColorsRgb || [])[d.properties.cat];
-        if (!flatLook) return this._buildSingleIcon(rgb, fillOpacity, shapeOf(d.properties), singleBorderColorRgb, singleBorderWidthPx);
+        if (!flatLook) return this._buildSingleIcon(rgb, fillOf(d), shapeOf(d.properties), singleBorderColorRgb, singleBorderWidthPx);
         const look = flatLook(d);
         const shape = shapeOf(d.properties);
         // the fast look is the same for every bubble: one icon per class and shape, looked up, not rebuilt
         // (key string, stroke colour) for each of thousands of bubbles every frame
         if (this._fastLook) {
-          const k = d.properties.cat + '|' + shape;
+          const k = d.properties.cat + '|' + shape + '|' + look.fillOpacity;
           let icon = fastSingleIcons.get(k);
           if (!icon) fastSingleIcons.set(k, icon = this._buildSingleIcon(rgb, look.fillOpacity, shape, bubbleStrokeRgb(look, rgb), look.width, look.strokeOpacity));
           return icon;
@@ -21828,7 +21925,7 @@ function cells(m) {
           getPosition: d => d.geometry.coordinates,
           getRadius: d => radiusPx(d) - (symbolOutline || circleLook ? 0 : outlinePx(d, radiusPx(d)) / 2),
           radiusUnits: 'pixels',
-          getFillColor: d => [...(this.classRgb(d.properties.cat)).slice(0, 3), noFill ? 0 : Math.round(this._iconAlpha(d) * (circleLook ? circleLook(d).fillOpacity : fillOf(d)))],
+          getFillColor: d => [...(this.classRgb(d.properties.cat)).slice(0, 3), noFill ? 0 : Math.round(this._iconAlpha(d) * (circleLook && !dop ? circleLook(d).fillOpacity : fillOf(d)))],
           stroked: circleLook ? combined.some(d => circleLook(d).stroke) : combined.some(d => outlineRgb(d)),
           getLineColor: d => [...lineRgb(d).slice(0, 3), Math.round(this._iconAlpha(d) * (circleLook ? circleLook(d).strokeOpacity : 1))],
           getLineWidth: d => (circleLook ? (circleLook(d).stroke ? circleLook(d).width : 0) : outlinePx(d, radiusPx(d))),
@@ -21839,6 +21936,8 @@ function cells(m) {
       } else layers.push(new IconLayer({
         id: `ix-bubbles-${this.name}-g${this._iconGeneration}`,
         data: combined, pickable: true,
+        // deck.gl drops what is below 5 % opacity, in the picking too: the palest fills were neither seen nor hovered
+        ...(dop ? { alphaCutoff: 0.004 } : {}),
         getPosition: d => d.geometry.coordinates,
         getIcon: d => {
           if (!singleSymbol(d)) return this._buildBubbleIcon(d.properties.counts, this.categoryColorsRgb, this._groupIsolation(d), Array.isArray(this.style.symbols) ? this.style.symbols : null, flatLook && flatLook(d));
@@ -21846,19 +21945,23 @@ function cells(m) {
           if (symbolUrl) return this._urlSymbolIcon(symbolUrl);
           if (flatLook) return singleIcon(d);
           const shape = shapeOf(d.properties), rgb = outlineRgb(d);
-          if (!symbolOutline || !rgb) return this._buildSingleIcon((this.categoryColorsRgb || [])[d.properties.cat], fillOpacity, shape, rgb, rgb ? singleBorderWidthPx : 0);
+          if (!symbolOutline || !rgb) return this._buildSingleIcon((this.categoryColorsRgb || [])[d.properties.cat], fillOf(d), shape, rgb, rgb ? singleBorderWidthPx : 0);
           // the outline in the icon's own pixels, inside its edge; quarter
           // pixel steps keep the icon cache small. flat's "empty" strokes
           // #888888 whatever the class color
           const r = rK(d);
-          const w = Math.round(outlinePx(d, r) * BUBBLE_ICON_SIZE / Math.max(1e-6, 2 * r) * 4) / 4;
-          return this._buildSingleIcon((this.categoryColorsRgb || [])[d.properties.cat], fillOf(d), shape, shape === 'empty' ? [136, 136, 136] : rgb, w);
+          const w1 = outlinePx(d, r) * BUBBLE_ICON_SIZE / Math.max(1e-6, 2 * r);
+          let w = Math.round(w1 * 4) / 4, lineOpacity = 1;
+          // DOPACITY: an outline thinner than a step is not rounded to none (it is all that shows of a transparent
+          // symbol) nor drawn thicker: one step wide, as much fainter as it is thinner (a hairline's coverage)
+          if (dop && w1 > 0 && w1 < 0.25) { w = 0.25; lineOpacity = Math.max(0.05, Math.round(w1 / 0.25 * 20) / 20); }
+          return this._buildSingleIcon((this.categoryColorsRgb || [])[d.properties.cat], dop ? Math.max(0.01, fillOf(d)) : fillOf(d), shape, shape === 'empty' ? [136, 136, 136] : rgb, w, lineOpacity);
         },
         getSize: d => rK(d) * 2,
         // group icons bake a fixed 0.9 alpha; an explicit fillopacity scales it
         // so a near-transparent theme doesn't show opaque 1-px-cell clusters
         // (a flat-look icon carries its own fill and stroke opacity)
-        getColor: d => [255, 255, 255, Math.round(this._iconAlpha(d) * (!flatLook && !singleSymbol(d) && this.style.fillopacity != null ? fillOpacity : 1))],
+        getColor: d => [255, 255, 255, Math.round(this._iconAlpha(d) * (!flatLook && !singleSymbol(d) && (dop || this.style.fillopacity != null) ? fillOf(d) : 1))],
         ...(alignOf.active ? { getPixelOffset: alignOf } : {}),
         sizeUnits: 'pixels',
         billboard: true,
@@ -21983,7 +22086,7 @@ function cells(m) {
         // as well, and here every glow lies under every symbol — a text
         // fading under a glow its own symbol isn't under would read wrong.)
         const visible = this._occludeChartTexts(combined, pointLabels.concat(groupLabels), {
-          liveZoom, globeCenter, alignOf, radiusOf, singleSymbol, shapeOf, fillOpacity, singleBorderWidthPx
+          liveZoom, globeCenter, alignOf, radiusOf, singleSymbol, shapeOf, fillOf, faded: !!dop, singleBorderWidthPx
         });
         const keepVisible = labels => labels.filter(l => visible.has(l));
         const shownPointLabels = keepVisible(pointLabels), shownGroupLabels = keepVisible(groupLabels);
@@ -22177,6 +22280,15 @@ function cells(m) {
       const sorted = [...this.flags].some(f => /\bSORT\b/.test(f));
       const star = flatFlag(this.flags, 'STAR');
       const fillOpacity = styleNum(st.fillopacity) || 0.85;
+      // DOPACITY: the fill of each part — by the item's alpha field, else by the part's value: with SORT / RANDOM over
+      // the biggest part of its own chart (flat's sortedMax), otherwise over the biggest part of the theme
+      const dopItem = this._usesAlpha() ? this._fillDopacity(zoom) : null;
+      const inChart = sorted || flatFlag(this.flags, 'RANDOM');
+      const partMax = multi ? (auto100 ? this._seqAuto100Max : cellPartMax || this._multiFieldPartMax) : seqMax;
+      const dopPart = hasDopacity(this.flags) && !dopItem
+        ? p => Math.round(symbolDopacityAlpha(st, Math.abs(p.v), 0, inChart ? p.top : partMax, styleNum(st.fillopacity), this.flags, 0) * 50) / 50 : null;
+      const fillOf = d => (noFill.has(d.part.i) ? 0 : d.part.a != null ? fillOpacity
+        : dopItem ? dopItem(d.chart) : dopPart ? dopPart(d.part) : fillOpacity);
       const borderRgb = st.linecolor && styleLineColor(st.linecolor) !== 'none' ? hexOrNamedToRgb(styleLineColor(st.linecolor)) : null;
       // a multi-field SYMBOL's parts are flat's per-part symbols: without linecolor each is
       // stroked in the darker ChartColors.textColor of its own fill (as _buildChartLayers'
@@ -22267,6 +22379,7 @@ function cells(m) {
         // glow): a sorted chart's glow belongs to its biggest part, an unsorted
         // one glows with every part as in flat
         const biggest = layout.reduce((m, p) => (p.v > m.v ? p : m), layout[0]);
+        if (dopPart) layout.forEach(p => { p.top = Math.abs(biggest.v); });
         const glowParts = new Set(sorted ? [biggest.i] : layout.map(p => p.i));
         // the chart's drawn extent (flat: map.Dom.getBox of its shape
         // group) — the parts' star cluster — for BOX / CIRCULARBOX sizing
@@ -22446,7 +22559,7 @@ function cells(m) {
             const u = urlSymbolOf(d.part.i);
             if (u) return urlIcon(u);
             const lineRgb = borderRgb || (ladder && !noLines ? flatChartTextRgb(partRgb(d.part)) : null);
-            return this._buildSingleIcon(partRgb(d.part), noFill.has(d.part.i) ? 0 : fillOpacity, shapeOf(d.part.i), lineRgb,
+            return this._buildSingleIcon(partRgb(d.part), fillOf(d), shapeOf(d.part.i), lineRgb,
               lineRgb ? Math.round(lineWidth * unit * Math.min(2 * d.part.r / normalR, 0.2) * BUBBLE_ICON_SIZE / Math.max(1, 2 * d.part.r) * 4) / 4 : 0);
           },
           getSize: d => d.part.r * (d.__shadow ? 3 : 2), // a shadow disc = 2/3 of its icon → its diameter is 2r
@@ -22457,7 +22570,7 @@ function cells(m) {
           getColor: d => {
             if (!d.__shadow) return [255, 255, 255, alphaOf(d)];
             const rgb = partRgb(d.part), gray = Math.round(Math.min(255, 0.1 * (rgb[0] + rgb[1] + rgb[2])));
-            return [gray, gray, gray, Math.round(alphaOf(d) * fillOpacity)];
+            return [gray, gray, gray, Math.round(alphaOf(d) * (d.part.a == null ? fillOf(d) : fillOpacity))];
           },
           sizeUnits: 'pixels', billboard: true,
           parameters: ICON_LAYER_GLOBE_PARAMETERS,
@@ -24588,14 +24701,14 @@ function cells(m) {
         if (o.singleSymbol(d)) {
           // the icon's shape is inset by half its border (_buildSingleIcon)
           const shape = o.shapeOf(d.properties);
-          parts = [{ dx: 0, dy: 0, r: r * (1 - o.singleBorderWidthPx / BUBBLE_ICON_SIZE), shape, alpha: o.fillOpacity * iconAlpha }];
+          parts = [{ dx: 0, dy: 0, r: r * (1 - o.singleBorderWidthPx / BUBBLE_ICON_SIZE), shape, alpha: o.fillOf(d) * iconAlpha }];
         } else {
           // _buildBubbleIcon's packed parts, its baked 0.9 alpha scaled by an
           // explicit fillopacity like the bubbles layer's getColor
           const counts = d.properties.counts, iso = this._groupIsolation(d);
           const { present, radii, offsets, fitScale } = (iso && isolatedBubblePackLayout(counts, BUBBLE_ICON_SIZE, iso)) || computeBubblePackLayout(counts, BUBBLE_ICON_SIZE);
           const px = 2 * r / BUBBLE_ICON_SIZE * fitScale;
-          const alpha = 0.9 * (this.style.fillopacity != null ? o.fillOpacity : 1) * iconAlpha;
+          const alpha = 0.9 * (o.faded || this.style.fillopacity != null ? o.fillOf(d) : 1) * iconAlpha;
           parts = present.map((p, i) => ({ dx: offsets[i].x * px, dy: offsets[i].y * px, r: radii[i] * px,
             shape: symbols ? normalizeSymbolShape(symbols[Math.min(p.i, symbols.length - 1)]) : 'circle', alpha }));
         }
@@ -24798,6 +24911,7 @@ function cells(m) {
       const unit = objectZoomFactor(liveZoom, this.mapOptions) * (styleNum(this.style.scale) || 1);
       const normalR = NORMAL_RADIUS_PX * unit;
       const fillOpacity = styleNum(this.style.fillopacity) || 1;
+      const dop = this._fillDopacity(zoom), fillOf = d => (dop ? dop(d) : fillOpacity);
       const lineWidth = styleNum(this.style.linewidth) || 0.1;
       const outline = flatFlag(this.flags, 'OUTLINE');
       const lineColor = this.style.linecolor && styleLineColor(this.style.linecolor) !== 'none' ? styleLineColor(this.style.linecolor) : null;
@@ -24823,7 +24937,7 @@ function cells(m) {
         const ratio = r / normalR;
         const { icon, s: iconScale, near } = this._labelBoxIcon(2.05 * r, 1.6 * f, 2 * r / 15,
           outline ? unit * Math.min(1, ratio) : unit * lineWidth * Math.sqrt(ratio),
-          { fill: css(rgb), fillOpacity, stroke: noLines ? null : (lineColor || css(flatDerivateRgb(rgb, 0.7))), strokeOpacity });
+          { fill: css(rgb), fillOpacity: fillOf(d), stroke: noLines ? null : (lineColor || css(flatDerivateRgb(rgb, 0.7))), strokeOpacity });
         const o = alignOf(d);
         // the box's center relative to the chart's: x from −r to 1.05r, y from −0.83f to 0.77f
         boxes.push({ ...d, icon, iconScale, pixelOffset: [o[0] + 0.025 * r, o[1] - 0.03 * f], boxW: 2.05 * r, boxH: 1.6 * f, rgb });
@@ -24864,7 +24978,7 @@ function cells(m) {
           // the icon is drawn at 2× with a stroke padding around the box, at iconScale × the box's size (_labelBoxIcon)
           getSize: d => d.preload ? 0 : d.__shadow ? d.boxH * d.__sIcon.k : d.icon.height / ((d.icon.k || 2) * (d.iconScale || 1)),
           getPixelOffset: d => (d.__shadow ? [d.pixelOffset[0] + sh.dx, d.pixelOffset[1] + sh.dy] : d.pixelOffset),
-          getColor: d => (d.__shadow ? [...sh.gray(d.rgb), Math.round(this._iconAlpha(d) * Math.min(1, fillOpacity))]
+          getColor: d => (d.__shadow ? [...sh.gray(d.rgb), Math.round(this._iconAlpha(d) * Math.min(1, fillOf(d)))]
             : [255, 255, 255, this._iconAlpha(d)]),
           sizeUnits: 'pixels',
           billboard: true,

@@ -580,6 +580,11 @@ switch the aggregation off outside that scale range: each record is its own item
 is √(mean records per cell) − 1, over all cells of the theme. A cell with one record is so dropped from a mean of
 more than 4 on.
 
+`DOPACITY` on symbols, bubbles, labels and `SEQUENCE` parts fades the fill with the value (the smallest 0, the biggest
+`fillopacity` × `dopacityscale`, the curve by `dopacitypow`) or with the `alpha` field (summed per cell, `"$item$"` counts
+the records); outline and text stay. `DOPACITYMIN` inverts it, `DOPACITYMINMAX` fades towards the median.
+The legend of a one-colour theme shows the fade as seven steps, at the opacities of the map.
+
 With `CATEGORICAL|COUNT` and no size field the size of a symbol follows the number of records in its cell:
 radius = `15 px × scale × (count / normalsizevalue)^(1/sizepow)`, scaled with the zoom (`objectscaling`, `"dynamic"` by default in gl, fixed by default in flat) and
 clamped to a minimum and maximum radius.
