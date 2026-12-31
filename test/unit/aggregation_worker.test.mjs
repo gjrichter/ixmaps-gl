@@ -326,3 +326,29 @@ test('pan hold: only a heavy theme, only while the map is panned, only at the zo
   assert.equal(G.panHoldApplies(rt({ features: {} }), false, true, '6|6'), false, 'other data');
   assert.equal(G.panHoldApplies(rt({ _panBuilt: null }), false, true, '6|6'), false, 'nothing built yet');
 });
+
+test('minaggregation: viewport query, worker cells and worker statistics leave out the same cells as the whole dataset', () => {
+  const { G } = loadEngine();
+  for (const min of ['auto', 6]) for (const fl of [flags('AGGREGATE', 'SUM'), flags('AGGREGATE', 'SUM', 'RECT', 'RELOCATE')]) {
+    const F = records(24000), cellPx = 24, zoom = 7.4, world = [-180, -85, 180, 85], bbox = [13.3, 52.4, 13.5, 52.6];
+    const all = G.aggregateOnGrid(F, zoom, cellPx, fl, undefined, null, null);
+    const n = f => (f.properties.cluster ? f.properties.point_count : 1);
+    const limit = min === 'auto' ? Math.sqrt(F.length / all.length) - 1 : min;
+    const ref = all.filter(f => n(f) >= limit);
+    assert.ok(ref.length > 0 && ref.length < all.length, 'some cells are left out, not all');
+    const index = () => {
+      const ix = new G.GridAggregateIndex(cellPx, fl, undefined, null, null).load(F);
+      ix.minimum = new G.CellMinimum([F], min, cellPx, fl, null);
+      return ix;
+    };
+    assert.deepEqual(plain(index().getClusters(world, zoom)), plain(ref));
+    const view = index();
+    assert.equal(view._plan(bbox, zoom, false).mode, 'restricted');
+    assert.deepEqual(plain(view.getClusters(bbox, zoom)), plain(ref.filter(inBox(bbox))));
+    const ix = index();
+    const cells = runWorker(G, ix, { op: 'cells', zoom, cellPx, flags: [...fl], rawAll: true }).cells;
+    assert.deepEqual(plain(ix._featuresFromTable(cells, world)), plain(ref));
+    const totals = runWorker(G, ix, { op: 'stats', zoom, cellPx, flags: [...fl], min }).totals;
+    assert.deepEqual([...totals].sort((a, b) => a - b), plain(ref).map(f => f.properties.value).sort((a, b) => a - b));
+  }
+});

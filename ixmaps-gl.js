@@ -12232,6 +12232,95 @@ self.onmessage = e => {
     return { key: s.x + ':' + s.y, x: s.x, y: s.y, px: p.x, py: p.y };
   }
 
+  // style.minaggregation: the fewest records a cell of an AGGREGATE theme must hold to be drawn. A number is taken
+  // as it is; "auto" is flat's √(mean records per cell) − 1 over all cells, not only those in view. null: no minimum
+  function minAggregationOf(style) {
+    const v = style && style.minaggregation;
+    if (String(v).trim().toLowerCase() === 'auto') return 'auto';
+    const n = parseFloat(v);
+    return n > 0 ? n : null;
+  }
+  function minAggregationLimit(min, nRecords, nCells) {
+    return min === 'auto' ? Math.sqrt(nRecords / nCells) - 1 : min;
+  }
+  // Which records of an AGGREGATE theme (lists: one per category) lie in cells that hold enough of them, per zoom:
+  // masks(zoom)[category][record] is 0 for one to leave out; null when all stay. The cells are aggregateOnGrid's, a
+  // cell's records are counted over all categories, and as records under MAX / MIN too (flat counts 1 there).
+  // One pass over all records at every new zoom of a pixel grid, so without strings or objects kept: positions in
+  // typed arrays, the cells in a hash table on their two coordinates
+  class CellMinimum {
+    constructor(lists, min, cellPx, flags, field) {
+      Object.assign(this, { lists, min, cellPx, flags, field: field || null });
+      this.n = lists.reduce((a, l) => a + l.length, 0);
+      this._byZoom = new Map();
+      // a given number, one list: a cell tells by its own count, no pass over all records (GridAggregateIndex)
+      this.perCell = min !== 'auto' && lists.length === 1 ? min : 0;
+    }
+    masks(zoom) {
+      if (this.perCell) return null;
+      const key = this.cellPx && !this.field ? zoom : 0;
+      if (!this._byZoom.has(key)) {
+        if (this._byZoom.size >= 8) this._byZoom.delete(this._byZoom.keys().next().value);
+        this._byZoom.set(key, this._count(zoom));
+      }
+      return this._byZoom.get(key);
+    }
+    _count(zoom) {
+      const n = this.n, cellOf = new Int32Array(n), counts = new Int32Array(n);
+      const nCells = this.field ? this._cellsOfField(cellOf, counts) : this._cellsOfGrid(zoom, cellOf, counts);
+      const limit = minAggregationLimit(this.min, n, nCells);
+      let drops = false;
+      for (let k = 0; k < nCells; k++) if (counts[k] < limit) { drops = true; break; }
+      if (!drops) return null;
+      let o = 0;
+      return this.lists.map(l => {
+        const mask = new Uint8Array(l.length);
+        for (let i = 0; i < l.length; i++) mask[i] = counts[cellOf[o++]] < limit ? 0 : 1;
+        return mask;
+      });
+    }
+    _cellsOfField(cellOf, counts) {
+      const idx = new Map();
+      let o = 0;
+      for (const l of this.lists) for (const f of l) {
+        const v = String((f.properties.raw || f.properties)[this.field]);
+        let k = idx.get(v);
+        if (k === undefined) idx.set(v, k = idx.size);
+        cellOf[o++] = k; counts[k]++;
+      }
+      return idx.size;
+    }
+    _cellsOfGrid(zoom, cellOf, counts) {
+      const n = this.n;
+      if (!this._x) {
+        // at scale 1; times the zoom's scale it is lngLatToWorldPixel's very number
+        this._x = new Float64Array(n); this._y = new Float64Array(n);
+        let o = 0;
+        for (const l of this.lists) for (const f of l) {
+          const c = f.geometry.coordinates, sinLat = Math.sin(c[1] * Math.PI / 180);
+          this._x[o] = (c[0] + 180) / 360;
+          this._y[o++] = 0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI);
+        }
+      }
+      let size = 1024;
+      while (size < 2 * n) size *= 2;
+      const table = new Int32Array(size), cx = new Float64Array(n), cy = new Float64Array(n), scale = 512 * Math.pow(2, zoom);
+      // the grid's origin, as snapToAggregationGrid places it at a zoom — taken once, not per record
+      const ox = (FLAT_GRID_ORIGIN.lon + 180) / 360 * scale, oy = scale / 2 - FLAT_GRID_ORIGIN.mercY / 360 * scale;
+      let cells = 0;
+      for (let i = 0; i < n; i++) {
+        let x = this._x[i] * scale, y = this._y[i] * scale;
+        if (this.cellPx) { const s = snapToAggregationGrid(x - ox, y - oy, this.cellPx, this.flags); x = s.x + ox; y = s.y + oy; }
+        let h = Math.imul(x * 4096, 0x9E3779B1) ^ Math.imul(y * 4096, 0x85EBCA6B);
+        h = (h ^ (h >>> 15)) & (size - 1);
+        while (table[h] && (cx[table[h] - 1] !== x || cy[table[h] - 1] !== y)) h = (h + 1) & (size - 1);
+        if (!table[h]) { cx[cells] = x; cy[cells] = y; table[h] = ++cells; }
+        cellOf[i] = table[h] - 1; counts[table[h] - 1]++;
+      }
+      return cells;
+    }
+  }
+
   function packBubbles(radii) {
     const n = radii.length;
     if (n <= 1) return [{ x: 0, y: 0 }];
@@ -13484,10 +13573,22 @@ self.onmessage = e => {
     // field100 (o.fields100: a field per part, the last repeated): each part's 100-value, added up
     // per item like the parts and applied to the sums (flatPartsItemValues), as flat's nValue100A
     if (o.fields100 && o.fields100.length) {
-      const parts100 = o.fields.map((_, k) => { const v = flatScanValue(raw[o.fields100[Math.min(k, o.fields100.length - 1)]]); return isNaN(v) ? 0 : v; });
+      const parts100 = o.fields.map((_, k) => { const name = o.fields100[Math.min(k, o.fields100.length - 1)], v = name === '$item$' ? 1 : flatScanValue(raw[name]); return isNaN(v) ? 0 : v; });
+      if (o.divides100 && parts100.includes(0)) return null;
       return { parts, zeroNot, size, parts100 };
     }
     return { parts, zeroNot, size };
+  }
+
+  // A record's 100-value on an AGGREGATE theme: the field as a number, "$item$" 1 per record (flat), else 0
+  function field100Of(props, name) {
+    return name === '$item$' ? 1 : scanValue(props[name]) || 0;
+  }
+  // Whether field100 is divided by (percent, PERMILLE, FRACTION, RELATIVE, INVERT): then a record whose
+  // 100-value is 0 or no number has no ratio, and is left out of its cell — kept, its value would raise the
+  // sum over the bar with nothing under it. PRODUCT, CALCVAL and `subtracts` (v − v100) take a 0 as a value
+  function field100Divides(flags, subtracts) {
+    return !subtracts && (flags.has('FRACTION') || !(flags.has('PRODUCT') || flags.has('CALCVAL')));
   }
 
   // Adds a record's flatPieRecord to its item (maptheme.js 10779-10943) —
@@ -13539,7 +13640,7 @@ self.onmessage = e => {
   // size by the item's record count unless SIZESUM; AUTO100 — the parts in
   // % of their sum. `nParts`: the number of parts (CATEGORICAL with
   // style.values: every category; without: up to the item's last one, as
-  // flat's sparse nValuesA). Returns { parts, size }.
+  // flat's sparse nValuesA). countOnly: no MEAN (see categoryMeans). Returns { parts, size }.
   function flatPartsItemValues(item, t, o = {}) {
     t = String(t || '');
     const n = o.nParts != null ? o.nParts : item.parts.length;
@@ -13564,7 +13665,7 @@ self.onmessage = e => {
           return x;
         });
       }
-    } else if (/MEAN/.test(t)) {
+    } else if (/MEAN/.test(t) && !o.countOnly) {
       const perPart = o.categorical || /ZEROISNOTVALUE/.test(t);
       parts = parts.map((v, k) => (perPart ? (item.counts[k] > 0 ? v / item.counts[k] : 0) : v / item.n));
       if (!/SIZESUM/.test(t)) size /= item.n;
@@ -15202,6 +15303,48 @@ self.onmessage = e => {
     return out;
   }
 
+  // MEAN: which of a record's values are left out of the mean. ZEROISNOTVALUE: a 0 (or no number, read as 0)
+  // adds nothing and is not counted — the rule PLOT, PIE and BAR items follow (flatPieRecord's zeroNot).
+  // { noMean } for the one value, { noMeanSeries } per value field; {} when nothing is left out
+  function meanSkips(flags, v, series) {
+    if (!flags.has('MEAN') || !flags.has('ZEROISNOTVALUE') || flags.has('CATEGORICAL')) return {};
+    const skip = x => (scanValue(x) || 0) === 0 ? 1 : 0;
+    const s = series ? series.map(skip) : null;
+    return { ...(skip(v) ? { noMean: 1 } : {}), ...(s && s.includes(1) ? { noMeanSeries: s } : {}) };
+  }
+
+  // MEAN on an aggregated cell (not CATEGORICAL): its sums become the means of its records. `posted`: field100 or
+  // DIFFERENCE was already applied to the cell (its post step) — a ratio of sums is no sum, so it is not divided
+  function meanOfCell(p, flags, posted) {
+    const n = groupRecordCount(p);
+    if (!(n > 0)) return;
+    const counted = (n - (p.noMean || 0)) || 1;
+    // classTotal: the value field's; total is then the separate size field's sum, over all records
+    const separate = p.classTotal !== undefined;
+    const div = separate ? n : posted ? 1 : counted;
+    if (p.recordCounts) p.counts = p.counts.map((c, i) => (p.recordCounts[i] ? c / (p.recordCounts[i] === n ? div : p.recordCounts[i]) : c));
+    p.total = p.total / div;
+    if (separate && !posted) p.classTotal = p.classTotal / counted;
+    if (typeof p.size === 'number' && !flags.has('SIZESUM')) p.size = p.size / n;
+  }
+  // … and a multi-field cell's sums, per field
+  function meanSeriesOfCell(p) {
+    const n = groupRecordCount(p);
+    if (p.series && n > 0) p.series = p.series.map((v, i) => v / ((n - (p.noMeanSeries ? p.noMeanSeries[i] : 0)) || 1));
+  }
+
+  // CATEGORICAL|MEAN: the categories' means — only of a size field. Without one a record is a 1, and the mean of
+  // 1s is 1: every category would look the same, so its records are counted (deliberately not flat)
+  function categoryMeans(binding) {
+    return !!binding.size && binding.size !== '$item$';
+  }
+  // each category's sum over its records; the total stays the sum of the parts (a part is drawn at its own size)
+  function meanCategoriesOfCell(p) {
+    if (!p.recordCounts) return;
+    p.counts = p.counts.map((c, i) => (p.recordCounts[i] ? c / p.recordCounts[i] : c));
+    p.total = p.counts.reduce((a, c) => a + c, 0);
+  }
+
   function oneHot(cat, value, nCategories) {
     const arr = new Array(nCategories).fill(0);
     arr[cat] = value;
@@ -15325,6 +15468,9 @@ self.onmessage = e => {
       cell.sumX += p.x; cell.sumY += p.y; cell.n++;
       mergeCommonTitle(cell, f.properties, titleField);
       const first = cell.n === 1;
+      // MEAN|ZEROISNOTVALUE: the records left out of the mean (meanSkips)
+      if (f.properties.noMean) cell.noMean = (cell.noMean || 0) + 1;
+      if (f.properties.noMeanSeries) cell.noMeanSeries = f.properties.noMeanSeries.map((k, i) => k + (cell.noMeanSeries ? cell.noMeanSeries[i] : 0));
       cell.value = combine(cell.value, f.properties.value, first);
       if (f.properties.classValue !== undefined) cell.classValue = combine(cell.classValue, f.properties.classValue, first);
       if (post) cell.value100 = combine(cell.value100, f.properties.value100 || 0, first);
@@ -15382,11 +15528,15 @@ self.onmessage = e => {
       if (typeof cell.size === 'number' && cell.n > 1) props = Object.assign({}, props, { size: cell.size });
       // a field aggregation's cell key (the field value): the categories of
       // one cell are merged by it (groupCoLocated), not by their positions
-      if (field) props = Object.assign({}, props, { aggKey: cell.key });
+      // — nor, with RELOCATE, by their mean positions: the mean of equal positions is not exactly that position
+      if (relocate) props = Object.assign({}, props, { aggKey: cell.key });
+      if (cell.n > 1 && cell.noMean) props = Object.assign({}, props, { noMean: cell.noMean });
+      if (cell.n > 1 && cell.noMeanSeries) props = Object.assign({}, props, { noMeanSeries: cell.noMeanSeries });
       if (post) {
         props = Object.assign({}, props);
-        if (hasClass) props.classValue = post(cell.n > 1 ? cell.classValue : props.classValue, cell.value100, props.series, props.series100);
-        else props.value = post(cell.n > 1 ? cell.value : props.value, cell.value100, props.series, props.series100);
+        const meanCounts = props.series && props.series.map((_, i) => cell.n - (cell.noMeanSeries ? cell.noMeanSeries[i] : 0));
+        if (hasClass) props.classValue = post(cell.n > 1 ? cell.classValue : props.classValue, cell.value100, props.series, props.series100, meanCounts);
+        else props.value = post(cell.n > 1 ? cell.value : props.value, cell.value100, props.series, props.series100, meanCounts);
         // a multi-field theme's per-field values (multiFieldPost)
         if (post.series && props.series && props.series100) {
           props.series = post.series(props.series, props.series100);
@@ -15416,6 +15566,7 @@ ${snapToAggregationGrid.toString()}
 ${worldPixelToLngLat.toString()}
 ${cellAnchor.toString()}
 ${gridCell.toString()}
+${minAggregationLimit.toString()}
 const data = new Map();
 onmessage = function (e) {
   const m = e.data;
@@ -15434,10 +15585,14 @@ onmessage = function (e) {
     else { vals[k] = max ? Math.max(vals[k] || 0, v) : min ? Math.min(vals[k] || 0, v) : vals[k] + v; cnt[k]++; }
   }
   // the cells as _computeAggregatedItems lists them: the single records first, then the groups
-  const out = new Float64Array(vals.length);
+  // — without those under minaggregation (m.min)
+  const limit = m.min == null ? 0 : minAggregationLimit(m.min, d.val.length, vals.length);
   let o = 0;
-  for (let k = 0; k < vals.length; k++) if (cnt[k] === 1) out[o++] = vals[k];
-  for (let k = 0; k < vals.length; k++) if (cnt[k] !== 1) out[o++] = vals[k];
+  for (let k = 0; k < vals.length; k++) if (!(cnt[k] < limit)) o++;
+  const out = new Float64Array(o);
+  o = 0;
+  for (let k = 0; k < vals.length; k++) if (cnt[k] === 1 && !(cnt[k] < limit)) out[o++] = vals[k];
+  for (let k = 0; k < vals.length; k++) if (cnt[k] !== 1 && !(cnt[k] < limit)) out[o++] = vals[k];
   postMessage({ id: m.id, totals: out }, [out.buffer]);
 };
 // the whole dataset's cells at a zoom, as aggregateOnGrid builds them (a plain value sum): position, value, record
@@ -15464,7 +15619,7 @@ function cells(m) {
   }
   const rawIdx = new Int32Array(off[nc]), fill = new Int32Array(nc);
   if (off[nc]) for (let i = 0; i < n; i++) { const k = cellOf[i], c = off[k + 1] - off[k]; if (fill[k] < c) rawIdx[off[k] + fill[k]++] = i; }
-  postMessage({ id: m.id, cells: { nc, lng, lat, val, cnt: count, first: firstI, off, rawIdx } }, [lng.buffer, lat.buffer, val.buffer, count.buffer, firstI.buffer, off.buffer, rawIdx.buffer]);
+  postMessage({ id: m.id, cells: { zoom: m.zoom, nc, lng, lat, val, cnt: count, first: firstI, off, rawIdx } }, [lng.buffer, lat.buffer, val.buffer, count.buffer, firstI.buffer, off.buffer, rawIdx.buffer]);
 }`;
   }
   function getStatsWorker() {
@@ -15495,11 +15650,21 @@ function cells(m) {
       && rt._lastBuildMs > PAN_HOLD_MS;
   }
   class GridAggregateIndex {
-    constructor(cellPx, flags, post, field, titleField) { this.cellPx = cellPx; this.flags = flags; this.post = post; this.field = field || null; this.titleField = titleField || null; this.features = []; this._byZoom = new Map(); this._buckets = null; this._tables = null; this._cellReq = null; this._used = false; this.wkey = 0; this._wkSent = false; this.onCells = null; }
+    constructor(cellPx, flags, post, field, titleField) { this.cellPx = cellPx; this.flags = flags; this.post = post; this.field = field || null; this.titleField = titleField || null; this.features = []; this._byZoom = new Map(); this._buckets = null; this._tables = null; this._cellReq = null; this._used = false; this.wkey = 0; this._wkSent = false; this.onCells = null; this.minimum = null; this.minimumList = 0; }
     load(features) {
       if (this._wkSent && statsWorker) statsWorker.postMessage({ op: 'drop', key: this.wkey });
       this.features = features; this._byZoom.clear(); this._cols = null; this._buckets = null; this._tables = null; this._cellReq = null; this._used = false; this._wkSent = false; this.wkey = 0;
       return this;
+    }
+    // minaggregation (CellMinimum): 0 for the records to leave out at this zoom, null when all stay. A cell's
+    // records share their fate, so any of them tells the cell's
+    _mask(zoom) {
+      const m = this.minimum ? this.minimum.masks(zoom) : null;
+      return m && m[this.minimumList];
+    }
+    _enough(items) {
+      const min = this.minimum ? this.minimum.perCell : 0;
+      return min ? items.filter(f => (f.properties.cluster ? f.properties.point_count : 1) >= min) : items;
     }
     // the records' positions and values as typed arrays (for the worker), and whether the cells can be built
     // there: every record only a position and a value (no series, size, class, pie parts), its tooltip data
@@ -15511,7 +15676,7 @@ function cells(m) {
       for (let i = 0; i < n; i++) {
         const f = F[i], c = f.geometry.coordinates, pr = f.properties;
         lng[i] = c[0]; lat[i] = c[1]; val[i] = pr.value;
-        if (pr.agg !== undefined || pr.series !== undefined || pr.series100 !== undefined || pr.size !== undefined || pr.classValue !== undefined) plain = false;
+        if (pr.agg !== undefined || pr.series !== undefined || pr.series100 !== undefined || pr.size !== undefined || pr.classValue !== undefined || pr.noMean || pr.noMeanSeries) plain = false;
         if (pr.raw) raws++;
       }
       const f = this.flags;
@@ -15581,10 +15746,11 @@ function cells(m) {
     }
     // the cells of a worker table inside bbox, as aggregateOnGrid builds them
     _featuresFromTable(T, bbox) {
-      const F = this.features, out = [];
+      const F = this.features, out = [], relocate = this.flags.has('RELOCATE'), mask = this._mask(T.zoom);
       for (let k = 0; k < T.nc; k++) {
         const lng = T.lng[k], lat = T.lat[k];
         if (!(lng >= bbox[0] && lng <= bbox[2] && lat >= bbox[1] && lat <= bbox[3])) continue;
+        if ((mask && !mask[T.first[k]]) || (this.minimum && T.cnt[k] < this.minimum.perCell)) continue;
         const first = F[T.first[k]], n = T.cnt[k];
         let props;
         if (n > 1) {
@@ -15593,6 +15759,8 @@ function cells(m) {
           const a = T.off[k], b = T.off[k + 1];
           if (b > a) { const raws = new Array(b - a); for (let i = a; i < b; i++) raws[i - a] = F[T.rawIdx[i]].properties.raw; props.raws = raws; }
         } else props = first.properties;
+        // the cell's key, as aggregateOnGrid gives it with RELOCATE: that of any of its records
+        if (relocate) props = Object.assign({}, props, { aggKey: gridCell(first.geometry.coordinates[0], first.geometry.coordinates[1], T.zoom, this.cellPx, this.flags).key });
         out.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [lng, lat] }, properties: props });
       }
       return out;
@@ -15638,14 +15806,15 @@ function cells(m) {
       };
       if (plan.mode === 'table') return this._featuresFromTable(this._tables.get(zoom), bbox);
       if (plan.mode === 'restricted') {
-        const idx = plan.idx, F = this.features, sel = new Array(idx.length);
-        for (let i = 0; i < idx.length; i++) sel[i] = F[idx[i]];
-        return aggregateOnGrid(sel, zoom, this.cellPx, this.flags, this.post, this.field, this.titleField).filter(inBox);
+        const idx = plan.idx, F = this.features, mask = idx.length ? this._mask(zoom) : null, sel = [];
+        for (let i = 0; i < idx.length; i++) if (!mask || mask[idx[i]]) sel.push(F[idx[i]]);
+        return this._enough(aggregateOnGrid(sel, zoom, this.cellPx, this.flags, this.post, this.field, this.titleField)).filter(inBox);
       }
       let items = this._byZoom.get(zoom);
       if (!items) {
         if (this._byZoom.size >= 8) this._byZoom.delete(this._byZoom.keys().next().value);
-        items = aggregateOnGrid(this.features, zoom, this.cellPx, this.flags, this.post, this.field, this.titleField);
+        const mask = this._mask(zoom);
+        items = this._enough(aggregateOnGrid(mask ? this.features.filter((f, i) => mask[i]) : this.features, zoom, this.cellPx, this.flags, this.post, this.field, this.titleField));
         this._byZoom.set(zoom, items);
       }
       return items.filter(inBox);
@@ -15696,12 +15865,17 @@ function cells(m) {
       // grid produced the grouping key).
       const snapped = g;
       // a field aggregation's categories each sit at the mean of their own
-      // records — merged by the field value, not by (float) position
+      // records — merged by the field value, not by (float) position; so with RELOCATE, by the cell's key
       const key = f.properties.aggKey != null ? f.properties.aggKey : g.key;
       let cell = cells.get(key);
-      if (!cell) { cell = { sumX: 0, sumY: 0, n: 0, cx: snapped.x, cy: snapped.y, counts: new Array(n).fill(0), recordCounts: new Array(n).fill(0), classTotal: undefined }; cells.set(key, cell); }
-      cell.sumX += p.x; cell.sumY += p.y; cell.n++;
+      if (!cell) { cell = { sumX: 0, sumY: 0, n: 0, w: 0, cx: snapped.x, cy: snapped.y, counts: new Array(n).fill(0), recordCounts: new Array(n).fill(0), classTotal: undefined }; cells.set(key, cell); }
+      // a member stands at the mean of its records: weighted with their number, the group stands at the mean of
+      // ALL its records. MAX / MIN: a member is one defined record, whatever it was picked from
+      const w = flags.has('MAX') || flags.has('MIN') ? 1 : f.properties.point_count || 1;
+      cell.sumX += p.x * w; cell.sumY += p.y * w; cell.w += w; cell.n++; cell.last = p;
       mergeCommonTitle(cell, f.properties, titleField);
+      if (f.properties.noMean) cell.noMean = (cell.noMean || 0) + f.properties.noMean;
+      if (f.properties.noMeanSeries) cell.noMeanSeries = f.properties.noMeanSeries.map((k, i) => k + (cell.noMeanSeries ? cell.noMeanSeries[i] : 0));
       // the cell's title: with MAX/MIN aggregation the member holding the
       // biggest (smallest) size (the cell IS that one item), else the
       // first — flat's itemTitle
@@ -15748,13 +15922,15 @@ function cells(m) {
     });
     return Array.from(cells.values()).map(cell => {
       // without RELOCATE flat's cell item sits at the cell center
-      const ll = atCellCenter && cellPx ? worldPixelToLngLat(cell.cx, cell.cy, zoom) : worldPixelToLngLat(cell.sumX / cell.n, cell.sumY / cell.n, zoom);
+      const ll = atCellCenter && cellPx ? worldPixelToLngLat(cell.cx, cell.cy, zoom) : cell.n === 1 ? worldPixelToLngLat(cell.last.x, cell.last.y, zoom)
+        : worldPixelToLngLat(cell.sumX / cell.w, cell.sumY / cell.w, zoom);
       return {
         geometry: { type: 'Point', coordinates: [ll.lng, ll.lat] },
         properties: { counts: cell.counts, total: cell.counts.reduce((a, c) => a + c, 0), recordCounts: cell.recordCounts, ...(cell.classTotal !== undefined ? { classTotal: cell.classTotal } : {}),
           ...(cell.raws && cell.raws.length ? { raws: cell.raws } : {}),
           ...(cell.titleRaw ? { titleRaw: cell.titleRaw } : {}), ...commonTitleProp(cell),
           ...(cell.series ? { series: cell.series } : {}),
+          ...(cell.noMean ? { noMean: cell.noMean } : {}), ...(cell.noMeanSeries ? { noMeanSeries: cell.noMeanSeries } : {}),
           ...(typeof cell.size === 'number' ? { size: cell.size } : {}) }
       };
     });
@@ -16321,6 +16497,7 @@ function cells(m) {
         const pieWeightOf = fieldWeightOf(this.style, fields ? fields.length : 1, true);
         // field100 of the value fields: applied to each item's sums (flatPartsItemValues)
         const pieFields100 = fields && this.binding.field100 ? String(this.binding.field100).split('|') : null;
+        const divides100 = !!pieFields100 && field100Divides(this.flags, fields.length === 1 && this.flags.has('DIFFERENCE') && !this.flags.has('RELATIVE'));
         for (const f of sourceFeatures) {
           const p = f.properties || {};
           let cat;
@@ -16329,7 +16506,7 @@ function cells(m) {
             const i = k == null ? undefined : this._pieCategoryIndex.get(k);
             cat = i == null ? -1 : i;
           }
-          const pie = flatPieRecord(p, { rules, sizeField, cat, fields, weights: pieWeightOf, fields100: pieFields100 });
+          const pie = flatPieRecord(p, { rules, sizeField, cat, fields, weights: pieWeightOf, fields100: pieFields100, divides100 });
           if (!pie) continue;
           feats.push({ type: 'Feature', geometry: f.geometry, properties: { value: pie.size, agg: pie, raw: p } });
         }
@@ -16339,6 +16516,12 @@ function cells(m) {
         this._aggregateStatsCache = null; this._worldAggCache = null;
         this._partsStatsCache = null;
         return;
+      }
+      // MEAN|UNDEFINEDISNOTVALUE: a record with a value that is no number is not part of the mean (as flatPieRecord)
+      if (this.flags.has('AGGREGATE') && this.flags.has('MEAN') && this.flags.has('UNDEFINEDISNOTVALUE') && !this.flags.has('CATEGORICAL')
+        && this.binding.value && this.binding.value !== '$item$') {
+        const names = String(this.binding.value).split('|').map(k => (k[0] === '!' ? k.slice(1) : k));
+        sourceFeatures = sourceFeatures.filter(f => names.every(k => !isNaN(scanValue(f.properties[k]))));
       }
       // Range-classed (non-CATEGORICAL numeric) coloring: DON'T pre-split
       // by class here — the real engine aggregates every record together
@@ -16364,14 +16547,18 @@ function cells(m) {
         // the arithmetic on the sums (maptheme.js 11002-11052) — FRACTION
         // Σ(v × weight) / Σv100, e.g. kg per inhabitant of the cell; see
         // the post step in _ensureClusterIndices
-        const f100List = this.flags.has('AGGREGATE') && this.binding.field100 && this.binding.field100 !== '$item$' ? String(this.binding.field100).split('|') : null;
+        const f100List = this.flags.has('AGGREGATE') && this.binding.field100 ? String(this.binding.field100).split('|') : null;
         this._multiField100 = !!f100List;
+        if (f100List && field100Divides(this.flags, this.flags.has('DIFFERENCE') && !this.flags.has('RELATIVE'))) {
+          const names = f100List.slice(0, this._multiFields.length);
+          sourceFeatures = sourceFeatures.filter(f => names.every(k => field100Of(f.properties, k)));
+        }
         this._featuresByCategory = [sourceFeatures.map(f => {
           const parts = this._multiFields.map(k => scanValue(f.properties[k]) || 0);
           const size = sizeField ? Math.abs(scanValue(f.properties[sizeField]) || 0) : undefined;
-          const series100 = f100List ? parts.map((_, i) => scanValue(f.properties[f100List[Math.min(i, f100List.length - 1)]]) || 0) : null;
+          const series100 = f100List ? parts.map((_, i) => field100Of(f.properties, f100List[Math.min(i, f100List.length - 1)])) : null;
           return { type: 'Feature', geometry: f.geometry,
-            properties: { value: parts[0], parts, series: parts, ...(series100 ? { series100 } : {}), ...(size !== undefined ? { size } : {}), raw: f.properties } };
+            properties: { value: parts[0], parts, series: parts, ...meanSkips(this.flags, parts[0], parts), ...(series100 ? { series100 } : {}), ...(size !== undefined ? { size } : {}), raw: f.properties } };
         })];
         this._clusterIndices = null;
         this._clusterRadiusPx = null;
@@ -16399,24 +16586,33 @@ function cells(m) {
         const f100List = this.binding.field100 ? String(this.binding.field100).split('|') : [];
         this._series100 = this._aggregateField100 && this.flags.has('DIFFERENCE') && seriesFields.length > 1 && f100List.length > 1 && f100List[0] !== '$item$';
         this._seriesDifference = this.flags.has('DIFFERENCE') && seriesFields.length > 1 && (!this._aggregateField100 || this._series100);
+        if (this.flags.has('AGGREGATE') && this._aggregateField100
+          && field100Divides(this.flags, this.flags.has('DIFFERENCE') && !this.flags.has('RELATIVE') && !this._series100)) {
+          const names = this._series100 ? f100List.slice(0, seriesFields.length) : [f100];
+          sourceFeatures = sourceFeatures.filter(f => names.every(k => field100Of(f.properties, k)));
+        }
         const seriesOf = props => seriesFields.map(k => scanValue(props[k]) || 0);
-        const series100Of = props => seriesFields.map((_, i) => scanValue(props[f100List[Math.min(i, f100List.length - 1)]]) || 0);
+        const series100Of = props => seriesFields.map((_, i) => field100Of(props, f100List[Math.min(i, f100List.length - 1)]));
         // without AGGREGATE the records are already differenced (applyField100)
         const seriesValue = !this.flags.has('AGGREGATE') ? props => scanValue(props[seriesFields[0]]) || 0
           : this._series100 ? props => cellFieldSeriesValue(seriesOf(props), series100Of(props), this.flags, this.style)
           : props => cellAggregatedValues({ sums: seriesOf(props), counts: seriesFields.map(() => 1) }, this.flags, this.style)[0];
         const userSeriesOf = this._seriesDifference ? null : this._userAggregateSeriesOf();
+        // the value field(s) of a record, for the mean ("$item$" counts 1)
+        const skipsOf = props => (this.binding.value === '$item$' ? {}
+          : meanSkips(this.flags, props[seriesFields[0]], this._seriesDifference || userSeriesOf ? seriesOf(props) : null));
         this._featuresByCategory = [sourceFeatures.map(f => ({
           type: 'Feature',
           geometry: f.geometry,
           properties: {
+            ...skipsOf(f.properties),
             value: this._seriesDifference ? seriesValue(f.properties) : this._resolveAggregateValue(f.properties),
             ...(this._seriesDifference ? { series: seriesOf(f.properties) } : {}),
             ...(userSeriesOf ? { series: userSeriesOf(f.properties) } : {}),
             ...(this._series100 ? { series100: series100Of(f.properties) } : {}),
             // "$item$": flat's record count, 1 per record
             ...(this._classSeparate ? { classValue: this.binding.value === '$item$' ? 1 : scanValue(f.properties[this.binding.value]) || 0 } : {}),
-            ...(this._aggregateField100 ? { value100: scanValue(f.properties[f100]) || 0 } : {}),
+            ...(this._aggregateField100 ? { value100: field100Of(f.properties, f100) } : {}),
             raw: f.properties
           }
         }))];
@@ -16439,7 +16635,9 @@ function cells(m) {
         this._featuresByCategory[cat].push({
           type: 'Feature',
           geometry: f.geometry,
-          properties: { value, ...(userSeriesOf ? { series: userSeriesOf(f.properties) } : {}), raw: f.properties }
+          // the mean is that of `value`: a separate size field's 0 is a size
+          properties: { value, ...(userSeriesOf ? { series: userSeriesOf(f.properties) } : {}),
+            ...meanSkips(this.flags, classValueSeparate(this.binding, this.flags) ? 1 : value, userSeriesOf ? userSeriesOf(f.properties) : null), raw: f.properties }
         });
       });
       this._clusterIndices = null;
@@ -16815,7 +17013,7 @@ function cells(m) {
     // aggregationfield, outside aggregationupper / lower none. AGGREGATE bins its records on it (_ensureClusterIndices) and
     // GRIDSIZE / AUTOSIZE read it for the size of a chart or of the plain mesh — a size flag never makes cells of its own
     _gridPitchSpec(zoom) {
-      let radiusPx, fixedZoom = false;
+      let radiusPx, fixedZoom = false, off = false;
       // a meters grid set later by setStyle (gridwidth / aggregation) never
       // went through _prepare's scan — not the equator, the data's latitude
       if (this._gridRefLat === undefined) this._scanGridRefLat();
@@ -16877,15 +17075,19 @@ function cells(m) {
         const scale = scaleDenominatorAt(zoom);
         const scaleOf = v => { const m = /^\s*1\s*:\s*([\d.]+)\s*$/.exec(String(v)); return m ? parseFloat(m[1]) : parseFloat(v); };
         const upper = scaleOf(this.style.aggregationupper), lower = scaleOf(this.style.aggregationlower);
-        if ((upper > 0 && scale > upper) || (lower > 0 && scale < lower)) { aggField = null; radiusPx = null; }
+        if ((upper > 0 && scale > upper) || (lower > 0 && scale < lower)) { aggField = null; radiusPx = null; off = true; }
       }
-      return { radiusPx, aggField, fixedZoom };
+      return { radiusPx, aggField, fixedZoom, off };
     }
 
     _ensureClusterIndices(zoom) {
-      const { radiusPx, aggField, fixedZoom } = this._gridPitchSpec(zoom);
+      const { radiusPx, aggField, fixedZoom, off } = this._gridPitchSpec(zoom);
       this._clusterUsesFixedZoom = fixedZoom;
-      if (this._clusterIndices && this._clusterRadiusPx === radiusPx && this._clusterField === aggField) return;
+      // minaggregation — not of a theme without aggregation, nor outside aggregationupper / lower, where each record
+      // is its own item
+      const min = off || !this.flags.has('AGGREGATE') ? null : minAggregationOf(this.style);
+      if (this._clusterIndices && this._clusterRadiusPx === radiusPx && this._clusterField === aggField && this._clusterMin === min) return;
+      this._clusterMin = min;
       // new cells (e.g. a runtime gridwidth): the zoom-keyed stats of the
       // old ones (breaks, NORMALIZE, NOOUTLIER, sizeMax) no longer apply
       this._aggregateStatsCache = null; this._worldAggCache = null;
@@ -16895,8 +17097,8 @@ function cells(m) {
       // AGGREGATE theme, or the DIFFERENCE of its value fields (flat,
       // maptheme.js 11084-11097: v2 − v1, RELATIVE: in % of v1)
       const post = this._seriesDifference
-        ? (v, v100, series, series100) => (series
-          ? (this._series100 && series100 ? cellFieldSeriesValue(series, series100, this.flags, this.style) : cellAggregatedValues({ sums: series, counts: series.map(() => 1) }, this.flags, this.style)[0])
+        ? (v, v100, series, series100, meanCounts) => (series
+          ? (this._series100 && series100 ? cellFieldSeriesValue(series, series100, this.flags, this.style) : cellAggregatedValues({ sums: series, counts: meanCounts || series.map(() => 1) }, this.flags, this.style)[0])
           : v)
         : this._aggregateField100 ? (v, v100) => aggregateField100(v, v100, this.flags, this.style)
         : this._multiField100 ? multiFieldPost(this.flags, this.style) : undefined;
@@ -16904,8 +17106,10 @@ function cells(m) {
       // accumulated (maptheme.js 10506-10508), before the sums' field100
       // arithmetic above — a weighted SUM, not a sum weighted afterward
       const weightOf = fieldWeightOf(this.style, (this._multiFields || [this.binding && this.binding.value]).length, true);
-      this._clusterIndices = this._featuresByCategory.map(feats => {
+      const minimum = min === null ? null : new CellMinimum(this._featuresByCategory, min, radiusPx, this.flags, aggField);
+      this._clusterIndices = this._featuresByCategory.map((feats, cat) => {
         const ix = new GridAggregateIndex(radiusPx, this.flags, post, aggField, this.binding.title).load(weightOf ? feats.map(f => weightedRecord(f, weightOf)) : feats);
+        ix.minimum = minimum; ix.minimumList = cat;
         ix.onCells = () => { if (typeof this._requestRefresh === 'function') this._requestRefresh(); };   // cells built by the worker
         return ix;
       });
@@ -18497,7 +18701,9 @@ function cells(m) {
       const gridPx = spec.radiusPx && !spec.fixedZoom && !spec.aggField ? spec.radiusPx : null;
       const cellPx = gridPx || styleNum(this.style.gridwidthpx) || GRID_WIDTH_PX_DEFAULT;
       const relocate = this.flags.has('RELOCATE');
-      if (this._gridIndex && this._gridZoom === zoom && this._gridCellPx === cellPx && this._gridRelocate === relocate) return;
+      const min = spec.off || !this.flags.has('AGGREGATE') ? null : minAggregationOf(this.style);
+      if (this._gridIndex && this._gridZoom === zoom && this._gridCellPx === cellPx && this._gridRelocate === relocate && this._gridMin === min) return;
+      this._gridMin = min;
       this._gridZoom = zoom;
       this._gridCellPx = cellPx;
       this._gridRelocate = relocate;
@@ -18510,7 +18716,10 @@ function cells(m) {
       for (const f of source) {
         // a record whose bound value is not in the explicit category list is excluded
         if (this._gridCategoryIndex(f.properties[this.binding.value]) == null) continue;
-        const [lng, lat] = f.geometry.coordinates;
+        // a record without a point position has no cell (see _buildAggregationIndex)
+        const c = f.geometry && f.geometry.coordinates;
+        if (!c || typeof c[0] !== 'number' || !isFinite(c[0]) || !isFinite(c[1])) continue;
+        const [lng, lat] = c;
         const g = gridCell(lng, lat, zoom, cellPx, this.flags), key = g.key;
         const v = this._resolveAggregateValue(f.properties);
         let cell = cells.get(key);
@@ -18518,7 +18727,12 @@ function cells(m) {
         else cell.sum = combine(cell.sum, v, false);
         cell.sumX += g.px; cell.sumY += g.py; cell.n++;
       }
-      this._gridIndex = Array.from(cells.values(), c => {
+      let kept = Array.from(cells.values());
+      if (min !== null) {
+        const limit = minAggregationLimit(min, kept.reduce((a, c) => a + c.n, 0), kept.length);
+        kept = kept.filter(c => !(c.n < limit));
+      }
+      this._gridIndex = kept.map(c => {
         const a = cellAnchor(c.x, c.y, c.sumX, c.sumY, c.n, relocate);
         const ll = worldPixelToLngLat(a.x, a.y, zoom);
         return { lng: ll.lng, lat: ll.lat, sum: c.sum };
@@ -20117,8 +20331,8 @@ function cells(m) {
       // combination of its records (_userAggregateSeriesOf), averaged under MEAN like flat's nValuesA
       const cellSeries = d.properties.counts && !this._seriesDifference && Array.isArray(d.properties.series) ? d.properties.series : null;
       if (cellSeries && cellSeries.length > 1) {
-        const n = (d.properties.recordCounts || []).reduce((a, c) => a + c, 0) || 1;
-        values = cellAggregatedValues({ sums: cellSeries, counts: cellSeries.map(() => n) }, this.flags, this.style);
+        // already the means under MEAN (meanSeriesOfCell)
+        values = cellAggregatedValues({ sums: cellSeries, counts: cellSeries.map(() => 1) }, this.flags, this.style);
         value = this.flags.has('COMPOSECOLOR') ? Math.max(...values) : values[0];
       }
       const fieldNames = this.binding.value && !d.properties.counts ? String(this.binding.value).split('|') : [];
@@ -20949,19 +21163,24 @@ function cells(m) {
       });
 
       const doRelocate = this.flags.has('RELOCATE');
+      // CATEGORICAL|MEAN with a size field (categoryMeans); MAX / MIN keep one record's size, no sum to divide
+      const catMean = this.flags.has('MEAN') && this.flags.has('CATEGORICAL') && categoryMeans(this.binding)
+        && !this.flags.has('MAX') && !this.flags.has('MIN');
+      const catMeans = cells => { if (catMean) cells.forEach(c => meanCategoriesOfCell(c.properties)); return cells; };
       // SEQUENCE: flat's AGGREGATE cell is ONE chart with a part per
       // category (RELOCATE only moves it to the records' mean position) —
       // every category of a cell, single records included, in one group
       if (flatFlag(this.flags, 'SEQUENCE') && this.flags.has('CATEGORICAL')) {
         const groups = groupCoLocated(clusterFeatures.concat(individual), effectiveZoom, this._clusterRadiusPx,
           this.categoryLabels ? this.categoryLabels.length : 1, this.flags, !doRelocate, this.binding.title);
-        return { individual: [], groups };
+        return { individual: [], groups: catMeans(groups) };
       }
       // CATEGORICAL|AGGREGATE|DOMINANT: every category of a cell in one group, then the
       // cell's dominant one(s) (dominantItems) — whatever the size flag
       if (this._isCategoricalDominant()) {
         const cells = groupCoLocated(clusterFeatures.concat(individual), effectiveZoom, this._clusterRadiusPx,
           this.categoryLabels ? this.categoryLabels.length : 1, this.flags, !doRelocate, this.binding.title);
+        catMeans(cells);
         if (this._domCellsOnly) return { individual: [], groups: cells };
         const mins = this._dominantStats(zoom).partMins;
         return { individual: dominantItems(cells, i => mins[i] || 0), groups: [] };
@@ -20982,6 +21201,8 @@ function cells(m) {
             // a multi-field cell's per-field sums (aggregateOnGrid) and size-field value,
             // as groupCoLocated keeps them with RELOCATE
             ...(f.properties.series ? { series: f.properties.series } : {}),
+            ...(f.properties.noMean ? { noMean: f.properties.noMean } : {}),
+            ...(f.properties.noMeanSeries ? { noMeanSeries: f.properties.noMeanSeries } : {}),
             ...(typeof f.properties.size === 'number' ? { size: f.properties.size } : {}) }
         };
       });
@@ -20989,15 +21210,13 @@ function cells(m) {
       // not their sum (flat's MEAN aggregation) — what its label prints,
       // its size and its class follow. The fuel-price page: 119 stations,
       // sum 270.0 → 2.27 €
-      if (this.flags.has('MEAN') && !this.flags.has('CATEGORICAL')) {
+      if (this.flags.has('MEAN')) {
+        const posted = !!(this._seriesDifference || this._aggregateField100 || this._multiField100);
         groups.forEach(g => {
-          const p = g.properties;
-          const n = groupRecordCount(p);
-          if (!(n > 0)) return;
-          if (p.recordCounts) p.counts = p.counts.map((c, i) => (p.recordCounts[i] ? c / p.recordCounts[i] : c));
-          p.total = p.total / n;
-          if (p.classTotal !== undefined) p.classTotal = p.classTotal / n;
+          if (!this._seriesDifference && !this._multiField100) meanSeriesOfCell(g.properties);
+          if (!this.flags.has('CATEGORICAL')) meanOfCell(g.properties, this.flags, posted);
         });
+        catMeans(groups);
       }
       return { individual, groups };
     }
@@ -21143,12 +21362,13 @@ function cells(m) {
     }
 
     _requestStatsFromWorker(zoom, index) {
-      if (this._statsPending && this._statsPending.zoom === zoom && this._statsPending.features === index.features) return;
+      if (this._statsPending && this._statsPending.zoom === zoom && this._statsPending.features === index.features
+        && this._statsPending.min === this._clusterMin) return;
       const w = getStatsWorker();
       if (!w) return;
       index.wkLoad(w);
       const id = ++statsWorkerIds;
-      const req = { id, zoom, features: index.features, radius: this._clusterRadiusPx, field: this._clusterField };
+      const req = { id, zoom, features: index.features, radius: this._clusterRadiusPx, field: this._clusterField, min: this._clusterMin };
       this._statsPending = req;
       statsWorkerWaiting.set(id, totals => {
         statsWorkerWaiting.delete(id);
@@ -21156,11 +21376,12 @@ function cells(m) {
         this._statsPending = null;
         const ci = this._clusterIndices;
         // the data, filter or grid changed meanwhile: these totals belong to cells that are gone
-        if (!ci || ci.length !== 1 || ci[0].features !== req.features || this._clusterRadiusPx !== req.radius || this._clusterField !== req.field) return;
+        if (!ci || ci.length !== 1 || ci[0].features !== req.features || this._clusterRadiusPx !== req.radius || this._clusterField !== req.field
+            || this._clusterMin !== req.min) return;
         this._statsFromTotals(req.zoom, totals, totals);
         if (typeof this._requestRefresh === 'function') this._requestRefresh();
       });
-      w.postMessage({ op: 'stats', origin: FLAT_GRID_ORIGIN, key: index.wkey, id, zoom, cellPx: this._clusterRadiusPx, flags: Array.from(this.flags) });
+      w.postMessage({ op: 'stats', origin: FLAT_GRID_ORIGIN, key: index.wkey, id, zoom, cellPx: this._clusterRadiusPx, flags: Array.from(this.flags), min: this._clusterMin });
     }
 
     // liveZoom (defaults to `zoom` for callers that don't distinguish,
@@ -22910,6 +23131,7 @@ function cells(m) {
       const t = this.flags.typeString != null ? this.flags.typeString : [...this.flags].join('|');
       const nParts = this._partsCategorical ? (this._partsExplicitValues ? this.categoryLabels.length : null) : (this._partsFields || []).length;
       return flatPartsItemValues(pie, t, { categorical: !!this._partsCategorical, nParts,
+        countOnly: !!this._partsCategorical && !categoryMeans(this.binding),
         fractionScale: styleNum(this.style.fractionscale) || 1, field100Min: styleNum(this.style.field100min) || 0 });
     }
 
@@ -25998,7 +26220,7 @@ function cells(m) {
   // ixmaps.glVersion and the map handle's colorSweep instead.
   global.__ixmapsGlInternals = {
     EE_PLANE, PLANES, planeOfName, planeGeometry, projectFeaturesToPlane, planeViewBounds, isEqualEarthName,
-    GridAggregateIndex, aggregateOnGrid, statsWorkerSource, panHoldApplies, GRID_RESTRICT_MIN_FEATURES, STATS_WORKER_MIN_FEATURES, WORKER_CELLS_MIN_RECORDS, PAN_HOLD_MS,
+    GridAggregateIndex, CellMinimum, aggregateOnGrid, statsWorkerSource, panHoldApplies, GRID_RESTRICT_MIN_FEATURES, STATS_WORKER_MIN_FEATURES, WORKER_CELLS_MIN_RECORDS, PAN_HOLD_MS,
     IXMAPS_GL_VERSION, applyFlatMaxCharts, flatSortCharts, flagsWithout, infoBubbleOffset, infoBubbleKey, infoBubbleRank, infoBubbleMax, youtubeClickToPlay, symbolsFlagCompat, tooltipTable, legendRowLabels, scaleDenom, cssColorAlpha, aggregatedCategoricalClass, dominantDopacityAlpha, isAggregatedCategoricalChoropleth, computeBubblePackLayout, isolatedBubblePackLayout, sequenceLayout, sequenceRandom, ringsLayout, pieSliceLayout, pieValueLabelLayout, isBarChart, isColumnBars, flatBarLayout, isWaffleChart, flatWaffleLayout, gestureScaleProps, plotYAxis, flatValueRules, flatPieRecord, flatPartsAccumulate, flatPartsItemValues, flatVectorItems, orthographicPlane, vectorArcHeight, pathBackIndex, greatCircleMeters, cameraOptions, bezierVectorLayout, cubicBezierPoints, arrowMarkerTriangle, fadeGradientStops, flatToArray, hashUnit, flowDashPhase, multiQuadOffsets, declutterBoxes, declutterOn, worldPixel, stackTiers, backToFront, freezeOnPanOn, liftedPosition, pixelOffsetLngLat, chartTextTransmittance, insideSymbolShape,
     splitMapEvents, getBounds, chartBoxLayout, createInfoBubbles, choroplethOutlineColor, normalizeTheme, projectThemeToDefinition, withoutProjectCode, groupRecordCount, resolveBasemapStyleUrl, resolveMapTypeColor, LayerBuilder, LayerRuntime, MapBuilder, typeStyleNumbers, styleNum,
     resolveScriptUrl, isTrustedScriptUrl, loadProcessingScript, loadBrokerData, applyBrokerThemePatch, makeBrokerTheme,

@@ -576,6 +576,9 @@ uncompressed (a server's gzip is undone on download), so preload only what most 
 center), unless a matching `aggregation` pair sets a width or another field for the scale; `aggregation:
 "sum"` / `"mean"` is the aggregation mode, not a field. `aggregationupper` / `aggregationlower` (`"1:N"`)
 switch the aggregation off outside that scale range: each record is its own item.
+`minaggregation` leaves out the cells with few records: a number is the fewest records a cell must hold, `"auto"`
+is √(mean records per cell) − 1, over all cells of the theme. A cell with one record is so dropped from a mean of
+more than 4 on.
 
 With `CATEGORICAL|COUNT` and no size field the size of a symbol follows the number of records in its cell:
 radius = `15 px × scale × (count / normalsizevalue)^(1/sizepow)`, scaled with the zoom (`objectscaling`, `"dynamic"` by default in gl, fixed by default in flat) and
