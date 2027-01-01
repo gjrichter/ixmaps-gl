@@ -216,6 +216,41 @@ $Log: layer.js,v $
         );
     };
 
+    // predominant origin of the foreign residents per sezione: EU (ST16) or extra-EU (ST19) — the choropleth
+    // of layer_compare.js (its own flatgeobuffer data) on this page's regional CSV, like the other sezioni themes
+    __sez2021_stranieri_choropleth = () => {
+        let regione = "R" + String(ixmaps.regione);
+        return ixmaps.layer("sezioni_2021", layer => layer
+            .data({
+                url: "https://s3.eu-west-1.amazonaws.com/data.ixmaps.com/ISTAT/Censimenti/2021/" + regione + "_indicatori_2021_sezioni.csv.gz",
+                type: "csv",
+                process: process_data.toString(),
+                name: regione+"_DatiCPA_2021"
+            })
+            .type("CHOROPLETHE|DOMINANT|DOPACITY|HORZ|SIMPLELEGEND")
+            .binding({
+                value: "ST16|ST19",
+                value100: "P1",
+                alpha: "ST1",
+                position: "SEZ21_ID",
+                tonumber: true
+            })
+            .style({
+                colorscheme: ["#00A8E6", "#FFAD01"],
+                label: ["Unione Europea", "Extra-EU"],
+                units: "%",
+                alphafield100: "P1",
+                dopacitypow: 1,
+                dopacityscale: 1
+            })
+            .meta({
+                name: "choropleth",
+                title: "Provenienza stranieri predominante",
+                tooltip: "<h2 style='margin-top:0'>{{theme.title}}</h2>{{theme.item.chart}}"
+            })
+        );
+    };
+
     __sez2021_pop_choropleth_log = () => {
         let regione = "R" + String(ixmaps.regione);
         return ixmaps.layer("sezioni_2021", layer => layer

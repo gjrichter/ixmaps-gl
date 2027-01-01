@@ -341,6 +341,24 @@ test('kde layer: a new deck.gl id for every set of bands, the same one between r
     assert.equal(build(viewB)[0].props.opacity, 0.25, 'and without kdeheight the default again');
     assert.deepEqual(plain(b1.props.getFillColor({ properties: { level: 0 } })), [51, 102, 153]);
 
+    // KDE|LINES: the outlines of the same bands, no fill, no terraces, under an id of their own
+    rt.flags.add('LINES');
+    rt.style = { colorscheme: ['#336699'], kdeheight: 3 };
+    const [l1] = build(viewB);
+    assert.equal(l1.props.id, 'ix-kde-kde-l2-d3');
+    assert.strictEqual(l1.props.data, b1.props.data, 'the same bands, nothing recomputed');
+    assert.equal(l1.props.filled, false);
+    assert.equal(l1.props.stroked, true);
+    assert.equal(l1.props.extruded, undefined, 'no terraces, even with a kdeheight');
+    assert.equal(l1.props.getLineWidth, 1.5);
+    assert.equal(l1.props.opacity, 1);
+    assert.deepEqual(plain(l1.props.getLineColor({ properties: { level: 0 } })), [51, 102, 153]);
+    rt.style = { colorscheme: ['#336699'], linewidth: 3, fillopacity: 0.5 };
+    assert.equal(build(viewB)[0].props.getLineWidth, 3);
+    assert.equal(build(viewB)[0].props.opacity, 0.5);
+    rt.flags.delete('LINES'); rt.style = flatStyle;
+    assert.equal(build(viewB)[0].props.id, b1.props.id, 'and back to the filled bands');
+
     const before = redraws;                                        // while the map moves nothing is computed
     rt._viewMoving = true;
     assert.equal(build(viewC)[0].props.id, b1.props.id);

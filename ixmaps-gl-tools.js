@@ -1023,6 +1023,11 @@
   function rebuild(state, rt, def, newId, onTimeout) {
     const id = keyOf(state.api, rt);
     const target = newId || id;
+    // a theme shown or hidden by the page or its legend (setThemeVisible, switchLayer) stays so: the rebuilt one
+    // would start as its definition says. An edit that changes style.visible itself wins
+    const hidden = !!rt._hidden;
+    const visibleOf = d => String(d && d.style && d.style.visible);
+    const keepShown = visibleOf(def) === visibleOf(rt._definition);
     // a theme whose id other themes share is replaced by its runtime: replace(id) would take them all
     state.api.replace(id === themeIdOf(rt) ? id : rt, { definition: () => def });
     // only a theme that was not there before is the rebuilt one (until it is, "#n" may point at another)
@@ -1031,6 +1036,7 @@
     const wait = () => {
       const now = findTheme(state, target);
       if (now && !before.has(now)) {
+        if (keepShown && !!now._hidden !== hidden) { now._hidden = hidden; state.api.refresh(); }
         if (state.themeId === id) { state.themeId = target; renderTune(state); }
         const cf = state.config;
         if (cf && cf.themeId === id) {

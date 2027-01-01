@@ -19,6 +19,9 @@ npm run runtime                  # live check of adding themes to a built map an
 npm run tools                    # live check of the theme tools add-on (ixmaps-gl-tools.js)
 npm run camera                   # live check of the camera API: view / setCamera, project string, save page, camerahash
 npm run loader-camera            # live check that the loader's generated page and view JSON carry the map's tilt and rotation
+npm run loader-points            # live check that point files are not proposed as choropleths by the loader
+npm run loader-series            # live check of the loader's yearly curves
+npm run loader-search            # check of the loader's open-data search on recorded catalogue answers (loader-search-live: the real ones)
 npm run teardown                 # live check of a map built again in the same div, and of map.destroy()
 npm run userchart                # live check of the value a USER chart gets over DIFFERENCE|RELATIVE|AGGREGATE fields
 npm run resize                   # live check that polygons stay in place when the map container changes size

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Europe NUTS Base</title>
+<script src="https://cdn.jsdelivr.net/npm/ixmaps-gl@0/ixmaps-gl.js"></script>
+<style>
+  html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #e8eef2; }
+  #map { width: 100%; height: 100%; }
+  #nuts-level {
+    position: fixed; top: 14px; right: 14px; z-index: 1500;
+    display: flex; gap: 0; border: 1px solid #9aa9b3; border-radius: 6px; overflow: hidden;
+    font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  }
+  #nuts-level button {
+    border: 0; padding: 6px 12px; background: #fff; color: #33444f; cursor: pointer; font: inherit;
+  }
+  #nuts-level button + button { border-left: 1px solid #9aa9b3; }
+  #nuts-level button.active { background: #33444f; color: #fff; }
+  #app-loading {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; color: #33444f;
+    z-index: 1400; pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="nuts-level">
+  <button data-level="1">NUTS 1</button>
+  <button data-level="2" class="active">NUTS 2</button>
+  <button data-level="3">NUTS 3</button>
+</div>
+<div id="app-loading">Loading NUTS geometry…</div>
+<script>
+/*
+ * Empty NUTS 1/2/3 base map of Europe, Lambert azimuthal equal-area look
+ * (EPSG:3035 parameters: centre 52°N 10°E), on the ixmaps-gl engine.
+ *
+ * ixmaps-gl draws in Web Mercator (MapLibre), which has no Lambert
+ * projection. So the geometry is projected here, in the page:
+ *   lon/lat --LAEA(52N,10E)--> x/y metres --> fake lon/lat
+ * where fake lon is linear in x and fake lat is the inverse Mercator of y.
+ * Web Mercator then puts every vertex exactly where Lambert would, so the
+ * map looks like a Lambert map. There is no basemap, since tiles would not
+ * line up with the projected geometry.
+ *
+ * Outermost regions (Canarias, Madeira, Açores, Guadeloupe, Martinique,
+ * Guyane, Réunion, Mayotte) are moved into Eurostat-style inset boxes,
+ * each in its own local LAEA, scaled to fit its box (box scales differ).
+ *
+ * To map statistics: add a CHOROPLETH overlay on the layer name of the
+ * level the data is for ("nuts1", "nuts2" or "nuts3"), joined on NUTS_ID:
+ *   myMap.layer("nuts2").data({url: CSV, type: "csv"})
+ *     .binding({ lookup: "geo", value: "OBS_VALUE" })
+ *     .type("CHOROPLETH|QUANTILE").style({..., showdata: "true"})
+ *     .meta({ name: "nuts2-stats", tooltip: "..." }).define();
+ * Point data (lat/lon) must go through toFakeLonLat() first, like the geometry.
+ */
+(function () {
+  var GISCO = "https://gisco-services.ec.europa.eu/distribution/v2/";
+  var YEAR = "2024", RES = "20M";   // NUTS 2024, 1:20 million
+  var NUTS_URL = function (l) { return GISCO + "nuts/geojson/NUTS_RG_" + RES + "_" + YEAR + "_4326_LEVL_" + l + ".geojson"; };
+  var CNTR_URL = GISCO + "countries/geojson/CNTR_RG_" + RES + "_" + YEAR + "_4326.geojson";
+  var DEFAULT_LEVEL = 2;
+
+  var R = 6371007.2;           // authalic sphere radius (m)
+  var D2R = Math.PI / 180, R2D = 180 / Math.PI;
+
+  // ---- projection -------------------------------------------------------
+  // spherical Lambert azimuthal equal-area, centre (lat0, lon0) → metres
+  function laea(lon, lat, lon0, lat0) {
+    var l = (lon - lon0) * D2R, p = lat * D2R, p0 = lat0 * D2R;
+    var cosc = Math.sin(p0) * Math.sin(p) + Math.cos(p0) * Math.cos(p) * Math.cos(l);
+    var k = Math.sqrt(2 / Math.max(1 + cosc, 1e-9));
+    return [R * k * Math.cos(p) * Math.sin(l),
+            R * k * (Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l))];
+  }
+  // planar metres → lon/lat that Web Mercator draws at exactly that x/y
+  function toFakeLonLat(x, y) {
+    return [x / R * R2D, (2 * Math.atan(Math.exp(y / R)) - Math.PI / 2) * R2D];
+  }
+  // main map: EPSG:3035 centre
+  function mainXY(lon, lat) { return laea(lon, lat, 10, 52); }
+  window.toFakeLonLat = function (lon, lat) { var p = mainXY(lon, lat); return toFakeLonLat(p[0], p[1]); };
+
+  // ---- insets -------------------------------------------------------------
+  // geo: lon/lat box a polygon part must lie in to belong to the inset;
+  // box: target rectangle in main-map metres [xmin, ymin, xmax, ymax]
+  // (left of Iberia, in the Atlantic, two columns × four rows)
+  var W = 420000, H = 340000, G = 25000, XA = -2695000, XB = XA + W + G, Y0 = -1900000;
+  function slot(col, row) {
+    var x = col ? XB : XA, y = Y0 + row * (H + G);
+    return [x, y, x + W, y + H];
+  }
+  var INSETS = [
+    { name: "Canarias",   geo: [-18.6, 27.4, -13.2, 29.6], box: slot(0, 0) },
+    { name: "Madeira",    geo: [-17.5, 29.9, -15.8, 33.3], box: slot(1, 0) },
+    { name: "Açores",     geo: [-31.5, 36.7, -24.8, 40.0], box: slot(0, 1) },
+    { name: "Guyane",     geo: [-54.8,  2.0, -51.4,  6.0], box: slot(1, 1) },
+    { name: "Guadeloupe", geo: [-61.9, 15.8, -60.9, 16.6], box: slot(0, 2) },
+    { name: "Martinique", geo: [-61.3, 14.3, -60.7, 14.95], box: slot(1, 2) },
+    { name: "Réunion",    geo: [ 55.1, -21.5, 55.9, -20.8], box: slot(0, 3) },
+    { name: "Mayotte",    geo: [ 44.9, -13.1, 45.4, -12.5], box: slot(1, 3) }
+  ];
+  // per inset: local LAEA at the geo box centre, scaled + shifted to fit its box
+  INSETS.forEach(function (ins) {
+    var g = ins.geo, lon0 = (g[0] + g[2]) / 2, lat0 = (g[1] + g[3]) / 2;
+    var xs = [], ys = [];
+    for (var i = 0; i <= 10; i++) {
+      [[g[0] + (g[2] - g[0]) * i / 10, g[1]], [g[0] + (g[2] - g[0]) * i / 10, g[3]],
+       [g[0], g[1] + (g[3] - g[1]) * i / 10], [g[2], g[1] + (g[3] - g[1]) * i / 10]].forEach(function (c) {
+        var p = laea(c[0], c[1], lon0, lat0); xs.push(p[0]); ys.push(p[1]);
+      });
+    }
+    var minx = Math.min.apply(null, xs), maxx = Math.max.apply(null, xs);
+    var miny = Math.min.apply(null, ys), maxy = Math.max.apply(null, ys);
+    var b = ins.box, pad = 0.08;
+    var s = Math.min((b[2] - b[0]) * (1 - 2 * pad) / (maxx - minx), (b[3] - b[1]) * (1 - 2 * pad) / (maxy - miny));
+    var cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, mx = (minx + maxx) / 2, my = (miny + maxy) / 2;
+    ins.xy = function (lon, lat) {
+      var p = laea(lon, lat, lon0, lat0);
+      return [cx + (p[0] - mx) * s, cy + (p[1] - my) * s];
+    };
+  });
+  function insetOf(ring) {
+    var lon = 0, lat = 0;
+    ring.forEach(function (c) { lon += c[0]; lat += c[1]; });
+    lon /= ring.length; lat /= ring.length;
+    for (var i = 0; i < INSETS.length; i++) {
+      var g = INSETS[i].geo;
+      if (lon >= g[0] && lon <= g[2] && lat >= g[1] && lat <= g[3]) return INSETS[i];
+    }
+    return null;
+  }
+
+  // ---- geometry transform ----------------------------------------------------
+  function projectRing(ring, xy) {
+    return ring.map(function (c) { var p = xy(c[0], c[1]); return toFakeLonLat(p[0], p[1]); });
+  }
+  // every polygon part goes through the main projection, or its inset's
+  function projectFeature(f, allowInsets) {
+    var g = f.geometry; if (!g) return null;
+    var polys = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : null;
+    if (!polys) return null;
+    var out = [];
+    polys.forEach(function (poly) {
+      var ins = allowInsets ? insetOf(poly[0]) : null;
+      var xy = ins ? ins.xy : mainXY;
+      out.push(poly.map(function (r) { return projectRing(r, xy); }));
+    });
+    return { type: "Feature", properties: f.properties,
+             geometry: out.length === 1 ? { type: "Polygon", coordinates: out[0] } : { type: "MultiPolygon", coordinates: out } };
+  }
+  function projectCollection(fc, allowInsets) {
+    return { type: "FeatureCollection",
+             features: fc.features.map(function (f) { return projectFeature(f, allowInsets); }).filter(Boolean) };
+  }
+  // neighbouring non-NUTS countries, for context (grey); far-away ones dropped
+  function contextCountries(fc, nutsCountries) {
+    var keep = fc.features.filter(function (f) {
+      if (nutsCountries[f.properties.CNTR_ID]) return false;
+      var near = false;
+      (function walk(c) {
+        if (near) return;
+        if (typeof c[0] === "number") { if (c[0] > -45 && c[0] < 65 && c[1] > 22 && c[1] < 85) near = true; }
+        else c.forEach(walk);
+      })(f.geometry.coordinates);
+      return near;
+    });
+    return projectCollection({ features: keep }, false);
+  }
+  function insetFrames() {
+    return { type: "FeatureCollection", features: INSETS.map(function (ins) {
+      var b = ins.box, ring = [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]], [b[0], b[1]]];
+      // densify so the frame edges stay straight
+      var dense = [];
+      for (var i = 0; i < 4; i++) for (var t = 0; t < 10; t++) {
+        dense.push([ring[i][0] + (ring[i + 1][0] - ring[i][0]) * t / 10, ring[i][1] + (ring[i + 1][1] - ring[i][1]) * t / 10]);
+      }
+      dense.push(ring[0]);
+      return { type: "Feature", properties: { name: ins.name },
+               geometry: { type: "LineString", coordinates: dense.map(function (c) { return toFakeLonLat(c[0], c[1]); }) } };
+    }) };
+  }
+
+  // ---- view: frame continental Europe + the inset column -------------------
+  var FRAME = [-2720000, -1930000, 3250000, 2300000];   // metres, LAEA(52N,10E)
+  function frameView() {
+    var el = document.getElementById("map");
+    var w = el.clientWidth || 1024, h = el.clientHeight || 768;
+    var c = toFakeLonLat((FRAME[0] + FRAME[2]) / 2, (FRAME[1] + FRAME[3]) / 2);
+    // MapLibre: 512·2^z px per 2πR metres at the equator (fake lat ≈ 0 here);
+    // ixmaps view zoom = MapLibre zoom + 1
+    var ppm = Math.min(w / (FRAME[2] - FRAME[0]), h / (FRAME[3] - FRAME[1])) * 0.97;
+    var z = Math.log(ppm * 2 * Math.PI * R / 512) / Math.LN2 + 1;
+    return { center: { lat: c[1], lng: c[0] }, zoom: z };
+  }
+
+  // ---- map -------------------------------------------------------------------
+  var myMap = ixmaps.Map("map", {
+      mapType: "#e8eef2",          // sea colour, no basemap tiles
+      mode:    "info",
+      legend:  "closed",
+      tools:   false
+    })
+    .view(frameView())
+    .options({ basemapopacity: 0, flushChartDraw: 1000000 });
+  window.myMap = myMap;
+
+  var get = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }); };
+
+  Promise.all([get(NUTS_URL(0)), get(NUTS_URL(1)), get(NUTS_URL(2)), get(NUTS_URL(3)), get(CNTR_URL)]).then(function (d) {
+    var nutsCountries = {};
+    // only countries with NUTS 3 regions leave the grey backdrop: UA is in NUTS 0 only, BA has no NUTS 3
+    d[3].features.forEach(function (f) { nutsCountries[f.properties.CNTR_CODE] = 1; });
+    nutsCountries.GR = 1; // EL in NUTS, GR in countries
+
+    // 1. context countries (outside NUTS)
+    myMap.layer("context")
+      .data({ obj: contextCountries(d[4], nutsCountries), type: "geojson" })
+      .binding({ geo: "geometry", id: "CNTR_ID", title: "NAME_ENGL" })
+      .type("FEATURE|SILENT|NOLEGEND")
+      .style({ colorscheme: ["#d3d8db"], fillopacity: "1", linecolor: "#ffffff", linewidth: 0.6, showdata: "true" })
+      .meta({ name: "context-countries" })
+      .define();
+
+    // 2. NUTS 1/2/3 base layers — empty white regions; one visible at a time.
+    //    Layer name "nutsN" is the join target for statistics at that level.
+    [1, 2, 3].forEach(function (l) {
+      myMap.layer("nuts" + l)
+        .data({ obj: projectCollection(d[l], true), type: "geojson" })
+        .binding({ geo: "geometry", id: "NUTS_ID", title: "NAME_LATN" })
+        .type("FEATURE")
+        .style({ colorscheme: ["#ffffff"], fillopacity: "1", linecolor: "#9aa9b3",
+                 linewidth: l === 3 ? 0.4 : 0.6, showdata: "true" })
+        // (gl: a plain FEATURE base is not pickable — this tooltip shows in flat;
+        //  in gl the hover tooltip comes from the CHOROPLETH overlay you add)
+        .meta({ name: "nuts" + l + "-base", tooltip: "<b>{{NAME_LATN}}</b><br>{{NUTS_ID}}" })
+        .title("NUTS " + l)
+        .define();
+    });
+
+    // 3. national borders (NUTS 0) on top, lines only
+    myMap.layer("nuts0")
+      .data({ obj: projectCollection(d[0], true), type: "geojson" })
+      .binding({ geo: "geometry", id: "NUTS_ID", title: "NAME_LATN" })
+      .type("FEATURE|SILENT|NOLEGEND")
+      .style({ colorscheme: ["none"], linecolor: "#33444f", linewidth: 1, showdata: "true" })
+      .meta({ name: "nuts0-borders" })
+      .define();
+
+    // 4. inset frames
+    myMap.layer("inset-frames")
+      .data({ obj: insetFrames(), type: "geojson" })
+      .binding({ geo: "geometry", title: "name" })
+      .type("FEATURE|SILENT|NOLEGEND")
+      .style({ colorscheme: ["#7d8c96"], linewidth: 1, showdata: "true" })   // < 1 px: vertical edges can drop out
+      .meta({ name: "inset-frames-lines" })
+      .define();
+
+    myMap.then(function (api) {
+      var setLevel = function (level) {
+        [1, 2, 3].forEach(function (l) { api.switchLayer("nuts" + l, l === level); });
+        document.querySelectorAll("#nuts-level button").forEach(function (b) {
+          b.classList.toggle("active", Number(b.dataset.level) === level);
+        });
+      };
+      setLevel(DEFAULT_LEVEL);
+      document.querySelectorAll("#nuts-level button").forEach(function (b) {
+        b.onclick = function () { setLevel(Number(b.dataset.level)); };
+      });
+      try { ixmaps.setMapTool("info"); } catch (e) {}
+      document.getElementById("app-loading").remove();
+    });
+  }).catch(function (e) {
+    document.getElementById("app-loading").textContent = "Could not load NUTS geometry: " + e.message;
+  });
+})();
+</script>
+</body>
+</html>

@@ -1129,54 +1129,46 @@ licensed under CC-BY
 		ixmaps.htmlgui_onZoomAndPan_old = ixmaps.htmlgui_onZoomAndPan;
 		ixmaps.htmlgui_onZoomAndPan = function (nZoom) {
 
+			// every call restarts the wait: the view is judged only once the
+			// gesture has come to rest, never at a zoom it only passes through
+			clearTimeout(ixmaps.refreshTimeout);
+			ixmaps.refreshTimeout = null;
+
 			if (ixmaps.getZoom() < 14) {
 				ixmaps.setTitleBox("OSM: please zoom in or ask for <a style='pointer-events:all' href='javascript:ixmaps.refreshTheme(\"features\")'>refresh</a>");
-				ixmaps.htmlgui_onZoomAndPan_old(nZoom);
+			} else {
+				ixmaps.refreshTimeout = setTimeout(ixmaps.refreshIfViewChanged, 400);
+			}
+			ixmaps.htmlgui_onZoomAndPan_old(nZoom);
+		};
+
+		ixmaps.refreshIfViewChanged = function () {
+
+			// a query is running: look again when it is done, the view may
+			// have left its bounds meanwhile
+			if (ixmaps.in_query) {
+				ixmaps.setTitleBox("theme busy ...");
+				ixmaps.refreshTimeout = setTimeout(ixmaps.refreshIfViewChanged, 500);
 				return;
 			}
 
-			if (ixmaps.in_query) {
-				ixmaps.setTitleBox("theme busy ...");
-				ixmaps.htmlgui_onZoomAndPan_old(nZoom);
+			// no baseline yet: the theme's own first query will set oldBounds
+			// (a refresh here would duplicate it, see GR 17.08.2026)
+			var old = ixmaps.oldBounds;
+			if (!old) {
+				return;
+			}
+
+			var bounds = ixmaps.getBoundingBox();
+			if ((bounds[0].lat >= old[0].lat) && (bounds[0].lng >= old[0].lng) &&
+				(bounds[1].lat <= old[1].lat) && (bounds[1].lng <= old[1].lng)) {
+				ixmaps.setTitle("");
 				return;
 			}
 
 			ixmaps.setTitleBox("query overpass ...", "RGBA(95, 185, 135,0.5)");
-
-			var bounds = ixmaps.getBoundingBox();
-			if (ixmaps.oldBounds) {
-				if ((bounds[0].lat >= ixmaps.oldBounds[0].lat) &&
-					(bounds[0].lng >= ixmaps.oldBounds[0].lng) &&
-					(bounds[1].lat <= ixmaps.oldBounds[1].lat) &&
-					(bounds[1].lng <= ixmaps.oldBounds[1].lng)
-				) {
-					ixmaps.htmlgui_onZoomAndPan_old(nZoom);
-					ixmaps.setTitle("");
-					return;
-				}
-			} else {
-				// GR 17.08.2026 no baseline yet - the active theme's own initial
-				// query (still in flight) is what will set oldBounds. Without this
-				// guard, every htmlgui_onZoomAndPan firing during map init (there
-				// are several, all with ~identical bounds) falls through and
-				// schedules a redundant refreshTheme("features") 250ms later,
-				// duplicating the very query that's already loading. Confirmed
-				// live: the initial layer's Overpass query fired twice back-to-back
-				// and both got rejected (looked like a CORS failure in the console,
-				// but was really the mirror's rate-limiter reacting to duplicate
-				// near-simultaneous requests for the same heavy query).
-				ixmaps.htmlgui_onZoomAndPan_old(nZoom);
-				return;
-			}
-
-			if (ixmaps.refreshTimeout) {
-				clearTimeout(ixmaps.refreshTimeout);
-				ixmaps.refreshTimeout = null;
-			}
-			ixmaps.refreshTimeout = setTimeout(function () { ixmaps.refreshTheme("features"); }, 250);
-
 			ixmaps.oldBounds = bounds;
-			ixmaps.htmlgui_onZoomAndPan_old(nZoom);
+			ixmaps.refreshTheme("features");
 		};
 
 		// ---------------------------------------------------
@@ -1186,6 +1178,29 @@ licensed under CC-BY
 		//
 		// ---------------------------------------------------
 		// ---------------------------------------------------
+
+		// the lines and polygons of an Overpass answer, with only the fields the
+		// street themes use: data.js makes one column per tag key found, and
+		// central Paris at zoom 14 has 130,000 ways x 786 keys - 100 million
+		// cells, which crashed the page. A theme that needs another tag must
+		// add it here.
+		ixmaps.STREET_FIELDS = ["id", "name", "highway", "barrier", "maxspeed", "surface", "level"];
+		ixmaps.streetFeatures = function (geo) {
+			var features = [];
+			geo.features.forEach(function (feature) {
+				if (feature.geometry.type.match(/Point/)) {
+					return;
+				}
+				var properties = {};
+				ixmaps.STREET_FIELDS.forEach(function (field) {
+					if (feature.properties[field] !== undefined) {
+						properties[field] = feature.properties[field];
+					}
+				});
+				features.push({ type: "Feature", id: feature.id, properties: properties, geometry: feature.geometry });
+			});
+			return { type: "featurecollection", features: features };
+		};
 
 		var OSM_dataquery_stress = function (data, option) {
 
@@ -1210,12 +1225,7 @@ licensed under CC-BY
 				if (myfeed.data.elements) {
 					ixmaps.addStressLevel(myfeed.data);
 					var geo = osmtogeojson(myfeed.data);
-					var xgeo = { type: "featurecollection", features: [] };
-					for (var i in geo.features) {
-						if (!geo.features[i].geometry.type.match(/Point/)) {
-							xgeo.features.push(geo.features[i]);
-						}
-					}
+					var xgeo = ixmaps.streetFeatures(geo);
 					ixmaps.in_query = false;
 					ixmaps.setTitle("");
 					ixmaps.setExternalData(xgeo, { type: "geojson", name: option.name });
@@ -1250,12 +1260,7 @@ licensed under CC-BY
 				if (myfeed.data.elements) {
 					ixmaps.addStressLevel(myfeed.data);
 					var geo = osmtogeojson(myfeed.data);
-					var xgeo = { type: "featurecollection", features: [] };
-					for (var i in geo.features) {
-						if (!geo.features[i].geometry.type.match(/Point/)) {
-							xgeo.features.push(geo.features[i]);
-						}
-					}
+					var xgeo = ixmaps.streetFeatures(geo);
 					ixmaps.in_query = false;
 					ixmaps.setTitle("");
 					ixmaps.setExternalData(xgeo, { type: "geojson", name: option.name });
@@ -1288,12 +1293,7 @@ licensed under CC-BY
 			var myfeed = Data.feed({ "source": szUrl, "type": "json" }).load(function (mydata) {
 				if (myfeed.data.elements) {
 					var geo = osmtogeojson(myfeed.data);
-					var xgeo = { type: "featurecollection", features: [] };
-					for (var i in geo.features) {
-						if (!geo.features[i].geometry.type.match(/Point/)) {
-							xgeo.features.push(geo.features[i]);
-						}
-					}
+					var xgeo = ixmaps.streetFeatures(geo);
 					ixmaps.in_query = false;
 					ixmaps.setTitle("");
 					ixmaps.setExternalData(xgeo, { type: "geojson", name: option.name });

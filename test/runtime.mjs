@@ -354,6 +354,33 @@ try {
   await lp.close();
   check('page legend: left-aligned, 14px, normal line height, #444, in flat\'s pane box (align right: 300px at top 11, right 4% - 4px, white 0.9, 0.5em radius)',
     () => assert.deepEqual(lg, ['left', '14px', 'normal', 'rgb(68, 68, 68)', '300px', '11px', (900 * 0.04 - 4) + 'px', 'rgba(255, 255, 255, 0.9)', '7px']));
+  // ---- the native legend after refreshTheme with new classes: their rows carry the new labels (they read "undefined",
+  // or for numeric ranges kept the old data's breaks: the panel took the labels once, when it was built)
+  const lr = await browser.newPage({ viewport: { width: 900, height: 650 } });
+  await lr.route(/runtime\/page\.html/, async r => { const resp = await r.fetch();
+    r.fulfill({ response: resp, body: (await resp.text()).replace('name: "rt" }', 'name: "rt", legend: "open" }') }); });
+  await lr.goto(`http://localhost:${port}/test/runtime/page.html?legendrows`); await lr.waitForTimeout(4000);
+  await lr.evaluate(() => {
+    window.__vals = { cats: ['a', 'b'], nums: [1, 5, 10] };
+    const theme = (name, key, type, style) => ixmaps.layer(name, l => l
+      .data({ query: `function (theme, options) { ixmaps.setExternalData({ type: "FeatureCollection", features: window.__vals.${key}.map(function (v, i) {
+        return { type: "Feature", properties: { v: v }, geometry: { type: "Point", coordinates: [9.18 + i * 0.01, 45.46] } }; }) }, { type: "geojson", name: options.name }); }` })
+      .binding({ geo: 'geometry', value: 'v' }).type(type).style(style).meta({ name: name }));
+    ixmaps.map('rt').add(theme('lcat', 'cats', 'CHART|DOT|CATEGORICAL', { colorscheme: ['#d9534f', '#428bca', '#5cb85c'], scale: 3 }));
+    ixmaps.map('rt').add(theme('lnum', 'nums', 'CHART|DOT|EQUIDISTANT', { colorscheme: ['#d9534f', '#428bca', '#5cb85c'], scale: 3 }));
+  });
+  await lr.waitForTimeout(2500);
+  const legendRows = () => lr.evaluate(() => [...document.querySelectorAll('.ix-native-legend')].map(p =>
+    [...p.querySelectorAll('.ix-legend-row')].map(r => r.firstElementChild.textContent).sort().join(';')));
+  const rowsBefore = await legendRows();
+  await lr.evaluate(() => { window.__vals = { cats: ['b', 'c<i>'], nums: [100, 500, 900] }; ixmaps.refreshTheme('lcat'); });
+  await lr.waitForTimeout(2000);
+  await lr.evaluate(() => { ixmaps.refreshTheme('lnum'); }); // one after the other: each query's answer goes to its own theme
+  await lr.waitForTimeout(2000);
+  const rowsAfter = await legendRows();
+  await lr.close();
+  check('legend after refreshTheme: a new category has its own label, escaped', () => assert.deepEqual([rowsBefore[0], rowsAfter[0]], ['a;b', 'b;c<i>']));
+  check('legend after refreshTheme: numeric classes show the new breaks', () => { assert.match(rowsBefore[1], /^1 - /); assert.match(rowsAfter[1], /^100 - .* - 900/); });
   check('no page errors', () => assert.deepEqual(errors, []));
 } finally {
   await browser.close(); server.close();

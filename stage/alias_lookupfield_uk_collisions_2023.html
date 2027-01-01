@@ -44,6 +44,8 @@
       -webkit-appearance:none;appearance:none;background:rgba(0,0,0,.12)}
     #hdr .size-row input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;background:#4CAF50;border:0}
     #hdr .size-row input::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#4CAF50;border:0}
+    #hdr .chk{display:block;margin-top:6px;font-size:12px;cursor:pointer}
+    #hdr .chk input{margin:0 4px 0 0;vertical-align:-2px}
     #hdr .sub{font-size:10px;color:#aaa;margin-top:2px;pointer-events:none}
   </style>
 </head>
@@ -69,6 +71,18 @@
   <div class="size-row">Size
     <input type="range" id="size-slider" min="25" max="200" value="100">
     <span><b id="size-val">100</b>%</span>
+  </div>
+  <label class="chk"><input type="checkbox" id="kde-on"> Density (KDE)</label>
+  <div id="kde-ui" style="display:none">
+    <div class="size-row">Radius
+      <input type="range" id="kde-range" min="10" max="200" value="30">
+      <span><b id="kde-range-val">30</b>%</span>
+    </div>
+    <div class="size-row">Opacity
+      <input type="range" id="kde-opacity" min="5" max="100" value="60">
+      <span><b id="kde-opacity-val">60</b>%</span>
+    </div>
+    <label class="chk"><input type="checkbox" id="kde-lines"> lines only</label>
   </div>
   <div class="sub">STATS19 &middot; DfT &middot; 3 px grid &middot; pan &amp; zoom to filter</div>
 </div>
@@ -97,6 +111,8 @@ document.querySelectorAll("#hdr .tg").forEach(function(el) {
         _vis[n] = !_vis[n];
         el.classList.toggle("off", !_vis[n]);
         ixmaps.switchLayer(n, _vis[n]);
+        ixmaps.changeThemeStyle("kde", "filter:" + kdeWhere(), "set");
+        ixmaps.switchLayer("kde", kdeShown());
         updateTotals();
     });
 });
@@ -104,6 +120,38 @@ document.getElementById("size-slider").addEventListener("input", function(e) {
     _sizePct = +e.target.value;
     set("size-val", _sizePct);
     LAYERS.forEach(function(n) { ixmaps.changeThemeStyle(n, "scale:" + (_sizePct / 100), "set"); });
+});
+
+// KDE: density bands of the collisions in view, for the categories switched on in the legend
+var SEVERITY = { slight: "3", serious: "2", fatal: "1" };
+var _kde = { on: false, lines: false, range: 0.3, opacity: 0.6 };
+function kdeShown() { return _kde.on && LAYERS.some(function(n) { return _vis[n]; }); }
+function kdeWhere() {
+    var on = LAYERS.filter(function(n) { return _vis[n]; }).map(function(n) { return SEVERITY[n]; });
+    return "WHERE s IN (" + (on.join(",") || "0") + ")";
+}
+// the palest fill color is lost as a line: a darker ramp for the outlines
+function kdeColors() {
+    return _kde.lines ? ["#fc9272", "#fb6a4a", "#de2d26", "#a50f15"] : ["#fee5d9", "#fcae91", "#fb6a4a", "#a50f15"];
+}
+document.getElementById("kde-on").addEventListener("change", function(e) {
+    _kde.on = e.target.checked;
+    document.getElementById("kde-ui").style.display = _kde.on ? "" : "none";
+    ixmaps.switchLayer("kde", kdeShown());
+});
+document.getElementById("kde-range").addEventListener("input", function(e) {
+    _kde.range = +e.target.value / 100;
+    set("kde-range-val", e.target.value);
+    ixmaps.changeThemeStyle("kde", "bandwidthscale:" + _kde.range, "set");
+});
+document.getElementById("kde-opacity").addEventListener("input", function(e) {
+    _kde.opacity = +e.target.value / 100;
+    set("kde-opacity-val", e.target.value);
+    ixmaps.changeThemeStyle("kde", "fillopacity:" + _kde.opacity, "set");
+});
+document.getElementById("kde-lines").addEventListener("change", function(e) {
+    _kde.lines = e.target.checked;
+    kdeLayer(YEAR_URLS[_currentYear]);
 });
 
 var _counts = { fatal: 0, serious: 0, slight: 0 };
@@ -175,7 +223,20 @@ var myMap = ixmaps.Map("map", {
     flushChartDraw:  1000000
 });
 
+function kdeLayer(url) {
+    myMap.layer("kde")
+        .data({ url: url, type: "csv" })
+        .binding({ lookupfield: "la|lo", value: "n" })
+        .filter(kdeWhere())
+        .type(_kde.lines ? "KDE|LINES" : "KDE")
+        .style({ colorscheme: kdeColors(), fillopacity: _kde.opacity, bandwidthscale: _kde.range,
+                 visible: kdeShown() ? "true" : "false" })
+        .meta({ name: "kde", tooltip: "" })
+        .title("Density").define();
+}
+
 function buildLayers(url) {
+    kdeLayer(url);
     myMap.layer("slight")
         .data({ url: url, type: "csv" })
         .binding({ lookupfield: "la|lo", value: "n" })

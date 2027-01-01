@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="ixmaps embed example - Italian PAI hazard (landslides + floods), drawn natively by MapLibre from PMTiles">
+	<meta name="author" content="guenter richter">
+	<link rel="shortcut icon" href="https://gjrichter.github.io/ixmaps/ui/resources/images/ixmaps_logo.png">
+
+	<title>PAI - frane e alluvioni - native MapLibre PMTiles</title>
+</head>
+
+<body style="margin:0;padding:0;">
+
+	<!-- here goes the map -->
+	<div id="map-div"></div>
+
+	<!-- include the ixmaps API -->
+	<script src="https://cdn.jsdelivr.net/npm/ixmaps-gl@0/ixmaps-gl.js"></script>
+
+	<script type="text/javascript" charset="utf-8">
+
+		// ---------------------------------------------------
+		// t h e   l a y e r s
+		// ---------------------------------------------------
+		// ordinary ixmaps theme definitions; only the data line differs:
+		// type "pmtiles" = the engine adds a native MapLibre vector source
+		// and fill layer (no records are loaded, no zoom gate, no feature cap).
+		// "layer" is the MVT layer name inside the archive.
+
+		var __alluvioni =
+			ixmaps.layer("PAI Alluvioni")
+			.data({
+				"type": "pmtiles",
+				"url": "https://s3.fr-par.scw.cloud/ixmaps.data/test%20only/pai_alluvioni.pmtiles",
+				"layer": "pai_alluvioni"
+			})
+			.binding({
+				"geo": "geometry",
+				"value": "classe"
+			})
+			.type("FEATURE|CHOROPLETH|CATEGORICAL")
+			.style({
+				"colorscheme": [
+					"#08306b",
+					"#2171b5",
+					"#9ecae1"
+				],
+				"values": [
+					"P3 Elevata probabilità",
+					"P2 Media probabilità",
+					"P1 Bassa probabilità"
+				],
+				"fillopacity": 0.7,
+				"visible": false,
+				"linecolor": [
+					"none"
+				]
+			})
+			.meta({
+				"title": "PAI - Pericolosità alluvioni",
+				"snippet": "",
+				"description": "",
+				"name": "PAI_alluvioni_native"
+			})
+			.define();
+
+		var __frane =
+			ixmaps.layer("PAI Frane")
+			.data({
+				"type": "pmtiles",
+				"url": "https://s3.fr-par.scw.cloud/ixmaps.data/test%20only/pai_frane.pmtiles",
+				"layer": "pai_frane"
+			})
+			.binding({
+				"geo": "geometry",
+				"value": "per_fr_ita"
+			})
+			.type("FEATURE|CHOROPLETH|CATEGORICAL")
+			.style({
+				"colorscheme": [
+					"#730000",
+					"#E60001",
+					"#E69902",
+					"#F5CA41",
+					"#FFFF72"
+				],
+				"values": [
+					"Molto elevata P4",
+					"Elevata P3",
+					"Media P2",
+					"Moderata P1",
+					"Aree di Attenzione AA"
+				],
+				"fillopacity": 0.8,
+				"visible": true,
+				"linecolor": [
+					"none"
+				]
+			})
+			.meta({
+				"title": "PAI - Pericolosità frane",
+				"snippet": "",
+				"description": "",
+				"name": "PAI_frane_native"
+			})
+			.define();
+
+		// ---------------------------------------------------
+		// t h e   m a p
+		// ---------------------------------------------------
+
+		let _map = ixmaps.Map("map-div", {
+			mapType: "VT_DATAVIZ_LIGHT",
+			legend: "true",
+			tools: "true"
+		});
+		_map.options({
+			basemapopacity: "0.6",
+			worksilent: "false",
+			loadsilent: "false"
+		});
+		_map.attribution("hazard data: <a href='https://idrogeo.isprambiente.it' target='_blank'>ISPRA IdroGEO</a> (PAI landslide mosaic 2020/21, flood hazard mosaic v5 2020), CC BY-SA 4.0 IT");
+		// whole Italy: no zoom gate with native tiles
+		_map.view({
+			"center": {
+				"lat": "42.0",
+				"lng": "12.5"
+			},
+			"zoom": "6"
+		});
+
+		// flood first (underneath), landslides on top
+		_map.layer(__alluvioni);
+		_map.layer(__frane);
+
+	</script>
+</body>
+
+</html>

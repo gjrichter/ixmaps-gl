@@ -8,6 +8,25 @@ const { server, port } = serve();
 const browser = await launch();
 const { check, done } = reporter();
 try {
+  // a map that is resized before deck.gl has drawn anything (a side panel opening with the first data): the canvas must
+  // follow its box, or the basemap fills only a part of it and every symbol is squeezed
+  await Promise.all([1, 2].map(async deviceScaleFactor => {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 900 }, deviceScaleFactor });
+    await page.goto(`http://localhost:${port}/test/resize/empty.html`);
+    await page.waitForFunction(() => window.ixmaps && ixmaps.map('map_div').getMapLibre && ixmaps.map('map_div').getMapLibre(), null, { timeout: 60000 });
+    await page.waitForTimeout(2500);
+    for (const [w, h] of [[600, 500], [700, 420]]) {
+      const size = await page.evaluate(async ([w, h]) => {
+        const s = document.getElementById('map_div').style; s.width = w + 'px'; s.height = h + 'px';
+        await new Promise(r => setTimeout(r, 1200));
+        const c = ixmaps.map('map_div').getMapLibre().getCanvas();
+        return [c.width, c.height];
+      }, [w, h]);
+      check(`x${deviceScaleFactor} empty map to ${w} x ${h}: the canvas has the size of its box`, () =>
+        assert.deepEqual(size, [w * deviceScaleFactor, h * deviceScaleFactor]));
+    }
+    await page.close();
+  }));
   for (const deviceScaleFactor of [1, 2]) {
     const page = await browser.newPage({ viewport: { width: 1000, height: 900 }, deviceScaleFactor });
     const errors = [];

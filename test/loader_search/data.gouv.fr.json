@@ -1,0 +1,1248 @@
+{
+ "data": [
+  {
+   "access_audiences": [],
+   "access_type": "open",
+   "access_type_reason": null,
+   "access_type_reason_category": null,
+   "acronym": null,
+   "archived": null,
+   "authorization_request_url": null,
+   "badges": [],
+   "contact_points": [
+    {
+     "contact_form": null,
+     "email": null,
+     "id": "67b7fa6372aa90e688e2608f",
+     "name": "Mairie de Toulouse",
+     "organization": {
+      "acronym": null,
+      "badges": [
+       {
+        "kind": "local-authority"
+       },
+       {
+        "kind": "certified"
+       }
+      ],
+      "class": "Organization",
+      "id": "534fffb3a3a7292c64a78129",
+      "logo": "https://udata-avatars.s3.rbx.io.cloud.ovh.net/c0/2606ddc0b241378babea024e259e5b.jpg",
+      "logo_thumbnail": "https://udata-avatars.s3.rbx.io.cloud.ovh.net/c0/2606ddc0b241378babea024e259e5b-100.jpg",
+      "name": "Toulouse métropole",
+      "page": "https://www.data.gouv.fr/organizations/toulouse-metropole",
+      "permissions": {
+       "delete": false,
+       "edit": false,
+       "harvest": false,
+       "members": false,
+       "private": false
+      },
+      "slug": "toulouse-metropole",
+      "uri": "https://www.data.gouv.fr/api/1/organizations/toulouse-metropole/"
+     },
+     "owner": null,
+     "role": "creator"
+    },
+    {
+     "contact_form": null,
+     "email": null,
+     "id": "67b7fa5e72aa90e688e2608c",
+     "name": "Mairie de Toulouse",
+     "organization": {
+      "acronym": null,
+      "badges": [
+       {
+        "kind": "local-authority"
+       },
+       {
+        "kind": "certified"
+       }
+      ],
+      "class": "Organization",
+      "id": "534fffb3a3a7292c64a78129",
+      "logo": "https://udata-avatars.s3.rbx.io.cloud.ovh.net/c0/2606ddc0b241378babea024e259e5b.jpg",
+      "logo_thumbnail": "https://udata-avatars.s3.rbx.io.cloud.ovh.net/c0/2606ddc0b241378babea024e259e5b-100.jpg",
+      "name": "Toulouse métropole",
+      "page": "https://www.data.gouv.fr/organizations/toulouse-metropole",
+      "permissions": {
+       "delete": false,
+       "edit": false,
+       "harvest": false,
+       "members": false,
+       "private": false
+      },
+      "slug": "toulouse-metropole",
+      "uri": "https://www.data.gouv.fr/api/1/organizations/toulouse-metropole/"
+     },
+     "owner": null,
+     "role": "publisher"
+    }
+   ],
+   "created_at": "2026-10-31T23:05:05+00:00",
+   "deleted": null,
+   "description": "Localisation des musées sur le territoire de Toulouse",
+   "description_short": null,
+   "doi": null,
+   "extras": {
+    "dcat": {
+     "license": [
+      "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf"
+     ],
+     "rights": [
+      "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf"
+     ]
+    }
+   },
+   "featured": false,
+   "frequency": "annual",
+   "frequency_date": null,
+   "geopf": null,
+   "harvest": {
+    "backend": "DCAT",
+    "dct_identifier": "https://data.toulouse-metropole.fr/explore/dataset/musees/",
+    "domain": "data.toulouse-metropole.fr",
+    "issued_at": "2026-10-31T23:05:05+00:00",
+    "last_update": "2026-12-26T04:02:12.713000+00:00",
+    "modified_at": "2026-10-31T23:05:05+00:00",
+    "remote_id": "https://data.toulouse-metropole.fr/explore/dataset/musees/",
+    "remote_url": "https://data.toulouse-metropole.fr/explore/dataset/musees/",
+    "source_id": "564c3680c751df607daad370",
+    "source_url": "https://data.toulouse-metropole.fr/api/explore/v2.1/catalog/exports/dcat/?include_exports=json%2Ccsv%2Cshp%2Cgeojson&lang=fr",
+    "uri": "https://data.toulouse-metropole.fr/explore/dataset/musees/"
+   },
+   "id": "56b0c2f0a3a7294d38b88a7e",
+   "internal": {
+    "created_at_internal": "2016-02-02T15:53:36.585000+00:00",
+    "last_modified_internal": "2022-10-31T23:02:36+00:00"
+   },
+   "last_modified": "2026-10-31T23:05:05+00:00",
+   "last_update": "2026-10-31T23:05:05+00:00",
+   "license": "lov2",
+   "metrics": {
+    "dataservices": 2,
+    "discussions": 0,
+    "discussions_open": 0,
+    "followers": 0,
+    "followers_by_months": {
+     "2024-08": 0,
+     "2024-09": 0,
+     "2024-10": 0,
+     "2024-11": 0,
+     "2024-12": 0,
+     "2025-01": 0,
+     "2025-02": 0,
+     "2025-03": 0,
+     "2025-04": 0,
+     "2025-05": 0,
+     "2025-06": 0,
+     "2025-07": 0,
+     "2025-08": 0
+    },
+    "resources_downloads": 1409,
+    "reuses": 0,
+    "reuses_by_months": {
+     "2024-08": 0,
+     "2024-09": 0,
+     "2024-10": 0,
+     "2024-11": 0,
+     "2024-12": 0,
+     "2025-01": 0,
+     "2025-02": 0,
+     "2025-03": 0,
+     "2025-04": 0,
+     "2025-05": 0,
+     "2025-06": 0,
+     "2025-07": 0,
+     "2025-08": 0
+    },
+    "views": 3563
+   },
+   "organization": {
+    "acronym": null,
+    "badges": [
+     {
+      "kind": "local-authority"
+     },
+     {
+      "kind": "certified"
+     }
+    ],
+    "class": "Organization",
+    "id": "534fffb3a3a7292c64a78129",
+    "logo": "https://udata-avatars.s3.rbx.io.cloud.ovh.net/c0/2606ddc0b241378babea024e259e5b.jpg",
+    "logo_thumbnail": "https://udata-avatars.s3.rbx.io.cloud.ovh.net/c0/2606ddc0b241378babea024e259e5b-100.jpg",
+    "name": "Toulouse métropole",
+    "page": "https://www.data.gouv.fr/organizations/toulouse-metropole",
+    "permissions": {
+     "delete": false,
+     "edit": false,
+     "harvest": false,
+     "members": false,
+     "private": false
+    },
+    "slug": "toulouse-metropole",
+    "uri": "https://www.data.gouv.fr/api/1/organizations/toulouse-metropole/"
+   },
+   "owner": null,
+   "page": "https://www.data.gouv.fr/datasets/musees",
+   "permissions": {
+    "delete": false,
+    "edit": false,
+    "edit_resources": false
+   },
+   "private": false,
+   "quality": {
+    "all_resources_available": true,
+    "dataset_description_quality": false,
+    "has_open_format": true,
+    "has_resources": true,
+    "license": true,
+    "resources_documentation": true,
+    "score": 0.7777777777777778,
+    "spatial": true,
+    "temporal_coverage": false,
+    "update_frequency": true,
+    "update_fulfilled_in_time": true
+   },
+   "resources": [
+    {
+     "checksum": null,
+     "created_at": "2026-10-31T23:05:05+00:00",
+     "description": "Musées (csv)",
+     "extras": {
+      "analysis:check_id": 56569777,
+      "analysis:checksum": "2cdabcc592648c378dd0baa6510875c7746840f4",
+      "analysis:content-length": 6684,
+      "analysis:last-modified-at": "2026-10-31T23:05:05+00:00",
+      "analysis:last-modified-detection": "harvest-resource-metadata",
+      "analysis:mime-type": "text/plain",
+      "analysis:parsing:finished_at": "2026-11-11T20:14:23.596677+00:00",
+      "analysis:parsing:geojson_size": 12710,
+      "analysis:parsing:geojson_url": "https://hydra.s3.rbx.io.cloud.ovh.net/geojson/aff91727-b8c3-4c69-82bd-8d51630d4518.geojson",
+      "analysis:parsing:parquet_size": 38628,
+      "analysis:parsing:parquet_url": "https://hydra.s3.rbx.io.cloud.ovh.net/parquet/aff91727-b8c3-4c69-82bd-8d51630d4518.parquet",
+      "analysis:parsing:parsing_table": "a3cbd82efda5e2f3d3e1efda95b86510",
+      "analysis:parsing:pmtiles_size": 10178,
+      "analysis:parsing:pmtiles_url": "https://hydra.s3.rbx.io.cloud.ovh.net/pmtiles/aff91727-b8c3-4c69-82bd-8d51630d4518.pmtiles",
+      "analysis:parsing:started_at": "2026-11-11T20:14:23.393950+00:00",
+      "check:available": true,
+      "check:cors:allow-headers": "Authorization, X-Requested-With, Origin, ODS-API-Analytics-App, ODS-API-Analytics-Embed-Type, ODS-API-Analytics-Embed-Referrer, ODS-Widgets-Version, Accept",
+      "check:cors:allow-methods": "POST, GET, OPTIONS",
+      "check:cors:allow-origin": "*",
+      "check:cors:expose-headers": "ODS-Explore-API-Deprecation, Link, X-RateLimit-Remaining, X-RateLimit-Limit, X-RateLimit-Reset, X-RateLimit-dataset-Remaining, X-RateLimit-dataset-Limit, X-RateLimit-dataset-Reset",
+      "check:cors:max-age": "1000",
+      "check:cors:status": 200,
+      "check:count-availability": 9,
+      "check:date": "2026-01-31T05:36:20.464973+00:00",
+      "check:headers:charset": "utf-8",
+      "check:headers:content-disposition": "attachment; filename=\"musees.csv\"",
+      "check:headers:content-type": "text/csv",
+      "check:id": 40610091,
+      "check:status": 200,
+      "check:timeout": false,
+      "check:url": "https://data.toulouse-metropole.fr/explore/dataset/musees/download?format=csv&timezone=Europe/Berlin&use_labels_for_header=false",
+      "dcat": {
+       "license": [
+        "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf"
+       ],
+       "rights": [
+        "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf"
+       ]
+      }
+     },
+     "filesize": null,
+     "filetype": "remote",
+     "format": "csv",
+     "geopf": null,
+     "harvest": {
+      "issued_at": "2026-10-31T23:05:05+00:00",
+      "last_update": "2026-12-26T04:02:12.709000+00:00",
+      "modified_at": "2026-10-31T23:05:05+00:00",
+      "uri": "https://data.toulouse-metropole.fr/api/explore/v2.1/catalog/datasets/musees/exports/csv?use_labels=true"
+     },
+     "id": "aff91727-b8c3-4c69-82bd-8d51630d4518",
+     "internal": {
+      "created_at_internal": "2018-03-16T06:56:19.220000+00:00",
+      "last_modified_internal": "2022-10-31T23:02:36+00:00"
+     },
+     "last_modified": "2026-10-31T23:05:05+00:00",
+     "latest": "https://www.data.gouv.fr/api/1/datasets/r/aff91727-b8c3-4c69-82bd-8d51630d4518",
+     "metrics": {
+      "views": 488
+     },
+     "mime": "text/csv",
+     "preview_url": "https://explore.data.gouv.fr/fr/resources/aff91727-b8c3-4c69-82bd-8d51630d4518",
+     "schema": {
+      "name": null,
+      "url": null,
+      "version": null
+     },
+     "title": "musees.csv",
+     "type": "main",
+     "url": "https://data.toulouse-metropole.fr/api/explore/v2.1/catalog/datasets/musees/exports/csv?use_labels=true"
+    },
+    {
+     "checksum": null,
+     "created_at": "2026-10-31T23:05:05+00:00",
+     "description": "Musées (json)",
+     "extras": {
+      "analysis:check_id": 56584624,
+      "analysis:checksum": "7d601c54382792e1690ebe09216eb7eb07a7e5a0",
+      "analysis:content-length": 13604,
+      "analysis:last-modified-at": "2026-10-31T23:05:05+00:00",
+      "analysis:last-modified-detection": "harvest-resource-metadata",
+      "analysis:mime-type": "application/json",
+      "check:available": true,
+      "check:cors:allow-headers": "Authorization, X-Requested-With, Origin, ODS-API-Analytics-App, ODS-API-Analytics-Embed-Type, ODS-API-Analytics-Embed-Referrer, ODS-Widgets-Version, Accept",
+      "check:cors:allow-methods": "POST, GET, OPTIONS",
+      "check:cors:allow-origin": "*",
+      "check:cors:expose-headers": "ODS-Explore-API-Deprecation, Link, X-RateLimit-Remaining, X-RateLimit-Limit, X-RateLimit-Reset, X-RateLimit-dataset-Remaining, X-RateLimit-dataset-Limit, X-RateLimit-dataset-Reset",
+      "check:cors:max-age": "1000",
+      "check:cors:status": 200,
+      "check:count-availability": 10,
+      "check:date": "2026-02-01T03:32:40.752113+00:00",
+      "check:headers:charset": "utf-8",
+      "check:headers:content-disposition": "attachment; filename=\"musees.json\"",
+      "check:headers:content-type": "application/json",
+      "check:id": 40662259,
+      "check:status": 200,
+      "check:timeout": false,
+      "check:url": "https://data.toulouse-metropole.fr/explore/dataset/musees/download?format=json&timezone=Europe/Berlin&use_labels_for_header=false",
+      "dcat": {
+       "license": [
+        "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf"
+       ],
+       "rights": [
+        "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf"
+       ]
+      }
+     },
+     "filesize": null,
+     "filetype": "remote",
+     "format": "json",
+     "geopf": null,
+     "harvest": {
+      "issued_at": "2026-10-31T23:05:05+00:00",
+      "last_update": "2026-12-26T04:02:12.709000+00:00",
+      "modified_at": "2026-10-31T23:05:05+00:00",
+      "uri": "https://data.toulouse-metropole.fr/api/explore/v2.1/catalog/datasets/musees/exports/json"
+     },
+     "id": "1e38deb3-6abd-456d-ac94-d3d5c73decf8",
+     "internal": {
+      "created_at_internal": "2018-03-16T06:56:19.221000+00:00",
+      "last_modified_internal": "2022-10-31T23:02:36+00:00"
+     },
+     "last_modified": "2026-10-31T23:05:05+00:00",
+     "latest": "https://www.data.gouv.fr/api/1/datasets/r/1e38deb3-6abd-456d-ac94-d3d5c73decf8",
+     "metrics": {
+      "views": 443
+     },
+     "mime": "application/json",
+     "preview_url": null,
+     "schema": {
+      "name": null,
+      "url": null,
+      "version": null
+     },
+     "title": "musees.json",
+     "type": "main",
+     "url": "https://data.toulouse-metropole.fr/api/explore/v2.1/catalog/datasets/musees/exports/json"
+    },
+    {
+     "checksum": null,
+     "created_at": "2026-10-31T23:05:05+00:00",
+     "description": "Musées (geojson)",
+     "extras": {
+      "analysis:check_id": 56319177,
+      "analysis:checksum": "c8947fa4edc79205f811fc67a0737c11d8b077d5",
+      "analysis:content-length": 12421,
+      "analysis:last-modified-at": "2026-10-31T23:05:05+00:00",
+      "analysis:last-modified-detection": "harvest-resource-metadata",
+      "analysis:mime-type": "application/json",
+      "analysis:parsing:pmtiles_size": 10292,
+      "analysis:parsing:pmtiles_url": "https://hydra.s3.rbx.io.cloud.ovh.net/pmtiles/f54e8861-3722-4c79-a353-d7561a099502.pmtiles",
+      "check:available": true,
+      "check:cors:allow-headers": "Authorization, X-Requested-With, Origin, ODS-API-Analytics-App, ODS-API-Analytics-Embed-Type, ODS-API-Analytics-Embed-Referrer, ODS-Widgets-Version, Accept",
+      "check:cors:allow-methods": "POST, GET, OPTIONS",
+      "check:cors:allow-origin": "*",
+      "check:cors:expose-headers": "ODS-Explore-API-Deprecation, Link, X-RateLimit-Remaining, X-RateLimit-Limit, X-RateLimit-Reset, X-RateLimit-dataset-Remaining, X-RateLimit-dataset-Limit, X-RateLimit-dataset-Reset",
+      "check:cors:max-age": "1000",
+      "check:cors:status": 200,
+      "check:count-availability": 2,
+      "check:date": "2026-02-19T10:01:05.993225+00:00",
+      "check:headers:content-type": "application/json",
+      "check:id": 42059539,
+      "check:status": 200,
+      "check:timeout": false,
+      "check:url": "https://data.toulouse-metropole.fr/explore/dataset/musees/download?format=geojson&timezone=Europe/Berlin&use_labels_for_header=true",
+      "dcat": {
+       "license": [
+        "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf"
+       ],
+       "rights": [
+        "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf"
+       ]
+      }
+     },
+     "filesize": null,
+     "filetype": "remote",
+     "format": "json",
+     "geopf": null,
+     "harvest": {
+      "issued_at": "2026-10-31T23:05:05+00:00",
+      "last_update": "2026-12-26T04:02:12.710000+00:00",
+      "modified_at": "2026-10-31T23:05:05+00:00",
+      "uri": "https://data.toulouse-metropole.fr/api/explore/v2.1/catalog/datasets/musees/exports/geojson"
+     },
+     "id": "f54e8861-3722-4c79-a353-d7561a099502",
+     "internal": {
+      "created_at_internal": "2018-03-16T06:56:19.221000+00:00",
+      "last_modified_internal": "2022-10-31T23:02:36+00:00"
+     },
+     "last_modified": "2026-10-31T23:05:05+00:00",
+     "latest": "https://www.data.gouv.fr/api/1/datasets/r/f54e8861-3722-4c79-a353-d7561a099502",
+     "metrics": {
+      "views": 260
+     },
+     "mime": "application/json",
+     "preview_url": null,
+     "schema": {
+      "name": null,
+      "url": null,
+      "version": null
+     },
+     "title": "musees.geojson",
+     "type": "main",
+     "url": "https://data.toulouse-metropole.fr/api/explore/v2.1/catalog/datasets/musees/exports/geojson"
+    },
+    {
+     "checksum": null,
+     "created_at": "2026-10-31T23:05:05+00:00",
+     "description": "Musées (shp)",
+     "extras": {
+      "analysis:check_id": 56311437,
+      "analysis:checksum": "8bc9a3c4209e8c52dd89aad8fd1d5f64cb20d115",
+      "analysis:content-length": 3864,
+      "analysis:last-modified-at": "2026-10-31T23:05:05+00:00",
+      "analysis:last-modified-detection": "harvest-resource-metadata",
+      "analysis:mime-type": "application/zip",
+      "check:available": true,
+      "check:cors:allow-headers": "Authorization, X-Requested-With, Origin, ODS-API-Analytics-App, ODS-API-Analytics-Embed-Type, ODS-API-Analytics-Embed-Referrer, ODS-Widgets-Version, Accept",
+      "check:cors:allow-methods": "POST, GET, OPTIONS",
+      "check:cors:allow-origin": "*",
+      "check:cors:expose-headers": "ODS-Explore-API-Deprecation, Link, X-RateLimit-Remaining, X-RateLimit-Limit, X-RateLimit-Reset, X-RateLimit-dataset-Remaining, X-RateLimit-dataset-Limit, X-RateLimit-dataset-Reset",
+      "check:cors:max-age": "1000",
+      "check:cors:status": 200,
+      "check:count-availability": 2,
+      "check:date": "2026-12-16T11:48:52.021399Z",
+      "check:headers:content-type": "application/zip",
+      "check:id": 59008855,
+      "check:status": 200,
+      "check:timeout": false,
+      "check:url": "https://data.toulouse-metropole.fr/explore/dataset/musees/download?format=shp&timezone=Europe/Berlin&use_labels_for_header=true",
+      "dcat": {
+       "license": [
+        "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf"
+       ],
+       "rights": [
+        "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf"
+       ]
+      }
+     },
+     "filesize": null,
+     "filetype": "remote",
+     "format": "zip",
+     "geopf": null,
+     "harvest": {
+      "issued_at": "2026-10-31T23:05:05+00:00",
+      "last_update": "2026-12-26T04:02:12.710000+00:00",
+      "modified_at": "2026-10-31T23:05:05+00:00",
+      "uri": "https://data.toulouse-metropole.fr/api/explore/v2.1/catalog/datasets/musees/exports/shp"
+     },
+     "id": "85d31eb4-03db-4efe-b3c0-a1b345235ca2",
+     "internal": {
+      "created_at_internal": "2018-03-16T06:56:19.221000+00:00",
+      "last_modified_internal": "2022-10-31T23:02:36+00:00"
+     },
+     "last_modified": "2026-10-31T23:05:05+00:00",
+     "latest": "https://www.data.gouv.fr/api/1/datasets/r/85d31eb4-03db-4efe-b3c0-a1b345235ca2",
+     "metrics": {
+      "views": 201
+     },
+     "mime": "application/zip",
+     "preview_url": null,
+     "schema": {
+      "name": null,
+      "url": null,
+      "version": null
+     },
+     "title": "musees.zip",
+     "type": "main",
+     "url": "https://data.toulouse-metropole.fr/api/explore/v2.1/catalog/datasets/musees/exports/shp"
+    }
+   ],
+   "schema": null,
+   "slug": "musees",
+   "spatial": {
+    "geom": {
+     "coordinates": [
+      [
+       [
+        [
+         1.360567,
+         43.533811
+        ],
+        [
+         1.493129,
+         43.533811
+        ],
+        [
+         1.493129,
+         43.660263
+        ],
+        [
+         1.360567,
+         43.660263
+        ],
+        [
+         1.360567,
+         43.533811
+        ]
+       ]
+      ]
+     ],
+     "type": "MultiPolygon"
+    },
+    "granularity": "other",
+    "zones": []
+   },
+   "tags": [
+    "culture",
+    "musees"
+   ],
+   "temporal_coverage": null,
+   "title": "Musées",
+   "uri": "https://www.data.gouv.fr/api/1/datasets/musees/"
+  },
+  {
+   "access_audiences": [],
+   "access_type": "open",
+   "access_type_reason": null,
+   "access_type_reason_category": null,
+   "acronym": null,
+   "archived": null,
+   "authorization_request_url": null,
+   "badges": [],
+   "contact_points": [
+    {
+     "contact_form": null,
+     "email": null,
+     "id": "67b7fa55a1ac118f4be2608b",
+     "name": "Conseil départemental de la Haute-Garonne",
+     "organization": {
+      "acronym": "CD31",
+      "badges": [
+       {
+        "kind": "certified"
+       },
+       {
+        "kind": "public-service"
+       }
+      ],
+      "class": "Organization",
+      "id": "582a045088ee3875cec65bb4",
+      "logo": "https://udata-avatars.s3.rbx.io.cloud.ovh.net/0a/35f64f1b1e4ad4bac3eca89551c14e.png",
+      "logo_thumbnail": "https://udata-avatars.s3.rbx.io.cloud.ovh.net/0a/35f64f1b1e4ad4bac3eca89551c14e-100.png",
+      "name": "Conseil départemental de la Haute-Garonne - Haute-Garonne Open Data",
+      "page": "https://www.data.gouv.fr/organizations/conseil-departemental-de-la-haute-garonne-haute-garonne-open-data",
+      "permissions": {
+       "delete": false,
+       "edit": false,
+       "harvest": false,
+       "members": false,
+       "private": false
+      },
+      "slug": "conseil-departemental-de-la-haute-garonne-haute-garonne-open-data",
+      "uri": "https://www.data.gouv.fr/api/1/organizations/conseil-departemental-de-la-haute-garonne-haute-garonne-open-data/"
+     },
+     "owner": null,
+     "role": "creator"
+    },
+    {
+     "contact_form": null,
+     "email": null,
+     "id": "67b7fa52a1ac118f4be26088",
+     "name": "Conseil départemental de la Haute-Garonne",
+     "organization": {
+      "acronym": "CD31",
+      "badges": [
+       {
+        "kind": "certified"
+       },
+       {
+        "kind": "public-service"
+       }
+      ],
+      "class": "Organization",
+      "id": "582a045088ee3875cec65bb4",
+      "logo": "https://udata-avatars.s3.rbx.io.cloud.ovh.net/0a/35f64f1b1e4ad4bac3eca89551c14e.png",
+      "logo_thumbnail": "https://udata-avatars.s3.rbx.io.cloud.ovh.net/0a/35f64f1b1e4ad4bac3eca89551c14e-100.png",
+      "name": "Conseil départemental de la Haute-Garonne - Haute-Garonne Open Data",
+      "page": "https://www.data.gouv.fr/organizations/conseil-departemental-de-la-haute-garonne-haute-garonne-open-data",
+      "permissions": {
+       "delete": false,
+       "edit": false,
+       "harvest": false,
+       "members": false,
+       "private": false
+      },
+      "slug": "conseil-departemental-de-la-haute-garonne-haute-garonne-open-data",
+      "uri": "https://www.data.gouv.fr/api/1/organizations/conseil-departemental-de-la-haute-garonne-haute-garonne-open-data/"
+     },
+     "owner": null,
+     "role": "publisher"
+    }
+   ],
+   "created_at": "2026-02-26T10:59:13+00:00",
+   "deleted": null,
+   "description": "Ce jeu de données propose la liste des musées labellisés Musées de France en Haute-Garonne.\n\n* * *\n\nPour en savoir plus sur l'appellation Musée de France : [site Wikipédia](https://fr.wikipedia.org/wiki/Mus%C3%A9e_de_France).",
+   "description_short": null,
+   "doi": null,
+   "extras": {
+    "dcat": {
+     "license": [
+      "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf"
+     ],
+     "rights": [
+      "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf"
+     ]
+    }
+   },
+   "featured": false,
+   "frequency": "unknown",
+   "frequency_date": null,
+   "geopf": null,
+   "harvest": {
+    "backend": "DCAT",
+    "dct_identifier": "https://data.haute-garonne.fr/explore/dataset/musees-en-haute-garonne-labellises-musees-de-france/",
+    "domain": "data.haute-garonne.fr",
+    "issued_at": "2026-02-26T10:59:13+00:00",
+    "last_update": "2026-12-26T04:02:28.232000+00:00",
+    "modified_at": "2026-02-26T10:59:13+00:00",
+    "remote_id": "https://data.haute-garonne.fr/explore/dataset/musees-en-haute-garonne-labellises-musees-de-france/",
+    "remote_url": "https://data.haute-garonne.fr/explore/dataset/musees-en-haute-garonne-labellises-musees-de-france/",
+    "source_id": "582a07c288ee387b42c65bb3",
+    "source_url": "https://data.haute-garonne.fr/api/explore/v2.1/catalog/exports/dcat/?where=NOT+keyword%3D%22Cin%C3%A9ma%22+AND+NOT+publisher%3D%22ADEME%22&include_exports=json%2Ccsv%2Cshp%2Cgeojson&lang=fr",
+    "uri": "https://data.haute-garonne.fr/explore/dataset/musees-en-haute-garonne-labellises-musees-de-france/"
+   },
+   "id": "619721d47edf372f5f4a1318",
+   "internal": {
+    "created_at_internal": "2021-11-19T05:02:28.728000+00:00",
+    "last_modified_internal": "2022-05-10T09:39:46+00:00"
+   },
+   "last_modified": "2026-02-26T10:59:13+00:00",
+   "last_update": "2026-02-26T10:59:13+00:00",
+   "license": "lov2",
+   "metrics": {
+    "dataservices": 2,
+    "discussions": 0,
+    "discussions_open": 0,
+    "followers": 0,
+    "followers_by_months": {
+     "2024-08": 0,
+     "2024-09": 0,
+     "2024-10": 0,
+     "2024-11": 0,
+     "2024-12": 0,
+     "2025-01": 0,
+     "2025-02": 0,
+     "2025-03": 0,
+     "2025-04": 0,
+     "2025-05": 0,
+     "2025-06": 0,
+     "2025-07": 0,
+     "2025-08": 0
+    },
+    "resources_downloads": 1375,
+    "reuses": 0,
+    "reuses_by_months": {
+     "2024-08": 0,
+     "2024-09": 0,
+     "2024-10": 0,
+     "2024-11": 0,
+     "2024-12": 0,
+     "2025-01": 0,
+     "2025-02": 0,
+     "2025-03": 0,
+     "2025-04": 0,
+     "2025-05": 0,
+     "2025-06": 0,
+     "2025-07": 0,
+     "2025-08": 0
+    },
+    "views": 3017
+   },
+   "organization": {
+    "acronym": "CD31",
+    "badges": [
+     {
+      "kind": "certified"
+     },
+     {
+      "kind": "public-service"
+     }
+    ],
+    "class": "Organization",
+    "id": "582a045088ee3875cec65bb4",
+    "logo": "https://udata-avatars.s3.rbx.io.cloud.ovh.net/0a/35f64f1b1e4ad4bac3eca89551c14e.png",
+    "logo_thumbnail": "https://udata-avatars.s3.rbx.io.cloud.ovh.net/0a/35f64f1b1e4ad4bac3eca89551c14e-100.png",
+    "name": "Conseil départemental de la Haute-Garonne - Haute-Garonne Open Data",
+    "page": "https://www.data.gouv.fr/organizations/conseil-departemental-de-la-haute-garonne-haute-garonne-open-data",
+    "permissions": {
+     "delete": false,
+     "edit": false,
+     "harvest": false,
+     "members": false,
+     "private": false
+    },
+    "slug": "conseil-departemental-de-la-haute-garonne-haute-garonne-open-data",
+    "uri": "https://www.data.gouv.fr/api/1/organizations/conseil-departemental-de-la-haute-garonne-haute-garonne-open-data/"
+   },
+   "owner": null,
+   "page": "https://www.data.gouv.fr/datasets/musees-en-haute-garonne-labellises-musees-de-france",
+   "permissions": {
+    "delete": false,
+    "edit": false,
+    "edit_resources": false
+   },
+   "private": false,
+   "quality": {
+    "all_resources_available": true,
+    "dataset_description_quality": true,
+    "has_open_format": true,
+    "has_resources": true,
+    "license": true,
+    "resources_documentation": true,
+    "score": 0.6666666666666666,
+    "spatial": true,
+    "temporal_coverage": false,
+    "update_frequency": false
+   },
+   "resources": [
+    {
+     "checksum": null,
+     "created_at": "2026-02-26T10:59:13+00:00",
+     "description": "Musées en Haute-Garonne, labellisés Musées de France (csv)",
+     "extras": {
+      "analysis:check_id": 47050131,
+      "analysis:checksum": "72bed2bf0ba51095d49776232c0a3ae1bdf64859",
+      "analysis:content-length": 5705,
+      "analysis:last-modified-at": "2026-02-26T10:59:13+00:00",
+      "analysis:last-modified-detection": "harvest-resource-metadata",
+      "analysis:mime-type": "text/plain",
+      "analysis:parsing:finished_at": "2026-05-19T22:27:15.473482+00:00",
+      "analysis:parsing:geojson_size": 11596,
+      "analysis:parsing:geojson_url": "https://hydra.s3.rbx.io.cloud.ovh.net/geojson/5e67ca5c-3f63-4e14-b9c3-2f2f5acac057.geojson",
+      "analysis:parsing:parsing_table": "82e596121d707baaf140fb3f8e6208ae",
+      "analysis:parsing:pmtiles_size": 11627,
+      "analysis:parsing:pmtiles_url": "https://hydra.s3.rbx.io.cloud.ovh.net/pmtiles/5e67ca5c-3f63-4e14-b9c3-2f2f5acac057.pmtiles",
+      "analysis:parsing:started_at": "2026-05-19T22:27:14.980243+00:00",
+      "check:available": true,
+      "check:cors:allow-headers": "Authorization, X-Requested-With, Origin, ODS-API-Analytics-App, ODS-API-Analytics-Embed-Type, ODS-API-Analytics-Embed-Referrer, ODS-Widgets-Version, Accept",
+      "check:cors:allow-methods": "POST, GET, OPTIONS",
+      "check:cors:allow-origin": "*",
+      "check:cors:expose-headers": "ODS-Explore-API-Deprecation, Link, X-RateLimit-Remaining, X-RateLimit-Limit, X-RateLimit-Reset, X-RateLimit-dataset-Remaining, X-RateLimit-dataset-Limit, X-RateLimit-dataset-Reset",
+      "check:cors:max-age": "1000",
+      "check:cors:status": 200,
+      "check:date": "2026-02-10T10:22:54.612893+00:00",
+      "check:headers:content-type": "text/csv",
+      "check:id": 41230423,
+      "check:status": 200,
+      "check:timeout": false,
+      "dcat": {
+       "license": [
+        "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf"
+       ],
+       "rights": [
+        "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf"
+       ]
+      }
+     },
+     "filesize": null,
+     "filetype": "remote",
+     "format": "csv",
+     "geopf": null,
+     "harvest": {
+      "issued_at": "2026-02-26T10:59:13+00:00",
+      "last_update": "2026-12-26T04:02:28.225000+00:00",
+      "modified_at": "2026-02-26T10:59:13+00:00",
+      "uri": "https://data.haute-garonne.fr/api/explore/v2.1/catalog/datasets/musees-en-haute-garonne-labellises-musees-de-france/exports/csv?use_labels=true"
+     },
+     "id": "5e67ca5c-3f63-4e14-b9c3-2f2f5acac057",
+     "internal": {
+      "created_at_internal": "2021-11-19T05:02:28.735000+00:00",
+      "last_modified_internal": "2022-05-10T09:39:46+00:00"
+     },
+     "last_modified": "2026-02-26T10:59:13+00:00",
+     "latest": "https://www.data.gouv.fr/api/1/datasets/r/5e67ca5c-3f63-4e14-b9c3-2f2f5acac057",
+     "metrics": {
+      "views": 561
+     },
+     "mime": "text/csv",
+     "preview_url": "https://explore.data.gouv.fr/fr/resources/5e67ca5c-3f63-4e14-b9c3-2f2f5acac057",
+     "schema": {
+      "name": null,
+      "url": null,
+      "version": null
+     },
+     "title": "musees-en-haute-garonne-labellises-musees-de-france.csv",
+     "type": "main",
+     "url": "https://data.haute-garonne.fr/api/explore/v2.1/catalog/datasets/musees-en-haute-garonne-labellises-musees-de-france/exports/csv?use_labels=true"
+    },
+    {
+     "checksum": null,
+     "created_at": "2026-02-26T10:59:13+00:00",
+     "description": "Musées en Haute-Garonne, labellisés Musées de France (json)",
+     "extras": {
+      "analysis:check_id": 46689126,
+      "analysis:checksum": "1058a85f7e69f5a8832836b27e201c47342541b3",
+      "analysis:content-length": 10872,
+      "analysis:last-modified-at": "2026-02-26T10:59:13+00:00",
+      "analysis:last-modified-detection": "harvest-resource-metadata",
+      "analysis:mime-type": "application/json",
+      "check:available": true,
+      "check:cors:allow-headers": "Authorization, X-Requested-With, Origin, ODS-API-Analytics-App, ODS-API-Analytics-Embed-Type, ODS-API-Analytics-Embed-Referrer, ODS-Widgets-Version, Accept",
+      "check:cors:allow-methods": "POST, GET, OPTIONS",
+      "check:cors:allow-origin": "*",
+      "check:cors:expose-headers": "ODS-Explore-API-Deprecation, Link, X-RateLimit-Remaining, X-RateLimit-Limit, X-RateLimit-Reset, X-RateLimit-dataset-Remaining, X-RateLimit-dataset-Limit, X-RateLimit-dataset-Reset",
+      "check:cors:max-age": "1000",
+      "check:cors:status": 200,
+      "check:date": "2026-02-02T17:12:15.985677+00:00",
+      "check:headers:content-type": "application/json",
+      "check:id": 40746663,
+      "check:status": 200,
+      "check:timeout": false,
+      "dcat": {
+       "license": [
+        "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf"
+       ],
+       "rights": [
+        "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf"
+       ]
+      }
+     },
+     "filesize": null,
+     "filetype": "remote",
+     "format": "json",
+     "geopf": null,
+     "harvest": {
+      "issued_at": "2026-02-26T10:59:13+00:00",
+      "last_update": "2026-12-26T04:02:28.225000+00:00",
+      "modified_at": "2026-02-26T10:59:13+00:00",
+      "uri": "https://data.haute-garonne.fr/api/explore/v2.1/catalog/datasets/musees-en-haute-garonne-labellises-musees-de-france/exports/json"
+     },
+     "id": "8c190eb1-b88f-4f29-92e5-eafd627f5399",
+     "internal": {
+      "created_at_internal": "2021-11-19T05:02:28.735000+00:00",
+      "last_modified_internal": "2022-05-10T09:39:46+00:00"
+     },
+     "last_modified": "2026-02-26T10:59:13+00:00",
+     "latest": "https://www.data.gouv.fr/api/1/datasets/r/8c190eb1-b88f-4f29-92e5-eafd627f5399",
+     "metrics": {
+      "views": 513
+     },
+     "mime": "application/json",
+     "preview_url": null,
+     "schema": {
+      "name": null,
+      "url": null,
+      "version": null
+     },
+     "title": "musees-en-haute-garonne-labellises-musees-de-france.json",
+     "type": "main",
+     "url": "https://data.haute-garonne.fr/api/explore/v2.1/catalog/datasets/musees-en-haute-garonne-labellises-musees-de-france/exports/json"
+    },
+    {
+     "checksum": null,
+     "created_at": "2026-02-26T10:59:13+00:00",
+     "description": "Musées en Haute-Garonne, labellisés Musées de France (geojson)",
+     "extras": {
+      "analysis:check_id": 46684173,
+      "analysis:checksum": "db24577a06581b013acfd22aa93ed77f9968d0b3",
+      "analysis:content-length": 11129,
+      "analysis:last-modified-at": "2026-02-26T10:59:13+00:00",
+      "analysis:last-modified-detection": "harvest-resource-metadata",
+      "analysis:mime-type": "application/json",
+      "analysis:parsing:finished_at": "2026-05-12T03:23:59.080525+00:00",
+      "analysis:parsing:pmtiles_size": 11233,
+      "analysis:parsing:pmtiles_url": "https://hydra.s3.rbx.io.cloud.ovh.net/pmtiles/58af13c9-ce49-4f5e-9753-1ec506ce90e7.pmtiles",
+      "analysis:parsing:started_at": "2026-05-12T03:23:58.851029+00:00",
+      "check:available": true,
+      "check:cors:allow-headers": "Authorization, X-Requested-With, Origin, ODS-API-Analytics-App, ODS-API-Analytics-Embed-Type, ODS-API-Analytics-Embed-Referrer, ODS-Widgets-Version, Accept",
+      "check:cors:allow-methods": "POST, GET, OPTIONS",
+      "check:cors:allow-origin": "*",
+      "check:cors:expose-headers": "ODS-Explore-API-Deprecation, Link, X-RateLimit-Remaining, X-RateLimit-Limit, X-RateLimit-Reset, X-RateLimit-dataset-Remaining, X-RateLimit-dataset-Limit, X-RateLimit-dataset-Reset",
+      "check:cors:max-age": "1000",
+      "check:cors:status": 200,
+      "check:date": "2026-02-02T15:13:27.534901+00:00",
+      "check:headers:content-type": "application/json",
+      "check:id": 40744345,
+      "check:status": 200,
+      "check:timeout": false,
+      "dcat": {
+       "license": [
+        "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf"
+       ],
+       "rights": [
+        "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf"
+       ]
+      }
+     },
+     "filesize": null,
+     "filetype": "remote",
+     "format": "json",
+     "geopf": null,
+     "harvest": {
+      "issued_at": "2026-02-26T10:59:13+00:00",
+      "last_update": "2026-12-26T04:02:28.226000+00:00",
+      "modified_at": "2026-02-26T10:59:13+00:00",
+      "uri": "https://data.haute-garonne.fr/api/explore/v2.1/catalog/datasets/musees-en-haute-garonne-labellises-musees-de-france/exports/geojson"
+     },
+     "id": "58af13c9-ce49-4f5e-9753-1ec506ce90e7",
+     "internal": {
+      "created_at_internal": "2021-11-19T05:02:28.735000+00:00",
+      "last_modified_internal": "2022-05-10T09:39:46+00:00"
+     },
+     "last_modified": "2026-02-26T10:59:13+00:00",
+     "latest": "https://www.data.gouv.fr/api/1/datasets/r/58af13c9-ce49-4f5e-9753-1ec506ce90e7",
+     "metrics": {
+      "views": 350
+     },
+     "mime": "application/json",
+     "preview_url": null,
+     "schema": {
+      "name": null,
+      "url": null,
+      "version": null
+     },
+     "title": "musees-en-haute-garonne-labellises-musees-de-france.geojson",
+     "type": "main",
+     "url": "https://data.haute-garonne.fr/api/explore/v2.1/catalog/datasets/musees-en-haute-garonne-labellises-musees-de-france/exports/geojson"
+    },
+    {
+     "checksum": null,
+     "created_at": "2026-02-26T10:59:13+00:00",
+     "description": "Musées en Haute-Garonne, labellisés Musées de France (shp)",
+     "extras": {
+      "analysis:check_id": 46989662,
+      "analysis:checksum": "30447bf71e538769180dd1151204ea1ecdd1e776",
+      "analysis:content-length": 4112,
+      "analysis:last-modified-at": "2026-02-26T10:59:13+00:00",
+      "analysis:last-modified-detection": "harvest-resource-metadata",
+      "analysis:mime-type": "application/zip",
+      "check:available": true,
+      "check:cors:allow-headers": "Authorization, X-Requested-With, Origin, ODS-API-Analytics-App, ODS-API-Analytics-Embed-Type, ODS-API-Analytics-Embed-Referrer, ODS-Widgets-Version, Accept",
+      "check:cors:allow-methods": "POST, GET, OPTIONS",
+      "check:cors:allow-origin": "*",
+      "check:cors:expose-headers": "ODS-Explore-API-Deprecation, Link, X-RateLimit-Remaining, X-RateLimit-Limit, X-RateLimit-Reset, X-RateLimit-dataset-Remaining, X-RateLimit-dataset-Limit, X-RateLimit-dataset-Reset",
+      "check:cors:max-age": "1000",
+      "check:cors:status": 200,
+      "check:date": "2026-12-23T06:29:55.371807Z",
+      "check:headers:content-type": "application/zip",
+      "check:id": 59522687,
+      "check:status": 200,
+      "check:timeout": false,
+      "dcat": {
+       "license": [
+        "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf"
+       ],
+       "rights": [
+        "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf"
+       ]
+      }
+     },
+     "filesize": null,
+     "filetype": "remote",
+     "format": "zip",
+     "geopf": null,
+     "harvest": {
+      "issued_at": "2026-02-26T10:59:13+00:00",
+      "last_update": "2026-12-26T04:02:28.226000+00:00",
+      "modified_at": "2026-02-26T10:59:13+00:00",
+      "uri": "https://data.haute-garonne.fr/api/explore/v2.1/catalog/datasets/musees-en-haute-garonne-labellises-musees-de-france/exports/shp"
+     },
+     "id": "48d0425e-7ef4-4944-8d7d-7ddc06747392",
+     "internal": {
+      "created_at_internal": "2021-11-19T05:02:28.735000+00:00",
+      "last_modified_internal": "2022-05-10T09:39:46+00:00"
+     },
+     "last_modified": "2026-02-26T10:59:13+00:00",
+     "latest": "https://www.data.gouv.fr/api/1/datasets/r/48d0425e-7ef4-4944-8d7d-7ddc06747392",
+     "metrics": {
+      "views": 328
+     },
+     "mime": "application/zip",
+     "preview_url": null,
+     "schema": {
+      "name": null,
+      "url": null,
+      "version": null
+     },
+     "title": "musees-en-haute-garonne-labellises-musees-de-france.zip",
+     "type": "main",
+     "url": "https://data.haute-garonne.fr/api/explore/v2.1/catalog/datasets/musees-en-haute-garonne-labellises-musees-de-france/exports/shp"
+    }
+   ],
+   "schema": null,
+   "slug": "musees-en-haute-garonne-labellises-musees-de-france",
+   "spatial": {
+    "geom": {
+     "coordinates": [
+      [
+       [
+        [
+         0.56615,
+         42.789494
+        ],
+        [
+         1.458081,
+         42.789494
+        ],
+        [
+         1.458081,
+         43.607972
+        ],
+        [
+         0.56615,
+         43.607972
+        ],
+        [
+         0.56615,
+         42.789494
+        ]
+       ]
+      ]
+     ],
+     "type": "MultiPolygon"
+    },
+    "granularity": "other",
+    "zones": []
+   },
+   "tags": [
+    "culture",
+    "histoire",
+    "musee",
+    "musee-de-france",
+    "patrimoine"
+   ],
+   "temporal_coverage": null,
+   "title": "Musées en Haute-Garonne, labellisés Musées de France",
+   "uri": "https://www.data.gouv.fr/api/1/datasets/musees-en-haute-garonne-labellises-musees-de-france/"
+  },
+  {
+   "access_audiences": [],
+   "access_type": "open",
+   "access_type_reason": null,
+   "access_type_reason_category": null,
+   "acronym": null,
+   "archived": null,
+   "authorization_request_url": null,
+   "badges": [],
+   "contact_points": [],
+   "created_at": "2024-02-12T00:00:00+00:00",
+   "deleted": null,
+   "description": "Statistiques de fréquentation mensuelle géographique totale en 2018 du Musée et Jardins de Salagon géré par le Conseil départemental des Alpes de Haute-Provence :  \n  \n* Le nombre de visiteurs est détaillé par mois, mais aussi par origine géographique.",
+   "description_short": null,
+   "doi": null,
+   "extras": {
+    "granularity": "poi"
+   },
+   "featured": false,
+   "frequency": "annual",
+   "frequency_date": null,
+   "geopf": null,
+   "harvest": {
+    "backend": "CKAN",
+    "created_at": "2024-02-12T00:00:00+00:00",
+    "domain": "www.datasud.fr",
+    "last_update": "2026-12-26T00:04:22.606000+00:00",
+    "remote_id": "a9fe7cd4-5465-4ba3-be7b-101e83ab9d81",
+    "remote_url": "https://www.datasud.fr/explorer/fr/jeux-de-donnees/frequentation-des-musees-departementaux-04-2018",
+    "source_id": "62345b6b68c0068dbf9f060c",
+    "source_url": "https://www.datasud.fr/fr/indexer/service/ckan/"
+   },
+   "id": "66fa9a1133b5afe2d5679c95",
+   "internal": {
+    "created_at_internal": "2024-09-30T12:31:13.739000+00:00",
+    "last_modified_internal": "2024-09-30T12:31:13.739000+00:00"
+   },
+   "last_modified": "2024-09-30T12:31:13.739000+00:00",
+   "last_update": "2020-11-20T00:00:00+00:00",
+   "license": "lov2",
+   "metrics": {
+    "dataservices": 1,
+    "discussions": 0,
+    "discussions_open": 0,
+    "followers": 0,
+    "followers_by_months": {
+     "2025-01": 0,
+     "2025-02": 0,
+     "2025-03": 0,
+     "2025-04": 0,
+     "2025-05": 0,
+     "2025-06": 0,
+     "2025-07": 0,
+     "2025-08": 0,
+     "2025-09": 0,
+     "2025-10": 0,
+     "2025-11": 0,
+     "2025-12": 0,
+     "2026-01": 0
+    },
+    "resources_downloads": 136,
+    "reuses": 0,
+    "reuses_by_months": {
+     "2025-01": 0,
+     "2025-02": 0,
+     "2025-03": 0,
+     "2025-04": 0,
+     "2025-05": 0,
+     "2025-06": 0,
+     "2025-07": 0,
+     "2025-08": 0,
+     "2025-09": 0,
+     "2025-10": 0,
+     "2025-11": 0,
+     "2025-12": 0,
+     "2026-01": 0
+    },
+    "views": 1192
+   },
+   "organization": {
+    "acronym": "CD 04",
+    "badges": [
+     {
+      "kind": "local-authority"
+     },
+     {
+      "kind": "certified"
+     }
+    ],
+    "class": "Organization",
+    "id": "62344583fb72d30231b482f5",
+    "logo": "https://udata-avatars.s3.rbx.io.cloud.ovh.net/e1/fa7cc405c84399869d4c21987eb647.jpg",
+    "logo_thumbnail": "https://udata-avatars.s3.rbx.io.cloud.ovh.net/e1/fa7cc405c84399869d4c21987eb647-100.jpg",
+    "name": "Département des Alpes de Haute-Provence",
+    "page": "https://www.data.gouv.fr/organizations/departement-des-alpes-de-haute-provence",
+    "permissions": {
+     "delete": false,
+     "edit": false,
+     "harvest": false,
+     "members": false,
+     "private": false
+    },
+    "slug": "departement-des-alpes-de-haute-provence",
+    "uri": "https://www.data.gouv.fr/api/1/organizations/departement-des-alpes-de-haute-provence/"
+   },
+   "owner": null,
+   "page": "https://www.data.gouv.fr/datasets/musee-et-jardins-de-salagon-frequentation-du-musees-en-2018",
+   "permissions": {
+    "delete": false,
+    "edit": false,
+    "edit_resources": false
+   },
+   "private": false,
+   "quality": {
+    "all_resources_available": true,
+    "dataset_description_quality": true,
+    "has_open_format": true,
+    "has_resources": true,
+    "license": true,
+    "resources_documentation": false,
+    "score": 0.6666666666666666,
+    "spatial": false,
+    "temporal_coverage": true,
+    "update_frequency": true,
+    "update_fulfilled_in_time": false
+   },
+   "resources": [
+    {
+     "checksum": null,
+     "created_at": "2024-02-12T00:00:00+00:00",
+     "description": "",
+     "extras": {
+      "analysis:checksum": "9772eff3309c668af85f0cb8ef4d4f2b40ec2884",
+      "analysis:content-length": 3525,
+      "analysis:last-modified-at": "2020-11-20T00:00:00+00:00",
+      "analysis:last-modified-detection": "harvest-resource-metadata",
+      "analysis:mime-type": "text/plain",
+      "analysis:parsing:finished_at": "2025-04-10T05:06:45.430283+00:00",
+      "analysis:parsing:parsing_table": "e53c82072699c2ca994103b763ef95e0",
+      "analysis:parsing:started_at": "2025-04-10T05:06:44.581422+00:00",
+      "check:available": true,
+      "check:cors:allow-headers": "*",
+      "check:cors:allow-methods": "POST, GET, OPTIONS, DELETE, PUT",
+      "check:cors:allow-origin": "*",
+      "check:cors:status": 200,
+      "check:date": "2026-02-12T17:49:42.597676+00:00",
+      "check:headers:content-length": 3525,
+      "check:headers:content-type": "text/csv",
+      "check:id": 41402080,
+      "check:status": 200,
+      "check:timeout": false
+     },
+     "filesize": null,
+     "filetype": "remote",
+     "format": "csv",
+     "geopf": null,
+     "harvest": {
+      "issued_at": "2024-02-12T00:00:00+00:00",
+      "last_update": "2026-12-26T00:04:22.606000+00:00",
+      "modified_at": "2020-11-20T00:00:00+00:00"
+     },
+     "id": "24c10938-cc51-4c33-87f1-4714aa1c3352",
+     "internal": {
+      "created_at_internal": "2024-09-30T12:31:13.740000+00:00",
+      "last_modified_internal": "2024-09-30T12:31:13.740000+00:00"
+     },
+     "last_modified": "2020-11-20T00:00:00+00:00",
+     "latest": "https://www.data.gouv.fr/api/1/datasets/r/24c10938-cc51-4c33-87f1-4714aa1c3352",
+     "metrics": {
+      "views": 169
+     },
+     "mime": "text/csv",
+     "preview_url": "https://explore.data.gouv.fr/fr/resources/24c10938-cc51-4c33-87f1-4714aa1c3352",
+     "schema": null,
+     "title": "frequentation_salagon_2018.csv",
+     "type": "main",
+     "url": "https://www.datasud.fr/fr/dataset/datasets/3359/resource/3666/download/"
+    }
+   ],
+   "schema": null,
+   "slug": "musee-et-jardins-de-salagon-frequentation-du-musees-en-2018",
+   "spatial": null,
+   "tags": [
+    "culture",
+    "frequentation",
+    "jardin-botanique",
+    "lieux-culturels",
+    "musee",
+    "patrimoine-culturel",
+    "tourisme",
+    "visiteur"
+   ],
+   "temporal_coverage": {
+    "end": "2018-12-31",
+    "start": "2018-01-01"
+   },
+   "title": "Musée et Jardins de Salagon_Fréquentation du musées en 2018",
+   "uri": "https://www.data.gouv.fr/api/1/datasets/musee-et-jardins-de-salagon-frequentation-du-musees-en-2018/"
+  }
+ ],
+ "next_page": "https://www.data.gouv.fr/api/1/datasets/?page_size=3&page=2&q=mus%C3%A9es",
+ "page": 1,
+ "page_size": 3,
+ "previous_page": null,
+ "total": 69
+}

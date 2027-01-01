@@ -176,6 +176,7 @@
     // (a categorical dot map is 'dot' with a text value field — there is no separate 'categorical' shape)
     'esagoni': 'hexbin', 'hexbin': 'hexbin', 'esagoni dimensionati': 'hexbin_sized',
     'categorie': 'dot', 'categorico': 'dot', 'categorical': 'dot',
+    'curve': 'curves', 'serie storic': 'curves',
     'feature': 'feature', 'poligoni': 'feature', 'linee': 'feature'
   };
   // viz keys the #viz-type <select> actually offers (disabled options excluded)
@@ -194,7 +195,7 @@
       var lbl = labels[keys[i]].toLowerCase();
       if (lbl.indexOf(norm) !== -1 || norm.indexOf(lbl) !== -1) return keys[i];
     }
-    for (var a in VIZ_ALIASES) { if (norm.indexOf(a) !== -1) return VIZ_ALIASES[a]; }
+    for (var a in VIZ_ALIASES) { if (norm.indexOf(a) !== -1 && enabled.indexOf(VIZ_ALIASES[a]) !== -1) return VIZ_ALIASES[a]; }
     for (i = 0; i < keys.length; i++) { if (norm.indexOf(keys[i]) !== -1) return keys[i]; }
     return null;
   }
@@ -221,6 +222,18 @@
     if (typeof onVizChange === 'function') onVizChange();
     if (typeof drawMap === 'function') drawMap();
     appendMessage('assistant', 'Fatto — visualizzazione impostata su <strong>' + escHtml((window.VIZ_LABELS || {})[viz] || viz) + '</strong>.');
+    return true;
+  }
+
+  // "mostra i feriti per anno": the yearly curves of the named series, or of the one selected when none is named
+  function curvesCommand(text) {
+    var series = (window.STATE && STATE.series) || [];
+    if (!series.length) return false;
+    var s = IXSeries.findSeries(series, text);
+    if (!s && /[a-zà-ù]/i.test(String(text).replace(/\b(i|gli|le|la|il|lo|l|di|dei|delle|del|della|the|curve|curva|andamento|serie|dati|valori|tutto|data)\b/gi, ''))) return false;
+    showCurves(s ? s.key : null);
+    s = currentSeries();
+    appendMessage('assistant', 'Fatto — curve per anno di <strong>' + escHtml(s.label) + '</strong> (' + escHtml(IXSeries.period(s)) + '), una per cella.');
     return true;
   }
 
@@ -265,12 +278,13 @@
     var viz = document.getElementById('viz-type').value;
     // the cell size / radius applies to these grid shapes (#grid-width); any other shape falls back to
     // 'hexbin_sized'
-    var isAggregateViz = (viz === 'heatmap' || viz === 'hexbin' || viz === 'hexbin_sized');
+    var isAggregateViz = (viz === 'heatmap' || viz === 'hexbin' || viz === 'hexbin_sized' || viz === 'curves');
     if (!isAggregateViz) {
       document.getElementById('viz-type').value = 'hexbin_sized';
       if (typeof onVizChange === 'function') onVizChange();
     }
-    document.getElementById('grid-width').value = value;
+    document.getElementById('grid-width').value = m[1];   // a number field: "20px" would leave it empty
+    document.getElementById('grid-width-slider').value = m[1];
     if (typeof drawMap === 'function') drawMap();
     appendMessage('assistant', 'Fatto — dimensione griglia impostata su <strong>' + escHtml(value) + '</strong>.');
     return true;
@@ -309,11 +323,22 @@
     appendMessage('assistant', 'Fatto — <strong>' + escHtml(mod) + '</strong> (' + escHtml(LAYER_MODIFIERS[mod]) + ') ' + (on ? 'attivato' : 'disattivato') + '.');
     return true;
   }
+  // the same words on the yearly curves: "aggiungi smooth", "togli l'area", "metti la freccia"
+  function curveLookCommand(word, on) {
+    var name = IXSeries.findLook(word);
+    if (!name) return false;
+    toggleCurveLook(name, on);
+    var usable = IXSeries.lookUsable(curveLook(), name);
+    appendMessage('assistant', on && !usable ? 'La sfumatura si vede solo con <strong>Area</strong> attiva e <strong>Curva</strong> spenta.'
+      : 'Fatto — <strong>' + escHtml(IXSeries.LOOKS[name].label) + '</strong> ' + (on ? 'attivo' : 'spento') + '.');
+    return true;
+  }
   // "aggiungi glow", "togli i valori", "rimuovi la legenda" — returns false (→ AI classifier)
   // when the word isn't a known modifier
   function modifierWordCommand(verb, word) {
     var on = !/^(togli|rimuovi|disattiva|nascondi|remove|disable|hide)/i.test(verb);
     var w = word.toLowerCase();
+    if (document.getElementById('viz-type').value === 'curves' && curveLookCommand(w, on)) return true;
     if (w === 'legenda' || w === 'legend') return setModifierCommand('NOLEGEND', !on);
     var mod = MODIFIER_ALIASES[w] || (window.LAYER_MODIFIERS && LAYER_MODIFIERS[word.toUpperCase()] ? word.toUpperCase() : null);
     return mod ? setModifierCommand(mod, on) : false;
@@ -744,6 +769,10 @@
       '{"action":"set_size_field","field":"<exact field name>"} — size the symbols by a field (the size field; a shape without one becomes sized bubbles)',
       '{"action":"set_title_field","field":"<exact field name>"} — set the tooltip field',
       '{"action":"set_viz_type","vizType":"<exact viz key>"} — change the visualization type',
+      (STATE.series || []).length ? '{"action":"set_series","series":"<series name>"} — draw a yearly series as one curve per grid cell. series MUST be one of: ' +
+        STATE.series.map(function (s) { return s.label; }).join(', ') : '',
+      document.getElementById('viz-type').value === 'curves' ? '{"action":"set_curve_look","look":"<look>","on":true|false} — how the yearly curves are drawn. look MUST be one of: ' +
+        'smooth (3-year moving average), spline (rounded line, same values), area, fade (area fading out), dots (a point per year), arrow (arrow at the end)' : '',
       '{"action":"set_grid_width","value":"<e.g. \\"20px\\">"} — spatial aggregation cell size, for heatmap/hexbin_sized (switches to hexbin_sized first if the current vizType is not one of those)',
       '{"action":"set_modifier","modifier":"<modifier>","on":true|false} — turn a chart style modifier on/off. modifier MUST be one of: ' +
         Object.keys(window.LAYER_MODIFIERS || {}).filter(function (k) { return (window.AGGREGATION_METHODS || []).indexOf(k) === -1; })
@@ -756,6 +785,7 @@
       '{"action":"clear_filter"} — remove all active filters',
       '{"action":"zoom_to_place","place":"<place name, as the user wrote it>"} — move/zoom the map to a named place (city, region, country, or a value of a text field in the data)',
       '{"action":"match_colors"} — give the current value field\'s values/classes semantically meaningful colors (e.g. energy source → its typical color, land use → its typical map color)',
+      '{"action":"search_data","question":"<what to look for, in the user\'s words, with the place>"} — look for ANOTHER dataset in public open-data catalogues; only when the user asks to find or load new data, not for questions about the loaded data',
       '{"action":"answer","text":"<answer, in Italian>"} — anything else: data questions and analyses (based on the field profile and your query results — never invent numbers that neither shows), or requests you cannot fulfill',
       'field MUST be exactly one of: ' + fieldNames.join(', '),
       'vizType MUST be exactly one of: ' + vizKeys.join(', '),
@@ -813,6 +843,16 @@
     });
   }
 
+  // "cerca dati sugli incidenti a Palermo": the open-data search dialog (openDataSearch in the main file)
+  function searchDataCommand(question) {
+    question = String(question || '').trim();
+    if (!question || typeof openDataSearch !== 'function') return false;
+    openDataSearch(question);
+    appendMessage('assistant', 'Cerco dati aperti: <strong>' + escHtml(question) + '</strong>. I risultati sono nella finestra di ricerca.');
+    return true;
+  }
+  var SEARCH_DATA_RE = /^\s*(?:cerca(?:mi)?|trova(?:mi)?|search(?:\s+for)?|find)\s+(?:dei\s+|i\s+|altri\s+|nuovi\s+|new\s+|other\s+|un\s+|a\s+)?(?:dati(?:\s+aperti)?|dataset|datasets|open\s+data|data)\s+(.+?)\s*$/i;
+
   function applyStructuredAction(action, msgEl) {
     if (STATE.codeMode && action.action !== 'answer' && action.action !== 'zoom_to_place' && action.action !== 'query') setTimeout(codeModeNote, 0);
     var field = (STATE.fields || []).find(function (f) { return f.name === action.field; });
@@ -849,6 +889,12 @@
       if (typeof onVizChange === 'function') onVizChange();
       if (typeof drawMap === 'function') drawMap();
       msgEl.innerHTML = 'Fatto — visualizzazione impostata su <strong>' + escHtml(VIZ_LABELS[action.vizType]) + '</strong>.';
+    } else if (action.action === 'set_curve_look' && document.getElementById('viz-type').value === 'curves' && Object.keys(IXSeries.LOOKS).indexOf(action.look) !== -1) {
+      msgEl.parentNode.removeChild(msgEl); // the command appends its own message
+      curveLookCommand(IXSeries.LOOKS[action.look].words[0], action.on !== false);
+    } else if (action.action === 'set_series' && IXSeries.findSeries(STATE.series, action.series)) {
+      msgEl.parentNode.removeChild(msgEl); // the command appends its own message
+      curvesCommand(action.series);
     } else if (action.action === 'set_grid_width' && action.value) {
       var gwHandled = gridWidthCommand(action.value);
       if (gwHandled) msgEl.parentNode.removeChild(msgEl); // gridWidthCommand appends its own confirmation
@@ -873,6 +919,9 @@
     } else if (action.action === 'zoom_to_place' && action.place) {
       msgEl.parentNode.removeChild(msgEl); // the command appends its own messages
       zoomToPlaceCommand(String(action.place));
+    } else if (action.action === 'search_data' && action.question) {
+      msgEl.parentNode.removeChild(msgEl); // the command appends its own message
+      searchDataCommand(action.question);
     } else if (action.action === 'answer') {
       msgEl.innerHTML = formatAnswer(action.text || '');
     } else {
@@ -885,6 +934,7 @@
   // fuzzy-matchers below) and always gives a meaningful response even when it "fails" (missing
   // value field, no AI key) — so it always counts as handled, no AI-classifier fallthrough.
   var COMMAND_PATTERNS = [
+    { ro: true, re: SEARCH_DATA_RE, handler: function (m) { return searchDataCommand(m[1]); } },
     // "zoom to Milano", "vai a Milano", "zoom su Lombardia", "portami in Norvegia" — view only
     { ro: true, re: /^\s*(?:zoom(?:a)?\s+(?:to|on|su|sulla|sul|sull'|a|in)|zoomma\s+(?:su|a)|vai\s+(?:a|in|su)|portami\s+(?:a|in|su)|centra(?:\s+la\s+mappa)?\s+su|go\s+to|fly\s+to|naviga\s+(?:a|verso)|navigate\s+to)\s+(.+?)\s*$/i, handler: function (m) { return zoomToPlaceCommand(m[1]); } },
     // "modifica codice" / "edit code" → the JSON layer editor (main file, openCodeEditor)
@@ -892,6 +942,7 @@
     // before the generic "dimensiona/size …" pattern below, which would otherwise try "normale 1" as a field name
     { re: /(?:normal\s*size\w*|normalsizevalue|dimensione\s+normale|valore\s+normale)\D{0,20}?(\d+(?:[.,]\d+)?|auto|reset|default|predefinit\w*)/i, handler: function (m) { return normalSizeCommand(m[1]); } },
     { re: /\b(match|abbina|coordina)\w*\b.{0,25}?\bcolou?r|\bcolori?\s+semantic|\bsemantic\w*\s+colou?r/i, handler: function () { matchColorsCommand(); return true; } },
+    { re: /^\s*(?:mostra(?:mi)?|visualizza|disegna|show|draw|(?=(?:le\s+)?curve\b|(?:l')?andamento\b))\s*(.*?)\s*\b(?:per\s+anno|negli\s+anni|nel\s+tempo|by\s+year|over\s+time)\s*[.!?]*\s*$/i, handler: function (m) { return curvesCommand(m[1]); } },
     { re: /(?:colora|colour|color)\s*(?:by|per|con|in base a)?\s+(.+)/i, handler: function (m) { return colorByCommand(m[1]); } },
     { re: /(?:cambia|change)\s+(?:il\s+)?(?:tipo|type|visualizzazione|viz)\s*(?:a|in|to)?\s+(.+)/i, handler: function (m) { return changeVizCommand(m[1]); } },
     { re: /(?:tooltip|etichetta|label)\s+(?:per\s+|for\s+)?(.+)/i, handler: function (m) { return tooltipCommand(m[1]); } },
@@ -1037,7 +1088,9 @@
     pushHistory(text);
     appendMessage('user', escHtml(text));
     if (!window.STATE || !STATE.rawData) {
-      appendMessage('assistant', 'Carica prima i dati (URL o file): poi posso rispondere. Le impostazioni AI sono nella sezione <strong>⚙ Configurazione AI</strong> qui sopra.');
+      var wanted = text.match(SEARCH_DATA_RE); // the one command that needs no data
+      if (wanted && searchDataCommand(wanted[1])) return;
+      appendMessage('assistant', 'Carica prima i dati (URL o file), oppure scrivi <em>"cerca dati su …"</em>: poi posso rispondere. Le impostazioni AI sono nella sezione <strong>⚙ Configurazione AI</strong> qui sopra.');
       return;
     }
     handleCommand(text);

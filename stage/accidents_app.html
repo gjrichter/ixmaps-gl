@@ -125,6 +125,7 @@
     <span style="opacity:0.65;font-size:0.85em;white-space:nowrap;min-width:9.5em">raggio KDE <span id="kdeBwLabel">×1</span></span>
     <input type="range" min="0.01" max="0.5" step="0.01" value="0.06" id="slKdeOpacity" style="width:90px;flex:none;cursor:pointer;accent-color:#0088dd">
     <span style="opacity:0.65;font-size:0.85em;white-space:nowrap">opacità</span>
+    <label style="flex-basis:100%"><input type="checkbox" id="kdeLinesCheckBox"> solo linee</label>
   </div>
 
   <div id="grid-size-row" style="display:none;align-items:center;gap:0.5em;margin:0.3em 0 0.6em 1.6em;">
@@ -312,7 +313,7 @@
       .data({ name: "themeDataObj", url: "https://s3.eu-west-1.amazonaws.com/data.ixmaps.com/AREU/ISTAT_2019_2023.topojson.gz", type: "topojson", cache: "true" })
       .binding({ position: "geometry", value: "NATURA_INC", size: "FERITI" })
       .type("KDE")
-      .style({ name: "kde_incidenti", colorscheme: ["#dd0088"], fillopacity: 0.06, bandwidth: 0.16, bandwidthzoomref: 12, bandwidthzoompow: 0.5 })
+      .style({ name: "kde_incidenti", colorscheme: ["#fee5d9", "#fcae91", "#fb6a4a", "#a50f15"], opacitry: 1, fillopacity: 0.9, kdeheight: 1, bandwidth: 0.16, bandwidthzoomref: 12, bandwidthzoompow: 0.5 })
       .meta({ title: "Densità degli incidenti (KDE)" })
     );
 
@@ -464,6 +465,12 @@
       document.getElementById('kdeCheckBox').addEventListener('change', e => {
         api.setThemeVisible('kde_incidenti', e.target.checked);
         document.getElementById('kde-bandwidth-row').style.display = e.target.checked ? 'flex' : 'none';
+      });
+      // "solo linee": the outlines of the same bands (KDE|LINES), in a darker ramp — the palest fill color is lost as a line
+      document.getElementById('kdeLinesCheckBox').addEventListener('change', e => {
+        api.changeThemeStyle('kde_incidenti', 'type:LINES', e.target.checked ? 'add' : 'remove');
+        api.setThemeStyle('kde_incidenti', { colorscheme: e.target.checked
+          ? ["#fc9272", "#fb6a4a", "#de2d26", "#a50f15"] : ["#fee5d9", "#fcae91", "#fb6a4a", "#a50f15"] });
       });
       document.getElementById('slKdeOpacity').addEventListener('input', e => {
         api.setThemeStyle('kde_incidenti', { fillopacity: e.target.value });

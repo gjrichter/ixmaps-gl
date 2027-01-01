@@ -165,6 +165,9 @@
     box-shadow: 0 0 0 2px rgba(var(--accent-rgb),0.19), 0 0 14px rgba(var(--accent-rgb),0.13);
   }
   #url-input::placeholder { color: var(--placeholder); }
+  /* while the start screen shows, its card is the way in: no second URL field and file button in the top bar */
+  #app:has(#empty-state:not([style*="none"])) :is(#url-input, #local-file-btn) { display: none; }
+  #app:has(#empty-state:not([style*="none"])) #url-row { justify-content: flex-end; }
 
   .btn {
     display: inline-flex;
@@ -259,10 +262,11 @@
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    padding-top: 14vh;   /* welcome block sits in the upper part, not the vertical center */
-    gap: 10px;
+    padding: 7vh 20px 20px;   /* welcome block sits in the upper part, not the vertical center */
+    gap: 20px;
+    overflow-y: auto;
+    text-align: center;
     color: var(--muted);
-    pointer-events: none;
     isolation: isolate;   /* own stacking context, so the watermark (z-index -1) stays above the page background */
   }
   /* watermark: a painterly, line-only world map behind the welcome block — three wobbly,
@@ -286,10 +290,52 @@
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
   }
-  #empty-state .icon { font-size: 48px; opacity: 0.3; }
-  #empty-state p { font-size: 14px; }
-  #empty-state small { font-size: 12px; opacity: 0.6; }
-  #empty-state a { pointer-events: auto; color: var(--accent); text-decoration: underline; cursor: pointer; }
+  #start-title { font-size: 26px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  #start-subtitle { font-size: 15px; }
+  #start-card {
+    flex-shrink: 0;
+    width: 680px;
+    max-width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.10);
+  }
+  #start-drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 30px 20px;
+    border: 2px dashed var(--input-border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  #start-drop:hover { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.05); }
+  #start-drop svg { color: var(--accent); }
+  #start-drop p { font-size: 15px; }
+  #start-drop strong { color: var(--text); }
+  #start-drop .btn { font-size: 14px; padding: 9px 20px; }
+  #start-card small { font-size: 12px; line-height: 1.5; }
+  .start-or { display: flex; align-items: center; gap: 12px; margin: 16px 0 12px; font-size: 12px; }
+  .start-or::before, .start-or::after { content: ''; flex: 1; border-top: 1px solid var(--border); }
+  #start-samples { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; font-size: 13px; }
+  #start-samples .btn { background: var(--surface); }
+  #start-search { display: flex; gap: 8px; }
+  #start-search input {
+    flex: 1;
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+  #start-search input:focus { outline: none; border-color: var(--accent); }
 
   /* ── Sample data picker modal ── */
   #samples-modal {
@@ -1491,6 +1537,12 @@
               <button type="button" class="btn btn-ghost" onclick="exitCodeMode()">Torna alla configurazione</button>
             </div>
 
+            <!-- yearly series found in the columns (see SPEC-series.md) -->
+            <div id="series-note" class="info-box" style="display:none">
+              <span id="series-note-text"></span>
+              <button type="button" class="btn btn-ghost" id="series-note-btn" onclick="showCurves()" style="margin-top:6px">Mostra le curve per anno</button>
+            </div>
+
             <div class="field-group">
               <div class="field-label">Tipo visualizzazione</div>
               <!-- the picker below (icons) drives this select: it stays the single source of the value -->
@@ -1507,6 +1559,7 @@
                 <option value="bubble">Sized Bubbles</option>
                 <option value="hexbin">HexBin</option>
                 <option value="hexbin_sized">HexBin sized</option>
+                <option value="curves" disabled>Curve per anno</option>
                 <option value="heatmap">Heatmap di densità</option>
                 <option value="kde">KDE (densità a fasce)</option>
                 <option value="mlheatmap">Heatmap MapLibre</option>
@@ -1520,6 +1573,24 @@
             <div class="field-group" id="geo-row">
               <div class="field-label">Campo geografico (lat|lon o geometry)</div>
               <select id="geo-field" class="field-select"></select>
+            </div>
+
+            <div class="field-group" id="series-row" style="display:none">
+              <div class="field-label">Serie</div>
+              <select id="series-field" class="field-select"></select>
+              <div class="field-label" style="margin-top:8px">Valore della cella</div>
+              <select id="series-method" class="field-select" onchange="setSeriesMethod(this.value)">
+                <option value="SUM">Somma dei record</option>
+                <option value="MEAN">Media dei record</option>
+              </select>
+              <div class="field-label" style="margin-top:8px">Scala verticale</div>
+              <select id="series-scale" class="field-select" onchange="syncSeriesControls()">
+                <option value="cell">Per cella</option>
+                <option value="common">Comune a tutte</option>
+              </select>
+              <div id="series-scale-hint" class="info-box" style="margin:6px 0 0"></div>
+              <div class="field-label" style="margin-top:8px">Stile delle curve</div>
+              <div class="style-toggle-row" id="curve-looks"></div>
             </div>
 
             <div class="field-group" id="value-row">
@@ -1697,6 +1768,12 @@
                   <option value="ArcGIS - Ocean Basemap">ArcGIS - Ocean Basemap</option>
                   <option value="ArcGIS - Hillshade">ArcGIS - Hillshade</option>
                 </optgroup>
+                <optgroup label="Raster (Stamen, Stadia Maps)">
+                  <option value="Stamen - Toner">Stamen - Toner</option>
+                  <option value="Stamen - Toner Lite">Stamen - Toner Lite</option>
+                  <option value="Stamen - Terrain">Stamen - Terrain</option>
+                  <option value="Stamen - Watercolor">Stamen - Watercolor</option>
+                </optgroup>
                 <optgroup label="Solo colore di sfondo (senza tile)">
                   <option value="white">Bianco — white</option>
                   <option value="dark">Grigio scuro — dark (#1a1a1a)</option>
@@ -1756,10 +1833,32 @@
       <div id="map"></div>
 
       <div id="empty-state">
-        <div class="icon">⬆</div>
-        <p>Incolla un URL nella barra in alto e premi <strong style="color:var(--accent)">Invio</strong></p>
-        <small>CSV · JSON · GeoJSON · TopoJSON · KML · Parquet · FlatGeobuf…</small>
-        <p><a onclick="toggleSamplesModal(true)">oppure scegli un dataset di esempio…</a></p>
+        <div>
+          <h1 id="start-title">Dai tuoi dati a una mappa</h1>
+          <p id="start-subtitle">Carica un file: il loader riconosce le colonne e propone la mappa più adatta.</p>
+        </div>
+        <div id="start-card">
+          <div id="start-drop" onclick="openLocalFilePicker()">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <p><strong>Trascina qui il tuo file</strong> oppure</p>
+            <button type="button" class="btn btn-primary">Scegli un file</button>
+            <small>CSV · JSON · GeoJSON · TopoJSON · KML · Parquet · GeoPackage · FlatGeobuf</small>
+          </div>
+          <div class="start-or">oppure dal web</div>
+          <form id="start-search" onsubmit="event.preventDefault(); startFrom(document.getElementById('start-search-input').value.trim())">
+            <input id="start-search-input" type="text" autocomplete="off" aria-label="Indirizzo dei dati, o descrizione dei dati da cercare" placeholder="Incolla un URL, o descrivi i dati: incidenti stradali a Palermo">
+            <button class="btn btn-primary" type="submit">Vai</button>
+          </form>
+        </div>
+        <div id="start-samples">
+          <span>Prova con:</span>
+          <button type="button" class="btn btn-ghost" onclick="loadSampleIngvLastWeek()">Terremoti, ultima settimana</button>
+          <button type="button" class="btn btn-ghost" onclick="loadSampleUrl('https://raw.githubusercontent.com/ondata/alberimonumentaliitalia/master/alberiMonumentali.csv')">Alberi monumentali</button>
+          <button type="button" class="btn btn-ghost" onclick="toggleSamplesModal(true)">Altri esempi…</button>
+        </div>
+        <small>Il file viene letto nel tuo browser. Solo se usi l'AI, un piccolo estratto va al provider scelto.</small>
       </div>
 
       <!-- TABLE OVERLAY -->
@@ -1868,6 +1967,7 @@
 <!-- iXmaps GL — deck.gl + MapLibre reimplementation, not the real ixmaps-flat/SVG engine.
      ixmaps-gl.js lazy-loads MapLibre/deck.gl/Supercluster/Mustache itself. -->
 <script src="../ixmaps-gl.js"></script>
+<script src="ixmaps-loader-series.js"></script>
 <!-- data.js — needed outside ixmaps callbacks for pre-loading and schema analysis -->
 <script src="https://cdn.jsdelivr.net/gh/gjrichter/data.js@master/data.js"></script>
 
@@ -1884,6 +1984,8 @@ var STATE = {
   myMap:      null,
   mapReady:   false,
   suggestion: null,   // {vizType, geoField, valueField, titleField}
+  curveLook: {},      // how the curves are drawn, over IXSeries.DEFAULT_LOOK (see toggleCurveLook)
+  series: [],         // yearly series of point data, see detectYearSeries()
   aiCategoryColors: null,  // {categoryValue: "#hex", ...} — AI-assigned semantic colors, or null
   lastCategoryValues: null, // category values the last drawn CATEGORICAL layer uses (see buildLayer)
   typeModifiers:  [],      // extra type flags for the point-chart layer, e.g. ['GLOW','MEAN'] (see applyLayerTweaks)
@@ -1995,12 +2097,27 @@ function toggleSamplesModal(show) {
   document.getElementById('samples-modal').classList.toggle('active', show);
 }
 
-function loadSampleUrl(url) {
+// type (optional): the format is already known, no detection needed (the data search has read the file)
+function loadSampleUrl(url, type) {
   document.getElementById('url-input').value = url;
   document.getElementById('url-input').dispatchEvent(new Event('input')); // glow, etc.
   toggleSamplesModal(false);
-  loadData();
+  loadData(type);
 }
+
+// the open-data search dialog (ixmaps-loader-search.js, search/SPEC.md), imported on first use;
+// with a question the search starts at once
+function openDataSearch(question) {
+  import('./ixmaps-loader-search.js')
+    .then(function(m) { m.openSearch(question || ''); })
+    .catch(function(e) { console.error('[data search]', e); showToast('Impossibile caricare la ricerca dati', 'error'); });
+}
+// the start screen's field takes an address or a description; unlike the URL bar, a single word is a search too
+function startFrom(text) {
+  if (/:\/\/|\/|\.[a-z0-9]{2,8}$/i.test(text)) loadSampleUrl(text); else openDataSearch(text);
+}
+// words instead of an address in the URL field: no scheme, no path, no file extension
+function isSearchText(s) { return /\s/.test(s) && !/:\/\/|\/|\.[a-z0-9]{2,8}$/i.test(s); }
 
 // mirrors dialog_data_load.html's __INGV_ultima_settimana(): "last week" is relative to today,
 // so the URL has to be built at click time, not hardcoded
@@ -2028,9 +2145,10 @@ function loadSampleIngvLastWeek() {
 // ═══════════════════════════════════════════════════════
 //  DATA LOADING  (via data.js)
 // ═══════════════════════════════════════════════════════
-function loadData() {
+function loadData(knownType) {
   var url = document.getElementById('url-input').value.trim();
   if (!url) { showToast('Inserisci un URL', 'error'); return; }
+  if (isSearchText(url)) { openDataSearch(url); return; }
 
   showSpinner('Rilevamento formato…');
   hide('empty-state');
@@ -2040,14 +2158,15 @@ function loadData() {
   STATE.localFile = null;
   document.getElementById('url-input').placeholder = document.getElementById('url-input').getAttribute('data-placeholder') || document.getElementById('url-input').placeholder;
 
-  detectType(url, function(type) {
+  var withType = function(type) {
     STATE.fileType = type;
     showSpinner('Caricamento ' + type.toUpperCase() + '…');
 
     Data.feed({ source: url, type: type })
       .load(function(table) { onTableLoaded(table, type); })
       .error(onLoadError);
-  });
+  };
+  if (knownType) withType(knownType); else detectType(url, withType);
 }
 
 // a loaded Data.Table — from a URL (loadData) or a local file (loadLocalFile): reset the
@@ -2344,6 +2463,7 @@ function analyzeSchema(rows, type) {
   if (dbgGeoField) console.log('[geom debug]', JSON.stringify(dbgGeoField).slice(0, 200));
   console.log('[geomType]', STATE.geomType);
   STATE.fields = fields;
+  detectYearSeries(fields, rows);
   renderSchema(fields);
   renderStats(rows.length, fields.length, type);
 
@@ -2431,6 +2551,7 @@ function detectGeomType(rows, fields) {
         if (tm) g = { type: tm[1] };
         else return;
       }
+      if (!g) return;   // the text "null": a record without geometry
     }
     if (g.type) {
       var t = String(g.type).toLowerCase();
@@ -2682,7 +2803,7 @@ function renderStats(nRows, nCols, type) {
 //  SUGGESTION — heuristic (immediate) + Mistral AI (async)
 // ═══════════════════════════════════════════════════════
 
-var VIZ_LABELS = { bubble:'Sized Bubbles', bivariate:'Sized Bubbles', choropleth:'Choropleth', dot:'Dots', categorical:'Dots', heatmap:'Heatmap', kde:'KDE', mlheatmap:'Heatmap MapLibre', hexbin:'HexBin', hexbin_sized:'HexBin sized', waffle:'Waffle', feature:'Feature (linee/poligoni)', feature_categorical:'Feature per categoria' };
+var VIZ_LABELS = { bubble:'Sized Bubbles', bivariate:'Sized Bubbles', choropleth:'Choropleth', dot:'Dots', categorical:'Dots', heatmap:'Heatmap', kde:'KDE', mlheatmap:'Heatmap MapLibre', hexbin:'HexBin', hexbin_sized:'HexBin sized', curves:'Curve per anno', waffle:'Waffle', feature:'Feature (linee/poligoni)', feature_categorical:'Feature per categoria' };
 
 // ── point themes: ONE shape axis (dot / bubble / hexbin / hexbin_sized, + heatmap) and ONE data
 // axis decided by the fields — never by the shape. The value field decides categorical (a text
@@ -2718,6 +2839,7 @@ var TABLEAU_PALETTE_STR = TABLEAU_PALETTE.join(',');
 var COLOR_BY_VIZ = {
   bubble:              '#00e5ff,#0066cc',
   bivariate:           '#00e5ff,#0066cc',
+  curves:              '#2fa4e7',
   choropleth:          '#ffffcc,#fd8d3c,#800026',
   dot:                 '#0066cc',
   heatmap:             '#ffffcc,#fd8d3c,#800026',
@@ -2854,8 +2976,12 @@ function heuristicSuggestion(fields, type) {
     return { vizType: viz, geoField: geoField, valueField: valueField, titleField: titleField, colorScheme: bestColorScheme(viz, valueField), reason: reason };
   }
 
-  if ((hasLat && hasLon) || (hasGeo && !isGeoFile)) {
-    geoField = hasGeo
+  if (STATE.series.length) return curvesSuggestion(STATE.series[0], hasStr.length ? hasStr[0].name : (fields[0] || {}).name);
+
+  // a GeoJSON/TopoJSON of points has its position in the geometry, not in lat/lon columns
+  var pointFile = isGeoFile && geomType === 'point';
+  if ((hasLat && hasLon) || (hasGeo && !isGeoFile) || pointFile) {
+    geoField = pointFile ? 'geometry' : hasGeo
       ? fields.find(function(f) { return f.type === 'geo'; }).name
       : fields.find(function(f) { return f.type === 'lat'; }).name + '|'
         + fields.find(function(f) { return f.type === 'lon'; }).name;
@@ -2916,6 +3042,94 @@ function heuristicSuggestion(fields, type) {
     reason = 'Struttura non standard — punti semplici. Configura manualmente.';
   }
   return { vizType: viz, geoField: geoField, valueField: valueField, sizeField: sizeField ? sizeField.name : undefined, titleField: titleField, colorScheme: bestColorScheme(viz, valueField), reason: reason };
+}
+
+// ═══════════════════════════════════════════════════════
+//  YEARLY SERIES — one column per year → a curve per grid cell (ixmaps-loader-series.js, SPEC-series.md)
+// ═══════════════════════════════════════════════════════
+// STATE.series stays empty unless the records are points: only those can be aggregated into cells
+function detectYearSeries(fields, rows) {
+  var points = STATE.geomType === 'point' || (!STATE.geomType && !!nameLatLon());
+  STATE.series = points ? IXSeries.detectSeries(fields, rows) : [];
+  var found = STATE.series.length > 0;
+  document.querySelector('#viz-type option[value="curves"]').disabled = !found;
+  document.getElementById('series-note').style.display = found ? '' : 'none';
+  document.getElementById('series-note-text').textContent = IXSeries.describe(STATE.series);
+  var sel = document.getElementById('series-field');
+  sel.innerHTML = '';
+  STATE.series.forEach(function(s) {
+    var o = document.createElement('option');
+    o.value = s.key;
+    o.textContent = s.label + ' (' + IXSeries.period(s) + ')';
+    sel.appendChild(o);
+  });
+  syncVizPicker();
+}
+function currentSeries() {
+  var key = document.getElementById('series-field').value;
+  return STATE.series.find(function(s) { return s.key === key; }) || STATE.series[0] || null;
+}
+// the column the other point shapes start from when the user leaves the curves: the series' own total
+function seriesTotalField(s) {
+  var f = STATE.fields.find(function(f) {
+    return f.type === 'num' && /(^|[^a-z])tot(ale|al)?([^a-z]|$)/i.test(f.name.replace(/_/g, ' ')) && IXSeries.findSeries([s], f.name);
+  });
+  return f ? f.name : '$item$';
+}
+function curvesSuggestion(s, titleField, reason) {
+  return { vizType: 'curves', series: s.key, geoField: computeDefaultGeoBinding(), valueField: seriesTotalField(s), titleField: titleField, colorScheme: COLOR_BY_VIZ.curves,
+    reason: reason || 'Colonne per anno (<strong>' + escHtml(s.label) + '</strong>, ' + IXSeries.period(s) + ') → una curva per cella della griglia.' };
+}
+// SUM or MEAN is the same choice as the chat's aggregation (STATE.typeModifiers); without one the series' name decides
+function seriesMethod() {
+  var chosen = (STATE.typeModifiers || []).filter(function(m) { return AGGREGATION_METHODS.indexOf(m) !== -1; })[0];
+  var s = currentSeries();
+  return chosen || (s && s.mean ? 'MEAN' : 'SUM');
+}
+function setSeriesMethod(method) {
+  STATE.typeModifiers = (STATE.typeModifiers || []).filter(function(m) { return AGGREGATION_METHODS.indexOf(m) === -1; }).concat(method);
+  renderLayerTweaks();
+  scheduleLiveRedraw();
+}
+function curveLook() { return Object.assign({}, IXSeries.DEFAULT_LOOK, STATE.curveLook); }
+// on: true / false, or nothing to switch it over
+function toggleCurveLook(name, on) {
+  STATE.curveLook = curveLook();
+  STATE.curveLook[name] = on == null ? !STATE.curveLook[name] : !!on;
+  syncSeriesControls();
+  if (STATE.hasDrawnMap) drawMap();
+}
+function syncSeriesControls() {
+  document.getElementById('series-method').value = seriesMethod();
+  var look = curveLook(), row = document.getElementById('curve-looks');
+  if (!row.children.length) Object.keys(IXSeries.LOOKS).forEach(function(name) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'style-toggle';
+    b.setAttribute('data-look', name);
+    b.textContent = IXSeries.LOOKS[name].label;
+    b.title = IXSeries.LOOKS[name].hint;
+    b.addEventListener('click', function() { toggleCurveLook(name); });
+    row.appendChild(b);
+  });
+  Array.prototype.forEach.call(row.children, function(b) {
+    var name = b.getAttribute('data-look'), usable = IXSeries.lookUsable(look, name);
+    b.disabled = !usable;
+    b.style.opacity = usable ? '' : '0.4';
+    b.classList.toggle('active', usable && look[name]);
+    b.setAttribute('aria-pressed', usable && look[name] ? 'true' : 'false');
+  });
+  document.getElementById('series-scale-hint').textContent = document.getElementById('series-scale').value === 'common'
+    ? 'Tutte le curve hanno la stessa scala: le altezze si confrontano fra celle, ma dove i valori sono piccoli la curva è quasi piatta.'
+    : 'Ogni curva ha la scala della propria cella: si confronta l\'andamento, non l\'altezza. I valori sono nel tooltip.';
+}
+// from the panel's note and from the chat
+function showCurves(key) {
+  if (!STATE.series.length) return false;
+  if (key) document.getElementById('series-field').value = key;
+  document.getElementById('viz-type').value = 'curves';
+  onVizChange();
+  drawMap();
+  return true;
 }
 
 // ── detect whether a suggestion contains usable geo data ──
@@ -3338,6 +3552,18 @@ function openLegendForAI() {
 }
 
 function applySuggestion(s, source, autoDrawEuristica) {
+  if (s.vizType === 'curves') {
+    // the AI names a series by one of its columns
+    var series = STATE.series.find(function(x) { return x.key === s.series; }) || IXSeries.findSeries(STATE.series, s.valueField) || STATE.series[0];
+    s = series ? Object.assign(curvesSuggestion(series, s.titleField, s.reason), { colorScheme: s.colorScheme || COLOR_BY_VIZ.curves })
+               : Object.assign({}, s, { vizType: 'dot', valueField: '$item$' });
+    if (series) document.getElementById('series-field').value = series.key;
+  }
+  // points have no area to fill, whatever the AI proposed (before normalizeViz, which knows 'categorical')
+  var pointViz = { choropleth: 'bubble', feature: 'dot', feature_categorical: 'categorical' }[s.vizType];
+  if (STATE.geomType === 'point' && pointViz) {
+    s = Object.assign({}, s, { vizType: pointViz, valueField: pointViz === 'dot' ? '$item$' : s.valueField });
+  }
   s = normalizeViz(s);
   // geometry-type override: AI cannot know iXmaps — force FEATURE for lines/polygons
   var geomType = STATE.geomType;
@@ -3520,10 +3746,10 @@ function populateSelect(id, fields, preferred, addItemPseudo) {
 // read/write it); the picker only mirrors it (syncVizPicker, called from onVizChange) and writes
 // it through a 'change' event, so every existing listener runs exactly as for a native select.
 var VIZ_PICKER_GROUPS = [
-  { label: 'Punti', items: ['dot', 'bubble', 'hexbin', 'hexbin_sized', 'heatmap', 'mlheatmap', 'kde'] },
+  { label: 'Punti', items: ['dot', 'bubble', 'hexbin', 'hexbin_sized', 'curves', 'heatmap', 'mlheatmap', 'kde'] },
   { label: 'Aree',  items: ['choropleth', 'feature', 'feature_categorical'] }
 ];
-var VIZ_PICKER_LABELS = { dot: 'Dots', bubble: 'Sized Bubbles', hexbin: 'HexBin', hexbin_sized: 'HexBin sized',
+var VIZ_PICKER_LABELS = { dot: 'Dots', bubble: 'Sized Bubbles', hexbin: 'HexBin', hexbin_sized: 'HexBin sized', curves: 'Curve per anno',
   heatmap: 'Heatmap', mlheatmap: 'Heatmap MapLibre', kde: 'KDE', choropleth: 'Choropleth', feature: 'Feature', feature_categorical: 'Feature per categoria' };
 
 // what the three density shapes do, in one short text each (the card tooltip and the line under the picker)
@@ -3576,6 +3802,11 @@ function vizIconSvg(v) {
       return '<polygon points="' + hex(cx, cy, r - 0.8) + '" fill="none" stroke="' + M + '" stroke-opacity="0.45" stroke-width="0.8"/>'
         + '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + rs[(m++) % rs.length] + '" fill="' + A + '" fill-opacity="0.7"/>';
     });
+  } else if (v === 'curves') {
+    [[4, 3, '4,8 9,12 14,10 19,17'], [34, 3, '4,15 9,9 14,12 19,5'], [4, 22, '4,6 9,14 14,9 19,12'], [34, 22, '4,14 9,13 14,6 19,9']].forEach(function(c) {
+      body += '<g transform="translate(' + c[0] + ' ' + c[1] + ')"><rect width="26" height="17" fill="none" stroke="' + M + '" stroke-opacity="0.45" stroke-width="0.8"/>'
+        + '<polyline points="' + c[2] + '" transform="translate(1.5 -2)" fill="none" stroke="' + A + '" stroke-width="1.5" stroke-linejoin="round"/></g>';
+    });
   } else if (v === 'heatmap') {
     [[22, 24], [44, 18]].forEach(function(c, i) {
       [16, 12, 8, 4].forEach(function(r) {
@@ -3619,7 +3850,8 @@ function buildVizPicker() {
   var popup = document.getElementById('viz-picker-popup');
   if (!sel || !popup) return;
   var enabled = {};
-  Array.from(sel.options).forEach(function(o) { if (!o.disabled) enabled[o.value] = true; });
+  // 'curves' depends on the data: its card is always built, syncVizPicker() shows it when there is a series
+  Array.from(sel.options).forEach(function(o) { if (!o.disabled || o.value === 'curves') enabled[o.value] = true; });
   popup.innerHTML = '';
   VIZ_PICKER_GROUPS.forEach(function(g) {
     var items = g.items.filter(function(v) { return enabled[v]; });
@@ -3675,6 +3907,7 @@ function syncVizPicker() {
   hint.style.display = VIZ_PICKER_HINTS[v] ? '' : 'none';
   document.querySelectorAll('#viz-picker-popup .viz-card').forEach(function(c) {
     var on = c.getAttribute('data-viz') === v;
+    if (c.getAttribute('data-viz') === 'curves') c.style.display = STATE.series.length ? '' : 'none';
     c.classList.toggle('selected', on);
     c.setAttribute('aria-selected', on ? 'true' : 'false');
   });
@@ -3709,8 +3942,22 @@ function onVizChange() {
   if (gridLabel) gridLabel.textContent = viz === 'heatmap' ? 'Raggio (px)' : 'Larghezza griglia';
 
   // grid width: only for the AGGREGATE-based types (heatmap/hexbin/hexbin_sized/waffle)
-  var isAggregateViz = (viz === 'heatmap' || viz === 'hexbin' || viz === 'hexbin_sized' || viz === 'waffle');
+  var isAggregateViz = (viz === 'heatmap' || viz === 'hexbin' || viz === 'hexbin_sized' || viz === 'curves' || viz === 'waffle');
   document.getElementById('grid-width-row').style.display = isAggregateViz ? '' : 'none';
+
+  // a curve needs a much larger cell than a symbol: its own size range, and the symbols' size comes back afterwards
+  var curves = viz === 'curves', gridNum = document.getElementById('grid-width'), gridSlider = document.getElementById('grid-width-slider');
+  if (curves !== (STATE.symbolGrid != null)) {
+    var gridWas = gridNum.value;
+    gridSlider.min = curves ? 40 : 4;
+    gridSlider.max = curves ? 240 : 100;
+    gridNum.value = gridSlider.value = curves ? (STATE.curvesGrid || 100) : STATE.symbolGrid;
+    STATE.curvesGrid = curves ? null : gridWas;
+    STATE.symbolGrid = curves ? gridWas : null;
+  }
+  document.getElementById('series-row').style.display = curves ? '' : 'none';
+  document.getElementById('series-note-btn').style.display = curves ? 'none' : '';
+  syncSeriesControls();
 
   // line width: only for the FEATURE-based types (lines/polygons)
   var isFeatureViz = (viz === 'feature' || viz === 'feature_categorical' || viz === 'choropleth');
@@ -3730,7 +3977,7 @@ function onVizChange() {
   var sizeRampRow   = document.getElementById('size-ramp-row');
   // (nor for a KDE: its bands have no symbol size)
   // (nor for a HexBin: the cell is the grid cell, only its opacity varies)
-  var showSizeControls = (viz !== 'feature' && viz !== 'feature_categorical' && viz !== 'kde' && viz !== 'mlheatmap' && viz !== 'hexbin');
+  var showSizeControls = (viz !== 'feature' && viz !== 'feature_categorical' && viz !== 'kde' && viz !== 'mlheatmap' && viz !== 'hexbin' && viz !== 'curves');
   chartScaleRow.style.display = showSizeControls ? '' : 'none';
   sizeRampRow.style.display   = showSizeControls ? '' : 'none';
 
@@ -3762,7 +4009,8 @@ function onVizChange() {
     if (valueLabel) valueLabel.textContent = 'Campo categoria (colore)';
   } else {
     // every point shape takes every field — $item$ included — and keeps the user's selection
-    valueRow.style.display  = '';
+    // (the curves take a series instead, see the series row)
+    valueRow.style.display  = viz === 'curves' ? 'none' : '';
     colorRow.style.display  = '';
     opacityRow.style.display = '';
     if (valueLabel) valueLabel.textContent = 'Campo valore';
@@ -3787,6 +4035,7 @@ function extractCoords(geom, out) {
   if (!geom) return;
   if (typeof geom === 'string') {
     try { geom = JSON.parse(geom); } catch(e) { return; }
+    if (!geom) return;   // the text "null": a record without geometry
   }
   if (Array.isArray(geom)) {
     if (geom.length >= 2 && typeof geom[0] === 'number') {
@@ -4142,7 +4391,7 @@ async function generateMapCode(options) {
     '</head>',
     '<body>',
     '<div id="map"></div>',
-    '<script src="https://cdn.jsdelivr.net/gh/gjrichter/ixmaps-gl@v0.2.85/ixmaps-gl.js"><\/script>',
+    '<script src="https://cdn.jsdelivr.net/gh/gjrichter/ixmaps-gl@v0.2.86/ixmaps-gl.js"><\/script>',
     '<script>',
     STATE.localFile ? '// data: the local file "' + STATE.localFile.name.replace(/[\r\n"]/g, '') + '" — put it next to this page (or replace the url with where it is published)' : null,
     'ixmaps.Map("map", ' + codeLiteral(cfg.map || {}, '') + ', map => {',
@@ -5395,6 +5644,17 @@ function buildLayer(map, viz, geoField, valueField, titleField, colorscheme, opa
       style.values = hexVals;
     }
 
+  } else if (viz === 'curves') {
+    // one curve per grid cell over the columns of a yearly series; the area below it is kept light
+    var yearly = currentSeries();
+    var curves = IXSeries.curvesTheme(yearly, { method: seriesMethod(), scale: document.getElementById('series-scale').value,
+      gridPx: parseFloat(gridWidth) || 100, color: lastSchemeColor(colorscheme), opacity: Math.round(opacity * 30) / 100, look: curveLook() });
+    typeStr = curves.type;
+    binding = { position: geoBinding, value: curves.value };
+    style   = curves.style;
+    valueField = yearly.label + ' ' + IXSeries.period(yearly);
+    tooltip = '<b>' + escHtml(valueField) + '</b>, ' + (seriesMethod() === 'MEAN' ? 'media' : 'somma') + ' della cella<br>{{theme.item.chart}}';
+
   } else if (viz === 'hexbin_sized') {
     // theme configurator "HexBin sized": CHART|BUBBLE|SIZE|AGGREGATE|AUTOSIZE|RELOCATE|SUM (FAST left out, see HexBin) —
     // bubbles relocated onto an aggregation grid, sized by the size field aggregated per cell
@@ -5674,7 +5934,7 @@ function toggleStyleButton(mod) {
   if (STATE.hasDrawnMap) drawMap();
 }
 function renderStyleButtons() {
-  Array.prototype.forEach.call(document.querySelectorAll('.style-toggle'), function(b) {
+  Array.prototype.forEach.call(document.querySelectorAll('#style-buttons-row .style-toggle'), function(b) {
     var mod = b.getAttribute('data-mod');
     var on = mod === 'SHADOW'
       ? !!(STATE.styleOverrides && STATE.styleOverrides.shadow && String(STATE.styleOverrides.shadow) !== 'false')
@@ -5686,6 +5946,7 @@ function renderStyleButtons() {
 
 function renderLayerTweaks() {
   renderStyleButtons();
+  syncSeriesControls();
   var row = document.getElementById('layer-tweaks-row');
   var list = document.getElementById('layer-tweaks-list');
   if (!row || !list) return;
@@ -6150,6 +6411,8 @@ function askAI(fields, type) {
         ? 'ESEMPIO JSON CORRETTO per questo dataset: { "vizType":"bubble", "valueField":"' + validBubbleFields[0] + '", ... }'
         : 'ESEMPIO JSON CORRETTO per questo dataset: { "vizType":"dot", "valueField":"$item$", ... }',
     '',
+    STATE.series.length ? 'SERIE STORICHE nelle colonne: ' + STATE.series.map(function(s) { return s.label + ' ' + IXSeries.period(s) + ' (es. colonna "' + s.columns[0] + '")'; }).join(', ') +
+      '.\nTipo aggiuntivo: "curves" = una curva per anno in ogni cella di una griglia. REGOLA PRIORITARIA, vale più delle altre: se l\'andamento nel tempo è il contenuto principale dei dati usa "curves", con valueField = una qualsiasi colonna della serie scelta.\n' : '',
     'Schemi colore disponibili (valore esatto per colorScheme, usato come base/fallback). REGOLA: se il campo valore ha ≤12 valori unici distinti (non bubble/heatmap), usa "' + TABLEAU_PALETTE_STR + '".',
     '- "#0066cc": blu singolo (feature neutre, dot generico)',
     '- "#00e5ff,#0066cc": ciano→blu (sequenziale continuo)',
@@ -6170,7 +6433,7 @@ function askAI(fields, type) {
 
   if (provider === 'mistral') {
     // JSON schema enforced by Mistral/OpenAI — no hallucinated field names
-    var vizEnum = ['bivariate','bubble','choropleth','dot','categorical','heatmap','feature','feature_categorical'];
+    var vizEnum = ['bivariate','bubble','choropleth','dot','categorical','heatmap','feature','feature_categorical'].concat(STATE.series.length ? 'curves' : []);
     var fieldNames = STATE.fields.map(function(f){ return f.name; }).concat(['$item$']);
     var responseSchema = {
       type: 'object',
@@ -6197,7 +6460,7 @@ function askAI(fields, type) {
       messages: [{ role: 'system', content: systemMsg }, { role: 'user', content: prompt }]
     };
   } else if (provider === 'openai') {
-    var vizEnumOai = ['bivariate','bubble','choropleth','dot','categorical','heatmap','feature','feature_categorical'];
+    var vizEnumOai = ['bivariate','bubble','choropleth','dot','categorical','heatmap','feature','feature_categorical'].concat(STATE.series.length ? 'curves' : []);
     var fieldNamesOai = STATE.fields.map(function(f){ return f.name; }).concat(['$item$']);
     var responseSchemaOai = {
       type: 'object',
@@ -6260,7 +6523,7 @@ function askAI(fields, type) {
 
       // normalize vizType
       vizType = String(vizType).toLowerCase().trim();
-      var valid = ['bivariate','bubble','choropleth','dot','categorical','heatmap','feature','feature_categorical'];
+      var valid = ['bivariate','bubble','choropleth','dot','categorical','heatmap','feature','feature_categorical'].concat(STATE.series.length ? 'curves' : []);
       if (!vizType || valid.indexOf(vizType) === -1) vizType = 'bubble'; // safe default
 
       // fill missing fields with schema fallbacks
@@ -7123,7 +7386,7 @@ document.getElementById('value-field').addEventListener('change', function() {
 // 'change' on release/blur would only draw the same map a second time.
 (function() {
   var configIds = ['viz-type', 'geo-field', 'value-field', 'size-field', 'title-field',
-                   'lookup-field', 'join-field', 'color-scheme'];
+                   'lookup-field', 'join-field', 'color-scheme', 'series-field', 'series-scale'];
   configIds.forEach(function(id) {
     var el = document.getElementById(id);
     if (!el) return;

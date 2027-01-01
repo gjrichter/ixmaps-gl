@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Waves of change 2 · like-for-like · US elections 2016–2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/ixmaps-gl@0/ixmaps-gl.js"></script>
+<script src="data/states.js"></script>
+<style>
+  :root { --dem:#2f6fd6; --rep:#d6322f; --ink:#1b1f27; }
+  html, body { margin:0; height:100%; font-family:-apple-system, "Helvetica Neue", sans-serif; background:#e9edf2; }
+  #map_div { position:absolute; inset:0; }
+  #hud { position:absolute; left:20px; bottom:28px; z-index:1000; color:var(--ink); pointer-events:none; }
+  #year { font-size:84px; font-weight:800; letter-spacing:-2px; line-height:.9; }
+  #year small { font-size:20px; letter-spacing:1px; font-weight:800; vertical-align:top; margin-left:10px; padding:3px 8px; border-radius:4px; background:#1b1f27; color:#fff; position:relative; top:10px; }
+  #year small .dot { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:8px; vertical-align:-1px; box-shadow:0 0 0 2px #fff; }
+  #year small[style] .dot { box-shadow:0 0 0 2px #1b1f27; }
+  #pres { font-size:16px; font-weight:700; margin-top:8px; }
+  #sub  { font-size:15px; font-weight:600; margin-top:6px; max-width:340px; }
+  #title { position:absolute; left:64px; top:18px; z-index:1000; color:var(--ink); max-width:340px; }
+  #title b { font-size:20px; display:block; } #title span { font-size:13px; opacity:.7; }
+  #key { position:absolute; right:20px; bottom:28px; z-index:1000; background:rgba(255,255,255,.9); padding:10px 14px; border-radius:8px;
+         font-size:12px; box-shadow:0 2px 8px rgba(0,0,0,.15); }
+  #key i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; }
+  #ctl { position:absolute; right:20px; top:18px; z-index:1000; }
+  #ctl button { font:inherit; padding:6px 12px; border:0; border-radius:6px; background:#1b1f27; color:#fff; cursor:pointer; margin-left:6px; }
+  #meter { position:absolute; left:0; bottom:0; height:4px; background:#1b1f27; z-index:1000; width:0; }
+</style>
+</head>
+<body>
+<div id="map_div"></div>
+<div id="title"><b>Waves of change</b><span>Swing in the Dem–Rep margin: presidential vs previous presidential, midterm vs previous presidential · 2016 → 2026 (2026 still being counted)</span></div>
+<div id="ctl"><button id="dir" title="Direction the wave travels">West → East</button><button id="play">Pause</button><button id="skip">Next ›</button></div>
+<div id="hud"><div id="year">2016<small>PRESIDENTIAL</small></div><div id="pres">President elected: Donald Trump (R)</div><div id="sub">2016 presidential vs 2012 presidential</div></div>
+<div id="key"><div><i style="background:var(--dem)"></i>Democratic gain ◣ leans left</div><div><i style="background:var(--rep)"></i>Republican gain ◢ leans right</div><div style="opacity:.65;margin-top:4px">Arrow size = swing in margin (pts, capped at 30)</div></div>
+<div id="meter"></div>
+<script>
+(function () {
+  var STEPS = [
+    { year: 2016, base: 2012, midterm: false, pres: "President elected: Donald Trump (R)", party: "R", label: "2016 presidential vs 2012 presidential" },
+    { year: 2018, base: 2016, midterm: true, pres: "Sitting president: Donald Trump (R)", party: "R", label: "2018 midterms (House) vs 2016 presidential" },
+    { year: 2020, base: 2016, midterm: false, pres: "President elected: Joe Biden (D)", party: "D", label: "2020 presidential vs 2016 presidential" },
+    { year: 2022, base: 2020, midterm: true, pres: "Sitting president: Joe Biden (D)", party: "D", label: "2022 midterms (House) vs 2020 presidential" },
+    { year: 2024, base: 2020, midterm: false, pres: "President elected: Donald Trump (R)", party: "R", label: "2024 presidential vs 2020 presidential" },
+    { year: 2026, base: 2024, midterm: true, pres: "Sitting president: Donald Trump (R)", party: "R", label: "2026 midterms (House) vs 2024 presidential — PRELIMINARY, 74–99% counted" }
+  ];
+  var NBANDS = 8, CAP = 30, STEP_MS = 5200, PAUSE_MS = 600, SPREAD = 0.55; // SPREAD = share of a step the wave takes to cross the map
+  var DEM = "#2f6fd6", REP = "#d6322f";
+  var data = window.STATES.filter(function (s) { return s.st !== "AK" && s.st !== "HI"; });
+  var lons = data.map(function (s) { return s.lon; }), LMIN = Math.min.apply(0, lons), LMAX = Math.max.apply(0, lons);
+  data.forEach(function (s) { s.band = Math.min(NBANDS - 1, Math.floor((s.lon - LMIN) / (LMAX - LMIN + 1e-9) * NBANDS)); });
+
+  var BASE = {}; STEPS.forEach(function (t) { BASE[t.year] = t.base; });
+  function SW(s, y) { var a = s["m" + y], b = s["m" + BASE[y]]; return (a == null || b == null) ? null : Math.round((a - b) * 100) / 100; }
+  var BYNAME = {}; data.forEach(function (s) { BYNAME[s.name] = s; });
+  var CURYEAR = 2018;
+  // the page's own chart: an arrow leaning left (Dem gain) or right (Rep gain)
+  ixmaps.waveArrow = function (doc, a) {
+    var NS = "http://www.w3.org/2000/svg", g = a.target, s = a.size || 1;
+    var st = BYNAME[a.item && a.item.szTitle], sw = st ? SW(st, CURYEAR) : Number(a.value);
+    var dem = sw >= 0, ang = dem ? -32 : 32;
+    var w = s * 0.5, len = s * 2.2, head = s * 0.95;
+    var grp = doc.createElementNS(NS, "g"); grp.setAttribute("transform", "rotate(" + ang + ")");
+    var p = doc.createElementNS(NS, "path");
+    p.setAttribute("d", "M" + (-w / 2) + ",0 L" + (-w / 2) + "," + (-(len - head)) + " L" + (-w) + "," + (-(len - head)) +
+      " L0," + (-len) + " L" + w + "," + (-(len - head)) + " L" + (w / 2) + "," + (-(len - head)) + " L" + (w / 2) + ",0 Z");
+    p.setAttribute("fill", dem ? DEM : REP); p.setAttribute("fill-opacity", "0.88");
+    p.setAttribute("stroke", "#fff"); p.setAttribute("stroke-width", s * 0.05);
+    grp.appendChild(p); g.appendChild(grp);
+    return {};
+  };
+
+  var THEME = function (b) { return "wave-b" + b; };
+  function bandData(year, b) {
+    return { type: "FeatureCollection", features: data.filter(function (s) { return s.band === b && SW(s, year) != null; }).map(function (s) {
+      var sw = SW(s, year);
+      return { type: "Feature", properties: { name: s.name, st: s.st, swing: sw, ab: Math.min(Math.abs(sw), CAP),
+          who: sw >= 0 ? "Democratic" : "Republican", note: (STEPS.filter(function (t) { return t.year === year; })[0].midterm ? "House vote vs previous presidential vote. " : "") + (year === 2026 && s.in26 != null ? "Preliminary: " + s.in26 + "% counted" : "") + (s.unc && s.unc.indexOf(String(year)) >= 0 ? " House: uncontested seats distort this margin" : "") },
+        geometry: { type: "Point", coordinates: [s.lon, s.lat] } };
+    }) };
+  }
+  function themeFor(year, b, scale) {
+    return ixmaps.layer(THEME(b), function (layer) { return layer
+      .data({ obj: bandData(year, b), type: "geojson" })
+      .binding({ geo: "geometry", value: "swing", size: "ab", title: "name" })
+      .type("CHART|USER|SIZE|NOLEGEND")
+      .style({ userdraw: "waveArrow", normalsizevalue: String(CAP), scale: String(scale), colorscheme: [DEM], showdata: "true" })
+      .meta({ name: THEME(b), title: THEME(b), tooltip: "<b>{{name}}</b><br>{{who}} gain: {{ab}} pts<br><i>{{note}}</i>" });
+    });
+  }
+
+  var api = null;
+  var mapP = ixmaps.Map("map_div", { mapService: "leaflet_vt", mapType: "VT_VOYAGER_LIGHT", legend: "closed", tools: false, mode: "pan" },
+    function (map) { return map.view([37.6, -96.0], 4.85).options({ objectscaling: "dynamic", normalSizeScale: "15000000", dynamicScalePow: "2" }); });
+  window._mapPromise = mapP;
+
+  function loadStep(i, then) {
+    var y = STEPS[i].year;
+    for (var b = 0; b < NBANDS; b++) { mapP.then(function (b) { return function (m) { m.layer(themeFor(y, b, 0.001), "direct"); }; }(b)); }
+    if (then) setTimeout(then, 400);
+  }
+  function setScale(b, v) { api.setThemeStyle(THEME(b), { scale: String(Math.max(v, 0.001)) }); }
+
+  var DIR = 1, MAXSCALE = 3.2, cur = -1, t0 = 0, playing = true, raf = null, lastDraw = 0;
+  function env(x) { x = Math.min(1, Math.max(0, x)); return Math.pow(Math.sin(Math.PI * x), 2); }
+  function frame(now) {
+    if (!playing) { raf = null; return; }
+    var el = now - t0;
+    if (now - lastDraw > 40) {
+      lastDraw = now;
+      var u = el / STEP_MS;
+      for (var b = 0; b < NBANDS; b++) {
+        var phase = ((DIR > 0 ? b : NBANDS - 1 - b) / (NBANDS - 1)) * SPREAD; // DIR>0: west bands first → wave travels east; DIR<0: east first → travels west
+        var x = (u - phase) / (1 - SPREAD);
+        setScale(b, env(x) * MAXSCALE);
+      }
+      document.getElementById("meter").style.width = (Math.min(1, u) * 100) + "%";
+    }
+    if (el >= STEP_MS + PAUSE_MS) { next(); return; }
+    raf = requestAnimationFrame(frame);
+  }
+  function show(i) {
+    cur = i; var s = STEPS[i]; CURYEAR = s.year;
+    var dot = "<i class=\"dot\" style=\"background:" + (s.party === "D" ? DEM : REP) + "\"></i>";   // president's party: a small dot only, so it can't read as "who won"
+    document.getElementById("year").innerHTML = s.year + (s.midterm ? "<small>" + dot + "MIDTERM</small>" : "<small style=\"background:#fff;color:#1b1f27;box-shadow:inset 0 0 0 2px #1b1f27\">" + dot + "PRESIDENTIAL</small>");
+    var pe = document.getElementById("pres"); pe.textContent = s.pres; pe.style.color = s.party === "D" ? DEM : REP;
+    document.getElementById("sub").textContent = s.label;
+    loadStep(i, function () { t0 = performance.now(); if (playing && !raf) raf = requestAnimationFrame(frame); });
+  }
+  function next() { cancelAnimationFrame(raf); raf = null; show((cur + 1) % STEPS.length); }
+  document.getElementById("play").onclick = function () {
+    playing = !playing; this.textContent = playing ? "Pause" : "Play";
+    if (playing && !raf) { t0 = performance.now(); raf = requestAnimationFrame(frame); }
+  };
+  document.getElementById("skip").onclick = next;
+  document.getElementById("dir").onclick = function () {
+    DIR = -DIR; this.textContent = DIR > 0 ? "West → East" : "East → West";
+    if (cur >= 0) { cancelAnimationFrame(raf); raf = null; show(cur); }   // restart this step in the new direction
+  };
+
+  mapP.then(function (m) {
+    api = m; window.__api = m;
+    setTimeout(function () { show(0); }, 800);
+  });
+})();
+</script>
+</body>
+</html>

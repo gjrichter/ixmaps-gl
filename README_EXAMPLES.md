@@ -123,7 +123,15 @@ page. It currently implements:
   `DEVIATION`; `VALUES` (beyond the bar or inside it, `valuedecimals`, `units`, `DTEXT`,
   `VALUEBACKGROUND`/`CTEXT`), `FADEIN`/`FADENEGATIVE`, `fillopacity`/`linecolor`/`linewidth`;
   `BOX` and `TITLE`; `XAXIS` (`style.xaxis`, else `label`; one per column with `gridx`) below the bars,
-  as flat, 45° up. `3D`, `VOLUME`, `COLUMN`, `DOTTED`, `TRENDLINE`, `ZOOM` and
+  as flat, 45° up. `COLUMN` with `3D` (ixmaps-gl only; flat draws plain bars) stands each bar up as a 3D
+  column (deck.gl `ColumnLayer`, cylinders, or square with `SQUARE`): the column's height is the bar's
+  length, its width the bar's, both in map metres: like a native deck.gl column it is fixed in the world, so
+  unlike the px-sized ixmaps charts it grows and shrinks with the map and is not rescaled by `objectscaling`
+  when the zoom changes (the metres are the bars' at the zoom where the object scale is 1, `normalSizeScale`, else at
+  the first draw); tilt the map with `.options({pitch: 60})`; sizing (`SIZE`, `normalsizevalue`, `sizepow`,
+  `rangescale`, `scale`), classes and colours are the bars'. Not drawn on columns: `VALUES` texts, `BOX`/`TITLE`,
+  `DECLUTTER`, negative bars (drawn up). A ColumnLayer has one radius, the mean of the bars' widths.
+  `VOLUME`, `DOTTED`, `TRENDLINE`, `ZOOM`, `3D` or `COLUMN` alone and
   field100 arithmetic are noted in the console and drawn as plain bars (`SMALLARROW` as `ARROW`).
   The tooltip's `{{theme.item.chart}}` is the item's bars enlarged (an SVG, 240 px wide: the same bars,
   colors, stacking, `gridx` columns, `SORT` and `XAXIS` texts), over the item's own range — the tallest
@@ -195,6 +203,10 @@ heights are fractions of the visible maximum and in metres tied to the bandwidth
 proportion with the zoom; the base is at sea level, not terrain). Unset it is 0.1: thin solids at opacity 0.25.
 An explicit value above 0 gives opaque terraces (0.9; an explicit `fillopacity` wins); 0 keeps the flat polygons.
 `examples/kde_terraces.html`
+
+`.type("KDE|LINES")` draws only the outlines of the bands (isolines) in the band colors: no fill, no terraces,
+`style.linewidth` px wide (default 1.5), opaque unless `fillopacity` is set. At runtime
+`changeThemeStyle(id, "type:LINES", "add" | "remove")` switches between the two.
 
 ### Page scripts, named data and the runtime API
 
@@ -829,6 +841,25 @@ or use a local copy (`<script src="ixmaps-gl.js"></script>`). A minimal page:
 See [`demo_accidents.html`](./stage/demo_accidents.html) for a minimal working page copied
 verbatim (config included) from a real ixmaps page — the only change is which script
 provides `ixmaps.layer`/`ixmaps.Map`.
+
+### Data search in the Smart Data Loader
+
+[`app/ixmaps-loader_70.html`](./app/ixmaps-loader_70.html) finds open data from a description ("incidenti stradali a
+Palermo"): type it in the start field, in the URL field, or in the chat ("cerca dati su ..."). It searches dati.gov.it,
+data.europa.eu, data.gouv.fr, HDX and Socrata, reads the head of the matching files, and offers only those that open in a
+browser and hold records, marking the ones with coordinates. With an AI key (Mistral, OpenAI, Anthropic) the AI writes
+the search terms and chooses among the results; without one the words are searched as typed. The page must be served over
+http(s), not opened as a file. Design and limits: [`app/search/SPEC.md`](./app/search/SPEC.md).
+
+### Yearly curves in the Smart Data Loader
+
+When a point file has one column per year ("F2004_incidenti", "F2005_incidenti" ...), the loader recognises the series and
+proposes "Curve per anno": a grid with one small curve per cell, the records of the cell summed or averaged year by year
+(`CHART|SYMBOL|PLOT|LINES|AREA|GRIDSIZE|AGGREGATE`). The panel chooses the series, sum or mean, the cell size and the
+vertical scale: per cell (every trend readable, heights not comparable) or common to all (amounts comparable),
+and how the curves look: moving average (`SMOOTH`), rounded line (`SPLINE`), `AREA`, `FADE`, a dot per year,
+`LASTARROW`. In the chat:
+"mostra i feriti per anno", "aggiungi smooth". Rules and limits: [`app/SPEC-series.md`](./app/SPEC-series.md).
 
 ## Grammar validation (opt-in)
 

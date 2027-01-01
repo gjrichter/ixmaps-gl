@@ -1,0 +1,844 @@
+{
+ "help": "https://www.dati.gov.it/opendata/api/3/action/help_show?name=package_search",
+ "success": true,
+ "result": {
+  "count": 164,
+  "facets": {},
+  "results": [
+   {
+    "author": null,
+    "author_email": null,
+    "creator_user_id": "e514c9c4-6d64-45d6-ae28-c70bd3592d59",
+    "id": "66dff7bf-bea7-43ce-913c-626918f7faa1",
+    "isopen": false,
+    "license_id": "Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)",
+    "license_title": "Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)",
+    "maintainer": null,
+    "maintainer_email": null,
+    "metadata_created": "2025-04-30T13:47:57.654936",
+    "metadata_modified": "2026-12-26T09:03:55.481008",
+    "name": "musei3-10",
+    "notes": "Musei nel territorio comunale",
+    "num_resources": 4,
+    "num_tags": 1,
+    "organization": {
+     "id": "2bbf9fca-aef9-4264-b4ef-31848f2cf206",
+     "name": "regione-marche",
+     "title": "Regione Marche",
+     "type": "organization",
+     "description": "",
+     "image_url": "",
+     "created": "2024-03-08T21:42:05.252251",
+     "is_organization": true,
+     "approval_status": "approved",
+     "state": "active"
+    },
+    "owner_org": "2bbf9fca-aef9-4264-b4ef-31848f2cf206",
+    "private": false,
+    "state": "active",
+    "title": "Musei",
+    "type": "dataset",
+    "url": "",
+    "version": null,
+    "extras": [
+     {
+      "key": "contact_name",
+      "value": "comune-di-san-severino-marche"
+     },
+     {
+      "key": "contact_uri",
+      "value": "https://dati.regione.marche.it/organization/d1401bc0-74c5-449f-a0d8-9da1b62bfb69"
+     },
+     {
+      "key": "guid",
+      "value": "https://dati.regione.marche.it/dataset/23712117-0076-412a-98ef-8fd93a6c389e"
+     },
+     {
+      "key": "landingpage",
+      "value": "https://dati.regione.marche.it/dataset/c_i158_dataset_musei"
+     },
+     {
+      "key": "provenance",
+      "value": "Dataset pubblicato da Comune di San Severino Marche nel catalogo GoodPA (https://dati.regione.marche.it/#), acquisito da Dati Gov IT tramite harvesting."
+     },
+     {
+      "key": "source_catalog_description",
+      "value": "Open Data Regione Marche"
+     },
+     {
+      "key": "source_catalog_homepage",
+      "value": "https://dati.regione.marche.it/#"
+     },
+     {
+      "key": "source_catalog_language",
+      "value": "http://publications.europa.eu/resource/authority/language/ITA"
+     },
+     {
+      "key": "source_catalog_modified",
+      "value": "2026-12-21T11:46:26.109456"
+     },
+     {
+      "key": "source_catalog_publisher",
+      "value": "{\"uri\": \"\", \"name\": \"Regione Marche\", \"email\": \"\", \"url\": \"\", \"type\": \"\"}"
+     },
+     {
+      "key": "source_catalog_title",
+      "value": "GoodPA"
+     },
+     {
+      "key": "uri",
+      "value": "https://dati.regione.marche.it/dataset/23712117-0076-412a-98ef-8fd93a6c389e"
+     },
+     {
+      "key": "theme",
+      "value": "[\"GOVE\"]"
+     },
+     {
+      "key": "harvest_object_id",
+      "value": "eb3ce15e-0f74-45e2-a7f5-d8abe1bd0f6c"
+     },
+     {
+      "key": "harvest_source_id",
+      "value": "5f24dbed-f7d5-48fb-b152-dbe02423aeff"
+     },
+     {
+      "key": "harvest_source_title",
+      "value": "Regione Marche"
+     },
+     {
+      "key": "identifier",
+      "value": "c_i158:c_i158_dataset_musei"
+     },
+     {
+      "key": "alternate_identifier",
+      "value": "[]"
+     },
+     {
+      "key": "themes_aggregate",
+      "value": "[{\"theme\": \"GOVE\", \"subthemes\": []}]"
+     },
+     {
+      "key": "publisher_name",
+      "value": "N/A"
+     },
+     {
+      "key": "publisher_identifier",
+      "value": "N/A"
+     },
+     {
+      "key": "issued",
+      "value": "2024-02-08T13:27:36.066078"
+     },
+     {
+      "key": "modified",
+      "value": "2022-11-11"
+     },
+     {
+      "key": "language",
+      "value": ""
+     },
+     {
+      "key": "holder_name",
+      "value": "Comune di San Severino Marche"
+     },
+     {
+      "key": "holder_identifier",
+      "value": "c_i158"
+     },
+     {
+      "key": "holder",
+      "value": "[{\"holder_identifier\": \"c_i158\", \"holder_name\": {\"it\": \"Comune di San Severino Marche\"}}]"
+     },
+     {
+      "key": "frequency",
+      "value": "UNKNOWN"
+     },
+     {
+      "key": "conforms_to",
+      "value": "[{\"identifier\": \"http://dati.gov.it/onto/dcatapit#\", \"title\": {\"it\": \"\", \"en\": \"\"}, \"description\": {\"it\": \"\", \"en\": \"\"}, \"referenceDocumentation\": []}]"
+     },
+     {
+      "key": "creator",
+      "value": "[]"
+     }
+    ],
+    "groups": [
+     {
+      "description": "Governo e settore pubblico",
+      "display_name": "Governo",
+      "id": "6f96c1fc-1107-4162-bc0d-f3dbdbd057c4",
+      "image_display_url": "",
+      "name": "governo",
+      "title": "Governo"
+     }
+    ],
+    "resources": [
+     {
+      "access_url": "http://turismo.comune.sanseverinomarche.mc.it/wp-content/blogs.dir/12/sites/12/csv/C_I158_dataset_musei_1668181618.csv",
+      "cache_last_updated": null,
+      "cache_url": null,
+      "created": "2025-04-30T13:47:57.655846",
+      "description": "File csv: musei",
+      "distribution_format": "csv",
+      "distribution_ref": "https://dati.regione.marche.it/dataset/23712117-0076-412a-98ef-8fd93a6c389e/resource/30cf4ec8-2293-4bb8-b30f-d8190e358c44",
+      "format": "CSV",
+      "hash": "",
+      "id": "7f959e03-57fa-47c8-a896-18c79f434051",
+      "last_modified": null,
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "license_id": "Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)",
+      "license_type": "https://w3id.org/italia/controlled-vocabulary/licences/A21_CCBY40",
+      "metadata_modified": "2026-05-08T10:43:36.312134",
+      "mimetype": "text/csv",
+      "mimetype_inner": null,
+      "name": "File csv: musei",
+      "package_id": "66dff7bf-bea7-43ce-913c-626918f7faa1",
+      "position": 0,
+      "resource_type": null,
+      "rights": "http://publications.europa.eu/resource/authority/access-right/PUBLIC",
+      "size": null,
+      "state": "active",
+      "uri": "https://dati.regione.marche.it/dataset/23712117-0076-412a-98ef-8fd93a6c389e/resource/30cf4ec8-2293-4bb8-b30f-d8190e358c44",
+      "url": "http://turismo.comune.sanseverinomarche.mc.it/wp-content/blogs.dir/12/sites/12/csv/C_I158_dataset_musei_1668181618.csv",
+      "url_type": null
+     },
+     {
+      "access_url": "http://turismo.comune.sanseverinomarche.mc.it/wp-content/blogs.dir/12/sites/12/csv/C_I158_dataset_musei_1668181667.csv",
+      "cache_last_updated": null,
+      "cache_url": null,
+      "created": "2025-04-30T13:47:57.655849",
+      "description": "File csv: musei",
+      "distribution_format": "csv",
+      "distribution_ref": "https://dati.regione.marche.it/dataset/23712117-0076-412a-98ef-8fd93a6c389e/resource/8fdb7347-9dd8-4d9d-8cba-932bc11643d3",
+      "format": "CSV",
+      "hash": "",
+      "id": "e5e46e80-6948-49fc-9c44-5a1d5d5aa189",
+      "last_modified": null,
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "license_id": "Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)",
+      "license_type": "https://w3id.org/italia/controlled-vocabulary/licences/A21_CCBY40",
+      "metadata_modified": "2026-05-08T10:43:36.312236",
+      "mimetype": "text/csv",
+      "mimetype_inner": null,
+      "name": "File csv: musei",
+      "package_id": "66dff7bf-bea7-43ce-913c-626918f7faa1",
+      "position": 1,
+      "resource_type": null,
+      "rights": "http://publications.europa.eu/resource/authority/access-right/PUBLIC",
+      "size": null,
+      "state": "active",
+      "uri": "https://dati.regione.marche.it/dataset/23712117-0076-412a-98ef-8fd93a6c389e/resource/8fdb7347-9dd8-4d9d-8cba-932bc11643d3",
+      "url": "http://turismo.comune.sanseverinomarche.mc.it/wp-content/blogs.dir/12/sites/12/csv/C_I158_dataset_musei_1668181667.csv",
+      "url_type": null
+     },
+     {
+      "access_url": "http://turismo.comune.sanseverinomarche.mc.it/wp-content/blogs.dir/12/sites/12/json/C_I158_dataset_musei_1668181480.json",
+      "cache_last_updated": null,
+      "cache_url": null,
+      "created": "2025-04-30T13:47:57.655851",
+      "description": "File json: musei",
+      "distribution_format": "json",
+      "distribution_ref": "https://dati.regione.marche.it/dataset/23712117-0076-412a-98ef-8fd93a6c389e/resource/d1c78ba7-c3a0-4b68-99df-8fde06a90f6a",
+      "format": "JSON",
+      "hash": "",
+      "id": "e6da0aa2-6a91-4b2c-ad46-cd0803276ef2",
+      "last_modified": null,
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "license_id": "Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)",
+      "license_type": "https://w3id.org/italia/controlled-vocabulary/licences/A21_CCBY40",
+      "metadata_modified": "2026-05-08T10:43:36.312307",
+      "mimetype": "application/json",
+      "mimetype_inner": null,
+      "name": "File json: musei",
+      "package_id": "66dff7bf-bea7-43ce-913c-626918f7faa1",
+      "position": 2,
+      "resource_type": null,
+      "rights": "http://publications.europa.eu/resource/authority/access-right/PUBLIC",
+      "size": null,
+      "state": "active",
+      "uri": "https://dati.regione.marche.it/dataset/23712117-0076-412a-98ef-8fd93a6c389e/resource/d1c78ba7-c3a0-4b68-99df-8fde06a90f6a",
+      "url": "http://turismo.comune.sanseverinomarche.mc.it/wp-content/blogs.dir/12/sites/12/json/C_I158_dataset_musei_1668181480.json",
+      "url_type": null
+     },
+     {
+      "access_url": "http://turismo.comune.sanseverinomarche.mc.it/wp-content/blogs.dir/12/sites/12/json/C_I158_dataset_musei_1668181667.json",
+      "cache_last_updated": null,
+      "cache_url": null,
+      "created": "2025-04-30T13:47:57.655852",
+      "description": "File json: musei",
+      "distribution_format": "json",
+      "distribution_ref": "https://dati.regione.marche.it/dataset/23712117-0076-412a-98ef-8fd93a6c389e/resource/ec5a2bde-d2dc-44b1-8c5a-1a52ecf07142",
+      "format": "JSON",
+      "hash": "",
+      "id": "c9556c72-6d2f-4be5-b426-69bbf607d1d1",
+      "last_modified": null,
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "license_id": "Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)",
+      "license_type": "https://w3id.org/italia/controlled-vocabulary/licences/A21_CCBY40",
+      "metadata_modified": "2026-05-08T10:43:36.312375",
+      "mimetype": "application/json",
+      "mimetype_inner": null,
+      "name": "File json: musei",
+      "package_id": "66dff7bf-bea7-43ce-913c-626918f7faa1",
+      "position": 3,
+      "resource_type": null,
+      "rights": "http://publications.europa.eu/resource/authority/access-right/PUBLIC",
+      "size": null,
+      "state": "active",
+      "uri": "https://dati.regione.marche.it/dataset/23712117-0076-412a-98ef-8fd93a6c389e/resource/ec5a2bde-d2dc-44b1-8c5a-1a52ecf07142",
+      "url": "http://turismo.comune.sanseverinomarche.mc.it/wp-content/blogs.dir/12/sites/12/json/C_I158_dataset_musei_1668181667.json",
+      "url_type": null
+     }
+    ],
+    "tags": [
+     {
+      "display_name": "gestione-territorio",
+      "id": "99222013-3646-4e79-a2f8-3c2235c42faa",
+      "name": "gestione-territorio",
+      "state": "active",
+      "vocabulary_id": null
+     }
+    ],
+    "relationships_as_subject": [],
+    "relationships_as_object": [],
+    "dataset_is_local": false,
+    "holder_name": "Regione Marche",
+    "holder_identifier": "r_marche",
+    "issued": "2024-02-08T13:27:36.066078"
+   },
+   {
+    "author": null,
+    "author_email": null,
+    "creator_user_id": "e514c9c4-6d64-45d6-ae28-c70bd3592d59",
+    "id": "84bc80b1-3ed8-4eec-b0cb-0535935089d9",
+    "isopen": false,
+    "license_id": "Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)",
+    "license_title": "Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)",
+    "maintainer": null,
+    "maintainer_email": null,
+    "metadata_created": "2026-01-22T20:11:07.355766",
+    "metadata_modified": "2026-10-24T11:44:05.703052",
+    "name": "musei1-1",
+    "notes": "Musei in Prato e provincia",
+    "num_resources": 3,
+    "num_tags": 2,
+    "organization": {
+     "id": "9bcd4050-eecd-400b-8196-cd4db7b38c58",
+     "name": "regione-toscana",
+     "title": "Regione Toscana",
+     "type": "organization",
+     "description": "",
+     "image_url": "",
+     "created": "2024-03-08T21:54:09.033196",
+     "is_organization": true,
+     "approval_status": "approved",
+     "state": "active"
+    },
+    "owner_org": "9bcd4050-eecd-400b-8196-cd4db7b38c58",
+    "private": false,
+    "state": "active",
+    "title": "Musei",
+    "type": "dataset",
+    "url": "",
+    "version": null,
+    "extras": [
+     {
+      "key": "contact_email",
+      "value": "p.boscolo@comune.prato.it"
+     },
+     {
+      "key": "contact_name",
+      "value": "Comune di Prato"
+     },
+     {
+      "key": "contact_uri",
+      "value": "https://dati.toscana.it/organization/64c0c627-4a8c-4679-976b-ab269a6ad39d"
+     },
+     {
+      "key": "guid",
+      "value": "https://dati.toscana.it/dataset/ebb1ce4e-95cd-4896-bee2-c33769667795"
+     },
+     {
+      "key": "landingpage",
+      "value": "https://dati.toscana.it/dataset/musei#"
+     },
+     {
+      "key": "provenance",
+      "value": "Dataset pubblicato da Comune di Prato, acquisito da Dati Gov IT tramite harvesting."
+     },
+     {
+      "key": "source_catalog_publisher",
+      "value": "{}"
+     },
+     {
+      "key": "temporal_start",
+      "value": "2020-10-22"
+     },
+     {
+      "key": "uri",
+      "value": "https://dati.toscana.it/dataset/ebb1ce4e-95cd-4896-bee2-c33769667795"
+     },
+     {
+      "key": "theme",
+      "value": "[\"EDUC\"]"
+     },
+     {
+      "key": "harvest_object_id",
+      "value": "ca70f335-18c7-4ffa-9370-cb7863e37550"
+     },
+     {
+      "key": "harvest_source_id",
+      "value": "8353b10d-af40-4340-adf4-3f96ef8e58be"
+     },
+     {
+      "key": "harvest_source_title",
+      "value": "Regione Toscana"
+     },
+     {
+      "key": "identifier",
+      "value": "stradario_indirizzario_musei"
+     },
+     {
+      "key": "alternate_identifier",
+      "value": "[]"
+     },
+     {
+      "key": "themes_aggregate",
+      "value": "[{\"theme\": \"EDUC\", \"subthemes\": []}]"
+     },
+     {
+      "key": "publisher_name",
+      "value": "Comune di Prato"
+     },
+     {
+      "key": "publisher_identifier",
+      "value": "c_g999"
+     },
+     {
+      "key": "issued",
+      "value": "2020-09-30"
+     },
+     {
+      "key": "modified",
+      "value": "2020-10-22"
+     },
+     {
+      "key": "geographical_geonames_url",
+      "value": "https://www.geonames.org/3175395"
+     },
+     {
+      "key": "language",
+      "value": "ITA"
+     },
+     {
+      "key": "temporal_coverage",
+      "value": "[{\"temporal_start\": \"2020-10-22\"}]"
+     },
+     {
+      "key": "holder_name",
+      "value": "Comune di Prato"
+     },
+     {
+      "key": "holder_identifier",
+      "value": "c_g999"
+     },
+     {
+      "key": "holder",
+      "value": "[{\"holder_identifier\": \"c_g999\", \"holder_name\": {\"it\": \"Comune di Prato\"}}]"
+     },
+     {
+      "key": "frequency",
+      "value": "IRREG"
+     },
+     {
+      "key": "conforms_to",
+      "value": "[{\"identifier\": \"http://dati.gov.it/onto/dcatapit#\", \"title\": {\"it\": \"\", \"en\": \"\"}, \"description\": {\"it\": \"\", \"en\": \"\"}, \"referenceDocumentation\": []}]"
+     },
+     {
+      "key": "creator",
+      "value": "[]"
+     }
+    ],
+    "groups": [
+     {
+      "description": "Istruzione, cultura e sport",
+      "display_name": "Cultura",
+      "id": "c0936957-64e6-452b-875d-ba4ea3e12fad",
+      "image_display_url": "",
+      "name": "cultura",
+      "title": "Cultura"
+     }
+    ],
+    "resources": [
+     {
+      "access_url": "http://odn.comune.prato.it/dataset/ebb1ce4e-95cd-4896-bee2-c33769667795/resource/1f1624fa-7e47-4f23-b883-073d06020a20/download/musei.kml",
+      "cache_last_updated": null,
+      "cache_url": null,
+      "created": "2026-01-22T20:11:07.358547",
+      "description": "Musei in Prato e provincia",
+      "distribution_format": "KML",
+      "distribution_ref": "https://dati.toscana.it/dataset/ebb1ce4e-95cd-4896-bee2-c33769667795/resource/1f1624fa-7e47-4f23-b883-073d06020a20",
+      "download_url": "http://odn.comune.prato.it/dataset/ebb1ce4e-95cd-4896-bee2-c33769667795/resource/1f1624fa-7e47-4f23-b883-073d06020a20/download/musei.kml",
+      "format": "KML",
+      "hash": "",
+      "id": "4dfe5a7e-5b84-43ed-a832-da00d61fa549",
+      "issued": "2020-09-30T12:51:07.326989",
+      "last_modified": null,
+      "license": "http://creativecommons.org/licenses/by/4.0/it/",
+      "license_id": "Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)",
+      "license_type": "https://w3id.org/italia/controlled-vocabulary/licences/A21_CCBY40",
+      "metadata_modified": "2026-05-09T12:48:07.201026",
+      "mimetype": "https://iana.org/assignments/media-types/application/vnd.google-earth.kml+xml",
+      "mimetype_inner": null,
+      "modified": "2023-09-05T13:01:12.464904",
+      "name": "Musei (kml)",
+      "package_id": "84bc80b1-3ed8-4eec-b0cb-0535935089d9",
+      "position": 0,
+      "resource_type": null,
+      "rights": "http://publications.europa.eu/resource/authority/access-right/PUBLIC",
+      "size": 9000,
+      "state": "active",
+      "uri": "https://dati.toscana.it/dataset/ebb1ce4e-95cd-4896-bee2-c33769667795/resource/1f1624fa-7e47-4f23-b883-073d06020a20",
+      "url": "http://odn.comune.prato.it/dataset/ebb1ce4e-95cd-4896-bee2-c33769667795/resource/1f1624fa-7e47-4f23-b883-073d06020a20/download/musei.kml",
+      "url_type": null
+     },
+     {
+      "access_url": "http://odn.comune.prato.it/dataset/ebb1ce4e-95cd-4896-bee2-c33769667795/resource/85cb8a2c-1f8e-4a74-8916-62109e5c49bb/download/musei.csv",
+      "cache_last_updated": null,
+      "cache_url": null,
+      "created": "2026-01-22T20:11:07.358550",
+      "description": "Musei in Prato e provincia",
+      "distribution_format": "CSV",
+      "distribution_ref": "https://dati.toscana.it/dataset/ebb1ce4e-95cd-4896-bee2-c33769667795/resource/85cb8a2c-1f8e-4a74-8916-62109e5c49bb",
+      "download_url": "http://odn.comune.prato.it/dataset/ebb1ce4e-95cd-4896-bee2-c33769667795/resource/85cb8a2c-1f8e-4a74-8916-62109e5c49bb/download/musei.csv",
+      "format": "CSV",
+      "hash": "",
+      "id": "dfa346d7-7a95-42e4-9c4b-327c96f333e8",
+      "issued": "2020-09-30T12:52:48.768943",
+      "last_modified": null,
+      "license": "http://creativecommons.org/licenses/by/4.0/it/",
+      "license_id": "Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)",
+      "license_type": "https://w3id.org/italia/controlled-vocabulary/licences/A21_CCBY40",
+      "metadata_modified": "2026-05-09T12:48:07.201133",
+      "mimetype": "https://iana.org/assignments/media-types/text/csv",
+      "mimetype_inner": null,
+      "modified": "2023-09-05T13:01:12.465994",
+      "name": "Musei (csv)",
+      "package_id": "84bc80b1-3ed8-4eec-b0cb-0535935089d9",
+      "position": 1,
+      "resource_type": null,
+      "rights": "http://publications.europa.eu/resource/authority/access-right/PUBLIC",
+      "size": 3000,
+      "state": "active",
+      "uri": "https://dati.toscana.it/dataset/ebb1ce4e-95cd-4896-bee2-c33769667795/resource/85cb8a2c-1f8e-4a74-8916-62109e5c49bb",
+      "url": "http://odn.comune.prato.it/dataset/ebb1ce4e-95cd-4896-bee2-c33769667795/resource/85cb8a2c-1f8e-4a74-8916-62109e5c49bb/download/musei.csv",
+      "url_type": null
+     },
+     {
+      "access_url": "http://odn.comune.prato.it/dataset/ebb1ce4e-95cd-4896-bee2-c33769667795/resource/ff16b399-3360-4e62-9238-c618eaf90020/download/musei.zip",
+      "cache_last_updated": null,
+      "cache_url": null,
+      "created": "2026-01-22T20:11:07.358552",
+      "description": "Musei in Prato e provincia",
+      "distribution_format": "SHP",
+      "distribution_ref": "https://dati.toscana.it/dataset/ebb1ce4e-95cd-4896-bee2-c33769667795/resource/ff16b399-3360-4e62-9238-c618eaf90020",
+      "download_url": "http://odn.comune.prato.it/dataset/ebb1ce4e-95cd-4896-bee2-c33769667795/resource/ff16b399-3360-4e62-9238-c618eaf90020/download/musei.zip",
+      "format": "SHP",
+      "hash": "",
+      "id": "dc79cfa0-b408-4498-bacd-2c6c4afc313f",
+      "issued": "2020-10-22T09:49:16.871315",
+      "last_modified": null,
+      "license": "http://creativecommons.org/licenses/by/4.0/it/",
+      "license_id": "Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)",
+      "license_type": "https://w3id.org/italia/controlled-vocabulary/licences/A21_CCBY40",
+      "metadata_modified": "2026-05-09T12:48:07.201210",
+      "mimetype": "application/zip",
+      "mimetype_inner": null,
+      "modified": "2023-09-05T13:01:12.467058",
+      "name": "Musei (shp.zip)",
+      "package_id": "84bc80b1-3ed8-4eec-b0cb-0535935089d9",
+      "position": 2,
+      "resource_type": null,
+      "rights": "http://publications.europa.eu/resource/authority/access-right/PUBLIC",
+      "size": 3000,
+      "state": "active",
+      "uri": "https://dati.toscana.it/dataset/ebb1ce4e-95cd-4896-bee2-c33769667795/resource/ff16b399-3360-4e62-9238-c618eaf90020",
+      "url": "http://odn.comune.prato.it/dataset/ebb1ce4e-95cd-4896-bee2-c33769667795/resource/ff16b399-3360-4e62-9238-c618eaf90020/download/musei.zip",
+      "url_type": null
+     }
+    ],
+    "tags": [
+     {
+      "display_name": "comune-di-prato",
+      "id": "b5a99095-c775-46aa-b285-3019ec0008b5",
+      "name": "comune-di-prato",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "istruzione--cultura-e-sport",
+      "id": "43dd4df6-e9bd-4342-abfa-a66d2a44d79b",
+      "name": "istruzione--cultura-e-sport",
+      "state": "active",
+      "vocabulary_id": null
+     }
+    ],
+    "relationships_as_subject": [],
+    "relationships_as_object": [],
+    "dataset_is_local": false,
+    "holder_name": "Regione Toscana",
+    "holder_identifier": "r_toscan",
+    "issued": "2020-09-30"
+   },
+   {
+    "author": null,
+    "author_email": null,
+    "creator_user_id": "e514c9c4-6d64-45d6-ae28-c70bd3592d59",
+    "id": "89b0969b-bd9e-4630-a8fc-29f89f474dbc",
+    "isopen": false,
+    "license_id": "Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)",
+    "license_title": "Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)",
+    "maintainer": null,
+    "maintainer_email": null,
+    "metadata_created": "2025-04-30T15:15:34.249153",
+    "metadata_modified": "2026-12-26T09:29:23.700917",
+    "name": "musei3-36",
+    "notes": "Musei nel territorio comunale",
+    "num_resources": 2,
+    "num_tags": 1,
+    "organization": {
+     "id": "2bbf9fca-aef9-4264-b4ef-31848f2cf206",
+     "name": "regione-marche",
+     "title": "Regione Marche",
+     "type": "organization",
+     "description": "",
+     "image_url": "",
+     "created": "2024-03-08T21:42:05.252251",
+     "is_organization": true,
+     "approval_status": "approved",
+     "state": "active"
+    },
+    "owner_org": "2bbf9fca-aef9-4264-b4ef-31848f2cf206",
+    "private": false,
+    "state": "active",
+    "title": "Musei",
+    "type": "dataset",
+    "url": "",
+    "version": null,
+    "extras": [
+     {
+      "key": "contact_email",
+      "value": "comunecastelraimondo@pec.it"
+     },
+     {
+      "key": "contact_name",
+      "value": "comune-di-castelraimondo"
+     },
+     {
+      "key": "contact_uri",
+      "value": "https://dati.regione.marche.it/organization/3ed72420-8a97-413a-b887-2f78e5751197"
+     },
+     {
+      "key": "guid",
+      "value": "https://dati.regione.marche.it/dataset/3de9ccad-44ee-4fac-a408-caf972470b99"
+     },
+     {
+      "key": "landingpage",
+      "value": "https://dati.regione.marche.it/dataset/c_c251_dataset_musei"
+     },
+     {
+      "key": "provenance",
+      "value": "Dataset pubblicato da Comune di Castelraimondo nel catalogo GoodPA (https://dati.regione.marche.it/#), acquisito da Dati Gov IT tramite harvesting."
+     },
+     {
+      "key": "source_catalog_description",
+      "value": "Open Data Regione Marche"
+     },
+     {
+      "key": "source_catalog_homepage",
+      "value": "https://dati.regione.marche.it/#"
+     },
+     {
+      "key": "source_catalog_language",
+      "value": "http://publications.europa.eu/resource/authority/language/ITA"
+     },
+     {
+      "key": "source_catalog_modified",
+      "value": "2026-12-21T11:46:26.109456"
+     },
+     {
+      "key": "source_catalog_publisher",
+      "value": "{\"uri\": \"\", \"name\": \"Regione Marche\", \"email\": \"\", \"url\": \"\", \"type\": \"\"}"
+     },
+     {
+      "key": "source_catalog_title",
+      "value": "GoodPA"
+     },
+     {
+      "key": "uri",
+      "value": "https://dati.regione.marche.it/dataset/3de9ccad-44ee-4fac-a408-caf972470b99"
+     },
+     {
+      "key": "theme",
+      "value": "[\"GOVE\"]"
+     },
+     {
+      "key": "harvest_object_id",
+      "value": "8788f6f6-5049-4cd0-82ad-0b19f362c5bc"
+     },
+     {
+      "key": "harvest_source_id",
+      "value": "5f24dbed-f7d5-48fb-b152-dbe02423aeff"
+     },
+     {
+      "key": "harvest_source_title",
+      "value": "Regione Marche"
+     },
+     {
+      "key": "identifier",
+      "value": "c_c251:c_c251_dataset_musei"
+     },
+     {
+      "key": "alternate_identifier",
+      "value": "[]"
+     },
+     {
+      "key": "themes_aggregate",
+      "value": "[{\"theme\": \"GOVE\", \"subthemes\": []}]"
+     },
+     {
+      "key": "publisher_name",
+      "value": "N/A"
+     },
+     {
+      "key": "publisher_identifier",
+      "value": "N/A"
+     },
+     {
+      "key": "issued",
+      "value": "2024-02-08T09:20:30.776966"
+     },
+     {
+      "key": "modified",
+      "value": "2020-10-09"
+     },
+     {
+      "key": "language",
+      "value": ""
+     },
+     {
+      "key": "holder_name",
+      "value": "Comune di Castelraimondo"
+     },
+     {
+      "key": "holder_identifier",
+      "value": "c_c251"
+     },
+     {
+      "key": "holder",
+      "value": "[{\"holder_identifier\": \"c_c251\", \"holder_name\": {\"it\": \"Comune di Castelraimondo\"}}]"
+     },
+     {
+      "key": "frequency",
+      "value": "UNKNOWN"
+     },
+     {
+      "key": "conforms_to",
+      "value": "[{\"identifier\": \"http://dati.gov.it/onto/dcatapit#\", \"title\": {\"it\": \"\", \"en\": \"\"}, \"description\": {\"it\": \"\", \"en\": \"\"}, \"referenceDocumentation\": []}]"
+     },
+     {
+      "key": "creator",
+      "value": "[]"
+     }
+    ],
+    "groups": [
+     {
+      "description": "Governo e settore pubblico",
+      "display_name": "Governo",
+      "id": "6f96c1fc-1107-4162-bc0d-f3dbdbd057c4",
+      "image_display_url": "",
+      "name": "governo",
+      "title": "Governo"
+     }
+    ],
+    "resources": [
+     {
+      "access_url": "http://turismo.comune.castelraimondo.mc.it/wp-content/blogs.dir/27/sites/27/csv/C_C251_dataset_musei_1599726795.csv",
+      "cache_last_updated": null,
+      "cache_url": null,
+      "created": "2025-04-30T15:15:34.250938",
+      "description": "File csv: musei",
+      "distribution_format": "csv",
+      "distribution_ref": "https://dati.regione.marche.it/dataset/3de9ccad-44ee-4fac-a408-caf972470b99/resource/493863da-c6cb-4ee4-9878-053fc54c33c7",
+      "format": "CSV",
+      "hash": "",
+      "id": "89cd0f65-6b26-44f7-9624-a5b1e77f3075",
+      "last_modified": null,
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "license_id": "Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)",
+      "license_type": "https://w3id.org/italia/controlled-vocabulary/licences/A21_CCBY40",
+      "metadata_modified": "2026-05-08T11:20:58.668204",
+      "mimetype": "text/csv",
+      "mimetype_inner": null,
+      "name": "File csv: musei",
+      "package_id": "89b0969b-bd9e-4630-a8fc-29f89f474dbc",
+      "position": 0,
+      "resource_type": null,
+      "rights": "http://publications.europa.eu/resource/authority/access-right/PUBLIC",
+      "size": null,
+      "state": "active",
+      "uri": "https://dati.regione.marche.it/dataset/3de9ccad-44ee-4fac-a408-caf972470b99/resource/493863da-c6cb-4ee4-9878-053fc54c33c7",
+      "url": "http://turismo.comune.castelraimondo.mc.it/wp-content/blogs.dir/27/sites/27/csv/C_C251_dataset_musei_1599726795.csv",
+      "url_type": null
+     },
+     {
+      "access_url": "http://turismo.comune.castelraimondo.mc.it/wp-content/blogs.dir/27/sites/27/json/C_C251_dataset_musei_1599726795.json",
+      "cache_last_updated": null,
+      "cache_url": null,
+      "created": "2025-04-30T15:15:34.250944",
+      "description": "File json: musei",
+      "distribution_format": "json",
+      "distribution_ref": "https://dati.regione.marche.it/dataset/3de9ccad-44ee-4fac-a408-caf972470b99/resource/8efba995-7c64-4b83-9df3-a0cf4bab85af",
+      "format": "JSON",
+      "hash": "",
+      "id": "68e058f1-4f4d-459d-b626-929480d15537",
+      "last_modified": null,
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "license_id": "Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)",
+      "license_type": "https://w3id.org/italia/controlled-vocabulary/licences/A21_CCBY40",
+      "metadata_modified": "2026-05-08T11:20:58.668310",
+      "mimetype": "application/json",
+      "mimetype_inner": null,
+      "name": "File json: musei",
+      "package_id": "89b0969b-bd9e-4630-a8fc-29f89f474dbc",
+      "position": 1,
+      "resource_type": null,
+      "rights": "http://publications.europa.eu/resource/authority/access-right/PUBLIC",
+      "size": null,
+      "state": "active",
+      "uri": "https://dati.regione.marche.it/dataset/3de9ccad-44ee-4fac-a408-caf972470b99/resource/8efba995-7c64-4b83-9df3-a0cf4bab85af",
+      "url": "http://turismo.comune.castelraimondo.mc.it/wp-content/blogs.dir/27/sites/27/json/C_C251_dataset_musei_1599726795.json",
+      "url_type": null
+     }
+    ],
+    "tags": [
+     {
+      "display_name": "gestione-territorio",
+      "id": "99222013-3646-4e79-a2f8-3c2235c42faa",
+      "name": "gestione-territorio",
+      "state": "active",
+      "vocabulary_id": null
+     }
+    ],
+    "relationships_as_subject": [],
+    "relationships_as_object": [],
+    "dataset_is_local": false,
+    "holder_name": "Regione Marche",
+    "holder_identifier": "r_marche",
+    "issued": "2024-02-08T09:20:30.776966"
+   }
+  ],
+  "sort": "score desc, metadata_modified desc",
+  "search_facets": {}
+ }
+}

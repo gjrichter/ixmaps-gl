@@ -194,6 +194,13 @@ $Log:index_only_map_embed.html,v $
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/ixmaps-gl@0/ixmaps-gl.js"></script>
 
     <script type="text/javascript" src="./js/dataprovider_flatgeobuffer_sezioni.js"></script>
+    <script type="text/javascript">
+        // the region (ISTAT code, 03 = Lombardia) and comune filter ("*" = all) layer.js builds its regional
+        // sezioni URLs and filters from — the flat page set them before loading layer.js (undefined gave
+        // ".../Rundefined_indicatori_2021_sezioni.csv.gz", a 403)
+        ixmaps.regione = "03";
+        ixmaps.procom = "*";
+    </script>
     <script type="text/javascript" src="./js/layer.js"></script>
 
     <!--========================================================================= -->
@@ -485,7 +492,7 @@ $Log:index_only_map_embed.html,v $
 					name: "dataquery_flatgeobuffer",
                     ext: "http://data.ixmaps.com.s3.amazonaws.com/TestData/istat_basi_territoriali_2021_indicatore_joined.fgb"
 				})
-				.type("FEATURE")
+				.type("FEATURE|LOCKED")
 				.binding({
 					id: "SEZ21_ID",
 					size: "SHAPE_Area"

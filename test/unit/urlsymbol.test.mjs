@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const ENGINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'ixmaps-gl.js');
@@ -47,4 +48,16 @@ test('_urlSymbolOf: a data: image URI is a symbol file (fetch reads it on file:/
   assert.equal(r._urlSymbolOf('data:image/png;base64,AAAA'), 'data:image/png;base64,AAAA');
   assert.equal(r._urlSymbolOf('data:text/html,<b>x</b>'), null);
   assert.equal(rt({ symbols: ['data:image/svg+xml,x'] })._resolveSymbolUrl({ cat: 0 }), 'data:image/svg+xml,x');
+});
+
+test('_urlSymbolIcon: until the symbol file is there its placeholder is fully transparent (it was a half-opaque blue pixel, drawn as violet squares)', () => {
+  win.fetch = () => new Promise(() => {}); // the file never arrives
+  const icon = rt({})._urlSymbolIcon('https://x/y/car.svg');
+  assert.match(icon.id, /^seq-sym-pending:/);
+  const png = Buffer.from(icon.url.split(',')[1], 'base64');
+  assert.equal(png[25], 6); // RGBA
+  const at = png.indexOf('IDAT');
+  const row = zlib.inflateSync(png.subarray(at + 4, at + 4 + png.readUInt32BE(at - 4)));
+  assert.equal(row.length, 5); // filter byte + one pixel
+  assert.equal(row[4], 0); // alpha
 });

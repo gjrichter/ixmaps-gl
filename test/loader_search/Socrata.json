@@ -1,0 +1,666 @@
+{
+ "results": [
+  {
+   "resource": {
+    "name": "Electric Vehicle Charging Stations",
+    "id": "jfhb-ebu6",
+    "resource_name": null,
+    "parent_fxf": [],
+    "description": "Existing public Electric Vehicle (EV) charging stations within Connecticut from\nUS DOE map found at https://afdc.energy.gov/stations/#/find/nearest\ncomplemented with research done by DEEP as of 05/27/2020",
+    "attribution": "Department of Energy and Environmental Protection",
+    "attribution_link": "https://portal.ct.gov/DEEP/Air/Mobile-Sources/EVConnecticut/EVConnecticut---Home",
+    "contact_email": null,
+    "type": "dataset",
+    "updatedAt": "2023-09-05T18:55:29.000Z",
+    "createdAt": "2020-05-19T13:19:09.000Z",
+    "metadata_updated_at": "2023-09-05T18:55:29.000Z",
+    "data_updated_at": "2020-05-20T19:20:46.000Z",
+    "page_views": {
+     "page_views_last_week": 39,
+     "page_views_last_month": 172,
+     "page_views_total": 6429,
+     "page_views_last_week_log": 5.321928094887363,
+     "page_views_last_month_log": 7.4346282276367255,
+     "page_views_total_log": 12.65060302221531
+    },
+    "columns_name": [
+     "City",
+     "Planning Regions",
+     "EV Other Info",
+     "Zip Code",
+     "EV Level2 EVSE Num",
+     "EV Level1 EVSE Num",
+     "Counties",
+     "Station Name",
+     "New Georeferenced Column",
+     "Access Days Time",
+     "Street Address",
+     "Town Index",
+     "EV DC Fast Count"
+    ],
+    "columns_field_name": [
+     "city",
+     ":@computed_region_snd5_k6zv",
+     "ev_other_info",
+     ":@computed_region_nhmp_cq6b",
+     "ev_level2_evse_num",
+     "ev_level1_evse_num",
+     ":@computed_region_dam5_q64j",
+     "station_name",
+     "geocoded_column",
+     "access_days_time",
+     "street_address",
+     ":@computed_region_m4y2_whse",
+     "ev_dc_fast_count"
+    ],
+    "columns_datatype": [
+     "Text",
+     "Number",
+     "Text",
+     "Number",
+     "Text",
+     "Text",
+     "Number",
+     "Text",
+     "Point",
+     "Text",
+     "Text",
+     "Number",
+     "Text"
+    ],
+    "columns_description": [
+     "City",
+     "",
+     "EV Other Info",
+     "",
+     "EV Level2 EVSE Number",
+     "EV Level1 EVSE Number",
+     "",
+     "Station Name",
+     "",
+     "Access Days Time",
+     "Street Address",
+     "",
+     "EV DC Fast Count"
+    ],
+    "columns_format": [
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {}
+    ],
+    "download_count": 22527,
+    "provenance": "official",
+    "lens_view_type": "tabular",
+    "lens_display_type": "table",
+    "locked": false,
+    "backend": "nbe",
+    "blob_mime_type": null,
+    "hide_from_data_json": false,
+    "publication_date": "2020-05-20T19:20:54.000Z"
+   },
+   "classification": {
+    "categories": [],
+    "tags": [],
+    "domain_category": "Transportation",
+    "domain_tags": [
+     "ct",
+     "ev",
+     "charging stations"
+    ],
+    "domain_metadata": [
+     {
+      "key": "Agency_Agency",
+      "value": "Department of Energy and Environmental Protection"
+     },
+     {
+      "key": "Details_Geographic-Unit",
+      "value": "Street address"
+     },
+     {
+      "key": "Details_Update-Frequency",
+      "value": "Not updated (historical data)"
+     },
+     {
+      "key": "Details_Temporal-Coverage",
+      "value": "2020"
+     }
+    ]
+   },
+   "metadata": {
+    "domain": "data.ct.gov",
+    "license": "Public Domain"
+   },
+   "permalink": "https://data.ct.gov/d/jfhb-ebu6",
+   "link": "https://data.ct.gov/Transportation/Electric-Vehicle-Charging-Stations/jfhb-ebu6",
+   "owner": {
+    "id": "dn2p-gmxu",
+    "user_type": "interactive",
+    "display_name": "Sang Bae"
+   },
+   "creator": {
+    "id": "dn2p-gmxu",
+    "user_type": "interactive",
+    "display_name": "Sang Bae"
+   }
+  },
+  {
+   "resource": {
+    "name": "Public Charging Stations for Electric Vehicles",
+    "id": "xzhy-xe8z",
+    "resource_name": null,
+    "parent_fxf": [],
+    "description": "<p>A list of publicly available charging stations within the City of Edmonton, as reported by the National Laboratory of the Rockies (\"NLR\"). \"EVSE\" stands for \"Electric Vehicle Supply Equipment.\"</p><br><br><h2>NLR Developer Network Terms and Conditions</h2> <p>These data and software code (\"Data\") are provided by the National Laboratory of the Rockies (\"NLR\"), which is operated by the Alliance for Energy Innovation, LLC (\"Alliance\"), for the U.S. Department of Energy (\"DOE\"), and may be used for any purpose whatsoever.</p> <p>The names DOE/NLR/Alliance shall not be used in any representation, advertising, publicity or other manner whatsoever to endorse or promote any entity that adopts or uses the Data. DOE/NLR/Alliance shall not provide any support, consulting, training or assistance of any kind with regard to the use of the Data or any updates, revisions or new versions of the Data.</p> <p>YOU AGREE TO INDEMNIFY DOE/NLR/ALLIANCE, AND ITS AFFILIATES, OFFICERS, AGENTS, AND EMPLOYEES AGAINST ANY ACTUAL CLAIM OR DEMAND (BUT EXCLUDING CLAIMS RELATING TO OWNERSHIP OR RIGHTS ASSOCIATED WITH THE DATA), INCLUDING REASONABLE ATTORNEYS' FEES, TO THE EXTENT SUCH CLAIM OR DEMAND RELATES TO THE USE AND DISTRIBUTION OF THE DATA BY YOU. THE DATA ARE PROVIDED BY DOE/NLR/ALLIANCE \"AS IS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING BUT NOT LIMITED TO THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE EXPRESSLY DISCLAIMED. IN NO EVENT SHALL DOE/NLR/ALLIANCE BE LIABLE FOR ANY SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER, INCLUDING BUT NOT LIMITED TO CLAIMS ASSOCIATED WITH THE LOSS OF DATA OR PROFITS, WHICH MAY RESULT FROM ANY ACTION IN CONTRACT, NEGLIGENCE OR OTHER TORTIOUS CLAIM THAT ARISES OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA.</p> <p>In seeking indemnification, NLR/Alliance will (i) promptly notify You of such claims, (ii) provide You with reasonable information, assistance and cooperation in defending the claim, and (iii) give You full control and sole authority over the defense and settlement of such claim as it relates to NLR/Alliance, subject to the DOE/NLR/Alliance's approval of any such settlement, which approval will not be unreasonably withheld or delayed.</p>",
+    "attribution": "National Laboratory of the Rockies (\"NLR\")",
+    "attribution_link": "https://developer.nlr.gov/docs/transportation/alt-fuel-stations-v1/",
+    "contact_email": null,
+    "type": "dataset",
+    "updatedAt": "2026-03-04T15:57:41.000Z",
+    "createdAt": "2019-04-18T19:58:19.000Z",
+    "metadata_updated_at": "2026-03-04T15:57:41.000Z",
+    "data_updated_at": "2026-03-04T15:57:34.000Z",
+    "page_views": {
+     "page_views_last_week": 54,
+     "page_views_last_month": 373,
+     "page_views_total": 11315,
+     "page_views_last_week_log": 5.78135971352466,
+     "page_views_last_month_log": 8.546894459887637,
+     "page_views_total_log": 13.466076461396254
+    },
+    "columns_name": [
+     "EV Connector Types",
+     "ID",
+     "ev_level1_evse_num",
+     "Roadway Maintenance Area Polygon",
+     "City of Edmonton Ward Boundary and Council Composition: Current",
+     "Neighbourhood Boundaries (current, eff. 2019-01-01)",
+     "Access Code",
+     "Access Days Time",
+     "Access Detail Code",
+     "Installer",
+     "Station Name",
+     "City",
+     "Street Address",
+     "Total Number of Ports",
+     "ev_dc_fast_num",
+     "ev_level2_evse_num",
+     "EV Other EVSE",
+     "EV Network",
+     "EV Network Web",
+     "EV Pricing",
+     "Status",
+     "Open Date",
+     "Expected Date",
+     "Station Phone",
+     "Latitude",
+     "Longitude",
+     "geometry"
+    ],
+    "columns_field_name": [
+     "ev_connector_types",
+     "id",
+     "ev_level1_evse_num",
+     ":@computed_region_ecxu_fw7u",
+     ":@computed_region_ueb5_7sqn",
+     ":@computed_region_7ccj_gre3",
+     "access_code",
+     "access_days_time",
+     "access_detail_code",
+     "installer",
+     "station_name",
+     "city",
+     "street_address",
+     "total_ports",
+     "ev_dc_fast_num",
+     "ev_level2_evse_num",
+     "ev_other_evse",
+     "ev_network",
+     "ev_network_web",
+     "ev_pricing",
+     "status",
+     "open_date",
+     "expected_date",
+     "station_phone",
+     "latitude",
+     "longitude",
+     "geometry"
+    ],
+    "columns_datatype": [
+     "Text",
+     "Number",
+     "Number",
+     "Number",
+     "Number",
+     "Number",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Number",
+     "Number",
+     "Number",
+     "Number",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Calendar date",
+     "Calendar date",
+     "Text",
+     "Number",
+     "Number",
+     "Point"
+    ],
+    "columns_description": [
+     "An array of strings identifying the connector types available at this station",
+     "A unique identifier for this specific station",
+     "Number of Level 1 EVSE charging ports present at location",
+     "This column was automatically created in order to record in what polygon from the dataset 'Roadway Maintenance Area Polygon' (ecxu-fw7u) the point in column 'geometry' is located.  This enables the creation of region maps (choropleths) in the visualization canvas and data lens.",
+     "This column was automatically created in order to record in what polygon from the dataset 'City of Edmonton Ward Boundary and Council Composition: Current' (ueb5-7sqn) the point in column 'geometry' is located.  This enables the creation of region maps (choropleths) in the visualization canvas and data lens.",
+     "This column was automatically created in order to record in what polygon from the dataset 'Neighbourhood Boundaries (current, eff. 2019-01-01)' (7ccj-gre3) the point in column 'geometry' is located.  This enables the creation of region maps (choropleths) in the visualization canvas and data lens.",
+     "A description of who is allowed to access the station",
+     "Hours of operation for the station.",
+     "A description of other station access information",
+     "Indicates whether the station is installed by the City of Edmonton, ATCO, Encor by EPCOR, or another agency. This field is maintained by the City of Edmonton.",
+     "The name of the station",
+     "The city of the station's location",
+     "The street address of the station's location",
+     "Number of charging ports present at location",
+     "Number of DC Fast charging ports present at location",
+     "Number of Level 2 EVSE charging ports present at location",
+     "The number and type of additional EVSE ports, such as SP Inductive (Small paddle inductive), LP Inductive (Large paddle inductive), Avcon Conductive",
+     "The name of the EV charging network, if applicable",
+     "The EV charging network Web site, if applicable.",
+     "Information about whether and how much users must pay to use the EVSE port.",
+     "The current status of the station",
+     "Either the date provided by the charging network or the date it appeared in the Station Locator if the charging network does not provide an open date.\n\nFor planned and temporarily unavailable stations, see expected_date for the date when the station is expected to open or reopen",
+     "For planned stations, the date the station is expected to open or start carrying alternative fuel. For temporarily unavailable stations, the date the station is expected to reopen. This date is estimated.",
+     "The phone number of the station.",
+     "The latitude of the station's address",
+     "The longitude of the station's address",
+     ""
+    ],
+    "columns_format": [
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {
+      "view": "iso_8601_date"
+     },
+     {
+      "view": "iso_8601_date"
+     },
+     {},
+     {},
+     {},
+     {}
+    ],
+    "download_count": 1286,
+    "provenance": "official",
+    "lens_view_type": "tabular",
+    "lens_display_type": "table",
+    "locked": false,
+    "backend": "nbe",
+    "blob_mime_type": null,
+    "hide_from_data_json": false,
+    "publication_date": "2026-03-04T15:57:41.000Z"
+   },
+   "classification": {
+    "categories": [],
+    "tags": [],
+    "domain_category": "Environmental Services",
+    "domain_tags": [
+     "electric vehicle",
+     "charging station",
+     "ev"
+    ],
+    "domain_metadata": [
+     {
+      "key": "Time-Frame_Date-Updated",
+      "value": "2026-03-04"
+     },
+     {
+      "key": "Time-Frame_Date-Made-Public",
+      "value": "2019-04-29"
+     },
+     {
+      "key": "Time-Frame_Update-Frequency",
+      "value": "Weekly"
+     },
+     {
+      "key": "Time-Frame_Automated-or-Manual",
+      "value": "Automated"
+     },
+     {
+      "key": "Spatial_Coordinate-System",
+      "value": "LL-WGS84"
+     },
+     {
+      "key": "Quality-Indicators_Duplicates-Removed",
+      "value": "Yes"
+     },
+     {
+      "key": "Quality-Indicators_Verified-for-Accuracy",
+      "value": "No"
+     },
+     {
+      "key": "Story-Attributes_Internal-embed-viz",
+      "value": "1"
+     },
+     {
+      "key": "General-Information_Primary-Dataset-or-View",
+      "value": "Primary"
+     },
+     {
+      "key": "General-Information_Internal-or-External",
+      "value": "Externally Sourced Data"
+     },
+     {
+      "key": "General-Information_Purpose",
+      "value": "To show the Public charging stations for electric vehicles within the City of Edmonton"
+     }
+    ]
+   },
+   "metadata": {
+    "domain": "data.edmonton.ca",
+    "license": "See Terms of Use"
+   },
+   "permalink": "https://data.edmonton.ca/d/xzhy-xe8z",
+   "link": "https://data.edmonton.ca/Environmental-Services/Public-Charging-Stations-for-Electric-Vehicles/xzhy-xe8z",
+   "owner": {
+    "id": "dhgx-s4x9",
+    "user_type": "interactive",
+    "display_name": "opendata@edmonton.ca"
+   },
+   "creator": {
+    "id": "dhgx-s4x9",
+    "user_type": "interactive",
+    "display_name": "opendata@edmonton.ca"
+   }
+  },
+  {
+   "resource": {
+    "name": "Electric Vehicle Charging Stations",
+    "id": "k4h3-yhwc",
+    "resource_name": null,
+    "parent_fxf": [],
+    "description": "Location, type, and access information for electric vehicle charging stations in San Mateo County",
+    "attribution": "US Department of Energy",
+    "attribution_link": "https://www.afdc.energy.gov/data_download",
+    "contact_email": null,
+    "type": "dataset",
+    "updatedAt": "2019-10-21T14:41:18.000Z",
+    "createdAt": "2017-08-04T00:25:36.000Z",
+    "metadata_updated_at": "2019-10-21T14:41:17.000Z",
+    "data_updated_at": "2019-10-21T14:41:18.000Z",
+    "page_views": {
+     "page_views_last_week": 11,
+     "page_views_last_month": 391,
+     "page_views_total": 3238,
+     "page_views_last_week_log": 3.5849625007211565,
+     "page_views_last_month_log": 8.614709844115207,
+     "page_views_total_log": 11.661332752795188
+    },
+    "columns_name": [
+     "Network website",
+     "City",
+     "Location 1",
+     "location_1_zip",
+     "location_1_address",
+     "Station Name",
+     "Zip code",
+     "Station information",
+     "Phone number",
+     "Access",
+     "Level 2 charging stations",
+     "DC Fast charging stations",
+     "location_1_city",
+     "location_1_state",
+     "Open date",
+     "Connections",
+     "Address",
+     "State",
+     "Zip Codes",
+     "Census Designated Places",
+     "Network",
+     "Access times",
+     "Level 1 charging stations"
+    ],
+    "columns_field_name": [
+     "network_website",
+     "city",
+     "location_1",
+     "location_1_zip",
+     "location_1_address",
+     "station_name",
+     "zip_code",
+     "station_information",
+     "phone_number",
+     "access",
+     "level_2_charging_stations",
+     "dc_fast_charging_stations",
+     "location_1_city",
+     "location_1_state",
+     "open_date",
+     "connections",
+     "address",
+     "state",
+     ":@computed_region_i2t2_cryp",
+     ":@computed_region_uph5_8hpn",
+     "network",
+     "access_times",
+     "level_1_charging_stations"
+    ],
+    "columns_datatype": [
+     "Text",
+     "Text",
+     "Point",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Text",
+     "Number",
+     "Number",
+     "Text",
+     "Text",
+     "Calendar date",
+     "Text",
+     "Text",
+     "Text",
+     "Number",
+     "Number",
+     "Text",
+     "Text",
+     "Number"
+    ],
+    "columns_description": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "Level II charging uses 240-volt plug. This level provides about 10-20 miles of range per hour of charge. From empty, a full size battery EV can take about 3.5-7 hours to recharge. ",
+     "DC Fast Charger uses 480 volt 3-Phase AC input.  Charging some EVs to 80% in 20-30 minutes.",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "Level I charging uses 120-volt plug (ordinary household outlet). This level provides about 3-5 miles of range per hour of charge. From empty, a full size battery EV can take about 17 hours to recharge."
+    ],
+    "columns_format": [
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {
+      "precisionStyle": "standard",
+      "noCommas": "false",
+      "align": "right"
+     },
+     {
+      "precisionStyle": "standard",
+      "noCommas": "false",
+      "align": "right"
+     },
+     {},
+     {},
+     {
+      "view": "date"
+     },
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {
+      "precisionStyle": "standard",
+      "noCommas": "false",
+      "align": "right"
+     }
+    ],
+    "download_count": 186,
+    "provenance": "official",
+    "lens_view_type": "tabular",
+    "lens_display_type": "table",
+    "locked": false,
+    "backend": "nbe",
+    "blob_mime_type": null,
+    "hide_from_data_json": false,
+    "publication_date": "2018-11-21T20:57:34.000Z"
+   },
+   "classification": {
+    "categories": [],
+    "tags": [],
+    "domain_category": "Transportation",
+    "domain_tags": [
+     "transportation",
+     "evs",
+     "green transportation"
+    ],
+    "domain_metadata": [
+     {
+      "key": "Performance-Management_Measure-A-program-title",
+      "value": ""
+     },
+     {
+      "key": "Performance-Management_Target-met",
+      "value": ""
+     },
+     {
+      "key": "Performance-Management_Benchmark-met",
+      "value": ""
+     },
+     {
+      "key": "Performance-Management_Measure-ID",
+      "value": ""
+     },
+     {
+      "key": "Performance-Management_Notes",
+      "value": ""
+     },
+     {
+      "key": "Performance-Management_JL-code",
+      "value": ""
+     },
+     {
+      "key": "Dimensions_Spatial",
+      "value": ""
+     },
+     {
+      "key": "Dimensions_Temporal",
+      "value": "2017 -"
+     },
+     {
+      "key": "Departments_Department",
+      "value": "Office of Sustainability"
+     },
+     {
+      "key": "Updates_Update-period",
+      "value": "Annually"
+     },
+     {
+      "key": "Shared-Vision-2025_Category",
+      "value": ""
+     }
+    ]
+   },
+   "metadata": {
+    "domain": "datahub.smcgov.org",
+    "license": "Public Domain"
+   },
+   "permalink": "https://datahub.smcgov.org/d/k4h3-yhwc",
+   "link": "https://datahub.smcgov.org/Transportation/Electric-Vehicle-Charging-Stations/k4h3-yhwc",
+   "owner": {
+    "id": "4uzi-bw65",
+    "user_type": "interactive",
+    "display_name": "John Ridener"
+   },
+   "creator": {
+    "id": "4uzi-bw65",
+    "user_type": "interactive",
+    "display_name": "John Ridener"
+   }
+  }
+ ],
+ "resultSetSize": 68,
+ "timings": {
+  "serviceMillis": 38,
+  "searchMillis": [
+   5,
+   10
+  ]
+ },
+ "warnings": []
+}

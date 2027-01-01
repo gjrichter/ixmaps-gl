@@ -120,7 +120,7 @@
   // ---------------------------------------------------------------
   // this engine's release (= package.json "version", checked by
   // test/unit/version.test.mjs); ixmaps.glVersion, and logged once at start
-  const IXMAPS_GL_VERSION = '0.2.85';
+  const IXMAPS_GL_VERSION = '0.2.86';
 
   const LIB_URLS = {
     // Native globe projection (map.setProjection({type:'globe'})) needs
@@ -2433,6 +2433,7 @@ self.onmessage = e => {
     if (classes.HeatmapLayer) HeatmapLayer = classes.HeatmapLayer;
     if (classes.ColumnLayer) ColumnLayer = classes.ColumnLayer;
     if (classes.LineLayer) LineLayer = classes.LineLayer;
+    if (classes.NoPickIconLayer) NoPickIconLayer = classes.NoPickIconLayer;
   }
   function kdeCompute(points, bwKm, maxCells) {
     return new Promise(resolve => {
@@ -6521,7 +6522,7 @@ self.onmessage = e => {
           // row labels go into innerHTML: the page's own .style({label})
           // stays HTML, as in flat; categories read from the data are
           // escaped (a value could carry markup)
-          const labels = legendRowLabels(rt);
+          let labels = legendRowLabels(rt);
           // .type("...|TEXTLEGEND") — the FIFTH real legend-related
           // type() token: title/snippet/description text only, no
           // category rows at all (swatches, bars, chips — none of it).
@@ -6560,6 +6561,8 @@ self.onmessage = e => {
             const bbox = [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()];
             const proj = (typeof map.getProjection === 'function' && map.getProjection()) || { type: 'mercator' };
             const globeCenter = proj.type === 'globe' ? map.getCenter() : null;
+            // new data (refreshTheme) can bring new classes: read the labels again
+            labels = legendRowLabels(rt);
             totals = new Array(rt.categoryLabels.length).fill(0);
             if (rt._rangeClassed) { totals = rangeClassLegendTotals(rt, bbox, globeCenter); maxTotal = Math.max(0, ...totals); order = totals.map((v, i) => i).sort((a, b) => totals[b] - totals[a]); return; }
             // a per-item chart over several value fields: a row per field,
@@ -12420,7 +12423,7 @@ self.onmessage = e => {
   const ICON_LAYER_GLOBE_PARAMETERS = { cullMode: 'none', depthCompare: 'always' };
   // a transparent 1x1 PNG — the placeholder icon of an external symbol
   // file still being rasterized (see _buildSequenceChartLayers' urlIcon)
-  const TRANSPARENT_1PX_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+  const TRANSPARENT_1PX_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mNgAAIAAAUAAen63NgAAAAASUVORK5CYII=';
 
   // GLOBE_HORIZON_DEG / isOnVisibleHemisphere: with depthCompare 'always'
   // and cullMode 'none' (ICON_LAYER_GLOBE_PARAMETERS) nothing hides an
@@ -20940,6 +20943,8 @@ function cells(m) {
     // flat polygons); it shows in a tilted view (options({pitch})). The bands' heights are fractions of the VISIBLE maximum like their
     // thresholds: a pan to another maximum recomputes them. The base is at sea level, not on a terrain.
     // Weights as HEATMAP: the size field, else the numeric value field, else 1 each ($item$).
+    // KDE|LINES: only the outlines of the bands (isolines) in the band colors, no fill and no terraces,
+    // style.linewidth px wide (default 1.5), opaque unless style.fillopacity says otherwise.
     _buildKdeLayers(zoom, bbox, globeCenter) {
       // the bands are lng/lat polygons of a flat view: under the globe there is no such view — say so once
       if (globeCenter) {
@@ -21000,6 +21005,19 @@ function cells(m) {
         this._kdeShowGate = false;
       }
       const colors = kdeBandColors(this.style.colorscheme, this._kdeLevelCount || levels.length);
+      const bandColor = f => colors[f.properties.level] || colors[colors.length - 1];
+      if (this.flags.has('LINES')) {
+        const width = styleNum(this.style.linewidth) > 0 ? styleNum(this.style.linewidth) : 1.5;
+        return [new GeoJsonLayer({
+          // its own id: the filled bands' sublayers are not reused for the outlines when the flag is switched
+          id: this._dataLayerId(`ix-kde-${this.name}-l${this._kdeBandsGen || 0}`),
+          data: bands, pickable: false, stroked: true, filled: false,
+          getLineColor: bandColor,
+          lineWidthUnits: 'pixels', getLineWidth: width, lineJointRounded: true,
+          updateTriggers: { getLineColor: [JSON.stringify(this.style.colorscheme), colors.length], getLineWidth: [width] },
+          opacity: styleNum(this.style.fillopacity) || 1
+        })];
+      }
       // terraces (kdeHeightFactor, default 0.1: thin solids, kdeheight 0 = flat polygons). With a kdeheight the
       // page set the side walls show, so the bands are opaque by default (0.9) — the 0.25 of the flat bands
       // would only smear them; an explicit fillopacity is kept
@@ -21015,7 +21033,7 @@ function cells(m) {
         // structure changed (holes, counts) under the SAME id drew long triangles between polygons
         id: this._dataLayerId(`ix-kde-${this.name}-b${this._kdeBandsGen || 0}`),
         data: bands, pickable: false, stroked: false, filled: true,
-        getFillColor: f => colors[f.properties.level] || colors[colors.length - 1],
+        getFillColor: bandColor,
         updateTriggers: { getFillColor: [JSON.stringify(this.style.colorscheme), colors.length], getElevation: [heightFactor, bandCount, bandBw] },
         opacity: styleNum(this.style.fillopacity) || (kdeHeightExplicit(this.style) ? 0.9 : 0.25),
         ...(extrusion || {})
@@ -22655,7 +22673,9 @@ function cells(m) {
               getPixelOffset: d => d.pixelOffset,
               sizeUnits: 'pixels', fontFamily: 'arial', fontWeight: 'normal',
               characterSet: 'auto',
-              getTextAnchor: 'middle', getAlignmentBaseline: 'center'
+              getTextAnchor: 'middle', getAlignmentBaseline: 'center',
+              // as the parts under it: with the depth test the basemap's 3D buildings cut the digits
+              parameters: ICON_LAYER_GLOBE_PARAMETERS
             }, more));
             // VALUEBACKGROUND on URL-symbol parts: a fading white border
             // around the value's own CHARACTER SHAPES — the glyphs

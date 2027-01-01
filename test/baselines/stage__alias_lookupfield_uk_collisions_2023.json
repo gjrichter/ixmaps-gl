@@ -2753,6 +2753,51 @@
    ],
    "themes": [
     {
+     "name": "kde",
+     "flags": [
+      "KDE"
+     ],
+     "features": 104246,
+     "active": null,
+     "hidden": true,
+     "categoryLabels": [
+      "1 - 1"
+     ],
+     "categoryColorsRgb": [
+      [
+       254,
+       229,
+       217
+      ],
+      [
+       252,
+       174,
+       145
+      ],
+      [
+       251,
+       106,
+       74
+      ],
+      [
+       165,
+       15,
+       21
+      ]
+     ],
+     "partsA": [
+      {
+       "max": 1.00101,
+       "min": 1
+      }
+     ],
+     "rangeClassed": true,
+     "valueMin": 1,
+     "valueMax": 1,
+     "valueMedian": 1,
+     "maxSizeValue": 1
+    },
+    {
      "name": "slight",
      "flags": [
       "AGGREGATE",
@@ -5634,6 +5679,51 @@
    ],
    "themes": [
     {
+     "name": "kde",
+     "flags": [
+      "KDE"
+     ],
+     "features": 104246,
+     "active": null,
+     "hidden": true,
+     "categoryLabels": [
+      "1 - 1"
+     ],
+     "categoryColorsRgb": [
+      [
+       254,
+       229,
+       217
+      ],
+      [
+       252,
+       174,
+       145
+      ],
+      [
+       251,
+       106,
+       74
+      ],
+      [
+       165,
+       15,
+       21
+      ]
+     ],
+     "partsA": [
+      {
+       "max": 1.00101,
+       "min": 1
+      }
+     ],
+     "rangeClassed": true,
+     "valueMin": 1,
+     "valueMax": 1,
+     "valueMedian": 1,
+     "maxSizeValue": 1
+    },
+    {
      "name": "slight",
      "flags": [
       "AGGREGATE",
@@ -8514,6 +8604,51 @@
     }
    ],
    "themes": [
+    {
+     "name": "kde",
+     "flags": [
+      "KDE"
+     ],
+     "features": 104246,
+     "active": null,
+     "hidden": true,
+     "categoryLabels": [
+      "1 - 1"
+     ],
+     "categoryColorsRgb": [
+      [
+       254,
+       229,
+       217
+      ],
+      [
+       252,
+       174,
+       145
+      ],
+      [
+       251,
+       106,
+       74
+      ],
+      [
+       165,
+       15,
+       21
+      ]
+     ],
+     "partsA": [
+      {
+       "max": 1.00101,
+       "min": 1
+      }
+     ],
+     "rangeClassed": true,
+     "valueMin": 1,
+     "valueMax": 1,
+     "valueMedian": 1,
+     "maxSizeValue": 1
+    },
     {
      "name": "slight",
      "flags": [

@@ -1,0 +1,5822 @@
+{
+ "result": {
+  "index": "dataset",
+  "count": 891,
+  "results": [
+   {
+    "identifier": [
+     "59ae1071a3a72917d9f3fc12"
+    ],
+    "country": {
+     "resource": "http://publications.europa.eu/resource/authority/country/FRA",
+     "label": "France",
+     "id": "fr"
+    },
+    "corporate-body-classification": {
+     "label": {
+      "title": {
+       "de": "Nationale Behörden",
+       "sv": "Nationella myndigheter",
+       "fi": "Kansalliset viranomaiset",
+       "pt": "Autoridades nacionais",
+       "bg": "Национални органи",
+       "el": "Εθνικές αρχές",
+       "mt": "Awtoritajiet nazzjonali",
+       "lt": "Nacionalinės institucijos",
+       "en": "National Authorities",
+       "lv": "Valstu iestādes",
+       "hr": "Nacionalna tijela",
+       "it": "Autorità nazionali",
+       "fr": "Autorités nationales",
+       "hu": "Nemzeti hatóságok",
+       "es": "Autoridades nacionales",
+       "et": "Riiklikud asutused",
+       "cs": "Vnitrostátní orgány",
+       "sk": "Národné orgány",
+       "sl": "Nacionalni organi",
+       "ga": "Údaráis náisiúnta",
+       "pl": "Organy krajowe",
+       "ro": "Autorități naționale",
+       "da": "Nationale myndigheder",
+       "nl": "Nationale autoriteiten"
+      }
+     },
+     "id": "_NATIONAL"
+    },
+    "keywords": [
+     {
+      "language": "fr",
+      "id": "culture",
+      "label": "culture"
+     },
+     {
+      "language": "fr",
+      "id": "geospatial",
+      "label": "geospatial"
+     },
+     {
+      "language": "fr",
+      "id": "institution",
+      "label": "institution"
+     },
+     {
+      "language": "fr",
+      "id": "versailles",
+      "label": "versailles"
+     },
+     {
+      "language": "fr",
+      "id": "opendata",
+      "label": "opendata"
+     }
+    ],
+    "resource": "http://data.europa.eu/88u/dataset/59ae1071a3a72917d9f3fc12",
+    "catalog": {
+     "title": {
+      "en": "Open platform of French public data",
+      "it": "Piattaforma aperta di dati pubblici francesi"
+     }
+    },
+    "description": {
+     "en": "All the cultural facilities of Versailles Grand Parc. You will find theatres, multi-purpose rooms, museums, artistic teaching venues, cinemas and libraries and municipal archives.",
+     "it": "Tutte le strutture culturali di Versailles Grand Parc. Troverete teatri, sale polivalenti, musei, luoghi di insegnamento artistico, cinema e biblioteche e archivi comunali. Tutte le strutture culturali di Versailles Grand Parc. Troverete teatri, sale polivalenti, musei, luoghi di insegnamento artistico, cinema e biblioteche e archivi comunali. Tutte le strutture culturali di Versailles Grand Parc. Troverete teatri, sale polivalenti, musei, luoghi di insegnamento artistico, cinema e biblioteche e archivi comunali. Tutte le strutture culturali di Versailles Grand Parc.\nTroverete teatri, sale polivalenti, musei, luoghi di insegnamento artistico, cinema e biblioteche e archivi comunali."
+    },
+    "landing_page": [
+     {
+      "resource": "https://www.data.gouv.fr/datasets/vgp-ec-musee-1"
+     }
+    ],
+    "index": "dataset",
+    "title": {
+     "en": "VGP EC Musee",
+     "it": "VGP EC Musee"
+    },
+    "distributions": [
+     {
+      "title": {
+       "fr": "GeoJSON"
+      },
+      "format": {
+       "format_types": [
+        {
+         "id": "structured",
+         "label": {
+          "en": "Structured"
+         }
+        },
+        {
+         "id": "geographical",
+         "label": {
+          "en": "Geographical"
+         }
+        },
+        {
+         "id": "textual",
+         "label": {
+          "en": "Textual"
+         }
+        }
+       ],
+       "resource": "http://publications.europa.eu/resource/authority/file-type/GEOJSON",
+       "id": "GEOJSON",
+       "label": "GeoJSON"
+      },
+      "download_url": [
+       "http://www-cavgp.opendata.arcgis.com/datasets/5ef3e4220b684b90b1397e03646d415c_2.geojson"
+      ],
+      "access_url": [
+       "https://www.data.gouv.fr/api/1/datasets/r/ee5cbb22-9d4a-4433-8528-c1b5695603ca"
+      ]
+     },
+     {
+      "title": {
+       "fr": "Shapefile"
+      },
+      "format": {
+       "format_types": [
+        {
+         "id": "archive",
+         "label": {
+          "en": "Archive"
+         }
+        },
+        {
+         "id": "compressed",
+         "label": {
+          "en": "Compressed"
+         }
+        },
+        {
+         "id": "package",
+         "label": {
+          "en": "Package"
+         }
+        }
+       ],
+       "resource": "http://publications.europa.eu/resource/authority/file-type/ZIP",
+       "id": "ZIP",
+       "label": "ZIP"
+      },
+      "download_url": [
+       "http://www-cavgp.opendata.arcgis.com/datasets/5ef3e4220b684b90b1397e03646d415c_2.zip"
+      ],
+      "access_url": [
+       "https://www.data.gouv.fr/api/1/datasets/r/0ea979b7-88f3-48e8-82df-dc6e4ee6b156"
+      ]
+     },
+     {
+      "title": {
+       "fr": "KML"
+      },
+      "format": {
+       "format_types": [
+        {
+         "id": "structured",
+         "label": {
+          "en": "Structured"
+         }
+        },
+        {
+         "id": "geographical",
+         "label": {
+          "en": "Geographical"
+         }
+        }
+       ],
+       "resource": "http://publications.europa.eu/resource/authority/file-type/KML",
+       "id": "KML",
+       "label": "KML"
+      },
+      "download_url": [
+       "http://www-cavgp.opendata.arcgis.com/datasets/5ef3e4220b684b90b1397e03646d415c_2.kml"
+      ],
+      "access_url": [
+       "https://www.data.gouv.fr/api/1/datasets/r/9fa32827-1d8b-482f-95de-e7bfe56b414a"
+      ]
+     },
+     {
+      "title": {
+       "fr": "CSV"
+      },
+      "format": {
+       "format_types": [
+        {
+         "id": "tabular",
+         "label": {
+          "en": "Tabular"
+         }
+        },
+        {
+         "id": "textual",
+         "label": {
+          "en": "Textual"
+         }
+        }
+       ],
+       "resource": "http://publications.europa.eu/resource/authority/file-type/CSV",
+       "id": "CSV",
+       "label": "CSV"
+      },
+      "download_url": [
+       "http://www-cavgp.opendata.arcgis.com/datasets/5ef3e4220b684b90b1397e03646d415c_2.csv"
+      ],
+      "access_url": [
+       "https://www.data.gouv.fr/api/1/datasets/r/45b7297a-2e26-40af-92e0-85ec5b6ece6e"
+      ]
+     },
+     {
+      "title": {
+       "fr": "Esri Rest API"
+      },
+      "format": {
+       "id": "esri rest",
+       "label": "esri rest"
+      },
+      "download_url": [
+       "https://services2.arcgis.com/YECJCCLQCtaylXWh/arcgis/rest/services/VGP_Equipement_culturel/FeatureServer/2"
+      ],
+      "access_url": [
+       "https://www.data.gouv.fr/api/1/datasets/r/6b61bb92-5277-4139-ae12-38ee985d2c75"
+      ]
+     },
+     {
+      "title": {
+       "fr": "ArcGIS Open Dataset"
+      },
+      "format": {
+       "id": "web page",
+       "label": "web page"
+      },
+      "download_url": [
+       "http://www-cavgp.opendata.arcgis.com/datasets/5ef3e4220b684b90b1397e03646d415c_2"
+      ],
+      "access_url": [
+       "https://www.data.gouv.fr/api/1/datasets/r/157c2ecf-1c3d-4cfd-828f-a365e30519b9"
+      ]
+     }
+    ],
+    "access_right": {
+     "resource": "http://publications.europa.eu/resource/authority/access-right/PUBLIC",
+     "label": "public"
+    },
+    "is_hvd": false,
+    "quality_meas": {
+     "scoring": 155
+    },
+    "publisher": {
+     "resource": "https://www.data.gouv.fr/organizations/58c5a537c751df2fb0fde3c9",
+     "name": "Communauté d'Agglomeration Versailles Grand Parc",
+     "type": "Organization",
+     "homepage": "http://opendata.versaillesgrandparc.fr"
+    },
+    "id": "59ae1071a3a72917d9f3fc12"
+   },
+   {
+    "identifier": [
+     "59ae106fa3a72917d9f3fc0f"
+    ],
+    "country": {
+     "resource": "http://publications.europa.eu/resource/authority/country/FRA",
+     "label": "France",
+     "id": "fr"
+    },
+    "corporate-body-classification": {
+     "label": {
+      "title": {
+       "de": "Nationale Behörden",
+       "sv": "Nationella myndigheter",
+       "fi": "Kansalliset viranomaiset",
+       "pt": "Autoridades nacionais",
+       "bg": "Национални органи",
+       "el": "Εθνικές αρχές",
+       "mt": "Awtoritajiet nazzjonali",
+       "lt": "Nacionalinės institucijos",
+       "en": "National Authorities",
+       "lv": "Valstu iestādes",
+       "hr": "Nacionalna tijela",
+       "it": "Autorità nazionali",
+       "fr": "Autorités nationales",
+       "hu": "Nemzeti hatóságok",
+       "es": "Autoridades nacionales",
+       "et": "Riiklikud asutused",
+       "cs": "Vnitrostátní orgány",
+       "sk": "Národné orgány",
+       "sl": "Nacionalni organi",
+       "ga": "Údaráis náisiúnta",
+       "pl": "Organy krajowe",
+       "ro": "Autorități naționale",
+       "da": "Nationale myndigheder",
+       "nl": "Nationale autoriteiten"
+      }
+     },
+     "id": "_NATIONAL"
+    },
+    "keywords": [
+     {
+      "language": "fr",
+      "id": "versailles",
+      "label": "versailles"
+     },
+     {
+      "language": "fr",
+      "id": "musees",
+      "label": "musees"
+     },
+     {
+      "language": "fr",
+      "id": "geospatial",
+      "label": "geospatial"
+     },
+     {
+      "language": "fr",
+      "id": "versailles-grand-parc",
+      "label": "versailles-grand-parc"
+     },
+     {
+      "language": "fr",
+      "id": "theatre",
+      "label": "theatre"
+     },
+     {
+      "language": "fr",
+      "id": "cinema",
+      "label": "cinema"
+     },
+     {
+      "language": "fr",
+      "id": "enseignement-artistique",
+      "label": "enseignement-artistique"
+     },
+     {
+      "language": "fr",
+      "id": "institution",
+      "label": "institution"
+     },
+     {
+      "language": "fr",
+      "id": "culture",
+      "label": "culture"
+     },
+     {
+      "language": "fr",
+      "id": "patrimoine",
+      "label": "patrimoine"
+     },
+     {
+      "language": "fr",
+      "id": "archives",
+      "label": "archives"
+     },
+     {
+      "language": "fr",
+      "id": "bibliotheques",
+      "label": "bibliotheques"
+     },
+     {
+      "language": "fr",
+      "id": "opendata",
+      "label": "opendata"
+     }
+    ],
+    "resource": "http://data.europa.eu/88u/dataset/59ae106fa3a72917d9f3fc0f",
+    "catalog": {
+     "title": {
+      "en": "Open platform of French public data",
+      "it": "Piattaforma aperta di dati pubblici francesi"
+     }
+    },
+    "description": {
+     "en": "There is no description available.",
+     "it": "Non c'è nessuna descrizione disponibile."
+    },
+    "landing_page": [
+     {
+      "resource": "https://www.data.gouv.fr/datasets/vgp-ec-musee"
+     }
+    ],
+    "index": "dataset",
+    "title": {
+     "en": "VGP EC Musee",
+     "it": "VGP EC Musee"
+    },
+    "distributions": [
+     {
+      "title": {
+       "fr": "CSV"
+      },
+      "format": {
+       "format_types": [
+        {
+         "id": "tabular",
+         "label": {
+          "en": "Tabular"
+         }
+        },
+        {
+         "id": "textual",
+         "label": {
+          "en": "Textual"
+         }
+        }
+       ],
+       "resource": "http://publications.europa.eu/resource/authority/file-type/CSV",
+       "id": "CSV",
+       "label": "CSV"
+      },
+      "download_url": [
+       "http://www-cavgp.opendata.arcgis.com/datasets/79950356964b4465b6c4ecf5142f2d69_2.csv"
+      ],
+      "access_url": [
+       "https://www.data.gouv.fr/api/1/datasets/r/d56f8b86-91e0-4679-aec4-ea372d727d4f"
+      ]
+     },
+     {
+      "title": {
+       "fr": "Esri Rest API"
+      },
+      "format": {
+       "id": "esri rest",
+       "label": "esri rest"
+      },
+      "download_url": [
+       "https://services2.arcgis.com/YECJCCLQCtaylXWh/arcgis/rest/services/Equipements_culturels/FeatureServer/2"
+      ],
+      "access_url": [
+       "https://www.data.gouv.fr/api/1/datasets/r/1c1ad390-ded5-47e0-898e-338e7cd8f4b4"
+      ]
+     },
+     {
+      "title": {
+       "fr": "KML"
+      },
+      "format": {
+       "format_types": [
+        {
+         "id": "structured",
+         "label": {
+          "en": "Structured"
+         }
+        },
+        {
+         "id": "geographical",
+         "label": {
+          "en": "Geographical"
+         }
+        }
+       ],
+       "resource": "http://publications.europa.eu/resource/authority/file-type/KML",
+       "id": "KML",
+       "label": "KML"
+      },
+      "download_url": [
+       "http://www-cavgp.opendata.arcgis.com/datasets/79950356964b4465b6c4ecf5142f2d69_2.kml"
+      ],
+      "access_url": [
+       "https://www.data.gouv.fr/api/1/datasets/r/e54bc4a8-51b5-4e42-b981-28f1d2f70e60"
+      ]
+     },
+     {
+      "title": {
+       "fr": "Shapefile"
+      },
+      "format": {
+       "format_types": [
+        {
+         "id": "archive",
+         "label": {
+          "en": "Archive"
+         }
+        },
+        {
+         "id": "compressed",
+         "label": {
+          "en": "Compressed"
+         }
+        },
+        {
+         "id": "package",
+         "label": {
+          "en": "Package"
+         }
+        }
+       ],
+       "resource": "http://publications.europa.eu/resource/authority/file-type/ZIP",
+       "id": "ZIP",
+       "label": "ZIP"
+      },
+      "download_url": [
+       "http://www-cavgp.opendata.arcgis.com/datasets/79950356964b4465b6c4ecf5142f2d69_2.zip"
+      ],
+      "access_url": [
+       "https://www.data.gouv.fr/api/1/datasets/r/526ea9d4-b2cf-4e10-b56b-d8bc9dc3707e"
+      ]
+     },
+     {
+      "title": {
+       "fr": "GeoJSON"
+      },
+      "format": {
+       "format_types": [
+        {
+         "id": "structured",
+         "label": {
+          "en": "Structured"
+         }
+        },
+        {
+         "id": "geographical",
+         "label": {
+          "en": "Geographical"
+         }
+        },
+        {
+         "id": "textual",
+         "label": {
+          "en": "Textual"
+         }
+        }
+       ],
+       "resource": "http://publications.europa.eu/resource/authority/file-type/GEOJSON",
+       "id": "GEOJSON",
+       "label": "GeoJSON"
+      },
+      "download_url": [
+       "http://www-cavgp.opendata.arcgis.com/datasets/79950356964b4465b6c4ecf5142f2d69_2.geojson"
+      ],
+      "access_url": [
+       "https://www.data.gouv.fr/api/1/datasets/r/2dd57b3b-fee8-4532-87b3-332a37c13ff8"
+      ]
+     },
+     {
+      "title": {
+       "fr": "ArcGIS Open Dataset"
+      },
+      "format": {
+       "id": "web page",
+       "label": "web page"
+      },
+      "download_url": [
+       "http://www-cavgp.opendata.arcgis.com/datasets/79950356964b4465b6c4ecf5142f2d69_2"
+      ],
+      "access_url": [
+       "https://www.data.gouv.fr/api/1/datasets/r/aa0d14b7-0e00-4224-83c3-7f82dceb52af"
+      ]
+     }
+    ],
+    "access_right": {
+     "resource": "http://publications.europa.eu/resource/authority/access-right/PUBLIC",
+     "label": "public"
+    },
+    "is_hvd": false,
+    "quality_meas": {
+     "scoring": 155
+    },
+    "publisher": {
+     "resource": "https://www.data.gouv.fr/organizations/58c5a537c751df2fb0fde3c9",
+     "name": "Communauté d'Agglomeration Versailles Grand Parc",
+     "type": "Organization",
+     "homepage": "http://opendata.versaillesgrandparc.fr"
+    },
+    "id": "59ae106fa3a72917d9f3fc0f"
+   },
+   {
+    "country": {
+     "label": "Italy",
+     "id": "it",
+     "resource": "http://publications.europa.eu/resource/authority/country/ITA"
+    },
+    "keywords": [
+     {
+      "id": "provincia",
+      "label": "provincia",
+      "language": "it"
+     },
+     {
+      "id": "provincia-monza-brianza",
+      "label": "provincia-monza-brianza",
+      "language": "it"
+     },
+     {
+      "id": "musei",
+      "label": "musei",
+      "language": "it"
+     },
+     {
+      "id": "cultura",
+      "label": "cultura",
+      "language": "it"
+     },
+     {
+      "id": "monza",
+      "label": "monza",
+      "language": "it"
+     },
+     {
+      "id": "brianza",
+      "label": "brianza",
+      "language": "it"
+     },
+     {
+      "id": "museo",
+      "label": "museo",
+      "language": "it"
+     }
+    ],
+    "catalog": {
+     "title": {
+      "en": "data.gov.it",
+      "it": "dati.gov.it"
+     }
+    },
+    "description": {
+     "en": "This archive contains a list of the Museums in the territory of Monza and Brianza",
+     "it": "Questo archivio contiene l’elenco dei Musei presenti sul territorio di Monza e della Brianza"
+    },
+    "title": {
+     "en": "PROVINCE MONZA BRIANZA Museums",
+     "it": "PROVINCIA MONZA BRIANZA Musei"
+    },
+    "accrual_periodicity": {},
+    "access_right": {
+     "label": "public",
+     "resource": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+    },
+    "relation": [
+     "https://www.dati.gov.it/view-dataset?holder_name=%22Provincia%20di%20Monza%20e%20della%20Brianza%22"
+    ],
+    "provenance": [
+     {
+      "label": "Dataset pubblicato da Provincia di Monza e della Brianza nel catalogo Catalogo OpenData di Regione Lombardia (https://www.dati.lombardia.it), acquisito da Dati Gov IT tramite harvesting."
+     }
+    ],
+    "spatial_resource": [],
+    "modified": "2015-11-01T00:00:00",
+    "id": "p_mb-4kkk-xzn5",
+    "adms_identifier": [
+     {
+      "identifier": "9b6c7809-770c-4d6b-83d9-10a18e0fbeda",
+      "scheme": "http://www.w3.org/2001/XMLSchema#string"
+     }
+    ],
+    "categories": [
+     {
+      "id": "EDUC",
+      "label": {
+       "da": "Uddannelse, kultur og sport",
+       "cs": "Vzdělávání, kultura a sport",
+       "fi": "Koulutus, kulttuuri ja urheilu",
+       "no": "Utdanning, kultur og sport",
+       "de": "Bildung, Kultur und Sport",
+       "fr": "Éducation, culture et sport",
+       "et": "Haridus, kultuur ja sport",
+       "nn": "Utdanning, kultur og sport",
+       "en": "Education, culture and sport",
+       "hu": "Oktatás, kultúra és sport",
+       "el": "Παιδεία, πολιτιστικά θέματα και αθλητισμός",
+       "ga": "Oideachas, cultúr agus spórt",
+       "lv": "Izglītība, kultūra un sports",
+       "hr": "Obrazovanje, kultura i sport",
+       "pt": "Educação, cultura e desporto",
+       "es": "Educación, cultura y deportes",
+       "bg": "Образование, култура и спорт",
+       "lt": "Švietimas, kultūra ir sportas",
+       "sv": "Utbildning, kultur och sport",
+       "ro": "Educaţie, cultură şi sport",
+       "mt": "Edukazzjoni, kultura u sport",
+       "sk": "Vzdelávanie, kultúra a šport",
+       "nl": "Onderwijs, cultuur en sport",
+       "sl": "Izobraževanje, kultura in šport",
+       "pl": "Edukacja, kultura i sport",
+       "nb": "Utdanning, kultur og sport",
+       "it": "Istruzione, cultura e sport"
+      },
+      "resource": "http://publications.europa.eu/resource/authority/data-theme/EDUC"
+     }
+    ],
+    "issued": "2026-05-12T10:54:43.085211",
+    "spatial": [
+     {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         6.626621,
+         35.492853
+        ],
+        [
+         18.520382,
+         35.492853
+        ],
+        [
+         18.520382,
+         47.091784
+        ],
+        [
+         6.626621,
+         47.091784
+        ],
+        [
+         6.626621,
+         35.492853
+        ]
+       ]
+      ]
+     },
+     {
+      "type": "Point",
+      "coordinates": [
+       12.573502,
+       41.292318
+      ]
+     }
+    ],
+    "identifier": [
+     "p_mb:4kkk-xzn5"
+    ],
+    "corporate-body-classification": {
+     "label": {
+      "title": {
+       "fr": "Autorités nationales",
+       "pl": "Organy krajowe",
+       "lv": "Valstu iestādes",
+       "bg": "Национални органи",
+       "el": "Εθνικές αρχές",
+       "ro": "Autorități naționale",
+       "da": "Nationale myndigheder",
+       "hu": "Nemzeti hatóságok",
+       "sv": "Nationella myndigheter",
+       "sk": "Národné orgány",
+       "it": "Autorità nazionali",
+       "sl": "Nacionalni organi",
+       "pt": "Autoridades nacionais",
+       "lt": "Nacionalinės institucijos",
+       "de": "Nationale Behörden",
+       "hr": "Nacionalna tijela",
+       "nl": "Nationale autoriteiten",
+       "et": "Riiklikud asutused",
+       "ga": "Údaráis náisiúnta",
+       "fi": "Kansalliset viranomaiset",
+       "en": "National Authorities",
+       "es": "Autoridades nacionales",
+       "cs": "Vnitrostátní orgány",
+       "mt": "Awtoritajiet nazzjonali"
+      }
+     },
+     "id": "_NATIONAL"
+    },
+    "resource": "http://data.europa.eu/88u/dataset/p_mb-4kkk-xzn5",
+    "landing_page": [
+     {
+      "resource": "https://www.dati.gov.it/view-dataset/dataset_id/provincia-monza-brianza-musei#"
+     }
+    ],
+    "index": "dataset",
+    "distributions": [
+     {
+      "title": {
+       "it": "provincia_monza_brianza_musei.json"
+      },
+      "format": {
+       "id": "JSON",
+       "label": "JSON",
+       "resource": "http://publications.europa.eu/resource/authority/file-type/JSON",
+       "format_types": [
+        {
+         "id": "structured",
+         "label": {
+          "en": "Structured"
+         }
+        }
+       ]
+      },
+      "download_url": [
+       "https://www.dati.lombardia.it/api/views/4kkk-xzn5/rows.json?accessType=DOWNLOAD"
+      ],
+      "access_url": [
+       "https://www.dati.lombardia.it/api/views/4kkk-xzn5/rows.json?accessType=DOWNLOAD"
+      ],
+      "license": {
+       "label": "Creative Commons CC0 1.0 Universal",
+       "id": "CC0"
+      }
+     },
+     {
+      "title": {
+       "it": "provincia_monza_brianza_musei.csv"
+      },
+      "format": {
+       "id": "CSV",
+       "label": "CSV",
+       "resource": "http://publications.europa.eu/resource/authority/file-type/CSV",
+       "format_types": [
+        {
+         "id": "tabular",
+         "label": {
+          "en": "Tabular"
+         }
+        },
+        {
+         "id": "textual",
+         "label": {
+          "en": "Textual"
+         }
+        }
+       ]
+      },
+      "download_url": [
+       "https://www.dati.lombardia.it/api/views/4kkk-xzn5/rows.csv?accessType=DOWNLOAD"
+      ],
+      "access_url": [
+       "https://www.dati.lombardia.it/api/views/4kkk-xzn5/rows.csv?accessType=DOWNLOAD"
+      ],
+      "license": {
+       "label": "Creative Commons CC0 1.0 Universal",
+       "id": "CC0"
+      }
+     },
+     {
+      "title": {
+       "it": "provincia_monza_brianza_musei.rdf"
+      },
+      "format": {
+       "id": "RDF_XML",
+       "label": "RDF XML",
+       "resource": "http://publications.europa.eu/resource/authority/file-type/RDF_XML",
+       "format_types": [
+        {
+         "id": "structured",
+         "label": {
+          "en": "Structured"
+         }
+        },
+        {
+         "id": "textual",
+         "label": {
+          "en": "Textual"
+         }
+        }
+       ]
+      },
+      "download_url": [
+       "https://www.dati.lombardia.it/api/views/4kkk-xzn5/rows.rdf?accessType=DOWNLOAD"
+      ],
+      "access_url": [
+       "https://www.dati.lombardia.it/api/views/4kkk-xzn5/rows.rdf?accessType=DOWNLOAD"
+      ],
+      "license": {
+       "label": "Creative Commons CC0 1.0 Universal",
+       "id": "CC0"
+      }
+     },
+     {
+      "title": {
+       "it": "provincia_monza_brianza_musei.xml"
+      },
+      "format": {
+       "id": "XML",
+       "label": "XML",
+       "resource": "http://publications.europa.eu/resource/authority/file-type/XML",
+       "format_types": [
+        {
+         "id": "structured",
+         "label": {
+          "en": "Structured"
+         }
+        },
+        {
+         "id": "textual",
+         "label": {
+          "en": "Textual"
+         }
+        }
+       ]
+      },
+      "download_url": [
+       "https://www.dati.lombardia.it/api/views/4kkk-xzn5/rows.xml?accessType=DOWNLOAD"
+      ],
+      "access_url": [
+       "https://www.dati.lombardia.it/api/views/4kkk-xzn5/rows.xml?accessType=DOWNLOAD"
+      ],
+      "license": {
+       "label": "Creative Commons CC0 1.0 Universal",
+       "id": "CC0"
+      }
+     },
+     {
+      "title": {
+       "it": "provincia_monza_brianza_musei.tsv"
+      },
+      "format": {
+       "id": "TSV",
+       "label": "TSV",
+       "resource": "http://publications.europa.eu/resource/authority/file-type/TSV",
+       "format_types": [
+        {
+         "id": "tabular",
+         "label": {
+          "en": "Tabular"
+         }
+        },
+        {
+         "id": "textual",
+         "label": {
+          "en": "Textual"
+         }
+        }
+       ]
+      },
+      "download_url": [
+       "https://www.dati.lombardia.it/api/views/4kkk-xzn5/rows.tsv?accessType=DOWNLOAD"
+      ],
+      "access_url": [
+       "https://www.dati.lombardia.it/api/views/4kkk-xzn5/rows.tsv?accessType=DOWNLOAD"
+      ],
+      "license": {
+       "label": "Creative Commons CC0 1.0 Universal",
+       "id": "CC0"
+      }
+     }
+    ],
+    "is_hvd": false,
+    "quality_meas": {
+     "scoring": 600
+    },
+    "conforms_to": [],
+    "publisher": {
+     "type": "Agent",
+     "name": "Regione Lombardia"
+    },
+    "applicable_legislation": [
+     "http://data.europa.eu/eli/dir/2019/1024/oj"
+    ],
+    "contact_point": [
+     {
+      "type": "Organization",
+      "url": [
+       "https://dati.lombardia.it/"
+      ],
+      "email": "mailto:presidenza@pec.regione.lombardia.it",
+      "name": "regione-lombardia",
+      "resource": "https://www.dati.gov.it/organization/0d28a036-aa28-46cd-becb-7def5df861d7"
+     }
+    ]
+   }
+  ],
+  "facets": [
+   {
+    "id": "dataScope",
+    "title": "Data scope",
+    "items": [
+     {
+      "id": "eu",
+      "title": "European Union Data",
+      "count": 0
+     },
+     {
+      "id": "io",
+      "title": "International Data",
+      "count": 0
+     },
+     {
+      "id": "countryData",
+      "title": "National Data",
+      "count": 891
+     }
+    ]
+   },
+   {
+    "id": "is_hvd",
+    "title": "HVD",
+    "items": [
+     {
+      "count": 871,
+      "id": "false",
+      "title": "false"
+     },
+     {
+      "count": 20,
+      "id": "true",
+      "title": "true"
+     }
+    ]
+   },
+   {
+    "id": "corporate-body-classification",
+    "title": "Data Scope",
+    "items": [
+     {
+      "count": 890,
+      "id": "_NATIONAL",
+      "title": {
+       "title": {
+        "fr": "Autorités nationales",
+        "pl": "Organy krajowe",
+        "lv": "Valstu iestādes",
+        "bg": "Национални органи",
+        "el": "Εθνικές αρχές",
+        "ro": "Autorități naționale",
+        "da": "Nationale myndigheder",
+        "hu": "Nemzeti hatóságok",
+        "sv": "Nationella myndigheter",
+        "sk": "Národné orgány",
+        "it": "Autorità nazionali",
+        "sl": "Nacionalni organi",
+        "pt": "Autoridades nacionais",
+        "lt": "Nacionalinės institucijos",
+        "de": "Nationale Behörden",
+        "hr": "Nacionalna tijela",
+        "nl": "Nationale autoriteiten",
+        "et": "Riiklikud asutused",
+        "ga": "Údaráis náisiúnta",
+        "fi": "Kansalliset viranomaiset",
+        "en": "National Authorities",
+        "es": "Autoridades nacionales",
+        "cs": "Vnitrostátní orgány",
+        "mt": "Awtoritajiet nazzjonali"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "in_series",
+    "title": "Dataset Series",
+    "items": []
+   },
+   {
+    "id": "source_type",
+    "title": "Catalog Source Type",
+    "items": [
+     {
+      "count": 816,
+      "id": "dcat-ap",
+      "title": "dcat-ap"
+     },
+     {
+      "count": 70,
+      "id": "ckan",
+      "title": "ckan"
+     },
+     {
+      "count": 4,
+      "id": "geospatial",
+      "title": "geospatial"
+     },
+     {
+      "count": 1,
+      "id": "jsonapi",
+      "title": "jsonapi"
+     }
+    ]
+   },
+   {
+    "id": "hvdCategory",
+    "title": "HVD Category",
+    "items": [
+     {
+      "count": 11,
+      "id": "c_e1da4e07",
+      "title": {
+       "de": "Statistik",
+       "fi": "Tilastotiedot",
+       "sv": "Statistik",
+       "pt": "Estatísticas",
+       "bg": "Статистика",
+       "mt": "Data statistika",
+       "el": "Στατιστικές",
+       "lt": "Statistika",
+       "en": "Statistics",
+       "hr": "Statistički podatci",
+       "lv": "Statistika",
+       "it": "Dati statistici",
+       "fr": "Statistiques",
+       "hu": "Statisztikák",
+       "es": "Estadística",
+       "et": "Statistika",
+       "cs": "Statistika",
+       "sk": "Štatistika",
+       "sl": "Statistični podatki",
+       "ga": "Staidreamh",
+       "pl": "Dane statystyczne",
+       "da": "Statistik",
+       "ro": "Domeniul statistic",
+       "nl": "Statistiek"
+      }
+     },
+     {
+      "count": 4,
+      "id": "c_b79e35eb",
+      "title": {
+       "de": "Mobilität",
+       "fi": "Liikkuvuustiedot",
+       "sv": "Rörlighet",
+       "pt": "Mobilidade",
+       "bg": "Мобилност",
+       "el": "Κινητικότητα",
+       "mt": "Data dwar il-mobbiltà",
+       "lt": "Judumas",
+       "en": "Mobility",
+       "lv": "Mobilitāte",
+       "hr": "Mobilnost",
+       "it": "Dati relativi alla mobilità",
+       "fr": "Mobilité",
+       "hu": "Mobilitási adatok",
+       "es": "Movilidad",
+       "et": "Liikuvus",
+       "cs": "Mobilita",
+       "sk": "Mobilita",
+       "sl": "Mobilnost",
+       "ga": "Soghluaisteacht",
+       "pl": "Dane dotyczące mobilności",
+       "da": "Mobilitet",
+       "ro": "Domeniul Mobilitate",
+       "nl": "Mobiliteit"
+      }
+     },
+     {
+      "count": 2,
+      "id": "c_60182062",
+      "title": {
+       "de": "Gebäude",
+       "fi": "Rakennukset",
+       "sv": "Byggnader",
+       "pt": "Edifícios",
+       "bg": "Сгради",
+       "mt": "Bini",
+       "el": "Κτίρια",
+       "lt": "Pastatai",
+       "en": "Buildings",
+       "lv": "Ēkas",
+       "hr": "Zgrade",
+       "it": "Edifici",
+       "fr": "Bâtiments",
+       "hu": "Épületek",
+       "es": "Edificios",
+       "et": "Ehitised",
+       "cs": "Budovy",
+       "sk": "Stavby",
+       "sl": "Stavbe",
+       "ga": "Foirgnimh",
+       "pl": "Budynki",
+       "da": "Bygninger",
+       "ro": "Clădiri",
+       "nl": "Gebouwen"
+      }
+     },
+     {
+      "count": 2,
+      "id": "c_92874eb2",
+      "title": {
+       "de": "Umweltgesamtrechnungen und -statistiken",
+       "fi": "Ympäristötilinpito ja -tilastot",
+       "sv": "Miljöräkenskaper och miljöstatistik",
+       "pt": "Contas e estatísticas ambientais",
+       "bg": "Сметки и статистика за околната среда",
+       "el": "Περιβαλλοντικοί λογαριασμοί και στατιστικές",
+       "mt": "Kontijiet u statistiki ambjentali",
+       "lt": "Aplinkos sąskaitos ir statistika",
+       "en": "Environmental accounts and statistics",
+       "lv": "Vides konti un statistika",
+       "hr": "Računi okoliša i statistički podaci",
+       "it": "Conti e statistiche ambientali",
+       "fr": "Comptes et statistiques de l’environnement",
+       "hu": "Környezeti számlák és statisztikák",
+       "es": "Cuentas y estadísticas medioambientales",
+       "et": "Keskkonnamajanduslik arvepidamine ja statistika",
+       "cs": "Environmentální účty a statistické údaje",
+       "sk": "Environmentálne účtovníctvo a štatistika",
+       "sl": "Okoljski računi in statistični podatki",
+       "ga": "Cuntais agus staidreamh comhshaoil",
+       "pl": "Rachunki i dane statystyczne dotyczące środowiska",
+       "da": "Miljøregnskaber og -statistikker",
+       "ro": "Conturile și statisticile de mediu",
+       "nl": "Milieurekeningen en -statistieken"
+      }
+     },
+     {
+      "count": 2,
+      "id": "c_ac64a52d",
+      "title": {
+       "de": "Georaum",
+       "sv": "Geospatiala data",
+       "fi": "Paikkatiedot",
+       "pt": "Geoespaciais",
+       "bg": "Геопространствени данни",
+       "mt": "Data ġeospazjali",
+       "el": "Γεωχωρικές πληροφορίες",
+       "lt": "Geoerdviniai duomenys",
+       "en": "Geospatial",
+       "lv": "Ģeotelpisko datu kopas",
+       "hr": "Geoprostorni podatci",
+       "it": "Dati geospaziali",
+       "fr": "Géospatiales",
+       "hu": "Térinformatikai adatok",
+       "es": "Geoespacial",
+       "et": "Georuumilised andmed",
+       "cs": "Geoprostorové údaje",
+       "sk": "Geopriestorové údaje",
+       "sl": "Geoprostorski podatki",
+       "ga": "Geospásúil",
+       "pl": "Dane geoprzestrzenne",
+       "da": "Geospatiale data",
+       "ro": "Domeniul geospațial",
+       "nl": "Geospatiale data"
+      }
+     },
+     {
+      "count": 2,
+      "id": "c_ad9ae929",
+      "title": {
+       "sk": "Využitie územia",
+       "it": "Utilizzo del territorio",
+       "es": "Uso del suelo",
+       "lv": "Zemes izmantošana",
+       "mt": "Użu tal-art",
+       "el": "Χρήση γης",
+       "et": "Maakasutus",
+       "nl": "Landgebruik",
+       "fr": "Usage des sols",
+       "ro": "Utilizarea terenului",
+       "fi": "Maankäyttö",
+       "sl": "Namenska raba tal",
+       "pl": "Zagospodarowanie przestrzenne",
+       "de": "Bodennutzung",
+       "da": "Arealanvendelse",
+       "hu": "Földhasználat",
+       "hr": "Korištenje zemljišta",
+       "ga": "Úsáid talún",
+       "lt": "Žemės naudojimas",
+       "en": "Land use",
+       "cs": "Využití území",
+       "pt": "Uso do solo",
+       "sv": "Markanvändning",
+       "bg": "Ползване на земята"
+      }
+     },
+     {
+      "count": 2,
+      "id": "c_c0022235",
+      "title": {
+       "de": "Harmonisierte Verbraucherpreisindizes",
+       "sv": "Harmoniserat konsumentprisindex",
+       "fi": "Yhdenmukaistetut kuluttajahintaindeksit",
+       "pt": "Índices harmonizados de preços no consumidor",
+       "bg": "Хармонизирани индекси на потребителските цени",
+       "mt": "Indiċijiet armonizzati tal-prezzijiet għall- konsumatur",
+       "el": "Εναρμονισμένοι δείκτες τιμών καταναλωτή",
+       "lt": "Suderinti vartotojų kainų indeksai",
+       "en": "Harmonised Indices of consumer prices",
+       "hr": "Harmonizirani indeksi potrošačkih cijena",
+       "lv": "Saskaņoti patēriņa cenu indeksi",
+       "it": "Indici dei prezzi al consumo armonizzati",
+       "fr": "Indices des prix à la consommation harmonisés",
+       "hu": "Harmonizált fogyasztói árindexek",
+       "es": "Índice de precios de consumo armonizados",
+       "et": "Tarbijahindade harmoneeritud indeks",
+       "cs": "Harmonizované indexy spotřebitelských cen",
+       "sk": "Harmonizované indexy spotrebiteľských cien",
+       "sl": "Harmonizirani indeksi cen življenjskih potrebščin",
+       "ga": "Innéacsanna comhchuibhithe praghsanna do thomhaltóirí",
+       "pl": "Zharmonizowane wskaźniki cen konsumpcyjnych",
+       "da": "Harmoniserede forbrugerprisindekser",
+       "ro": "Indicii armonizați ai prețurilor de consum",
+       "nl": "Geharmoniseerde indexcijfers van de consumptieprijzen"
+      }
+     },
+     {
+      "count": 2,
+      "id": "c_dd313021",
+      "title": {
+       "de": "Erdbeobachtung und Umwelt",
+       "fi": "Maan havainnointi ja ympäristö",
+       "sv": "Jordobservation och miljö",
+       "pt": "Observação da Terra e do ambiente",
+       "bg": "Наблюдение на Земята и околната среда",
+       "el": "Γεωσκόπηση και περιβάλλον",
+       "mt": "Data dwar l-osservazzjoni tad-dinja u l-ambjent",
+       "lt": "Žemės stebėjimas ir aplinka",
+       "en": "Earth observation and environment",
+       "lv": "Zemes novērošana un vide",
+       "hr": "Promatranje Zemlje i okoliš",
+       "it": "Dati relativi all'osservazione della terra e all'ambiente",
+       "fr": "Observation de la terre et environnement",
+       "hu": "Földmegfigyelési és környezeti adatok",
+       "es": "Observación de la Tierra y medio ambiente",
+       "et": "Maa seire ja keskkond",
+       "cs": "Země a životní prostředí",
+       "sk": "Pozorovanie Zeme a životné prostredie",
+       "sl": "Opazovanje zemlje in okolje",
+       "ga": "Faire na cruinne agus an comhshaol",
+       "pl": "Dane dotyczące obserwacji Ziemi i środowiska",
+       "da": "Jordobservation og miljø",
+       "ro": "Domeniul Observarea Pământului și mediu",
+       "nl": "Aardobservatie en milieu"
+      }
+     },
+     {
+      "count": 1,
+      "id": "c_83aa10a6",
+      "title": {
+       "de": "Schutzgebiete",
+       "fi": "Suojellut alueet",
+       "sv": "Skyddade områden",
+       "pt": "Sítios protegidos",
+       "bg": "Защитени обекти",
+       "el": "Προστατευόμενες τοποθεσίες",
+       "mt": "Siti protetti",
+       "lt": "Saugomos teritorijos",
+       "en": "Protected sites",
+       "lv": "Aizsargājamas teritorijas",
+       "hr": "Zaštićene lokacije",
+       "it": "Siti protetti",
+       "fr": "Sites protégés",
+       "hu": "Védett helyek",
+       "es": "Lugares protegidos",
+       "et": "Kaitsealused kohad",
+       "cs": "Chráněná území",
+       "sk": "Chránené územia",
+       "sl": "Zavarovana območja",
+       "ga": "Láithreáin chosanta",
+       "pl": "Obszary chronione",
+       "da": "Beskyttede lokaliteter",
+       "ro": "Zone protejate",
+       "nl": "Beschermde gebieden"
+      }
+     }
+    ]
+   },
+   {
+    "id": "country",
+    "title": "Provenance",
+    "items": [
+     {
+      "count": 216,
+      "id": "fr",
+      "title": "France"
+     },
+     {
+      "count": 153,
+      "id": "it",
+      "title": "Italy"
+     },
+     {
+      "count": 146,
+      "id": "de",
+      "title": "Germany"
+     },
+     {
+      "count": 57,
+      "id": "pt",
+      "title": "Portugal"
+     },
+     {
+      "count": 38,
+      "id": "ua",
+      "title": "Ukraine"
+     },
+     {
+      "count": 34,
+      "id": "gb",
+      "title": "United Kingdom"
+     },
+     {
+      "count": 27,
+      "id": "ch",
+      "title": "Switzerland"
+     },
+     {
+      "count": 23,
+      "id": "dk",
+      "title": "Denmark"
+     },
+     {
+      "count": 23,
+      "id": "nl",
+      "title": "Netherlands"
+     },
+     {
+      "count": 21,
+      "id": "at",
+      "title": "Austria"
+     },
+     {
+      "count": 21,
+      "id": "es",
+      "title": "Spain"
+     },
+     {
+      "count": 21,
+      "id": "gr",
+      "title": "Greece"
+     },
+     {
+      "count": 21,
+      "id": "sk",
+      "title": "Slovakia"
+     },
+     {
+      "count": 18,
+      "id": "be",
+      "title": "Belgium"
+     },
+     {
+      "count": 12,
+      "id": "ie",
+      "title": "Ireland"
+     },
+     {
+      "count": 11,
+      "id": "se",
+      "title": "Sweden"
+     },
+     {
+      "count": 9,
+      "id": "hr",
+      "title": "Croatia"
+     },
+     {
+      "count": 8,
+      "id": "cz",
+      "title": "Czechia"
+     },
+     {
+      "count": 5,
+      "id": "fi",
+      "title": "Finland"
+     },
+     {
+      "count": 5,
+      "id": "lv",
+      "title": "Latvia"
+     },
+     {
+      "count": 5,
+      "id": "ro",
+      "title": "Romania"
+     },
+     {
+      "count": 4,
+      "id": "hu",
+      "title": "Hungary"
+     },
+     {
+      "count": 4,
+      "id": "lt",
+      "title": "Lithuania"
+     },
+     {
+      "count": 3,
+      "id": "EUROPE",
+      "title": "Europe"
+     },
+     {
+      "count": 3,
+      "id": "si",
+      "title": "Slovenia"
+     },
+     {
+      "count": 1,
+      "id": "md",
+      "title": "Moldova"
+     },
+     {
+      "count": 1,
+      "id": "no",
+      "title": "Norway"
+     },
+     {
+      "count": 1,
+      "id": "pl",
+      "title": "Poland"
+     }
+    ]
+   },
+   {
+    "id": "catalog",
+    "title": "Catalogues",
+    "items": [
+     {
+      "count": 216,
+      "id": "plateforme-ouverte-des-donnees-publiques-francaises",
+      "title": "Plateforme ouverte des données publiques françaises"
+     },
+     {
+      "count": 153,
+      "id": "dati-gov-it",
+      "title": "dati.gov.it"
+     },
+     {
+      "count": 144,
+      "id": "govdata",
+      "title": "GovData"
+     },
+     {
+      "count": 57,
+      "id": "dados-gov-pt",
+      "title": "dados.gov.pt"
+     },
+     {
+      "count": 38,
+      "id": "data-gov-ua",
+      "title": "data.gov.ua"
+     },
+     {
+      "count": 34,
+      "id": "data-gov-uk",
+      "title": "data.gov.uk"
+     },
+     {
+      "count": 27,
+      "id": "opendata-swiss",
+      "title": "opendata.swiss"
+     },
+     {
+      "count": 23,
+      "id": "dataportaal-van-de-nederlandse-overheid",
+      "title": "Dataportaal van de Nederlandse overheid"
+     },
+     {
+      "count": 23,
+      "id": "datavejviser",
+      "title": "Datavejviser.dk"
+     },
+     {
+      "count": 21,
+      "id": "data-gov-gr",
+      "title": "data.gov.gr"
+     },
+     {
+      "count": 21,
+      "id": "data-gov-sk",
+      "title": "data.gov.sk"
+     },
+     {
+      "count": 21,
+      "id": "data-gv-at",
+      "title": "data.gv.at"
+     },
+     {
+      "count": 21,
+      "id": "datos-gob-es",
+      "title": "datos.gob.es"
+     },
+     {
+      "count": 16,
+      "id": "data-gov-be",
+      "title": "data.gov.be"
+     },
+     {
+      "count": 12,
+      "id": "data-gov-ie",
+      "title": "Data.gov.ie"
+     },
+     {
+      "count": 11,
+      "id": "oppnadata",
+      "title": "Sveriges dataportal"
+     },
+     {
+      "count": 8,
+      "id": "nkod-opendata-cz",
+      "title": "Český národní portál veřejně přístupných dat"
+     },
+     {
+      "count": 6,
+      "id": "portal-otvorenih-podataka",
+      "title": "Portal otvorenih podataka Hrvatska"
+     },
+     {
+      "count": 5,
+      "id": "data-gov-lv",
+      "title": "data.gov.lv"
+     },
+     {
+      "count": 5,
+      "id": "data-gov-ro",
+      "title": "data.gov.ro"
+     },
+     {
+      "count": 5,
+      "id": "open-data-finland",
+      "title": "Open Data Finland"
+     },
+     {
+      "count": 4,
+      "id": "data-gov-lt",
+      "title": "data.gov.lt"
+     },
+     {
+      "count": 4,
+      "id": "kozadatportal",
+      "title": "Nemzeti Közadatportál"
+     },
+     {
+      "count": 3,
+      "id": "data-grad-zagreb",
+      "title": "DATA - Grad Zagreb"
+     },
+     {
+      "count": 3,
+      "id": "odprti-podatki-slovenije",
+      "title": "Odprti podatki Slovenije"
+     },
+     {
+      "count": 2,
+      "id": "gdi-de",
+      "title": "GDI-DE"
+     },
+     {
+      "count": 2,
+      "id": "geoportal-be",
+      "title": "Géocatalogue belge"
+     },
+     {
+      "count": 1,
+      "id": "dane-gov-pl",
+      "title": "dane.gov.pl"
+     },
+     {
+      "count": 1,
+      "id": "data-norge-no",
+      "title": "Felles datakatalog"
+     },
+     {
+      "count": 1,
+      "id": "government-open-data-portal-moldova",
+      "title": "Portalul de Date Deschise al Guvernului Moldova"
+     },
+     {
+      "count": 1,
+      "id": "interstat",
+      "title": "INTERSTAT"
+     },
+     {
+      "count": 1,
+      "id": "jrc",
+      "title": "Joint Research Centre"
+     },
+     {
+      "count": 1,
+      "id": "neolaia",
+      "title": "NEOLAiA European Alliance Opendata"
+     }
+    ]
+   },
+   {
+    "id": "superCatalog",
+    "title": "Super Catalogues",
+    "items": []
+   },
+   {
+    "id": "categories",
+    "title": "Categories",
+    "items": [
+     {
+      "count": 251,
+      "id": "EDUC",
+      "title": {
+       "da": "Uddannelse, kultur og sport",
+       "cs": "Vzdělávání, kultura a sport",
+       "fi": "Koulutus, kulttuuri ja urheilu",
+       "no": "Utdanning, kultur og sport",
+       "de": "Bildung, Kultur und Sport",
+       "fr": "Éducation, culture et sport",
+       "et": "Haridus, kultuur ja sport",
+       "nn": "Utdanning, kultur og sport",
+       "en": "Education, culture and sport",
+       "hu": "Oktatás, kultúra és sport",
+       "el": "Παιδεία, πολιτιστικά θέματα και αθλητισμός",
+       "ga": "Oideachas, cultúr agus spórt",
+       "lv": "Izglītība, kultūra un sports",
+       "hr": "Obrazovanje, kultura i sport",
+       "pt": "Educação, cultura e desporto",
+       "es": "Educación, cultura y deportes",
+       "bg": "Образование, култура и спорт",
+       "lt": "Švietimas, kultūra ir sportas",
+       "sv": "Utbildning, kultur och sport",
+       "ro": "Educaţie, cultură şi sport",
+       "mt": "Edukazzjoni, kultura u sport",
+       "sk": "Vzdelávanie, kultúra a šport",
+       "nl": "Onderwijs, cultuur en sport",
+       "sl": "Izobraževanje, kultura in šport",
+       "pl": "Edukacja, kultura i sport",
+       "nb": "Utdanning, kultur og sport",
+       "it": "Istruzione, cultura e sport"
+      }
+     },
+     {
+      "count": 115,
+      "id": "GOVE",
+      "title": {
+       "fr": "Gouvernement et secteur public",
+       "mt": "Gvern u settur pubbliku",
+       "fi": "Valtioneuvosto ja julkinen sektori",
+       "bg": "Правителство и публичен сектор",
+       "nb": "Forvaltning og offentlig sektor",
+       "da": "Regeringen og den offentlige sektor",
+       "sv": "Regeringen och den offentliga sektorn",
+       "ro": "Guvern şi sector public",
+       "en": "Government and public sector",
+       "it": "Governo e settore pubblico",
+       "cs": "Vláda a veřejný sektor",
+       "sl": "Vlada in javni sektor",
+       "hu": "Kormányzat és közszféra",
+       "de": "Regierung und öffentlicher Sektor",
+       "sk": "Vláda a verejný sektor",
+       "pt": "Governo e setor público",
+       "nl": "Overheid en publieke sector",
+       "no": "Forvaltning og offentlig sektor",
+       "nn": "Forvaltning og offentleg sektor",
+       "ga": "Rialtas agus earnáil phoiblí",
+       "hr": "Vlada i javni sektor",
+       "lt": "Vyriausybė ir viešasis sektorius",
+       "pl": "Rząd i sektor publiczny",
+       "el": "Κυβέρνηση και δημόσιος τομέας",
+       "et": "Valitsus ja avalik sektor",
+       "es": "Gobierno y sector público",
+       "lv": "Valdība un sabiedriskais sektors"
+      }
+     },
+     {
+      "count": 51,
+      "id": "SOCI",
+      "title": {
+       "es": "Población y sociedad",
+       "sl": "Prebivalstvo in družba",
+       "nn": "Befolkning og samfunn",
+       "da": "Befolkning og samfund",
+       "bg": "Население и общество",
+       "nb": "Befolkning og samfunn",
+       "ro": "Populaţie şi societate",
+       "pt": "População e sociedade",
+       "mt": "Popolazzjoni u soċjetà",
+       "fi": "Väestö ja yhteiskunta",
+       "nl": "Bevolking en samenleving",
+       "lt": "Gyventojų skaičius ir visuomenė",
+       "en": "Population and society",
+       "cs": "Populace a společnost",
+       "sv": "Befolkning och samhälle",
+       "hu": "Népesség és társadalom",
+       "sk": "Obyvateľstvo a spoločnosť",
+       "fr": "Population et société",
+       "ga": "Daonra agus sochaí",
+       "hr": "Stanovništvo i društvo",
+       "pl": "Ludność i społeczeństwo",
+       "no": "Befolkning og samfunn",
+       "de": "Bevölkerung und Gesellschaft",
+       "et": "Elanikkond ja ühiskond",
+       "el": "Πληθυσμός και κοινωνία",
+       "it": "Popolazione e società",
+       "lv": "Iedzīvotāji un sabiedrība"
+      }
+     },
+     {
+      "count": 47,
+      "id": "TRAN",
+      "title": {
+       "bg": "Транспорт",
+       "ro": "Transport",
+       "ga": "Iompar",
+       "et": "Transport",
+       "en": "Transport",
+       "es": "Transporte",
+       "nn": "Transport",
+       "mt": "Trasport",
+       "da": "Transport",
+       "it": "Trasporti",
+       "lt": "Transportas",
+       "nl": "Vervoer",
+       "sv": "Transport",
+       "hu": "Közlekedés",
+       "el": "Μεταφορές",
+       "cs": "Doprava",
+       "sk": "Doprava",
+       "de": "Verkehr",
+       "fi": "Liikenne",
+       "pl": "Transport",
+       "lv": "Transports",
+       "pt": "Transportes",
+       "hr": "Promet",
+       "fr": "Transports",
+       "nb": "Transport",
+       "no": "Transport",
+       "sl": "Transport"
+      }
+     },
+     {
+      "count": 38,
+      "id": "ECON",
+      "title": {
+       "et": "Majandus ja rahandus",
+       "sk": "Hospodárstvo a financie",
+       "en": "Economy and finance",
+       "el": "Οικονομία και χρηματοοικονομικά θέματα",
+       "mt": "Ekonomija u finanzi",
+       "hr": "Ekonomija i financije",
+       "fi": "Talous ja raha-asiat",
+       "bg": "Икономика и финанси",
+       "sv": "Ekonomi och finans",
+       "sl": "Gospodarstvo in finance",
+       "no": "Økonomi og finans",
+       "pt": "Economia e finanças",
+       "it": "Economia e finanze",
+       "ga": "Geilleagar agus airgeadas",
+       "da": "Økonomi og finanser",
+       "lv": "Ekonomika un finanses",
+       "nl": "Economie en financiën",
+       "nb": "Økonomi og finans",
+       "nn": "Økonomi og finans",
+       "lt": "Ekonomika ir finansai",
+       "hu": "Gazdaság és pénzügy",
+       "de": "Wirtschaft und Finanzen",
+       "fr": "Économie et finances",
+       "ro": "Economie şi finanţe",
+       "es": "Economía y finanzas",
+       "pl": "Gospodarka i finanse",
+       "cs": "Hospodářství a finance"
+      }
+     },
+     {
+      "count": 37,
+      "id": "REGI",
+      "title": {
+       "nn": "Regionar og byar",
+       "da": "Regioner og byer",
+       "lv": "Reģioni un pilsētas",
+       "nb": "Regioner og byer",
+       "pt": "Regiões e cidades",
+       "lt": "Regionai ir miestai",
+       "ro": "Regiuni şi orașe",
+       "de": "Regionen und Städte",
+       "el": "Περιφέρειες και πόλεις",
+       "fr": "Régions et villes",
+       "en": "Regions and cities",
+       "nl": "Regio's en steden",
+       "hr": "Regije i gradovi",
+       "sl": "Regije in mesta",
+       "no": "Regioner og byer",
+       "pl": "Regiony i miasta",
+       "et": "Piirkonnad ja linnad",
+       "fi": "Alueet ja kaupungit",
+       "ga": "Réigiúin agus cathracha",
+       "cs": "Regiony a města",
+       "sk": "Regióny a mestá",
+       "it": "Regioni e città",
+       "mt": "Reġjuni u bliet",
+       "bg": "Региони и градове",
+       "hu": "Régiók és városok",
+       "sv": "Regioner och städer",
+       "es": "Regiones y ciudades"
+      }
+     },
+     {
+      "count": 28,
+      "id": "ENVI",
+      "title": {
+       "fi": "Ympäristö",
+       "lt": "Aplinka",
+       "hr": "Okoliš",
+       "no": "Miljø",
+       "ro": "Mediu",
+       "sk": "Životné prostredie",
+       "cs": "Životní prostředí",
+       "nb": "Miljø",
+       "nl": "Milieu",
+       "it": "Ambiente",
+       "sl": "Okolje",
+       "bg": "Околна среда",
+       "da": "Miljø",
+       "et": "Keskkond",
+       "sv": "Miljö",
+       "es": "Medio ambiente",
+       "ga": "Comhshaol",
+       "de": "Umwelt",
+       "lv": "Vide",
+       "fr": "Environnement",
+       "pt": "Ambiente",
+       "mt": "Ambjent",
+       "en": "Environment",
+       "pl": "Środowisko",
+       "hu": "Környezet",
+       "nn": "Miljø",
+       "el": "Περιβάλλον"
+      }
+     },
+     {
+      "count": 10,
+      "id": "TECH",
+      "title": {
+       "nn": "Vitskap og teknologi",
+       "no": "Vitenskap og teknologi",
+       "de": "Wissenschaft und Technologie",
+       "fi": "Tiede ja teknologia",
+       "pt": "Ciência e tecnologia",
+       "bg": "Наука и tехнологии",
+       "lt": "Mokslas ir technologijos",
+       "hr": "Znanost i tehnologija",
+       "lv": "Zinātne un tehnoloģija",
+       "fr": "Science et technologie",
+       "hu": "Tudomány és technológia",
+       "sk": "Veda a technika",
+       "sl": "Znanost in tehnologija",
+       "ga": "Eolaíocht agus teicneolaíocht",
+       "sv": "Vetenskap och teknik",
+       "mt": "Xjenza u teknoloġija",
+       "el": "Επιστήμη και τεχνολογία",
+       "en": "Science and technology",
+       "it": "Scienza e tecnologia",
+       "es": "Ciencia y tecnología",
+       "et": "Teadus ja tehnoloogia",
+       "cs": "Věda a technika",
+       "nb": "Vitenskap og teknologi",
+       "pl": "Nauka i technologia",
+       "ro": "Ştiinţă şi tehnologie",
+       "da": "Videnskab og teknologi",
+       "nl": "Wetenschap en technologie"
+      }
+     },
+     {
+      "count": 5,
+      "id": "HEAL",
+      "title": {
+       "lv": "Veselība",
+       "hu": "Egészségügy",
+       "ga": "Sláinte",
+       "no": "Helse",
+       "mt": "Saħħa",
+       "et": "Tervis",
+       "fi": "Terveys",
+       "pt": "Saúde",
+       "es": "Salud",
+       "lt": "Sveikata",
+       "da": "Sundhed",
+       "el": "Υγεία",
+       "ro": "Sănătate",
+       "cs": "Zdraví",
+       "sv": "Hälsa",
+       "nl": "Gezondheid",
+       "de": "Gesundheit",
+       "nb": "Helse",
+       "sl": "Zdravje",
+       "hr": "Zdravlje",
+       "en": "Health",
+       "nn": "Helse",
+       "it": "Salute",
+       "pl": "Zdrowie",
+       "sk": "Zdravotníctvo",
+       "bg": "Здраве",
+       "fr": "Santé"
+      }
+     },
+     {
+      "count": 3,
+      "id": "AGRI",
+      "title": {
+       "ro": "Agricultură, pescuit, silvicultură şi hrană",
+       "it": "Agricoltura, pesca, silvicoltura e prodotti alimentari",
+       "hu": "Mezőgazdaság, halászat, erdészet és élelmiszer",
+       "nn": "Jordbruk, fiskeri, skogbruk og mat",
+       "et": "Põllumajandus, kalandus, metsandus ja toiduained",
+       "sl": "Kmetijstvo, ribištvo, gozdarstvo in prehrana",
+       "hr": "Poljoprivreda, ribarstvo, šumarstvo i hrana",
+       "sv": "Jordbruk, fiske, skogsbruk och livsmedel",
+       "lt": "Žemės ūkis, žuvininkystė, miškininkystė ir maistas",
+       "mt": "Agrikoltura, sajd, forestrija u ikel",
+       "es": "Agricultura, pesca, silvicultura y alimentación",
+       "no": "Jordbruk, fiskeri, skogbruk og mat",
+       "en": "Agriculture, fisheries, forestry and food",
+       "lv": "Lauksaimniecība, zivsaimniecība, mežsaimniecība un pārtika",
+       "nb": "Jordbruk, fiskeri, skogbruk og mat",
+       "pt": "Agricultura, pesca, silvicultura e alimentação",
+       "da": "Landbrug, fiskeri, skovbrug og fødevarer",
+       "de": "Landwirtschaft, Fischerei, Forstwirtschaft und Nahrungsmittel",
+       "pl": "Rolnictwo, rybołówstwo, leśnictwo i żywność",
+       "el": "Γεωργία, αλιεία, δασοκομία και τρόφιμα",
+       "cs": "Zemědělství, rybolov, lesnictví a výživa",
+       "ga": "Talmhaíocht, iascach, foraoiseacht agus bia",
+       "bg": "Селско стопанство, рибарство, горско стопанство и храни",
+       "sk": "Poľnohospodárstvo, rybné hospodárstvo, lesníctvo a potravinárstvo",
+       "fr": "Agriculture, pêche, sylviculture et alimentation",
+       "nl": "Landbouw, visserij, bosbouw en voeding",
+       "fi": "Maatalous, kalastus, metsätalous ja elintarvikkeet"
+      }
+     },
+     {
+      "count": 3,
+      "id": "JUST",
+      "title": {
+       "hu": "Igazságügy, jogrendszer és közbiztonság",
+       "mt": "Ġustizzja, sistema legali u sigurtà pubblika",
+       "hr": "Pravosuđe, pravni sustav i javna sigurnost",
+       "et": "Õigusemõistmine, õigussüsteem ja avalik turvalisus",
+       "ro": "Justiție, sistem juridic și siguranță publică",
+       "nl": "Justitie, rechtsstelsel en openbare veiligheid",
+       "fi": "Oikeus, oikeusjärjestelmä ja yleinen turvallisuus",
+       "da": "Retfærdighed, retssystem og offentlig sikkerhed",
+       "pt": "Justiça, sistema judiciário e segurança pública",
+       "sk": "Spravodlivosť, právny systém a verejná bezpečnosť",
+       "lt": "Teisingumas, teisės sistema ir visuomenės sauga",
+       "no": "Justis, rettssystem og allmenn sikkerhet",
+       "ga": "Ceartas, córas dlí agus sábháilteacht an phobail",
+       "it": "Giustizia, sistema giuridico e sicurezza pubblica",
+       "sl": "Pravosodje, pravni sistem in javna varnost",
+       "sv": "Rättvisa, rättsliga system och allmän säkerhet",
+       "el": "Δικαιoσύνη, νομικό σύστημα και δημόσια ασφάλεια",
+       "lv": "Tieslietas, tiesību sistēma un sabiedrības drošība",
+       "nn": "Justis, rettssystem og allmenn tryggleik",
+       "bg": "Правосъдие, съдебна система и обществена безопасност",
+       "en": "Justice, legal system and public safety",
+       "de": "Justiz, Rechtssystem und öffentliche Sicherheit",
+       "cs": "Spravedlnost, právní systém a veřejná bezpečnost",
+       "fr": "Justice, système juridique et sécurité publique",
+       "es": "Justicia, sistema judicial y seguridad pública",
+       "nb": "Justis, rettssystem og allmenn sikkerhet",
+       "pl": "Sprawiedliwość, ustrój sądów i bezpieczeństwo publiczne"
+      }
+     },
+     {
+      "count": 2,
+      "id": "ENER",
+      "title": {
+       "hr": "Energetika",
+       "pt": "Energia",
+       "lv": "Enerģētika",
+       "sv": "Energi",
+       "et": "Energeetika",
+       "bg": "Енергетика",
+       "es": "Energía",
+       "nb": "Energi",
+       "no": "Energi",
+       "de": "Energie",
+       "sk": "Energetika",
+       "ga": "Fuinneamh",
+       "en": "Energy",
+       "da": "Energi",
+       "nn": "Energi",
+       "hu": "Energia",
+       "lt": "Energetika",
+       "it": "Energia",
+       "fr": "Énergie",
+       "sl": "Energetika",
+       "fi": "Energia",
+       "pl": "Energia",
+       "el": "Ενέργεια",
+       "ro": "Energie",
+       "mt": "Enerġija",
+       "nl": "Energie",
+       "cs": "Energie"
+      }
+     },
+     {
+      "count": 2,
+      "id": "INTR",
+      "title": {
+       "it": "Tematiche internazionali",
+       "pl": "Kwestie międzynarodowe",
+       "sl": "Mednarodna vprašanja",
+       "el": "Διεθνή θέματα",
+       "lt": "Tarptautiniai klausimai",
+       "de": "Internationale Themen",
+       "es": "Asuntos internacionales",
+       "cs": "Mezinárodní otázky",
+       "ro": "Chestiuni internaționale",
+       "pt": "Questões internacionais",
+       "hr": "Međunarodni pitanja",
+       "hu": "Nemzetközi ügyek",
+       "nn": "Internasjonale tema",
+       "no": "Internasjonale temaer",
+       "fr": "Questions internationales",
+       "ga": "Saincheisteanna idirnáisiúnta",
+       "sk": "Medzinárodné otázky",
+       "da": "Internationale spørgsmål",
+       "en": "International issues",
+       "bg": "Международни въпроси",
+       "nl": "Internationale vraagstukken",
+       "et": "Rahvusvahelised küsimused",
+       "fi": "Kansainväliset kysymykset",
+       "nb": "Internasjonale temaer",
+       "lv": "Starptautiski jautājumi",
+       "sv": "Internationella frågor",
+       "mt": "Kwistjonijiet internazzjonali"
+      }
+     }
+    ]
+   },
+   {
+    "id": "publisher",
+    "title": "Publisher",
+    "items": [
+     {
+      "count": 66,
+      "id": "Landeshauptstadt München",
+      "title": "Landeshauptstadt München"
+     },
+     {
+      "count": 51,
+      "id": "Instituto Nacional de Estatística",
+      "title": "Instituto Nacional de Estatística"
+     },
+     {
+      "count": 23,
+      "id": "Deutsche Bibliotheksstatistik",
+      "title": "Deutsche Bibliotheksstatistik"
+     },
+     {
+      "count": 18,
+      "id": "Danmarks Statistik",
+      "title": "Danmarks Statistik"
+     },
+     {
+      "count": 18,
+      "id": "Regione Lombardia",
+      "title": "Regione Lombardia"
+     },
+     {
+      "count": 17,
+      "id": "Вінницька міська рада",
+      "title": "Вінницька міська рада"
+     },
+     {
+      "count": 16,
+      "id": "Ministère de la Culture",
+      "title": "Ministère de la Culture"
+     },
+     {
+      "count": 16,
+      "id": "Région Île-de-France",
+      "title": "Région Île-de-France"
+     },
+     {
+      "count": 14,
+      "id": "Comune di Firenze",
+      "title": "Comune di Firenze"
+     },
+     {
+      "count": 14,
+      "id": "Mairie de Cannes",
+      "title": "Mairie de Cannes"
+     },
+     {
+      "count": 13,
+      "id": "Ville de Marseille",
+      "title": "Ville de Marseille"
+     },
+     {
+      "count": 12,
+      "id": "Comune di Palermo",
+      "title": "Comune di Palermo"
+     },
+     {
+      "count": 12,
+      "id": "Slovenské národné múzeum",
+      "title": "Slovenské národné múzeum"
+     },
+     {
+      "count": 12,
+      "id": "Stadt Linz",
+      "title": "Stadt Linz"
+     },
+     {
+      "count": 9,
+      "id": "Communauté d'Agglomeration Versailles Grand Parc",
+      "title": "Communauté d'Agglomeration Versailles Grand Parc"
+     },
+     {
+      "count": 7,
+      "id": "Instituto Nacional de Estadística",
+      "title": "Instituto Nacional de Estadística"
+     },
+     {
+      "count": 7,
+      "id": "Mairie de Toulouse",
+      "title": "Mairie de Toulouse"
+     },
+     {
+      "count": 7,
+      "id": "Rådet för främjande av kommunala analyser - Kolada",
+      "title": "Rådet för främjande av kommunala analyser - Kolada"
+     },
+     {
+      "count": 7,
+      "id": "Ville de Soissons",
+      "title": "Ville de Soissons"
+     },
+     {
+      "count": 6,
+      "id": "Ayuntamiento de Madrid",
+      "title": "Ayuntamiento de Madrid"
+     },
+     {
+      "count": 6,
+      "id": "Communauté d'Agglomération Lisieux Normandie",
+      "title": "Communauté d'Agglomération Lisieux Normandie"
+     },
+     {
+      "count": 6,
+      "id": "Data Mill North",
+      "title": "Data Mill North"
+     },
+     {
+      "count": 6,
+      "id": "Joint Nature Conservation Committee",
+      "title": "Joint Nature Conservation Committee"
+     },
+     {
+      "count": 6,
+      "id": "Musée d'art et d'histoire - Ville de Saint-Brieuc",
+      "title": "Musée d'art et d'histoire - Ville de Saint-Brieuc"
+     },
+     {
+      "count": 6,
+      "id": "Stadt Köln",
+      "title": "Stadt Köln"
+     },
+     {
+      "count": 6,
+      "id": "Troyes Champagne Métropole",
+      "title": "Troyes Champagne Métropole"
+     },
+     {
+      "count": 5,
+      "id": "Ayuntamiento de Barcelona",
+      "title": "Ayuntamiento de Barcelona"
+     },
+     {
+      "count": 5,
+      "id": "Département des Hauts-de-Seine",
+      "title": "Département des Hauts-de-Seine"
+     },
+     {
+      "count": 5,
+      "id": "Mairie de Lille",
+      "title": "Mairie de Lille"
+     },
+     {
+      "count": 5,
+      "id": "Swiss National Museum (SNM)",
+      "title": "Swiss National Museum (SNM)"
+     },
+     {
+      "count": 4,
+      "id": "Collectivité de Corse",
+      "title": "Collectivité de Corse"
+     },
+     {
+      "count": 4,
+      "id": "Comune di Milano - Direzione Cultura",
+      "title": "Comune di Milano - Direzione Cultura"
+     },
+     {
+      "count": 4,
+      "id": "Conseil départemental du Finistère",
+      "title": "Conseil départemental du Finistère"
+     },
+     {
+      "count": 4,
+      "id": "Heritage Council",
+      "title": "Heritage Council"
+     },
+     {
+      "count": 4,
+      "id": "Központi Statisztikai Hivatal",
+      "title": "Központi Statisztikai Hivatal"
+     },
+     {
+      "count": 4,
+      "id": "Ministerstvo životného prostredia SR",
+      "title": "Ministerstvo životného prostredia SR"
+     },
+     {
+      "count": 4,
+      "id": "Toulouse métropole",
+      "title": "Toulouse métropole"
+     },
+     {
+      "count": 4,
+      "id": "Ville d'Antibes",
+      "title": "Ville d'Antibes"
+     },
+     {
+      "count": 4,
+      "id": "Ville de Paris",
+      "title": "Ville de Paris"
+     },
+     {
+      "count": 4,
+      "id": "Δήμος Αθηναίων",
+      "title": "Δήμος Αθηναίων"
+     },
+     {
+      "count": 4,
+      "id": "Διεύθυνση Πληροφορικής και Επικοινωνιών",
+      "title": "Διεύθυνση Πληροφορικής και Επικοινωνιών"
+     },
+     {
+      "count": 4,
+      "id": "Львівська міська рада",
+      "title": "Львівська міська рада"
+     },
+     {
+      "count": 4,
+      "id": "Український інститут національної пам’яті",
+      "title": "Український інститут національної пам’яті"
+     },
+     {
+      "count": 3,
+      "id": "Avignon",
+      "title": "Avignon"
+     },
+     {
+      "count": 3,
+      "id": "Città di Torino",
+      "title": "Città di Torino"
+     },
+     {
+      "count": 3,
+      "id": "Comune di Bologna",
+      "title": "Comune di Bologna"
+     },
+     {
+      "count": 3,
+      "id": "Comune di Reggio nell'Emilia",
+      "title": "Comune di Reggio nell'Emilia"
+     },
+     {
+      "count": 3,
+      "id": "Conseil départemental de la Haute-Garonne - Haute-Garonne Open Data",
+      "title": "Conseil départemental de la Haute-Garonne - Haute-Garonne Open Data"
+     },
+     {
+      "count": 3,
+      "id": "Département de Loire-Atlantique",
+      "title": "Département de Loire-Atlantique"
+     },
+     {
+      "count": 3,
+      "id": "Grad Rijeka",
+      "title": "Grad Rijeka"
+     },
+     {
+      "count": 3,
+      "id": "Grad Zagreb",
+      "title": "Grad Zagreb"
+     },
+     {
+      "count": 3,
+      "id": "Institutul Național al Patrimoniului",
+      "title": "Institutul Național al Patrimoniului"
+     },
+     {
+      "count": 3,
+      "id": "Istituto centrale per il catalogo e la documentazione",
+      "title": "Istituto centrale per il catalogo e la documentazione"
+     },
+     {
+      "count": 3,
+      "id": "Landeshauptstadt Kiel",
+      "title": "Landeshauptstadt Kiel"
+     },
+     {
+      "count": 3,
+      "id": "Ministry of Defence",
+      "title": "Ministry of Defence"
+     },
+     {
+      "count": 3,
+      "id": "Musée des Beaux Arts  - Orléans Métropole",
+      "title": "Musée des Beaux Arts  - Orléans Métropole"
+     },
+     {
+      "count": 3,
+      "id": "Musée national suisse (MNS)",
+      "title": "Musée national suisse (MNS)"
+     },
+     {
+      "count": 3,
+      "id": "Métropole Nice Côte d'Azur",
+      "title": "Métropole Nice Côte d'Azur"
+     },
+     {
+      "count": 3,
+      "id": "National Museum of Ireland",
+      "title": "National Museum of Ireland"
+     },
+     {
+      "count": 3,
+      "id": "Orléans Métropole",
+      "title": "Orléans Métropole"
+     },
+     {
+      "count": 3,
+      "id": "Regione Toscana",
+      "title": "Regione Toscana"
+     },
+     {
+      "count": 3,
+      "id": "Rennes Métropole en accès libre",
+      "title": "Rennes Métropole en accès libre"
+     },
+     {
+      "count": 3,
+      "id": "Statistisches Bundesamt",
+      "title": "Statistisches Bundesamt"
+     },
+     {
+      "count": 3,
+      "id": "Ville d'Issy-les-Moulineaux",
+      "title": "Ville d'Issy-les-Moulineaux"
+     },
+     {
+      "count": 3,
+      "id": "Ville de Gand",
+      "title": "Ville de Gand"
+     },
+     {
+      "count": 3,
+      "id": "Ville de Rennes",
+      "title": "Ville de Rennes"
+     },
+     {
+      "count": 2,
+      "id": " Câmara Municipal de Águeda ",
+      "title": " Câmara Municipal de Águeda "
+     },
+     {
+      "count": 2,
+      "id": "Arquivo.pt - pesquise páginas do passado",
+      "title": "Arquivo.pt - pesquise páginas do passado"
+     },
+     {
+      "count": 2,
+      "id": "Ayuntamiento de Vigo",
+      "title": "Ayuntamiento de Vigo"
+     },
+     {
+      "count": 2,
+      "id": "Banskobystrický samosprávny kraj",
+      "title": "Banskobystrický samosprávny kraj"
+     },
+     {
+      "count": 2,
+      "id": "CSI PIEMONTE",
+      "title": "CSI PIEMONTE"
+     },
+     {
+      "count": 2,
+      "id": "Calderdale Metropolitan Borough Council",
+      "title": "Calderdale Metropolitan Borough Council"
+     },
+     {
+      "count": 2,
+      "id": "Colchester Borough Council",
+      "title": "Colchester Borough Council"
+     },
+     {
+      "count": 2,
+      "id": "Comune di Urbisaglia",
+      "title": "Comune di Urbisaglia"
+     },
+     {
+      "count": 2,
+      "id": "DELETED DELETED",
+      "title": "DELETED DELETED"
+     },
+     {
+      "count": 2,
+      "id": "DIREZIONE REGIONALE PROGRAMMAZIONE, BILANCIO, RISORSE UMANE, CULTURA, AGENDA DIGITALE| SERVIZIO: Valorizzazione risorse culturali, Musei, archivi e biblioteche",
+      "title": "DIREZIONE REGIONALE PROGRAMMAZIONE, BILANCIO, RISORSE UMANE, CULTURA, AGENDA DIGITALE| SERVIZIO: Valorizzazione risorse culturali, Musei, archivi e biblioteche"
+     },
+     {
+      "count": 2,
+      "id": "DREAL Pays de la Loire",
+      "title": "DREAL Pays de la Loire"
+     },
+     {
+      "count": 2,
+      "id": "DREAL Île-de-France",
+      "title": "DREAL Île-de-France"
+     },
+     {
+      "count": 2,
+      "id": "Databank Ondergrond Vlaanderen (DOV)",
+      "title": "Databank Ondergrond Vlaanderen (DOV)"
+     },
+     {
+      "count": 2,
+      "id": "Department for Digital, Culture, Media and Sport",
+      "title": "Department for Digital, Culture, Media and Sport"
+     },
+     {
+      "count": 2,
+      "id": "Direzione regionale Risorse, programmazione, cultura, turismo | SERVIZIO: Valorizzazione risorse culturali, Musei, archivi e biblioteche",
+      "title": "Direzione regionale Risorse, programmazione, cultura, turismo | SERVIZIO: Valorizzazione risorse culturali, Musei, archivi e biblioteche"
+     },
+     {
+      "count": 2,
+      "id": "Dublin City Council",
+      "title": "Dublin City Council"
+     },
+     {
+      "count": 2,
+      "id": "Département de l'Isère",
+      "title": "Département de l'Isère"
+     },
+     {
+      "count": 2,
+      "id": "Fédération Wallonie-Bruxelles",
+      "title": "Fédération Wallonie-Bruxelles"
+     },
+     {
+      "count": 2,
+      "id": "Gartendenkmalpflege, Grün Stadt Zürich, Tiefbau- und Entsorgungsdepartement",
+      "title": "Gartendenkmalpflege, Grün Stadt Zürich, Tiefbau- und Entsorgungsdepartement"
+     },
+     {
+      "count": 2,
+      "id": "Greater London Authority",
+      "title": "Greater London Authority"
+     },
+     {
+      "count": 2,
+      "id": "Immobilien Stadt Zürich, Hochbaudepartement",
+      "title": "Immobilien Stadt Zürich, Hochbaudepartement"
+     },
+     {
+      "count": 2,
+      "id": "Karlovarský kraj",
+      "title": "Karlovarský kraj"
+     },
+     {
+      "count": 2,
+      "id": "Královéhradecký kraj",
+      "title": "Královéhradecký kraj"
+     },
+     {
+      "count": 2,
+      "id": "Kunsthalle Kiel",
+      "title": "Kunsthalle Kiel"
+     },
+     {
+      "count": 2,
+      "id": "Landeshauptstadt Düsseldorf - Kulturamt",
+      "title": "Landeshauptstadt Düsseldorf - Kulturamt"
+     },
+     {
+      "count": 2,
+      "id": "Latvijas Nacionālā bibliotēka",
+      "title": "Latvijas Nacionālā bibliotēka"
+     },
+     {
+      "count": 2,
+      "id": "Loire-Atlantique Développement",
+      "title": "Loire-Atlantique Développement"
+     },
+     {
+      "count": 2,
+      "id": "MINISTRSTVO ZA KULTURO",
+      "title": "MINISTRSTVO ZA KULTURO"
+     },
+     {
+      "count": 2,
+      "id": "Ministerul Culturii și Identității Naționale",
+      "title": "Ministerul Culturii și Identității Naționale"
+     },
+     {
+      "count": 2,
+      "id": "Ministère de l'intérieur",
+      "title": "Ministère de l'intérieur"
+     },
+     {
+      "count": 2,
+      "id": "Município de Lisboa",
+      "title": "Município de Lisboa"
+     },
+     {
+      "count": 2,
+      "id": "Métropole de Lyon",
+      "title": "Métropole de Lyon"
+     },
+     {
+      "count": 2,
+      "id": "Office fédéral de la statistique",
+      "title": "Office fédéral de la statistique"
+     },
+     {
+      "count": 2,
+      "id": "Rigsarkivet",
+      "title": "Rigsarkivet"
+     },
+     {
+      "count": 2,
+      "id": "Settore Musei Civici Bologna",
+      "title": "Settore Musei Civici Bologna"
+     },
+     {
+      "count": 2,
+      "id": "Stad Luik",
+      "title": "Stad Luik"
+     },
+     {
+      "count": 2,
+      "id": "Stadt Dortmund",
+      "title": "Stadt Dortmund"
+     },
+     {
+      "count": 2,
+      "id": "Stadt Gelsenkirchen",
+      "title": "Stadt Gelsenkirchen"
+     },
+     {
+      "count": 2,
+      "id": "Stadt Leipzig",
+      "title": "Stadt Leipzig"
+     },
+     {
+      "count": 2,
+      "id": "Turismo Torino e Provincia s.c.r.l.",
+      "title": "Turismo Torino e Provincia s.c.r.l."
+     },
+     {
+      "count": 2,
+      "id": "Valstybės duomenų agentūra",
+      "title": "Valstybės duomenų agentūra"
+     },
+     {
+      "count": 2,
+      "id": "d:kult - das Digitale Kunst- und Kulturarchiv",
+      "title": "d:kult - das Digitale Kunst- und Kulturarchiv"
+     },
+     {
+      "count": 2,
+      "id": "Комунальний заклад культури \"Музей видатних харків'ян ім. К.І. Шульженко\" Харківської міської ради",
+      "title": "Комунальний заклад культури \"Музей видатних харків'ян ім. К.І. Шульженко\" Харківської міської ради"
+     },
+     {
+      "count": 1,
+      "id": "ASM Costruire Insieme",
+      "title": "ASM Costruire Insieme"
+     },
+     {
+      "count": 1,
+      "id": "Abteilung Innovation, Forschung, Universität und Museen",
+      "title": "Abteilung Innovation, Forschung, Universität und Museen"
+     },
+     {
+      "count": 1,
+      "id": "Agenzia per l'Italia digitale",
+      "title": "Agenzia per l'Italia digitale"
+     },
+     {
+      "count": 1,
+      "id": "Agglo du Pays de Dreux",
+      "title": "Agglo du Pays de Dreux"
+     },
+     {
+      "count": 1,
+      "id": "Alma Mater Studiorum - Università di Bologna",
+      "title": "Alma Mater Studiorum - Università di Bologna"
+     },
+     {
+      "count": 1,
+      "id": "Amt für Umwelt und Energie",
+      "title": "Amt für Umwelt und Energie"
+     },
+     {
+      "count": 1,
+      "id": "Angers Loire Métropole",
+      "title": "Angers Loire Métropole"
+     },
+     {
+      "count": 1,
+      "id": "Apidae",
+      "title": "Apidae"
+     },
+     {
+      "count": 1,
+      "id": "Artsdatabanken",
+      "title": "Artsdatabanken"
+     },
+     {
+      "count": 1,
+      "id": "Assolombarda Confindustria Milano, Monza e Brianza, Lodi",
+      "title": "Assolombarda Confindustria Milano, Monza e Brianza, Lodi"
+     },
+     {
+      "count": 1,
+      "id": "Autonome Provinz Bozen ",
+      "title": "Autonome Provinz Bozen "
+     },
+     {
+      "count": 1,
+      "id": "Autonome Provinz Bozen. Abteilung Innovation, Forschung, Universität und Museen",
+      "title": "Autonome Provinz Bozen. Abteilung Innovation, Forschung, Universität und Museen"
+     },
+     {
+      "count": 1,
+      "id": "Behörde für Kultur und Medien (BKM)",
+      "title": "Behörde für Kultur und Medien (BKM)"
+     },
+     {
+      "count": 1,
+      "id": "Bibliothèque nationale suisse (BN)",
+      "title": "Bibliothèque nationale suisse (BN)"
+     },
+     {
+      "count": 1,
+      "id": "Biologisches Labor, Landesagentur für Umwelt, Autonome Provinz Bozen",
+      "title": "Biologisches Labor, Landesagentur für Umwelt, Autonome Provinz Bozen"
+     },
+     {
+      "count": 1,
+      "id": "Bonn",
+      "title": "Bonn"
+     },
+     {
+      "count": 1,
+      "id": "COMUNE DI Fano",
+      "title": "COMUNE DI Fano"
+     },
+     {
+      "count": 1,
+      "id": "COMUNE DI Fiastra",
+      "title": "COMUNE DI Fiastra"
+     },
+     {
+      "count": 1,
+      "id": "COMUNE DI Loro Piceno",
+      "title": "COMUNE DI Loro Piceno"
+     },
+     {
+      "count": 1,
+      "id": "COMUNE DI Monte San Giusto",
+      "title": "COMUNE DI Monte San Giusto"
+     },
+     {
+      "count": 1,
+      "id": "COMUNE DI Penna San Giovanni",
+      "title": "COMUNE DI Penna San Giovanni"
+     },
+     {
+      "count": 1,
+      "id": "COMUNE DI Pioraco",
+      "title": "COMUNE DI Pioraco"
+     },
+     {
+      "count": 1,
+      "id": "COMUNE DI Ripe San Ginesio",
+      "title": "COMUNE DI Ripe San Ginesio"
+     },
+     {
+      "count": 1,
+      "id": "COMUNE DI Sarnano",
+      "title": "COMUNE DI Sarnano"
+     },
+     {
+      "count": 1,
+      "id": "COMUNE DI Serrapetrona",
+      "title": "COMUNE DI Serrapetrona"
+     },
+     {
+      "count": 1,
+      "id": "COMUNE DI Serravalle di Chienti",
+      "title": "COMUNE DI Serravalle di Chienti"
+     },
+     {
+      "count": 1,
+      "id": "COMUNE di Morrovalle",
+      "title": "COMUNE di Morrovalle"
+     },
+     {
+      "count": 1,
+      "id": "Cambridgeshire Insight",
+      "title": "Cambridgeshire Insight"
+     },
+     {
+      "count": 1,
+      "id": "CipherBliss EI",
+      "title": "CipherBliss EI"
+     },
+     {
+      "count": 1,
+      "id": "Città Metropolitana di Catania",
+      "title": "Città Metropolitana di Catania"
+     },
+     {
+      "count": 1,
+      "id": "Clarence de Gheldere",
+      "title": "Clarence de Gheldere"
+     },
+     {
+      "count": 1,
+      "id": "Clermont Auvergne Métropole",
+      "title": "Clermont Auvergne Métropole"
+     },
+     {
+      "count": 1,
+      "id": "Communauté de Communes Coeur de France",
+      "title": "Communauté de Communes Coeur de France"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Apiro",
+      "title": "Comune di Apiro"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Appignano",
+      "title": "Comune di Appignano"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Belforte del Chienti",
+      "title": "Comune di Belforte del Chienti"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Bologna - Dipartimento Cultura e Promozione della Città",
+      "title": "Comune di Bologna - Dipartimento Cultura e Promozione della Città"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Bolognola",
+      "title": "Comune di Bolognola"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Caldarola",
+      "title": "Comune di Caldarola"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Camerino",
+      "title": "Comune di Camerino"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Camporotondo di Fiastrone",
+      "title": "Comune di Camporotondo di Fiastrone"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Castelfidardo",
+      "title": "Comune di Castelfidardo"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Castelraimondo",
+      "title": "Comune di Castelraimondo"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Castelsantangelo sul Nera",
+      "title": "Comune di Castelsantangelo sul Nera"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Cessapalombo",
+      "title": "Comune di Cessapalombo"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Cingoli",
+      "title": "Comune di Cingoli"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Civitanova Marche",
+      "title": "Comune di Civitanova Marche"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Colmurano",
+      "title": "Comune di Colmurano"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Corridonia",
+      "title": "Comune di Corridonia"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Gagliole",
+      "title": "Comune di Gagliole"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Genova",
+      "title": "Comune di Genova"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Matelica",
+      "title": "Comune di Matelica"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Milano - Direzione Economia Urbana e Lavoro",
+      "title": "Comune di Milano - Direzione Economia Urbana e Lavoro"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Milano - Direzione Innovazione Tecnologica e Digitale",
+      "title": "Comune di Milano - Direzione Innovazione Tecnologica e Digitale"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Mogliano",
+      "title": "Comune di Mogliano"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Monte San Martino",
+      "title": "Comune di Monte San Martino"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Montecassiano",
+      "title": "Comune di Montecassiano"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Montecosaro",
+      "title": "Comune di Montecosaro"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Montelupone",
+      "title": "Comune di Montelupone"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Petriolo",
+      "title": "Comune di Petriolo"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Piacenza",
+      "title": "Comune di Piacenza"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Pollenza",
+      "title": "Comune di Pollenza"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Porto Recanati",
+      "title": "Comune di Porto Recanati"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Potenza Picena",
+      "title": "Comune di Potenza Picena"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Prato",
+      "title": "Comune di Prato"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Rimini",
+      "title": "Comune di Rimini"
+     },
+     {
+      "count": 1,
+      "id": "Comune di San Ginesio",
+      "title": "Comune di San Ginesio"
+     },
+     {
+      "count": 1,
+      "id": "Comune di San Severino Marche",
+      "title": "Comune di San Severino Marche"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Sefro",
+      "title": "Comune di Sefro"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Siena",
+      "title": "Comune di Siena"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Sirolo",
+      "title": "Comune di Sirolo"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Tolentino",
+      "title": "Comune di Tolentino"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Treia",
+      "title": "Comune di Treia"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Ussita",
+      "title": "Comune di Ussita"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Valfornace",
+      "title": "Comune di Valfornace"
+     },
+     {
+      "count": 1,
+      "id": "Comune di Visso",
+      "title": "Comune di Visso"
+     },
+     {
+      "count": 1,
+      "id": "Comunidad Foral de Navarra",
+      "title": "Comunidad Foral de Navarra"
+     },
+     {
+      "count": 1,
+      "id": "Conseil Départemental de l'Hérault",
+      "title": "Conseil Départemental de l'Hérault"
+     },
+     {
+      "count": 1,
+      "id": "Conseil Départemental22",
+      "title": "Conseil Départemental22"
+     },
+     {
+      "count": 1,
+      "id": "Conseil départemental de l'Isère",
+      "title": "Conseil départemental de l'Isère"
+     },
+     {
+      "count": 1,
+      "id": "Conseil départemental de la Haute-Garonne",
+      "title": "Conseil départemental de la Haute-Garonne"
+     },
+     {
+      "count": 1,
+      "id": "DGDDI",
+      "title": "DGDDI"
+     },
+     {
+      "count": 1,
+      "id": "DIREZIONE REGIONALE PROGRAMMAZIONE, BILANCIO, RISORSE UMANE, CULTURA, AGENDA DIGITALE | SERVIZIO: Valorizzazione risorse culturali, Musei, archivi e biblioteche",
+      "title": "DIREZIONE REGIONALE PROGRAMMAZIONE, BILANCIO, RISORSE UMANE, CULTURA, AGENDA DIGITALE | SERVIZIO: Valorizzazione risorse culturali, Musei, archivi e biblioteche"
+     },
+     {
+      "count": 1,
+      "id": "Department of Culture, Communications and Sport",
+      "title": "Department of Culture, Communications and Sport"
+     },
+     {
+      "count": 1,
+      "id": "Department of Housing, Local Government and Heritage",
+      "title": "Department of Housing, Local Government and Heritage"
+     },
+     {
+      "count": 1,
+      "id": "Deutsches Museum",
+      "title": "Deutsches Museum"
+     },
+     {
+      "count": 1,
+      "id": "Dijon métropole",
+      "title": "Dijon métropole"
+     },
+     {
+      "count": 1,
+      "id": "Dipartimento Sviluppo economico",
+      "title": "Dipartimento Sviluppo economico"
+     },
+     {
+      "count": 1,
+      "id": "Dipartimento Turismo, Economia della Cultura e Valorizzazione del Territorio - Struttura Progetto Cooperazione Territoriale Europea E Poli Biblio-Museali",
+      "title": "Dipartimento Turismo, Economia della Cultura e Valorizzazione del Territorio - Struttura Progetto Cooperazione Territoriale Europea E Poli Biblio-Museali"
+     },
+     {
+      "count": 1,
+      "id": "Dipartimento dei Beni culturali e dell'Identità siciliana",
+      "title": "Dipartimento dei Beni culturali e dell'Identità siciliana"
+     },
+     {
+      "count": 1,
+      "id": "Direction de l'Action Sociale, de l'Enfance et de la Santé - Ville de Paris",
+      "title": "Direction de l'Action Sociale, de l'Enfance et de la Santé - Ville de Paris"
+     },
+     {
+      "count": 1,
+      "id": "Direction de l'information du territoire",
+      "title": "Direction de l'information du territoire"
+     },
+     {
+      "count": 1,
+      "id": "Direction du projet d'agglomération Grand Genève",
+      "title": "Direction du projet d'agglomération Grand Genève"
+     },
+     {
+      "count": 1,
+      "id": "Duisburg",
+      "title": "Duisburg"
+     },
+     {
+      "count": 1,
+      "id": "Département de Maine-et-Loire",
+      "title": "Département de Maine-et-Loire"
+     },
+     {
+      "count": 1,
+      "id": "Département de la Seine-Maritime",
+      "title": "Département de la Seine-Maritime"
+     },
+     {
+      "count": 1,
+      "id": "Département des Alpes-Maritimes",
+      "title": "Département des Alpes-Maritimes"
+     },
+     {
+      "count": 1,
+      "id": "Département du Gard",
+      "title": "Département du Gard"
+     },
+     {
+      "count": 1,
+      "id": "Ecolab",
+      "title": "Ecolab"
+     },
+     {
+      "count": 1,
+      "id": "Finnish National Gallery",
+      "title": "Finnish National Gallery"
+     },
+     {
+      "count": 1,
+      "id": "GIP Centre de recherche du château de Versailles",
+      "title": "GIP Centre de recherche du château de Versailles"
+     },
+     {
+      "count": 1,
+      "id": "Geoinformationszentrum (GIS) Stadt Luzern",
+      "title": "Geoinformationszentrum (GIS) Stadt Luzern"
+     },
+     {
+      "count": 1,
+      "id": "Grand Poitiers Open Data",
+      "title": "Grand Poitiers Open Data"
+     },
+     {
+      "count": 1,
+      "id": "GrandSoissons Agglomération",
+      "title": "GrandSoissons Agglomération"
+     },
+     {
+      "count": 1,
+      "id": "Helsingin kulttuurin ja vapaa-ajan toimiala",
+      "title": "Helsingin kulttuurin ja vapaa-ajan toimiala"
+     },
+     {
+      "count": 1,
+      "id": "IGN",
+      "title": "IGN"
+     },
+     {
+      "count": 1,
+      "id": "INTERSTAT-project",
+      "title": "INTERSTAT-project"
+     },
+     {
+      "count": 1,
+      "id": "IT Consulting & Exploration",
+      "title": "IT Consulting & Exploration"
+     },
+     {
+      "count": 1,
+      "id": "IWEPS",
+      "title": "IWEPS"
+     },
+     {
+      "count": 1,
+      "id": "Ilan Molia",
+      "title": "Ilan Molia"
+     },
+     {
+      "count": 1,
+      "id": "Information und Technik Nordrhein-Westfalen",
+      "title": "Information und Technik Nordrhein-Westfalen"
+     },
+     {
+      "count": 1,
+      "id": "Jihomoravský kraj",
+      "title": "Jihomoravský kraj"
+     },
+     {
+      "count": 1,
+      "id": "Joint Research Centre",
+      "title": "Joint Research Centre"
+     },
+     {
+      "count": 1,
+      "id": "Kansalliskirjasto",
+      "title": "Kansalliskirjasto"
+     },
+     {
+      "count": 1,
+      "id": "Klaipėdos miesto savivaldybės administracija",
+      "title": "Klaipėdos miesto savivaldybės administracija"
+     },
+     {
+      "count": 1,
+      "id": "Kreis Viersen",
+      "title": "Kreis Viersen"
+     },
+     {
+      "count": 1,
+      "id": "Kulturbetriebe Dortmund",
+      "title": "Kulturbetriebe Dortmund"
+     },
+     {
+      "count": 1,
+      "id": "Kultūras informācijas sistēmu centrs",
+      "title": "Kultūras informācijas sistēmu centrs"
+     },
+     {
+      "count": 1,
+      "id": "Kunstsammlung",
+      "title": "Kunstsammlung"
+     },
+     {
+      "count": 1,
+      "id": "Land Salzburg",
+      "title": "Land Salzburg"
+     },
+     {
+      "count": 1,
+      "id": "Land Vorarlberg",
+      "title": "Land Vorarlberg"
+     },
+     {
+      "count": 1,
+      "id": "Landkreis Cham",
+      "title": "Landkreis Cham"
+     },
+     {
+      "count": 1,
+      "id": "Landratsamt Neustadt an der Waldnaab",
+      "title": "Landratsamt Neustadt an der Waldnaab"
+     },
+     {
+      "count": 1,
+      "id": "Latvijas Nacionālais arhīvs",
+      "title": "Latvijas Nacionālais arhīvs"
+     },
+     {
+      "count": 1,
+      "id": "Leicester City Council",
+      "title": "Leicester City Council"
+     },
+     {
+      "count": 1,
+      "id": "Liberecký kraj",
+      "title": "Liberecký kraj"
+     },
+     {
+      "count": 1,
+      "id": "Lietuvos nacionalinis dailės muziejus",
+      "title": "Lietuvos nacionalinis dailės muziejus"
+     },
+     {
+      "count": 1,
+      "id": "Lily REDOUTEY",
+      "title": "Lily REDOUTEY"
+     },
+     {
+      "count": 1,
+      "id": "Malmö stad",
+      "title": "Malmö stad"
+     },
+     {
+      "count": 1,
+      "id": "Mesto Trnava",
+      "title": "Mesto Trnava"
+     },
+     {
+      "count": 1,
+      "id": "Metropolregion Rhein-Neckar",
+      "title": "Metropolregion Rhein-Neckar"
+     },
+     {
+      "count": 1,
+      "id": "Ministerium für Allgemeine und Berufliche Bildung, Wissenschaft, Forschung und Kultur",
+      "title": "Ministerium für Allgemeine und Berufliche Bildung, Wissenschaft, Forschung und Kultur"
+     },
+     {
+      "count": 1,
+      "id": "Ministerstvo kultúry Slovenskej republiky",
+      "title": "Ministerstvo kultúry Slovenskej republiky"
+     },
+     {
+      "count": 1,
+      "id": "Ministerstwo Kultury i Dziedzictwa Narodowego",
+      "title": "Ministerstwo Kultury i Dziedzictwa Narodowego"
+     },
+     {
+      "count": 1,
+      "id": "Ministère des Armées",
+      "title": "Ministère des Armées"
+     },
+     {
+      "count": 1,
+      "id": "Moers",
+      "title": "Moers"
+     },
+     {
+      "count": 1,
+      "id": "Mogoreanu Lilia",
+      "title": "Mogoreanu Lilia"
+     },
+     {
+      "count": 1,
+      "id": "Moravskoslezský kraj",
+      "title": "Moravskoslezský kraj"
+     },
+     {
+      "count": 1,
+      "id": "Mulhouse Alsace Agglomération",
+      "title": "Mulhouse Alsace Agglomération"
+     },
+     {
+      "count": 1,
+      "id": "Musenkuss Düsseldorf",
+      "title": "Musenkuss Düsseldorf"
+     },
+     {
+      "count": 1,
+      "id": "Museo nazionale svizzero (MNS)",
+      "title": "Museo nazionale svizzero (MNS)"
+     }
+    ]
+   },
+   {
+    "id": "keywords",
+    "title": "Keywords",
+    "items": [
+     {
+      "count": 120,
+      "id": "culture",
+      "title": "culture"
+     },
+     {
+      "count": 79,
+      "id": "cultura",
+      "title": "cultura"
+     },
+     {
+      "count": 66,
+      "id": "fahrrad",
+      "title": "fahrrad"
+     },
+     {
+      "count": 65,
+      "id": "raddauerzählstellen",
+      "title": "raddauerzählstellen"
+     },
+     {
+      "count": 62,
+      "id": "musee",
+      "title": "musee"
+     },
+     {
+      "count": 60,
+      "id": "musei",
+      "title": "musei"
+     },
+     {
+      "count": 51,
+      "id": "ine",
+      "title": "ine"
+     },
+     {
+      "count": 51,
+      "id": "www-ine-pt",
+      "title": "www-ine-pt"
+     },
+     {
+      "count": 50,
+      "id": "museus",
+      "title": "museus"
+     },
+     {
+      "count": 49,
+      "id": "cultura-desporto-e-lazer",
+      "title": "cultura-desporto-e-lazer"
+     },
+     {
+      "count": 46,
+      "id": "gestione-territorio",
+      "title": "gestione-territorio"
+     },
+     {
+      "count": 44,
+      "id": "desporto-e-lazer",
+      "title": "desporto-e-lazer"
+     },
+     {
+      "count": 37,
+      "id": "opendata",
+      "title": "OpenData"
+     },
+     {
+      "count": 36,
+      "id": "patrimoine",
+      "title": "patrimoine"
+     },
+     {
+      "count": 35,
+      "id": "museum",
+      "title": "museum"
+     },
+     {
+      "count": 31,
+      "id": "kultur",
+      "title": "kultur"
+     },
+     {
+      "count": 31,
+      "id": "visitantes",
+      "title": "visitantes"
+     },
+     {
+      "count": 30,
+      "id": "musees",
+      "title": "musees"
+     },
+     {
+      "count": 24,
+      "id": "bibliotheken",
+      "title": "bibliotheken"
+     },
+     {
+      "count": 23,
+      "id": "bibliotheksstatistik",
+      "title": "bibliotheksstatistik"
+     },
+     {
+      "count": 23,
+      "id": "dbs",
+      "title": "dbs"
+     },
+     {
+      "count": 23,
+      "id": "ihre-anregungen-und-kritik-zur-weiterentwicklung-der-dbs-teil-c",
+      "title": "ihre-anregungen-und-kritik-zur-weiterentwicklung-der---dbs-teil-c"
+     },
+     {
+      "count": 23,
+      "id": "mitgliedschaft-fachspez.-arbeitsgemeinschaften",
+      "title": "mitgliedschaft---fachspez.-arbeitsgemeinschaften"
+     },
+     {
+      "count": 23,
+      "id": "mitgliedschaft-sonstige",
+      "title": "mitgliedschaft---sonstige"
+     },
+     {
+      "count": 23,
+      "id": "mitgliedschaften-aspb",
+      "title": "mitgliedschaften---aspb"
+     },
+     {
+      "count": 23,
+      "id": "mitgliedschaften-dbv-sektion-5",
+      "title": "mitgliedschaften---dbv-sektion-5"
+     },
+     {
+      "count": 23,
+      "id": "sammelgebiete-max.-3-schwerpunkte",
+      "title": "sammelgebiete-max.-3-schwerpunkte"
+     },
+     {
+      "count": 23,
+      "id": "welche",
+      "title": "welche"
+     },
+     {
+      "count": 23,
+      "id": "zuordnung-entspr.-aspb-gliederung-bitte-auswählen-medien-publizistik",
+      "title": "zuordnung---entspr.-aspb-gliederung-bitte-auswählen-medien--publizistik"
+     },
+     {
+      "count": 23,
+      "id": "zuordnung-geschichte",
+      "title": "zuordnung---geschichte"
+     },
+     {
+      "count": 23,
+      "id": "zuordnung-ingenieurwissenschaften-technik",
+      "title": "zuordnung---ingenieurwissenschaften--technik"
+     },
+     {
+      "count": 23,
+      "id": "zuordnung-kirche-religion",
+      "title": "zuordnung---kirche--religion"
+     },
+     {
+      "count": 23,
+      "id": "zuordnung-kunst-kultur-museum",
+      "title": "zuordnung---kunst--kultur--museum"
+     },
+     {
+      "count": 23,
+      "id": "zuordnung-medizin",
+      "title": "zuordnung---medizin"
+     },
+     {
+      "count": 23,
+      "id": "zuordnung-naturwissenschaften",
+      "title": "zuordnung---naturwissenschaften"
+     },
+     {
+      "count": 23,
+      "id": "zuordnung-parlament-behörde-öffentliche-verwaltung",
+      "title": "zuordnung---parlament--behörde--öffentliche-verwaltung"
+     },
+     {
+      "count": 23,
+      "id": "zuordnung-pädagogik-psychologie",
+      "title": "zuordnung---pädagogik--psychologie"
+     },
+     {
+      "count": 23,
+      "id": "zuordnung-sonstige",
+      "title": "zuordnung---sonstige"
+     },
+     {
+      "count": 23,
+      "id": "zuordnung-soziologie-politik-recht",
+      "title": "zuordnung---soziologie--politik--recht"
+     },
+     {
+      "count": 23,
+      "id": "zuordnung-sprache-literatur",
+      "title": "zuordnung---sprache--literatur"
+     },
+     {
+      "count": 23,
+      "id": "zuordnung-wirtschaft",
+      "title": "zuordnung---wirtschaft"
+     },
+     {
+      "count": 21,
+      "id": "харвестинг",
+      "title": "харвестинг"
+     },
+     {
+      "count": 20,
+      "id": "freizeit",
+      "title": "Freizeit"
+     },
+     {
+      "count": 20,
+      "id": "uddannelse,-kultur-og-sport",
+      "title": "Uddannelse, kultur og sport"
+     },
+     {
+      "count": 18,
+      "id": "kultur-og-fritid",
+      "title": "Kultur og fritid"
+     },
+     {
+      "count": 18,
+      "id": "museer-og-zoologiske-haver",
+      "title": "Museer og zoologiske haver"
+     },
+     {
+      "count": 18,
+      "id": "museums-and-zoos",
+      "title": "Museums and zoos"
+     },
+     {
+      "count": 17,
+      "id": "art",
+      "title": "art"
+     },
+     {
+      "count": 17,
+      "id": "museer",
+      "title": "museer"
+     },
+     {
+      "count": 17,
+      "id": "sport-und-tourismus",
+      "title": "sport-und-tourismus"
+     },
+     {
+      "count": 17,
+      "id": "відкриті-набори-даних",
+      "title": "відкриті набори даних"
+     },
+     {
+      "count": 17,
+      "id": "вінниця",
+      "title": "Вінниця"
+     },
+     {
+      "count": 16,
+      "id": "exposition",
+      "title": "exposition"
+     },
+     {
+      "count": 16,
+      "id": "museen",
+      "title": "museen"
+     },
+     {
+      "count": 16,
+      "id": "tourisme",
+      "title": "tourisme"
+     },
+     {
+      "count": 15,
+      "id": "ministeredelaculture",
+      "title": "ministeredelaculture"
+     },
+     {
+      "count": 15,
+      "id": "múzeum",
+      "title": "múzeum"
+     },
+     {
+      "count": 14,
+      "id": "comune-firenze",
+      "title": "comune-firenze"
+     },
+     {
+      "count": 14,
+      "id": "culture-patrimoine",
+      "title": "culture-patrimoine"
+     },
+     {
+      "count": 14,
+      "id": "culture-tourisme",
+      "title": "culture-tourisme"
+     },
+     {
+      "count": 14,
+      "id": "monument-historique",
+      "title": "monument-historique"
+     },
+     {
+      "count": 12,
+      "id": "environnement",
+      "title": "environnement"
+     },
+     {
+      "count": 12,
+      "id": "geospatial",
+      "title": "geospatial"
+     },
+     {
+      "count": 12,
+      "id": "n_a",
+      "title": "N_A"
+     },
+     {
+      "count": 12,
+      "id": "questionisociali",
+      "title": "questionisociali"
+     },
+     {
+      "count": 12,
+      "id": "raddauerzählstellen-2018",
+      "title": "raddauerzählstellen-2018"
+     },
+     {
+      "count": 12,
+      "id": "raddauerzählstellen-2019",
+      "title": "raddauerzählstellen-2019"
+     },
+     {
+      "count": 12,
+      "id": "raddauerzählstellen-2020",
+      "title": "raddauerzählstellen-2020"
+     },
+     {
+      "count": 12,
+      "id": "raddauerzählstellen-2021",
+      "title": "raddauerzählstellen-2021"
+     },
+     {
+      "count": 11,
+      "id": "activite-touristique",
+      "title": "activite-touristique"
+     },
+     {
+      "count": 11,
+      "id": "balade",
+      "title": "balade"
+     },
+     {
+      "count": 11,
+      "id": "collections",
+      "title": "collections"
+     },
+     {
+      "count": 11,
+      "id": "fin",
+      "title": "FIN"
+     },
+     {
+      "count": 11,
+      "id": "parcours",
+      "title": "parcours"
+     },
+     {
+      "count": 11,
+      "id": "raddauerzählstellen-2017",
+      "title": "raddauerzählstellen-2017"
+     },
+     {
+      "count": 11,
+      "id": "rechnungsabschluss",
+      "title": "Rechnungsabschluss"
+     },
+     {
+      "count": 11,
+      "id": "turismo",
+      "title": "turismo"
+     },
+     {
+      "count": 11,
+      "id": "vie-culturelle",
+      "title": "vie-culturelle"
+     },
+     {
+      "count": 10,
+      "id": "arte",
+      "title": "arte"
+     },
+     {
+      "count": 10,
+      "id": "biodiversite",
+      "title": "biodiversite"
+     },
+     {
+      "count": 10,
+      "id": "geo",
+      "title": "geo"
+     },
+     {
+      "count": 10,
+      "id": "histoire",
+      "title": "histoire"
+     },
+     {
+      "count": 10,
+      "id": "territorio",
+      "title": "territorio"
+     },
+     {
+      "count": 10,
+      "id": "versailles",
+      "title": "versailles"
+     },
+     {
+      "count": 9,
+      "id": "05istruzioneecultura",
+      "title": "05istruzioneecultura"
+     },
+     {
+      "count": 9,
+      "id": "archeologie",
+      "title": "archeologie"
+     },
+     {
+      "count": 9,
+      "id": "de",
+      "title": "DE"
+     },
+     {
+      "count": 9,
+      "id": "institution",
+      "title": "Institution"
+     },
+     {
+      "count": 9,
+      "id": "inventaire",
+      "title": "inventaire"
+     },
+     {
+      "count": 9,
+      "id": "kultura",
+      "title": "kultura"
+     },
+     {
+      "count": 9,
+      "id": "musee-de-france",
+      "title": "musee-de-france"
+     },
+     {
+      "count": 9,
+      "id": "statistique",
+      "title": "statistique"
+     },
+     {
+      "count": 8,
+      "id": "collection",
+      "title": "collection"
+     },
+     {
+      "count": 8,
+      "id": "collection-item",
+      "title": "collection item"
+     },
+     {
+      "count": 8,
+      "id": "ingressi",
+      "title": "ingressi"
+     },
+     {
+      "count": 8,
+      "id": "musee-national-suisse",
+      "title": "musee-national-suisse"
+     },
+     {
+      "count": 8,
+      "id": "museo",
+      "title": "Museo"
+     },
+     {
+      "count": 8,
+      "id": "museo-nazionale-svizzero",
+      "title": "museo-nazionale-svizzero"
+     },
+     {
+      "count": 8,
+      "id": "schweizerisches-nationalmuseum",
+      "title": "schweizerisches-nationalmuseum"
+     },
+     {
+      "count": 8,
+      "id": "swiss-national-museum",
+      "title": "swiss-national-museum"
+     },
+     {
+      "count": 8,
+      "id": "zbierkový-predmet",
+      "title": "zbierkový predmet"
+     },
+     {
+      "count": 7,
+      "id": "cultural-heritage",
+      "title": "Cultural Heritage"
+     },
+     {
+      "count": 7,
+      "id": "enfance",
+      "title": "Enfance"
+     },
+     {
+      "count": 7,
+      "id": "estadísticas",
+      "title": "Estadísticas"
+     },
+     {
+      "count": 7,
+      "id": "frequentation",
+      "title": "frequentation"
+     },
+     {
+      "count": 7,
+      "id": "geolocalisation",
+      "title": "geolocalisation"
+     },
+     {
+      "count": 7,
+      "id": "rådet-för-främjande-av-kommunala-analyser-kolada",
+      "title": "Rådet för främjande av kommunala analyser - Kolada"
+     },
+     {
+      "count": 7,
+      "id": "statistics",
+      "title": "statistics"
+     },
+     {
+      "count": 7,
+      "id": "музей",
+      "title": "музей"
+     },
+     {
+      "count": 6,
+      "id": "ausstellungen",
+      "title": "ausstellungen"
+     },
+     {
+      "count": 6,
+      "id": "bens",
+      "title": "bens"
+     },
+     {
+      "count": 6,
+      "id": "bildung-und-wissenschaft",
+      "title": "bildung-und-wissenschaft"
+     },
+     {
+      "count": 6,
+      "id": "concours",
+      "title": "concours"
+     },
+     {
+      "count": 6,
+      "id": "deliberations",
+      "title": "deliberations"
+     },
+     {
+      "count": 6,
+      "id": "em",
+      "title": "em"
+     },
+     {
+      "count": 6,
+      "id": "georeferenziatocsv",
+      "title": "georeferenziatocsv"
+     },
+     {
+      "count": 6,
+      "id": "n",
+      "title": "N"
+     },
+     {
+      "count": 6,
+      "id": "statistiques",
+      "title": "statistiques"
+     },
+     {
+      "count": 6,
+      "id": "відкриті-дані",
+      "title": "відкриті дані"
+     },
+     {
+      "count": 5,
+      "id": "archives",
+      "title": "Archives"
+     },
+     {
+      "count": 5,
+      "id": "arte-cultura",
+      "title": "arte-cultura"
+     },
+     {
+      "count": 5,
+      "id": "arts",
+      "title": "arts"
+     },
+     {
+      "count": 5,
+      "id": "chateau",
+      "title": "chateau"
+     },
+     {
+      "count": 5,
+      "id": "cuentas-económicas",
+      "title": "Cuentas económicas"
+     },
+     {
+      "count": 5,
+      "id": "culture-sports-loisirs",
+      "title": "culture-sports-loisirs"
+     },
+     {
+      "count": 5,
+      "id": "economic-accounts",
+      "title": "Economic accounts"
+     },
+     {
+      "count": 5,
+      "id": "heritage",
+      "title": "Heritage"
+     },
+     {
+      "count": 5,
+      "id": "historia",
+      "title": "Historia"
+     },
+     {
+      "count": 5,
+      "id": "ireland",
+      "title": "Ireland"
+     },
+     {
+      "count": 5,
+      "id": "kunst",
+      "title": "kunst"
+     },
+     {
+      "count": 5,
+      "id": "mediatheque",
+      "title": "mediatheque"
+     },
+     {
+      "count": 5,
+      "id": "municipio",
+      "title": "Municipio"
+     },
+     {
+      "count": 5,
+      "id": "museot",
+      "title": "museot"
+     },
+     {
+      "count": 5,
+      "id": "nil",
+      "title": "nil"
+     },
+     {
+      "count": 5,
+      "id": "peinture",
+      "title": "peinture"
+     },
+     {
+      "count": 4,
+      "id": "buildings",
+      "title": "buildings"
+     },
+     {
+      "count": 4,
+      "id": "cadre-de-vie-environnement",
+      "title": "cadre-de-vie-environnement"
+     },
+     {
+      "count": 4,
+      "id": "conservatoire",
+      "title": "conservatoire"
+     },
+     {
+      "count": 4,
+      "id": "culture-regionale",
+      "title": "culture-regionale"
+     },
+     {
+      "count": 4,
+      "id": "dkan-api",
+      "title": "DKAN API"
+     },
+     {
+      "count": 4,
+      "id": "eac",
+      "title": "eac"
+     },
+     {
+      "count": 4,
+      "id": "economy",
+      "title": "Economy"
+     },
+     {
+      "count": 4,
+      "id": "ethnologie",
+      "title": "ethnologie"
+     },
+     {
+      "count": 4,
+      "id": "kultúra",
+      "title": "kultúra"
+     },
+     {
+      "count": 4,
+      "id": "musée",
+      "title": "musée"
+     },
+     {
+      "count": 4,
+      "id": "oeuvre",
+      "title": "oeuvre"
+     },
+     {
+      "count": 4,
+      "id": "parc",
+      "title": "parc"
+     },
+     {
+      "count": 4,
+      "id": "poi",
+      "title": "POI"
+     },
+     {
+      "count": 4,
+      "id": "region",
+      "title": "region"
+     },
+     {
+      "count": 4,
+      "id": "saint-raymond",
+      "title": "saint-raymond"
+     },
+     {
+      "count": 4,
+      "id": "troyes-champagne-metropole",
+      "title": "troyes-champagne-metropole"
+     },
+     {
+      "count": 4,
+      "id": "valokuvat",
+      "title": "valokuvat"
+     },
+     {
+      "count": 3,
+      "id": "adlp",
+      "title": "adlp"
+     },
+     {
+      "count": 3,
+      "id": "albert-kahn",
+      "title": "albert-kahn"
+     },
+     {
+      "count": 3,
+      "id": "anno",
+      "title": "anno"
+     },
+     {
+      "count": 3,
+      "id": "annuaire",
+      "title": "annuaire"
+     },
+     {
+      "count": 3,
+      "id": "archeologia",
+      "title": "archeologia"
+     },
+     {
+      "count": 3,
+      "id": "archives-de-la-planete",
+      "title": "archives-de-la-planete"
+     },
+     {
+      "count": 3,
+      "id": "augustins",
+      "title": "augustins"
+     },
+     {
+      "count": 3,
+      "id": "autochromes",
+      "title": "autochromes"
+     },
+     {
+      "count": 3,
+      "id": "biblioteche",
+      "title": "Biblioteche"
+     },
+     {
+      "count": 3,
+      "id": "biodiversity",
+      "title": "biodiversity"
+     },
+     {
+      "count": 3,
+      "id": "calvados",
+      "title": "Calvados"
+     },
+     {
+      "count": 3,
+      "id": "canicule",
+      "title": "canicule"
+     },
+     {
+      "count": 3,
+      "id": "cityofathens",
+      "title": "cityofathens"
+     },
+     {
+      "count": 3,
+      "id": "conseil-municipal",
+      "title": "conseil-municipal"
+     },
+     {
+      "count": 3,
+      "id": "culture-patrimoine-tourisme",
+      "title": "culture-patrimoine-tourisme"
+     },
+     {
+      "count": 3,
+      "id": "deportation",
+      "title": "Deportation"
+     },
+     {
+      "count": 3,
+      "id": "education",
+      "title": "Education"
+     },
+     {
+      "count": 3,
+      "id": "espaces-naturels",
+      "title": "espaces naturels"
+     },
+     {
+      "count": 3,
+      "id": "evenement",
+      "title": "evenement"
+     },
+     {
+      "count": 3,
+      "id": "faune",
+      "title": "Faune"
+     },
+     {
+      "count": 3,
+      "id": "flore",
+      "title": "flore"
+     },
+     {
+      "count": 3,
+      "id": "indirizzo",
+      "title": "indirizzo"
+     },
+     {
+      "count": 3,
+      "id": "infraestruturas-e-equipamentos",
+      "title": "infraestruturas-e-equipamentos"
+     },
+     {
+      "count": 3,
+      "id": "jardin",
+      "title": "jardin"
+     },
+     {
+      "count": 3,
+      "id": "kommun",
+      "title": "Kommun"
+     },
+     {
+      "count": 3,
+      "id": "kultúrpolitika",
+      "title": "kultúrpolitika"
+     },
+     {
+      "count": 3,
+      "id": "loisirs",
+      "title": "loisirs"
+     },
+     {
+      "count": 3,
+      "id": "musees-de-france",
+      "title": "musees-de-france"
+     },
+     {
+      "count": 3,
+      "id": "museos",
+      "title": "Museos"
+     },
+     {
+      "count": 3,
+      "id": "muser",
+      "title": "muser"
+     },
+     {
+      "count": 3,
+      "id": "museums",
+      "title": "museums"
+     },
+     {
+      "count": 3,
+      "id": "musique",
+      "title": "musique"
+     },
+     {
+      "count": 3,
+      "id": "natural-history",
+      "title": "Natural history"
+     },
+     {
+      "count": 3,
+      "id": "patrimoine-culturel",
+      "title": "patrimoine-culturel"
+     },
+     {
+      "count": 3,
+      "id": "photographies",
+      "title": "Photographies"
+     },
+     {
+      "count": 3,
+      "id": "por",
+      "title": "por"
+     },
+     {
+      "count": 3,
+      "id": "rad",
+      "title": "rad"
+     },
+     {
+      "count": 3,
+      "id": "resistance",
+      "title": "Resistance"
+     },
+     {
+      "count": 3,
+      "id": "seriestorica",
+      "title": "seriestorica"
+     },
+     {
+      "count": 3,
+      "id": "smart-neighborhood",
+      "title": "smart-neighborhood"
+     },
+     {
+      "count": 3,
+      "id": "taide",
+      "title": "taide"
+     },
+     {
+      "count": 3,
+      "id": "tourism",
+      "title": "tourism"
+     },
+     {
+      "count": 3,
+      "id": "veranstaltungen",
+      "title": "Veranstaltungen"
+     },
+     {
+      "count": 3,
+      "id": "viennagis",
+      "title": "ViennaGIS"
+     },
+     {
+      "count": 3,
+      "id": "visiteur",
+      "title": "visiteur"
+     },
+     {
+      "count": 3,
+      "id": "wifi",
+      "title": "WIFI"
+     },
+     {
+      "count": 3,
+      "id": "έξυπνη-γειτονιά",
+      "title": "έξυπνη-γειτονιά"
+     },
+     {
+      "count": 3,
+      "id": "ιστορικά-δεδομένα-προγραμμάτων",
+      "title": "Ιστορικά δεδομένα προγραμμάτων"
+     },
+     {
+      "count": 3,
+      "id": "πολιτισμός-κρητικά-χρονικά",
+      "title": "Πολιτισμός - Κρητικά Χρονικά"
+     },
+     {
+      "count": 3,
+      "id": "звіт",
+      "title": "звіт"
+     },
+     {
+      "count": 2,
+      "id": "055130000000",
+      "title": "055130000000"
+     },
+     {
+      "count": 2,
+      "id": "1919",
+      "title": "1919"
+     },
+     {
+      "count": 2,
+      "id": "2020",
+      "title": "2020"
+     },
+     {
+      "count": 2,
+      "id": "2021",
+      "title": "2021"
+     },
+     {
+      "count": 2,
+      "id": "2024",
+      "title": "2024"
+     },
+     {
+      "count": 2,
+      "id": "accesorios-para-equipos-de-procesamiento-de-información",
+      "title": "Accesorios para equipos de procesamiento de información"
+     },
+     {
+      "count": 2,
+      "id": "accesorios-para-equipos-fotográficos-y-cinematográficos",
+      "title": "Accesorios para equipos fotográficos y cinematográficos"
+     },
+     {
+      "count": 2,
+      "id": "accesorios-para-vehículos-personales",
+      "title": "Accesorios para vehículos personales"
+     },
+     {
+      "count": 2,
+      "id": "accessibilite",
+      "title": "accessibilite"
+     },
+     {
+      "count": 2,
+      "id": "accessories-for-information-processing-equipment",
+      "title": "Accessories for information processing equipment"
+     },
+     {
+      "count": 2,
+      "id": "accessories-for-personal-transport-equipment",
+      "title": "Accessories for personal transport equipment"
+     },
+     {
+      "count": 2,
+      "id": "accessories-for-photographic-and-cinematographic-equipment",
+      "title": "Accessories for photographic and cinematographic equipment"
+     },
+     {
+      "count": 2,
+      "id": "accommodation-and-food-service-activities",
+      "title": "Accommodation and food service activities"
+     },
+     {
+      "count": 2,
+      "id": "accommodation-services-of-other-establishments",
+      "title": "Accommodation services of other establishments"
+     },
+     {
+      "count": 2,
+      "id": "accommodation;-food-and-beverage-service-activities",
+      "title": "Accommodation; food and beverage service activities"
+     },
+     {
+      "count": 2,
+      "id": "aceite-de-oliva",
+      "title": "Aceite de oliva"
+     },
+     {
+      "count": 2,
+      "id": "actividades-administrativas-y-servicios-auxiliares",
+      "title": "Actividades administrativas y servicios auxiliares"
+     },
+     {
+      "count": 2,
+      "id": "actividades-artísticas-recreativas-y-de-entretenimiento",
+      "title": "Actividades artísticas recreativas y de entretenimiento"
+     },
+     {
+      "count": 2,
+      "id": "actividades-artísticas-recreativas-y-de-entretenimiento;-otras-actividades-de-servicios;-actividades",
+      "title": "Actividades artísticas recreativas y de entretenimiento; otras actividades de servicios; actividades"
+     },
+     {
+      "count": 2,
+      "id": "actividades-asociativas",
+      "title": "Actividades asociativas"
+     },
+     {
+      "count": 2,
+      "id": "actividades-auxiliares-a-los-servicios-financieros-y-a-los-seguros",
+      "title": "Actividades auxiliares a los servicios financieros y a los seguros"
+     },
+     {
+      "count": 2,
+      "id": "actividades-cinematográficas-de-video-y-programas-de-televisión-grabación-de-sonido-y-edición-musica",
+      "title": "Actividades cinematográficas de video y programas de televisión grabación de sonido y edición musica"
+     },
+     {
+      "count": 2,
+      "id": "actividades-de-agencias-de-viajes-operadores-turísticos-servicios-de-reservas-y-actividades-relacion",
+      "title": "Actividades de agencias de viajes operadores turísticos servicios de reservas y actividades relacion"
+     },
+     {
+      "count": 2,
+      "id": "actividades-de-alquiler",
+      "title": "Actividades de alquiler"
+     },
+     {
+      "count": 2,
+      "id": "actividades-de-creación-artísticas-y-de-espectáculos;-actividades-de-bibliotecas-archivos-museos-y",
+      "title": "Actividades de creación artísticas y de espectáculos; actividades  de bibliotecas archivos museos y"
+     },
+     {
+      "count": 2,
+      "id": "actividades-de-los-hogares-como-empleadores-de-personal-doméstico-o-como-productores-de-bienes-y-se",
+      "title": "Actividades de los hogares como  empleadores de personal doméstico o como productores de bienes y se"
+     },
+     {
+      "count": 2,
+      "id": "actividades-de-los-hogares-como-empleadores-de-personal-doméstico;-actividades-de-los-hogares-como-p",
+      "title": "Actividades de los hogares como empleadores de personal doméstico; actividades de los hogares como p"
+     },
+     {
+      "count": 2,
+      "id": "actividades-de-organizaciones-y-organismos-extraterritoriales",
+      "title": "Actividades de organizaciones y organismos extraterritoriales"
+     },
+     {
+      "count": 2,
+      "id": "actividades-de-saneamiento-gestión-de-residuos-y-descontaminación",
+      "title": "Actividades de saneamiento gestión de residuos y descontaminación"
+     },
+     {
+      "count": 2,
+      "id": "actividades-de-seguridad-e-investigación;-servicios-a-edificios-y-actividades-de-jardinería;-activid",
+      "title": "Actividades de seguridad e investigación; servicios a edificios y actividades de jardinería; activid"
+     },
+     {
+      "count": 2,
+      "id": "actividades-de-servicios-sociales",
+      "title": "Actividades de servicios sociales"
+     },
+     {
+      "count": 2,
+      "id": "actividades-deportivas-recreativas-y-de-entretenimiento",
+      "title": "Actividades deportivas recreativas y de entretenimiento"
+     },
+     {
+      "count": 2,
+      "id": "actividades-financieras-y-de-seguros",
+      "title": "Actividades financieras y de seguros"
+     },
+     {
+      "count": 2,
+      "id": "actividades-inmobiliarias",
+      "title": "Actividades inmobiliarias"
+     },
+     {
+      "count": 2,
+      "id": "actividades-jurídicas-y-de-contabilidad;-actividades-de-las-sedes-centrales;-actividades-de-consulto",
+      "title": "Actividades jurídicas y de contabilidad; actividades de las sedes centrales; actividades de consulto"
+     },
+     {
+      "count": 2,
+      "id": "actividades-postales-y-de-correos",
+      "title": "Actividades postales y de correos"
+     },
+     {
+      "count": 2,
+      "id": "actividades-profesionales-científicas-y-técnicas",
+      "title": "Actividades profesionales científicas y técnicas"
+     },
+     {
+      "count": 2,
+      "id": "actividades-profesionales-científicas-y-técnicas;-actividades-administrativas-y-servicios-auxiliares",
+      "title": "Actividades profesionales científicas y técnicas; actividades administrativas y servicios auxiliares"
+     },
+     {
+      "count": 2,
+      "id": "actividades-relacionadas-con-el-empleo",
+      "title": "Actividades relacionadas con el empleo"
+     },
+     {
+      "count": 2,
+      "id": "actividades-sanitarias",
+      "title": "Actividades sanitarias"
+     },
+     {
+      "count": 2,
+      "id": "actividades-sanitarias-y-de-servicios-sociales",
+      "title": "Actividades sanitarias y de servicios sociales"
+     },
+     {
+      "count": 2,
+      "id": "activities-auxiliary-to-financial-services-and-insurance-activities",
+      "title": "Activities auxiliary to financial services and insurance activities"
+     },
+     {
+      "count": 2,
+      "id": "activities-of-extraterritorial-organisations-and-bodies",
+      "title": "Activities of extraterritorial organisations and bodies"
+     },
+     {
+      "count": 2,
+      "id": "activities-of-households-as-employers;-undifferentiated-goods-and-services-producing-activities-of",
+      "title": "Activities of households as employers; undifferentiated goods- and services-producing activities of"
+     },
+     {
+      "count": 2,
+      "id": "activities-of-membership-organisations",
+      "title": "Activities of membership organisations"
+     },
+     {
+      "count": 2,
+      "id": "actual-rentals-paid-by-tenants",
+      "title": "Actual rentals paid by tenants"
+     },
+     {
+      "count": 2,
+      "id": "actual-rentals-paid-by-tenants-for-secondary-residences",
+      "title": "Actual rentals paid by tenants for secondary residences"
+     },
+     {
+      "count": 2,
+      "id": "administración-pública-y-defensa;-seguridad-social-obligatoria",
+      "title": "Administración Pública y defensa; Seguridad Social obligatoria"
+     }
+    ]
+   },
+   {
+    "id": "scoring",
+    "title": "Scoring",
+    "items": [
+     {
+      "id": "excellentScoring",
+      "title": "Excellent Scoring",
+      "count": 73,
+      "from": 351,
+      "to": 406
+     },
+     {
+      "id": "goodScoring",
+      "title": "Good Scoring",
+      "count": 161,
+      "from": 221,
+      "to": 351
+     },
+     {
+      "id": "sufficientScoring",
+      "title": "Sufficient Scoring",
+      "count": 83,
+      "from": 121,
+      "to": 221
+     },
+     {
+      "id": "badScoring",
+      "title": "Bad Scoring",
+      "count": 3,
+      "from": 0,
+      "to": 121
+     }
+    ]
+   },
+   {
+    "id": "format",
+    "title": "Formats",
+    "items": [
+     {
+      "count": 725,
+      "id": "CSV",
+      "title": "CSV"
+     },
+     {
+      "count": 408,
+      "id": "JSON",
+      "title": "JSON"
+     },
+     {
+      "count": 117,
+      "id": "XLSX",
+      "title": "Excel XLSX"
+     },
+     {
+      "count": 110,
+      "id": "GEOJSON",
+      "title": "GeoJSON"
+     },
+     {
+      "count": 100,
+      "id": "ZIP",
+      "title": "ZIP"
+     },
+     {
+      "count": 67,
+      "id": "XML",
+      "title": "XML"
+     },
+     {
+      "count": 66,
+      "id": "KML",
+      "title": "KML"
+     },
+     {
+      "count": 61,
+      "id": "XLS",
+      "title": "Excel XLS"
+     },
+     {
+      "count": 58,
+      "id": "PDF",
+      "title": "PDF"
+     },
+     {
+      "count": 57,
+      "id": "SHP",
+      "title": "Esri Shape"
+     },
+     {
+      "count": 48,
+      "id": "HTML",
+      "title": "HTML"
+     },
+     {
+      "count": 44,
+      "id": "RDF_XML",
+      "title": "RDF XML"
+     },
+     {
+      "count": 31,
+      "id": "PARQUET",
+      "title": "Parquet"
+     },
+     {
+      "count": 28,
+      "id": "RDF_TURTLE",
+      "title": "RDF Turtle"
+     },
+     {
+      "count": 26,
+      "id": "JSON_LD",
+      "title": "JSON-LD"
+     },
+     {
+      "count": 26,
+      "id": "N3",
+      "title": "N3"
+     },
+     {
+      "count": 22,
+      "id": "GPKG",
+      "title": "GeoPackage"
+     },
+     {
+      "count": 22,
+      "id": "WMS_SRVC",
+      "title": "WMS"
+     },
+     {
+      "count": 21,
+      "id": "ATOM",
+      "title": "Atom Feed"
+     },
+     {
+      "count": 17,
+      "id": "WFS_SRVC",
+      "title": "WFS"
+     },
+     {
+      "count": 17,
+      "id": "ogc:wfs",
+      "title": "ogc:wfs"
+     },
+     {
+      "count": 17,
+      "id": "ogc:wms",
+      "title": "ogc:wms"
+     },
+     {
+      "count": 15,
+      "id": "TXT",
+      "title": "Plain text"
+     },
+     {
+      "count": 12,
+      "id": "GML",
+      "title": "GML"
+     },
+     {
+      "count": 12,
+      "id": "KMZ",
+      "title": "KMZ"
+     },
+     {
+      "count": 12,
+      "id": "OCTET",
+      "title": "Octet Stream"
+     },
+     {
+      "count": 12,
+      "id": "web page",
+      "title": "web page"
+     },
+     {
+      "count": 11,
+      "id": "ODS",
+      "title": "ODS"
+     },
+     {
+      "count": 11,
+      "id": "TSV",
+      "title": "TSV"
+     },
+     {
+      "count": 9,
+      "id": "GPX",
+      "title": "GPX"
+     },
+     {
+      "count": 9,
+      "id": "esri rest",
+      "title": "esri rest"
+     },
+     {
+      "count": 7,
+      "id": "JPEG",
+      "title": "JPEG"
+     },
+     {
+      "count": 7,
+      "id": "url",
+      "title": "url"
+     },
+     {
+      "count": 6,
+      "id": "BIN",
+      "title": "Binary Data"
+     },
+     {
+      "count": 6,
+      "id": "PNG",
+      "title": "PNG"
+     },
+     {
+      "count": 4,
+      "id": "GIF",
+      "title": "GIF"
+     },
+     {
+      "count": 4,
+      "id": "MAPVIEWER",
+      "title": "MAPVIEWER"
+     },
+     {
+      "count": 4,
+      "id": "RDF",
+      "title": "RDF"
+     },
+     {
+      "count": 4,
+      "id": "RSS",
+      "title": "RSS feed"
+     },
+     {
+      "count": 4,
+      "id": "SVG",
+      "title": "SVG"
+     },
+     {
+      "count": 3,
+      "id": "GDB",
+      "title": "Esri File Geodatabase"
+     },
+     {
+      "count": 3,
+      "id": "REST",
+      "title": "Esri REST"
+     },
+     {
+      "count": 3,
+      "id": "arcgis geoservices rest api",
+      "title": "arcgis geoservices rest api"
+     },
+     {
+      "count": 2,
+      "id": "csv lonlat/xy",
+      "title": "csv lonlat/xy"
+     },
+     {
+      "count": 2,
+      "id": "vnd.apache.parquet",
+      "title": "vnd.apache.parquet"
+     },
+     {
+      "count": 2,
+      "id": "СSV",
+      "title": "СSV"
+     },
+     {
+      "count": 1,
+      "id": ".xlsx",
+      "title": ".xlsx"
+     },
+     {
+      "count": 1,
+      "id": "ARC",
+      "title": "ARC"
+     },
+     {
+      "count": 1,
+      "id": "DOC",
+      "title": "Word DOC"
+     },
+     {
+      "count": 1,
+      "id": "DXF",
+      "title": "DXF"
+     },
+     {
+      "count": 1,
+      "id": "ESRI REST SERVICE",
+      "title": "ESRI REST SERVICE"
+     },
+     {
+      "count": 1,
+      "id": "GZIP",
+      "title": "GNU zip"
+     },
+     {
+      "count": 1,
+      "id": "OAF",
+      "title": "OAF"
+     },
+     {
+      "count": 1,
+      "id": "ODT",
+      "title": "ODT"
+     },
+     {
+      "count": 1,
+      "id": "OGCFEAT",
+      "title": "OGCFeat"
+     },
+     {
+      "count": 1,
+      "id": "OP_DATPRO",
+      "title": "Provisional data"
+     },
+     {
+      "count": 1,
+      "id": "RDATA",
+      "title": "RData"
+     },
+     {
+      "count": 1,
+      "id": "RDFA",
+      "title": "RDFa"
+     },
+     {
+      "count": 1,
+      "id": "SAS",
+      "title": "SAS"
+     },
+     {
+      "count": 1,
+      "id": "SHAPEFILES",
+      "title": "SHAPEFILES"
+     },
+     {
+      "count": 1,
+      "id": "SPARQLQ",
+      "title": "SPARQL"
+     },
+     {
+      "count": 1,
+      "id": "SQL",
+      "title": "SQL"
+     },
+     {
+      "count": 1,
+      "id": "XSD",
+      "title": "XSD"
+     },
+     {
+      "count": 1,
+      "id": "dta",
+      "title": "dta"
+     },
+     {
+      "count": 1,
+      "id": "file:///srv/udata/ftype/csv",
+      "title": "file:///srv/udata/ftype/csv"
+     },
+     {
+      "count": 1,
+      "id": "file:///srv/udata/ftype/geojson",
+      "title": "file:///srv/udata/ftype/geojson"
+     },
+     {
+      "count": 1,
+      "id": "file:///srv/udata/ftype/html",
+      "title": "file:///srv/udata/ftype/html"
+     },
+     {
+      "count": 1,
+      "id": "file:///srv/udata/ftype/json",
+      "title": "file:///srv/udata/ftype/json"
+     },
+     {
+      "count": 1,
+      "id": "file:///srv/udata/ftype/kml",
+      "title": "file:///srv/udata/ftype/kml"
+     },
+     {
+      "count": 1,
+      "id": "file:///srv/udata/ftype/zip",
+      "title": "file:///srv/udata/ftype/zip"
+     },
+     {
+      "count": 1,
+      "id": "octet-stream",
+      "title": "octet-stream"
+     },
+     {
+      "count": 1,
+      "id": "odata",
+      "title": "odata"
+     },
+     {
+      "count": 1,
+      "id": "plain",
+      "title": "plain"
+     },
+     {
+      "count": 1,
+      "id": "sav",
+      "title": "sav"
+     },
+     {
+      "count": 1,
+      "id": "vnd.oasis.opendocument.text",
+      "title": "vnd.oasis.opendocument.text"
+     },
+     {
+      "count": 1,
+      "id": "xml.",
+      "title": "xml."
+     },
+     {
+      "count": 1,
+      "id": "ХLS",
+      "title": "ХLS"
+     },
+     {
+      "count": 1,
+      "id": "ХLSX",
+      "title": "ХLSX"
+     }
+    ]
+   },
+   {
+    "id": "formatTypes",
+    "title": "Format Types",
+    "items": [
+     {
+      "count": 775,
+      "id": "textual",
+      "title": {
+       "en": "Textual"
+      }
+     },
+     {
+      "count": 725,
+      "id": "tabular",
+      "title": {
+       "en": "Tabular"
+      }
+     },
+     {
+      "count": 583,
+      "id": "structured",
+      "title": {
+       "en": "Structured"
+      }
+     },
+     {
+      "count": 295,
+      "id": "package",
+      "title": {
+       "en": "Package"
+      }
+     },
+     {
+      "count": 242,
+      "id": "compressed",
+      "title": {
+       "en": "Compressed"
+      }
+     },
+     {
+      "count": 226,
+      "id": "document",
+      "title": {
+       "en": "Document"
+      }
+     },
+     {
+      "count": 156,
+      "id": "geographical",
+      "title": {
+       "en": "Geographical"
+      }
+     },
+     {
+      "count": 101,
+      "id": "archive",
+      "title": {
+       "en": "Archive"
+      }
+     },
+     {
+      "count": 10,
+      "id": "image",
+      "title": {
+       "en": "Image"
+      }
+     }
+    ]
+   },
+   {
+    "id": "license",
+    "title": "Licenses",
+    "items": [
+     {
+      "count": 204,
+      "id": "CC_BY_4_0",
+      "title": "Creative Commons Attribution 4.0 International"
+     },
+     {
+      "count": 144,
+      "id": "https://www.etalab.gouv.fr/licence-ouverte-open-licence",
+      "title": "https://www.etalab.gouv.fr/licence-ouverte-open-licence"
+     },
+     {
+      "count": 79,
+      "id": "https://creativecommons.org/licenses/by/4.0/",
+      "title": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     {
+      "count": 78,
+      "id": "http://dcat-ap.de/def/licenses/dl-by-de/2.0",
+      "title": "http://dcat-ap.de/def/licenses/dl-by-de/2.0"
+     },
+     {
+      "count": 27,
+      "id": "http://opendatacommons.org/licenses/odbl/summary/",
+      "title": "http://opendatacommons.org/licenses/odbl/summary/"
+     },
+     {
+      "count": 27,
+      "id": "https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Licence_Ouverte.pdf",
+      "title": "https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Licence_Ouverte.pdf"
+     },
+     {
+      "count": 26,
+      "id": "CC0",
+      "title": "Creative Commons CC0 1.0 Universal"
+     },
+     {
+      "count": 26,
+      "id": "http://dcat-ap.de/def/licenses/cc-zero",
+      "title": "http://dcat-ap.de/def/licenses/cc-zero"
+     },
+     {
+      "count": 22,
+      "id": "http://creativecommons.org/licenses/by/4.0/deed.nl",
+      "title": "http://creativecommons.org/licenses/by/4.0/deed.nl"
+     },
+     {
+      "count": 18,
+      "id": "http://dcat-ap.ch/vocabulary/licenses/terms_by",
+      "title": "http://dcat-ap.ch/vocabulary/licenses/terms_by"
+     },
+     {
+      "count": 17,
+      "id": "http://dcat-ap.de/def/licenses/dl-zero-de/2.0",
+      "title": "http://dcat-ap.de/def/licenses/dl-zero-de/2.0"
+     },
+     {
+      "count": 13,
+      "id": "http://reference.data.gov.uk/id/open-government-licence",
+      "title": "http://reference.data.gov.uk/id/open-government-licence"
+     },
+     {
+      "count": 10,
+      "id": "http://dcat-ap.de/def/licenses/cc-by/4.0",
+      "title": "http://dcat-ap.de/def/licenses/cc-by/4.0"
+     },
+     {
+      "count": 9,
+      "id": "http://dcat-ap.ch/vocabulary/licenses/terms_open",
+      "title": "http://dcat-ap.ch/vocabulary/licenses/terms_open"
+     },
+     {
+      "count": 7,
+      "id": "https://creativecommons.org/licenses/by/4.0/deed.de",
+      "title": "https://creativecommons.org/licenses/by/4.0/deed.de"
+     },
+     {
+      "count": 7,
+      "id": "https://www.ine.es/aviso_legal",
+      "title": "https://www.ine.es/aviso_legal"
+     },
+     {
+      "count": 7,
+      "id": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      "title": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+     },
+     {
+      "count": 6,
+      "id": "https://creativecommons.org/licenses/by/4.0/legalcode.es",
+      "title": "https://creativecommons.org/licenses/by/4.0/legalcode.es"
+     },
+     {
+      "count": 4,
+      "id": "http://dcat-ap.de/def/licenses/cc-by-sa/4.0",
+      "title": "http://dcat-ap.de/def/licenses/cc-by-sa/4.0"
+     },
+     {
+      "count": 4,
+      "id": "http://dcat-ap.de/def/licenses/other-closed",
+      "title": "http://dcat-ap.de/def/licenses/other-closed"
+     },
+     {
+      "count": 4,
+      "id": "https://www.govdata.de/dl-de/zero-2-0",
+      "title": "https://www.govdata.de/dl-de/zero-2-0"
+     },
+     {
+      "count": 3,
+      "id": "http://data.gov.hr/otvorena-dozvola",
+      "title": "http://data.gov.hr/otvorena-dozvola"
+     },
+     {
+      "count": 3,
+      "id": "http://www.opendefinition.org/licenses/cc-zero",
+      "title": "http://www.opendefinition.org/licenses/cc-zero"
+     },
+     {
+      "count": 3,
+      "id": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "title": "https://creativecommons.org/licenses/by-sa/4.0/"
+     },
+     {
+      "count": 3,
+      "id": "https://creativecommons.org/licenses/by/4.0/deed.lt",
+      "title": "https://creativecommons.org/licenses/by/4.0/deed.lt"
+     },
+     {
+      "count": 2,
+      "id": "ODC_BY",
+      "title": "Open Data Commons Attribution License v1.0"
+     },
+     {
+      "count": 2,
+      "id": "http://data.vlaanderen.be/id/licentie/modellicentie-gratis-hergebruik/v1.0",
+      "title": "http://data.vlaanderen.be/id/licentie/modellicentie-gratis-hergebruik/v1.0"
+     },
+     {
+      "count": 2,
+      "id": "http://dcat-ap.de/def/licenses/odbl",
+      "title": "http://dcat-ap.de/def/licenses/odbl"
+     },
+     {
+      "count": 2,
+      "id": "http://www.opendefinition.org/licenses/cc-by",
+      "title": "http://www.opendefinition.org/licenses/cc-by"
+     },
+     {
+      "count": 1,
+      "id": "COM_REUSE",
+      "title": "European Commission reuse notice"
+     },
+     {
+      "count": 1,
+      "id": "DLDE_BY_2_0",
+      "title": "Data licence Germany – attribution – Version 2.0"
+     },
+     {
+      "count": 1,
+      "id": "http://creativecommons.org/publicdomain/mark/1.0/deed.nl",
+      "title": "http://creativecommons.org/publicdomain/mark/1.0/deed.nl"
+     },
+     {
+      "count": 1,
+      "id": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "title": "http://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     {
+      "count": 1,
+      "id": "http://dcat-ap.de/def/licenses/cc-by-de/3.0",
+      "title": "http://dcat-ap.de/def/licenses/cc-by-de/3.0"
+     },
+     {
+      "count": 1,
+      "id": "http://dcat-ap.de/def/licenses/other-opensource",
+      "title": "http://dcat-ap.de/def/licenses/other-opensource"
+     },
+     {
+      "count": 1,
+      "id": "https://creativecommons.org/licenses/by-nd/4.0/",
+      "title": "https://creativecommons.org/licenses/by-nd/4.0/"
+     },
+     {
+      "count": 1,
+      "id": "https://creativecommons.org/licenses/by/4.0",
+      "title": "https://creativecommons.org/licenses/by/4.0"
+     },
+     {
+      "count": 1,
+      "id": "https://creativecommons.org/licenses/by/4.0/legalcode.de",
+      "title": "https://creativecommons.org/licenses/by/4.0/legalcode.de"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/1ca2b5f280cff0476b526584611d5211/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/1ca2b5f280cff0476b526584611d5211/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/1f83100cef442b0019a5377f525ea0ea/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/1f83100cef442b0019a5377f525ea0ea/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/28d97b8043996e00e77e7ab363446dde/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/28d97b8043996e00e77e7ab363446dde/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/3063d4bd3399e3a4d271f543e02d49c4/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/3063d4bd3399e3a4d271f543e02d49c4/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/32514d584ed1fb4395c4e15c1d2cddd6/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/32514d584ed1fb4395c4e15c1d2cddd6/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/5c7b70b2f214135a8c1c4812f814143a/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/5c7b70b2f214135a8c1c4812f814143a/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/7b55a66799549646c26131960864a4c4/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/7b55a66799549646c26131960864a4c4/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/7dce94a3f17fffc1415dbc58aa4afc93/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/7dce94a3f17fffc1415dbc58aa4afc93/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/81a35216fe36f174b1f0f65b29006761/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/81a35216fe36f174b1f0f65b29006761/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/88db734cde1eb13e11f64df853d85e7d/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/88db734cde1eb13e11f64df853d85e7d/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/a47ad8b8aff402f48290c620e9be1279/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/a47ad8b8aff402f48290c620e9be1279/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/a6284e46bce0f3043cd946d805d32078/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/a6284e46bce0f3043cd946d805d32078/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/a94d79b8c017d50de17b92cd65e1489f/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/a94d79b8c017d50de17b92cd65e1489f/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/ad27a8847caf36aa5322ec6f2a21d7fe/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/ad27a8847caf36aa5322ec6f2a21d7fe/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/ae703cb3dee8fd3eb989d14fec36bcd2/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/ae703cb3dee8fd3eb989d14fec36bcd2/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/d4707cc8811c2a2ddcc67774cc4f76e0/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/d4707cc8811c2a2ddcc67774cc4f76e0/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/dd477814b3e0303b15a790c3484ae6fc/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/dd477814b3e0303b15a790c3484ae6fc/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/f4209354b1b575592921106270c7d344/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/44992785/016d566eb5b56d04a46abaf5da57d705/distribuce/f4209354b1b575592921106270c7d344/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70888337/1015106735/distribuce/3229a33534389cbdfea210a0db3476bf/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70888337/1015106735/distribuce/3229a33534389cbdfea210a0db3476bf/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70889546/89a700852368f856c872e35b7b01920f/distribuce/1bf37108e95f0af31f242973176514fe/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70889546/89a700852368f856c872e35b7b01920f/distribuce/1bf37108e95f0af31f242973176514fe/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70889546/89a700852368f856c872e35b7b01920f/distribuce/2e09771f8614ea38d444c48a95d974a6/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70889546/89a700852368f856c872e35b7b01920f/distribuce/2e09771f8614ea38d444c48a95d974a6/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70889546/89a700852368f856c872e35b7b01920f/distribuce/487930eaf6de5cd6fc16abb42e0e2aa8/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70889546/89a700852368f856c872e35b7b01920f/distribuce/487930eaf6de5cd6fc16abb42e0e2aa8/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70889546/89a700852368f856c872e35b7b01920f/distribuce/5028763591d5674e3f7afd9696263d5e/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70889546/89a700852368f856c872e35b7b01920f/distribuce/5028763591d5674e3f7afd9696263d5e/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70889546/89a700852368f856c872e35b7b01920f/distribuce/7f76f95d500cb689700999b3537ee32b/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70889546/89a700852368f856c872e35b7b01920f/distribuce/7f76f95d500cb689700999b3537ee32b/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70889546/89a700852368f856c872e35b7b01920f/distribuce/8abe20600097ebbe5353059fafa0eeb2/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70889546/89a700852368f856c872e35b7b01920f/distribuce/8abe20600097ebbe5353059fafa0eeb2/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70889546/89a700852368f856c872e35b7b01920f/distribuce/c01740c82ce65654fe719f6293cb016c/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70889546/89a700852368f856c872e35b7b01920f/distribuce/c01740c82ce65654fe719f6293cb016c/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70889546/89a700852368f856c872e35b7b01920f/distribuce/c1ecbe62722c28b3b435fff062ace230/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70889546/89a700852368f856c872e35b7b01920f/distribuce/c1ecbe62722c28b3b435fff062ace230/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70889546/89a700852368f856c872e35b7b01920f/distribuce/c93dd325b9dfa4dc3d66a4fb8684e816/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70889546/89a700852368f856c872e35b7b01920f/distribuce/c93dd325b9dfa4dc3d66a4fb8684e816/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70889546/89a700852368f856c872e35b7b01920f/distribuce/c96df80b23e89593a6ed3563eeb5caa3/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70889546/89a700852368f856c872e35b7b01920f/distribuce/c96df80b23e89593a6ed3563eeb5caa3/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70889546/89a700852368f856c872e35b7b01920f/distribuce/f7286438a454c072d7578179067260d4/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70889546/89a700852368f856c872e35b7b01920f/distribuce/f7286438a454c072d7578179067260d4/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70889546/bb0c416152366308829e9079e0b856d0/distribuce/077e664c7602f55e1b7643d4abe678c5/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70889546/bb0c416152366308829e9079e0b856d0/distribuce/077e664c7602f55e1b7643d4abe678c5/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70889546/bb0c416152366308829e9079e0b856d0/distribuce/2fc02542958c8d4e86c6cac87378dfa8/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70889546/bb0c416152366308829e9079e0b856d0/distribuce/2fc02542958c8d4e86c6cac87378dfa8/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70889546/bb0c416152366308829e9079e0b856d0/distribuce/5a171c236b7671102d37fdfc1bb5212b/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70889546/bb0c416152366308829e9079e0b856d0/distribuce/5a171c236b7671102d37fdfc1bb5212b/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70889546/bb0c416152366308829e9079e0b856d0/distribuce/6bdbb4faac57954e96c2cb38149c017d/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70889546/bb0c416152366308829e9079e0b856d0/distribuce/6bdbb4faac57954e96c2cb38149c017d/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70889546/bb0c416152366308829e9079e0b856d0/distribuce/771748b85157960aa6a829733dbd29c2/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70889546/bb0c416152366308829e9079e0b856d0/distribuce/771748b85157960aa6a829733dbd29c2/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70889546/bb0c416152366308829e9079e0b856d0/distribuce/94a06182d36f84f504a2e5dbc455946a/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70889546/bb0c416152366308829e9079e0b856d0/distribuce/94a06182d36f84f504a2e5dbc455946a/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70889546/bb0c416152366308829e9079e0b856d0/distribuce/ab9eb395094bd1249358463e37574a7a/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70889546/bb0c416152366308829e9079e0b856d0/distribuce/ab9eb395094bd1249358463e37574a7a/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70889546/bb0c416152366308829e9079e0b856d0/distribuce/b45e24a0bfc21f87d7a72f7b20555e67/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70889546/bb0c416152366308829e9079e0b856d0/distribuce/b45e24a0bfc21f87d7a72f7b20555e67/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70889546/bb0c416152366308829e9079e0b856d0/distribuce/df5693ea6a6400713b7876932bb7ad40/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70889546/bb0c416152366308829e9079e0b856d0/distribuce/df5693ea6a6400713b7876932bb7ad40/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70889546/bb0c416152366308829e9079e0b856d0/distribuce/e7d00aee5636abd77065edf460480012/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70889546/bb0c416152366308829e9079e0b856d0/distribuce/e7d00aee5636abd77065edf460480012/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70889546/bb0c416152366308829e9079e0b856d0/distribuce/ef2b134000454bd221c5fa5b3bf9699a/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70889546/bb0c416152366308829e9079e0b856d0/distribuce/ef2b134000454bd221c5fa5b3bf9699a/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70890692/1185253547/distribuce/c8078b5a7bde7699e390bb5b22ccb24e/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70890692/1185253547/distribuce/c8078b5a7bde7699e390bb5b22ccb24e/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891168/0bbd417bf036d6df58500748785dee15/distribuce/20d133cb182ec427d7b06ce59846281c/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891168/0bbd417bf036d6df58500748785dee15/distribuce/20d133cb182ec427d7b06ce59846281c/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891168/0bbd417bf036d6df58500748785dee15/distribuce/4ee5a9ece6605d2fb2c6f1d93ebe6837/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891168/0bbd417bf036d6df58500748785dee15/distribuce/4ee5a9ece6605d2fb2c6f1d93ebe6837/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891168/0bbd417bf036d6df58500748785dee15/distribuce/74d8a851121f15db2a2c1b6a1a915cb6/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891168/0bbd417bf036d6df58500748785dee15/distribuce/74d8a851121f15db2a2c1b6a1a915cb6/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891168/0bbd417bf036d6df58500748785dee15/distribuce/9068fdccfef60062984f73920816b18b/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891168/0bbd417bf036d6df58500748785dee15/distribuce/9068fdccfef60062984f73920816b18b/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891168/0bbd417bf036d6df58500748785dee15/distribuce/a2dfdf041ca7229d3ff5ea9ea0296189/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891168/0bbd417bf036d6df58500748785dee15/distribuce/a2dfdf041ca7229d3ff5ea9ea0296189/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891168/0bbd417bf036d6df58500748785dee15/distribuce/c1e2f1200f899014719879f33bda596d/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891168/0bbd417bf036d6df58500748785dee15/distribuce/c1e2f1200f899014719879f33bda596d/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891168/0bbd417bf036d6df58500748785dee15/distribuce/c58b8f9784df837a6be5d109a2f2e164/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891168/0bbd417bf036d6df58500748785dee15/distribuce/c58b8f9784df837a6be5d109a2f2e164/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891168/0bbd417bf036d6df58500748785dee15/distribuce/cb233190343d303136c7ba1afdf54c03/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891168/0bbd417bf036d6df58500748785dee15/distribuce/cb233190343d303136c7ba1afdf54c03/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891168/0bbd417bf036d6df58500748785dee15/distribuce/f3b75d9ec1ecb8a7c0857c6af8932732/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891168/0bbd417bf036d6df58500748785dee15/distribuce/f3b75d9ec1ecb8a7c0857c6af8932732/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891168/7e820b634fe47bfba6ffd5e4e58ae615/distribuce/0783d8efa81a12cec1852b4e7d6ebdfa/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891168/7e820b634fe47bfba6ffd5e4e58ae615/distribuce/0783d8efa81a12cec1852b4e7d6ebdfa/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891168/7e820b634fe47bfba6ffd5e4e58ae615/distribuce/1512943305b18e1e10136cca528c77b9/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891168/7e820b634fe47bfba6ffd5e4e58ae615/distribuce/1512943305b18e1e10136cca528c77b9/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891168/7e820b634fe47bfba6ffd5e4e58ae615/distribuce/28ee114aa40d1b91d58d266b141eeb40/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891168/7e820b634fe47bfba6ffd5e4e58ae615/distribuce/28ee114aa40d1b91d58d266b141eeb40/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891168/7e820b634fe47bfba6ffd5e4e58ae615/distribuce/6094ee1b46ad8448ebe1d3fa88092d49/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891168/7e820b634fe47bfba6ffd5e4e58ae615/distribuce/6094ee1b46ad8448ebe1d3fa88092d49/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891168/7e820b634fe47bfba6ffd5e4e58ae615/distribuce/67da851770c512035f0823e37c1ca61a/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891168/7e820b634fe47bfba6ffd5e4e58ae615/distribuce/67da851770c512035f0823e37c1ca61a/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891168/7e820b634fe47bfba6ffd5e4e58ae615/distribuce/73ff33d0db9744aca45dd1e7684975f1/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891168/7e820b634fe47bfba6ffd5e4e58ae615/distribuce/73ff33d0db9744aca45dd1e7684975f1/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891168/7e820b634fe47bfba6ffd5e4e58ae615/distribuce/b6ae70135547a5b3be0add71b5507a55/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891168/7e820b634fe47bfba6ffd5e4e58ae615/distribuce/b6ae70135547a5b3be0add71b5507a55/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891168/7e820b634fe47bfba6ffd5e4e58ae615/distribuce/bbccf334e7c361d48ecacd0389004460/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891168/7e820b634fe47bfba6ffd5e4e58ae615/distribuce/bbccf334e7c361d48ecacd0389004460/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891168/7e820b634fe47bfba6ffd5e4e58ae615/distribuce/c1013beb0cfb1ddcfe64571ddac2d7fb/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891168/7e820b634fe47bfba6ffd5e4e58ae615/distribuce/c1013beb0cfb1ddcfe64571ddac2d7fb/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891508/c0c60965cc14ad54272e7552a69402ad/distribuce/0770365d531797891a99f7c04125ffee/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891508/c0c60965cc14ad54272e7552a69402ad/distribuce/0770365d531797891a99f7c04125ffee/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891508/c0c60965cc14ad54272e7552a69402ad/distribuce/300a04bed2010a47e380e466549308fe/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891508/c0c60965cc14ad54272e7552a69402ad/distribuce/300a04bed2010a47e380e466549308fe/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891508/c0c60965cc14ad54272e7552a69402ad/distribuce/478144641cf21c37c17060abe10161b2/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891508/c0c60965cc14ad54272e7552a69402ad/distribuce/478144641cf21c37c17060abe10161b2/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891508/c0c60965cc14ad54272e7552a69402ad/distribuce/6948f2e20fbd714752ea4c39978851ed/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891508/c0c60965cc14ad54272e7552a69402ad/distribuce/6948f2e20fbd714752ea4c39978851ed/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891508/c0c60965cc14ad54272e7552a69402ad/distribuce/77ad76e81148f59415308411e0fab982/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891508/c0c60965cc14ad54272e7552a69402ad/distribuce/77ad76e81148f59415308411e0fab982/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891508/c0c60965cc14ad54272e7552a69402ad/distribuce/8bb3a1c1421956e7ec06b7bb77ca875e/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891508/c0c60965cc14ad54272e7552a69402ad/distribuce/8bb3a1c1421956e7ec06b7bb77ca875e/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891508/c0c60965cc14ad54272e7552a69402ad/distribuce/94580b7e2f6081b8530b7cc32b5691b8/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891508/c0c60965cc14ad54272e7552a69402ad/distribuce/94580b7e2f6081b8530b7cc32b5691b8/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891508/c0c60965cc14ad54272e7552a69402ad/distribuce/9d38698a168669f3bd1eee0edc474074/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891508/c0c60965cc14ad54272e7552a69402ad/distribuce/9d38698a168669f3bd1eee0edc474074/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891508/c0c60965cc14ad54272e7552a69402ad/distribuce/9dd49e2b9ed5da484fc8ad68046e988a/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891508/c0c60965cc14ad54272e7552a69402ad/distribuce/9dd49e2b9ed5da484fc8ad68046e988a/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891508/c0c60965cc14ad54272e7552a69402ad/distribuce/dfebce563a7aeae27df20223a66b3877/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891508/c0c60965cc14ad54272e7552a69402ad/distribuce/dfebce563a7aeae27df20223a66b3877/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.cz/zdroj/datové-sady/70891508/c0c60965cc14ad54272e7552a69402ad/distribuce/ff1ac743c13d7908c9b521dea3e511b4/podmínky-užití",
+      "title": "https://data.gov.cz/zdroj/datové-sady/70891508/c0c60965cc14ad54272e7552a69402ad/distribuce/ff1ac743c13d7908c9b521dea3e511b4/podmínky-užití"
+     },
+     {
+      "count": 1,
+      "id": "https://data.gov.hr/id/licence/otvorena-dozvola-rh",
+      "title": "https://data.gov.hr/id/licence/otvorena-dozvola-rh"
+     },
+     {
+      "count": 1,
+      "id": "nb-gdikom-b-fu-r-geodatendienste-der-geodatendienst-ist-frei-zuga-nglich-fu-r-beliebige-interne-nutzungen-dabei-gelten-fu-r-die-u-bermittelten-daten-die-nutzungsbeschra-nkungen-nach-dem-urheberrechtsgesetz-jede-daru-ber-hinausgehende-weitere-verwertung-ist-generell-vertrags-und-kostenpflichtig-eine-einbettung-von-leistungen-des-dienstes-in-private-und-beho-rdliche-internetseiten-oder-anwendungen-mit-hinweis-auf-dessen-herausgeber-ist-davon-ausgenommen-hierfu-r-gilt-lediglich-eine-anzeigepflicht-",
+      "title": "NB-GDIKOM-B für Geodatendienste (Der Geodatendienst ist frei zugänglich für beliebige interne Nutzungen, dabei gelten für die übermittelten Daten die Nutzungsbeschränkungen nach dem Urheberrechtsgesetz. Jede darüber hinausgehende weitere Verwertung ist generell vertrags- und kostenpflichtig. Eine Einbettung von Leistungen des Dienstes in private und behördliche Internetseiten oder -anwendungen mit Hinweis auf dessen Herausgeber ist davon ausgenommen, hierfür gilt lediglich eine Anzeigepflicht.)"
+     },
+     {
+      "count": 1,
+      "id": "notspecified",
+      "title": "License not specified"
+     }
+    ]
+   },
+   {
+    "id": "subject",
+    "title": "Subject",
+    "items": [
+     {
+      "count": 2,
+      "id": "2688",
+      "title": {
+       "sq": "artet",
+       "es": "artes",
+       "mk": "уметност",
+       "ro": "artă",
+       "de": "Kunst",
+       "bg": "изкуства",
+       "hu": "művészetek",
+       "cs": "umění",
+       "lt": "menai",
+       "pt": "artes",
+       "mt": "arti",
+       "ga": "na healaíona",
+       "hr": "umjetnost",
+       "pl": "sztuka",
+       "da": "kunst",
+       "lv": "māksla",
+       "sr": "уметност",
+       "fi": "taiteet",
+       "sl": "umetnost",
+       "fr": "arts",
+       "sk": "umenie",
+       "el": "τέχνες",
+       "en": "arts",
+       "et": "kunstid",
+       "sv": "konst",
+       "it": "arte",
+       "nl": "kunsten"
+      }
+     },
+     {
+      "count": 2,
+      "id": "317",
+      "title": {
+       "ga": "cultúr",
+       "et": "kultuur",
+       "hu": "kultúra",
+       "it": "cultura",
+       "sr": "култура",
+       "ro": "cultură",
+       "sq": "kultura",
+       "de": "Kultur",
+       "fi": "kulttuuri",
+       "sl": "kultura",
+       "es": "cultura",
+       "bg": "култура",
+       "hr": "kultura",
+       "cs": "kultura",
+       "lv": "kultūra",
+       "mk": "култура",
+       "fr": "culture",
+       "nl": "cultuur",
+       "el": "πολιτιστικός τομέας",
+       "en": "culture",
+       "mt": "kultura",
+       "sk": "kultúra",
+       "pl": "kultura",
+       "sv": "kultur",
+       "lt": "kultūra",
+       "pt": "cultura",
+       "da": "kultur"
+      }
+     },
+     {
+      "count": 1,
+      "id": "2470",
+      "title": {
+       "lv": "vides politika",
+       "pt": "política do ambiente",
+       "hu": "környezetvédelmi politika",
+       "ro": "politica mediului înconjurător",
+       "da": "miljøpolitik",
+       "mt": "politika ambjentali",
+       "fi": "ympäristöpolitiikka",
+       "lt": "aplinkos politika",
+       "es": "política de medio ambiente",
+       "de": "Umweltpolitik",
+       "sq": "politikë mjedisore",
+       "nl": "milieubeleid",
+       "fr": "politique de l'environnement",
+       "en": "environmental policy",
+       "ga": "beartas comhshaoil",
+       "sv": "miljöpolitik",
+       "hr": "politika okoliša",
+       "sk": "politika životného prostredia",
+       "mk": "политика за животна средина",
+       "pl": "polityka ochrony środowiska",
+       "el": "περιβαλλοντική πολιτική",
+       "et": "keskkonnapoliitika",
+       "it": "politica ambientale",
+       "sr": "политика заштите животне средине",
+       "cs": "environmentální politika",
+       "bg": "екологична политика",
+       "sl": "okoljska politika"
+      }
+     },
+     {
+      "count": 1,
+      "id": "784",
+      "title": {
+       "mt": "edukazzjoni ġenerali",
+       "el": "γενική εκπαίδευση",
+       "es": "enseñanza general",
+       "en": "general education",
+       "mk": "општо образование",
+       "sv": "allmän undervisning",
+       "pl": "szkolnictwo ogólnokształcące",
+       "it": "istruzione generale",
+       "pt": "ensino geral",
+       "sr": "опште образовање",
+       "fi": "yleinen opetus",
+       "bg": "общо образование",
+       "ro": "învățământ general",
+       "fr": "enseignement général",
+       "sl": "splošno izobraževanje",
+       "de": "allgemein bildender Unterricht",
+       "et": "üldharidus",
+       "hu": "általános oktatás",
+       "sk": "všeobecné vzdelávanie",
+       "sq": "arsim i përgjithshëm",
+       "ga": "oideachas ginearálta",
+       "lv": "vispārīgā izglītība",
+       "da": "almen undervisning",
+       "cs": "všeobecné školství",
+       "nl": "algemeen onderwijs",
+       "hr": "opće obrazovanje",
+       "lt": "bendrasis ugdymas"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

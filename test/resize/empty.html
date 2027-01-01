@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>container resize before the first layer</title>
+<script src="../../ixmaps-gl.js"></script>
+<style>html, body { margin: 0; } #map_div { width: 900px; height: 500px; }</style>
+</head>
+<body>
+<div id="map_div"></div>
+<script>
+  // no layer: deck.gl has drawn nothing yet when the map is resized
+  window.myMap = ixmaps.Map("map_div", { mapType: "white", mode: "info", legend: "closed", tools: false }).view([42, 12], 5);
+</script>
+</body>
+</html>
