@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="ixmaps embed example - Italian PAI hazard (landslides + floods) draped on 3D terrain, with the EUBUCCO buildings as 3D blocks, native MapLibre PMTiles themes">
+	<meta name="author" content="guenter richter">
+	<link rel="shortcut icon" href="https://gjrichter.github.io/ixmaps/ui/resources/images/ixmaps_logo.png">
+
+	<title>PAI - frane e alluvioni - terrain and 3D buildings (grey basemap)</title>
+
+	<style>
+		#switch {
+			position: absolute; left: 52px; bottom: 44px; z-index: 5;
+			background: rgba(255, 255, 255, .92); padding: 8px 11px; border-radius: 6px;
+			box-shadow: 0 1px 6px rgba(0, 0, 0, .3); font: 13px/1.5 system-ui, sans-serif;
+		}
+		#switch label { display: block; cursor: pointer; }
+	</style>
+</head>
+
+<body style="margin:0;padding:0;">
+
+	<!-- here goes the map -->
+	<div id="map-div"></div>
+
+	<div id="switch">
+		<label><input type="checkbox" id="sw-frane" checked> Pericolosità frane (PAI)</label>
+		<label><input type="checkbox" id="sw-alluv"> Pericolosità alluvioni (PAI)</label>
+		<label><input type="checkbox" id="sw-edifici" checked> Edifici 3D (EUBUCCO, da zoom 13)</label>
+	</div>
+
+	<!-- include the ixmaps API -->
+	<script src="../ixmaps-gl.js"></script>
+
+	<script type="text/javascript" charset="utf-8">
+
+		// ---------------------------------------------------
+		// t h e   l a y e r s
+		// ---------------------------------------------------
+		// Ordinary ixmaps theme definitions with data type "pmtiles": the engine
+		// draws each as a native MapLibre fill layer, and a native layer is
+		// draped on the 3D terrain by MapLibre itself (deck.gl layers would
+		// draw at sea level). "layer" is the MVT layer name inside the archive.
+
+		// the tooltips: a small heading, the class with its legend colour ({{theme.item.chart}}), then the details.
+		// {{#field}}...{{/field}} leaves a row out when the record has no such value.
+		var __tipHead = "<div style='font-size:0.85em;opacity:0.65'>{{theme.title}}</div>"
+			+ "<div style='font-size:1.2em;font-weight:600;margin:0.1em 0'>{{theme.item.chart}}</div>";
+		var __tipZone = __tipHead;
+		function __tipRow(field, label, unit, source) {
+			return "{{#" + field + "}}<tr><td style='opacity:0.65;padding-right:1em'>" + label + "</td>"
+				+ "<td style='font-weight:600;white-space:nowrap;padding-right:1em'>{{" + field + "}}" + unit + "</td>"
+				+ "<td style='font-size:0.85em;opacity:0.65;white-space:nowrap'>{{" + source + "}}</td></tr>{{/" + field + "}}";
+		}
+		var __tipBuilding = __tipHead
+			+ "<table style='border-collapse:collapse;margin-top:0.3em'>"
+			+ __tipRow("height", "Altezza", " m", "height_source")
+			+ __tipRow("floors", "Piani", "", "floors_source")
+			+ __tipRow("subtype_raw", "Uso", "", "subtype_source")
+			+ "</table>";
+
+		var __alluvioni =
+			ixmaps.layer("PAI Alluvioni")
+			.data({
+				"type": "pmtiles",
+				"url": "https://s3.fr-par.scw.cloud/ixmaps.data/test%20only/pai_alluvioni.pmtiles",
+				"layer": "pai_alluvioni"
+			})
+			.binding({
+				"geo": "geometry",
+				"value": "classe"
+			})
+			.type("FEATURE|CHOROPLETH|CATEGORICAL")
+			.style({
+				"colorscheme": [
+					"#08306b",
+					"#2171b5",
+					"#9ecae1"
+				],
+				"values": [
+					"P3 Elevata probabilità",
+					"P2 Media probabilità",
+					"P1 Bassa probabilità"
+				],
+				"fillopacity": 0.75,
+				"visible": false,
+				"linecolor": [
+					"none"
+				]
+			})
+			.meta({
+				"title": "PAI - Pericolosità alluvioni",
+				"snippet": "",
+				"description": "",
+				"name": "PAI_alluvioni_terrain",
+				"tooltip": __tipZone
+			})
+			.define();
+
+		var __frane =
+			ixmaps.layer("PAI Frane")
+			.data({
+				"type": "pmtiles",
+				"url": "https://s3.fr-par.scw.cloud/ixmaps.data/test%20only/pai_frane.pmtiles",
+				"layer": "pai_frane"
+			})
+			.binding({
+				"geo": "geometry",
+				"value": "per_fr_ita"
+			})
+			.type("FEATURE|CHOROPLETH|CATEGORICAL")
+			.style({
+				"colorscheme": [
+					"#730000",
+					"#E60001",
+					"#E69902",
+					"#F5CA41",
+					"#FFFF72"
+				],
+				"values": [
+					"Molto elevata P4",
+					"Elevata P3",
+					"Media P2",
+					"Moderata P1",
+					"Aree di Attenzione AA"
+				],
+				"fillopacity": 0.85,
+				"visible": true,
+				"linecolor": [
+					"none"
+				]
+			})
+			.meta({
+				"title": "PAI - Pericolosità frane",
+				"snippet": "",
+				"description": "",
+				"name": "PAI_frane_terrain",
+				"tooltip": __tipZone
+			})
+			.define();
+
+		// the EUBUCCO buildings, as in EUBUCCO_pmtiles_3d.html - here as a native theme too: "height" makes
+		// the engine draw a MapLibre fill-extrusion layer, whose blocks stand on the 3D terrain. The archive
+		// has tiles from zoom 12 on; its zoom 15 is incomplete, so maxzoom stops at 14.
+		var __edifici =
+			ixmaps.layer("EUBUCCO Edifici")
+			.data({
+				"type": "pmtiles",
+				"url": "https://s3.eubucco.com/eubucco/v0.2/buildings/tiles/buildings.pmtiles",
+				"layer": "buildings",
+				"maxzoom": 14
+			})
+			.binding({
+				"geo": "geometry",
+				"value": "subtype",
+				"height": "height"
+			})
+			.type("FEATURE|CHOROPLETH|CATEGORICAL")
+			.style({
+				"colorscheme": [
+					"#87c549",
+					"#9ce0f7",
+					"#e18756",
+					"#6092e1",
+					"#999999",
+					"#edc949",
+					"#af7aa1",
+					"#7cacc0",
+					"#9c755f"
+				],
+				"values": [
+					"agricultural",
+					"apartment",
+					"industrial",
+					"detached",
+					"others",
+					"commercial",
+					"public",
+					"terraced",
+					"semi-detached"
+				],
+				"depthunit": "m",
+				"depthscale": 1.5,   // as the terrain's exaggeration
+				"fillopacity": 1,
+				"visible": true,
+				"linecolor": [
+					"none"
+				]
+			})
+			.meta({
+				"title": "EUBUCCO - Edifici",
+				"snippet": "",
+				"description": "",
+				"name": "EUBUCCO_edifici_terrain",
+				"tooltip": __tipBuilding
+			})
+			.define();
+
+		// ---------------------------------------------------
+		// t h e   m a p
+		// ---------------------------------------------------
+
+		let _map = ixmaps.Map("map-div", {
+			mapType: "OpenFreeMap - Liberty",
+			legend: "true",
+			tools: "true"
+		});
+		_map.options({
+			terrain: 1.5,         // 3D terrain with a hillshade; the number is the exaggeration
+			basemapgray: "true",  // so the hazard colors stand out
+			camerahash: "true",   // the URL keeps position, zoom, tilt and rotation
+			worksilent: "false",
+			loadsilent: "false"
+		});
+		_map.attribution("hazard data: <a href='https://idrogeo.isprambiente.it' target='_blank'>ISPRA IdroGEO</a> (PAI landslide mosaic 2020/21, flood hazard mosaic v5 2020), CC BY-SA 4.0 IT - building data: <a href='https://eubucco.com' target='_blank'>EUBUCCO v0.2</a>");
+		_map.view({
+			"center": {
+				"lat": "42.5796",
+				"lng": "13.9787"
+			},
+			"zoom": "16",
+			"pitch": 60,
+			"bearing": -20
+		});
+
+		// flood first (underneath), landslides on top, then the buildings
+		_map.layer(__alluvioni);
+		_map.layer(__frane);
+		_map.layer(__edifici);
+
+		// the basemap's own 3D buildings would stand inside the EUBUCCO ones
+		_map.then(function (map) {
+			var ml = map.map;   // the MapLibre map
+			var hide = function () {
+				ml.getStyle().layers.forEach(function (l) {
+					if (l.type === "fill-extrusion" && l.id.indexOf("ixmaps-") !== 0) ml.setLayoutProperty(l.id, "visibility", "none");
+				});
+			};
+			ml.on("style.load", hide);
+			if (ml.getStyle() && ml.getStyle().layers.length) hide();
+		});
+
+		// ---------------------------------------------------
+		// l a y e r   s w i t c h
+		// ---------------------------------------------------
+
+		document.getElementById("sw-frane").addEventListener("change", function (e) {
+			e.target.checked ? ixmaps.showTheme("PAI_frane_terrain") : ixmaps.hideTheme("PAI_frane_terrain");
+		});
+		document.getElementById("sw-alluv").addEventListener("change", function (e) {
+			e.target.checked ? ixmaps.showTheme("PAI_alluvioni_terrain") : ixmaps.hideTheme("PAI_alluvioni_terrain");
+		});
+		document.getElementById("sw-edifici").addEventListener("change", function (e) {
+			e.target.checked ? ixmaps.showTheme("EUBUCCO_edifici_terrain") : ixmaps.hideTheme("EUBUCCO_edifici_terrain");
+		});
+
+	</script>
+</body>
+
+</html>

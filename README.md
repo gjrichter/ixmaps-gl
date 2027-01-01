@@ -67,7 +67,7 @@ The complete list, options and runtime API are in the **[reference](./README_EXA
 </script>
 ```
 
-Pin a version for production (`ixmaps-gl@0.2.86`); `@0` follows the latest 0.x release.
+Pin a version for production (`ixmaps-gl@0.2.87`); `@0` follows the latest 0.x release.
 
 ## Where to go next
 

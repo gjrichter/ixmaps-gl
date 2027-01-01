@@ -37,8 +37,9 @@ page. It currently implements:
 - **CHOROPLETH** — polygon fill from a bound value: single-field numeric range
   (equal-interval, QUANTILE, NATURAL/Jenks breaks) or multi-field DOMINANT
   (per-polygon argmax, plain/`PERCENTOFMEAN`/`DEVIATION`; with a `value100` the field means are
-  flat's pooled Σ field ÷ Σ value100) or COMPOSECOLOR (additive or
-  `SUBTRACTIVE` color blend) or, with `CATEGORICAL|AGGREGATE` on one field, the dominant category of
+  flat's pooled Σ field ÷ Σ value100; the tooltip's `{{theme.item.chart}}` marks the winning field; its ticks
+  are the field means) or COMPOSECOLOR (additive or `SUBTRACTIVE` color blend), both with a compact
+  tooltip chart for more than 6 fields, each bar with its own hover text once the tooltip is pinned, or, with `CATEGORICAL|AGGREGATE` on one field, the dominant category of
   each polygon's records (sum of the size field per category); `HEADTAIL` breaks, `DENSITY` (value per km²), flat's
   `ZEROISNOTVALUE`/`UNDEFINEDISNOTVALUE`; plus DOPACITY/DOPACITYMIN/DOPACITYMAX/DOPACITYMINMAX for
   value- or density-driven fill opacity
@@ -482,8 +483,18 @@ tiles (required). The theme is an ordinary `FEATURE`/`CHOROPLETH|CATEGORICAL` de
 `style.values` and `colorscheme` color the `binding.value` property (a value outside the classes is
 not drawn; without classes the FEATURE fill color is used), `fillopacity` (default 0.8),
 `linecolor`/`linewidth` for an outline; classes marked in the legend filter the map. It draws
-below every deck.gl layer. There are no per-feature items yet: no tooltip, no click, and the legend
-shows the classes without counts. pmtiles.js is loaded from unpkg on first use.
+below every deck.gl layer. Hover and click show the theme's tooltip, filled from the feature's tile
+properties; the legend shows the classes without counts. `maxzoom` is the deepest tile zoom to ask
+for, when the archive's last zoom is incomplete. pmtiles.js is loaded from unpkg on first use.
+
+### Extruded polygons (gl only)
+
+`.binding({height: "field"})` draws the polygons of a `CHOROPLETH` theme as 3D blocks, e.g. buildings:
+`style.depthunit` is the unit of the values (`"km"`, the default, or `"m"`) and `style.depthscale` the
+vertical exaggeration (default 1, `0` flat). Tilt the map to see them (`.options({pitch: 55})`). Blocks
+of a `type: "pmtiles"` theme are drawn by MapLibre and stand on a 3D terrain; those of every other
+theme are drawn by deck.gl, stand at sea level and stay flat on the globe. See
+[`ports/EUBUCCO_pmtiles_3d.html`](./ports/EUBUCCO_pmtiles_3d.html).
 
 ### Loading ixmaps-flat project files
 
@@ -627,6 +638,8 @@ unknown flat name draws CARTO Positron (the console says so once per name):
 **Gray basemap (gl only):** `.options({ basemapgray: true })` or `map.setBasemapGray(true|false)` turns the basemap gray: every color of the basemap style becomes its gray equivalent (raster basemaps get `raster-saturation: -1`), while thematic layers keep their colors. `false` restores the original colors; a basemap switch (`setMapType`) stays gray. Sprite icons (POI symbols, road shields) keep their colors. Same layers and mechanism as `basemapopacity`.
 
 **Whiter basemap (gl only):** `.options({ basemapwhite: true })` or `map.setBasemapWhite(0.3)` boosts the basemap contrast around mid-gray (gain 1/(1-w), MapLibre's own `raster-contrast` curve): light areas such as sea and pale land clip to white, dark lines and labels stay dark or get darker. `true` = 0.3 (with `basemapgray` the sea of ArcGIS Topo is white, relief and labels stay visible; 0.7 and up whitens nearly everything on pale basemaps), numbers go from 0 to 0.95, `0` restores the original colors. A saturated blue sea can keep a faint cyan tint; combine with `basemapgray` for a neutral white. Works on vector and raster basemaps, on any page background, and survives `setMapType`.
+
+**3D terrain (gl only):** `.options({ terrain: true })` puts the map on a 3D terrain with a hillshade; a number is the vertical exaggeration (`true` = 1.5), `false` turns it off. `hillshade` is the strength of the shading from 0 to 1 (default 0.45 with terrain, `false` for none) and also works without terrain. Both can be changed at runtime with `map.options({...})` and survive `setMapType`. The basemap and `type: "pmtiles"` themes lie on the relief and point symbols stand on it; other polygons and lines stay at sea level. Not available on the Equal Earth and Winkel maps. The elevation tiles are Mapzen terrarium tiles from AWS Open Data. A terrain the page has set itself is left alone. See [`ports/PAI_terrain_gray_3d.html`](./ports/PAI_terrain_gray_3d.html).
 
 ### Adding and replacing themes at runtime
 

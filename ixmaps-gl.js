@@ -120,7 +120,7 @@
   // ---------------------------------------------------------------
   // this engine's release (= package.json "version", checked by
   // test/unit/version.test.mjs); ixmaps.glVersion, and logged once at start
-  const IXMAPS_GL_VERSION = '0.2.86';
+  const IXMAPS_GL_VERSION = '0.2.87';
 
   const LIB_URLS = {
     // Native globe projection (map.setProjection({type:'globe'})) needs
@@ -764,7 +764,7 @@ float barSegDist(vec2 p, vec2 a, vec2 b) {
   // crafted link must not be able to load arbitrary code into the page.
   // ---------------------------------------------------------------
   // ixmaps-grammar's validator: knows this engine's aliases, lookupfield rule, meta↔style, builder methods, project loading
-  const VALIDATOR_URL_DEFAULT = 'https://cdn.jsdelivr.net/gh/gjrichter/ixmaps-grammar@v0.1.39/dist/validate.mjs';
+  const VALIDATOR_URL_DEFAULT = 'https://cdn.jsdelivr.net/gh/gjrichter/ixmaps-grammar@v0.1.40/dist/validate.mjs';
   // a page may set ixmaps.validate BEFORE loading this script — the
   // `global.ixmaps = {...}` export below would otherwise overwrite it
   const _preloadValidate = global.ixmaps && global.ixmaps.validate;
@@ -2639,6 +2639,9 @@ self.onmessage = e => {
   // the legend shows classes and colors without counts (there are no records to count).
   //   data.url    the .pmtiles archive (absolute, or relative to the page)
   //   data.layer  the MVT layer inside the tiles (required: the tiles can hold several)
+  //   data.maxzoom  the deepest tile zoom to ask for (optional: when the archive's last zoom is incomplete)
+  // .binding({height}) draws the polygons as blocks of that height (a `fill-extrusion` layer; style depthunit and
+  // depthscale as in LayerRuntime._withDepth, depthscale 0 = flat). They stand on the 3D terrain, if the map has one.
   // The classes are the CATEGORICAL ones: style.values → the colorscheme (classRgb), matched on the
   // binding.value property; a theme without classes gets its one FEATURE fill color.
   const PMTILES_LIB_URL = 'https://unpkg.com/pmtiles@3.2.1/dist/pmtiles.js';
@@ -2692,6 +2695,151 @@ self.onmessage = e => {
     const marked = [...rt._markedClasses].map(i => String(rt.categoryLabels[i]));
     return ['in', ['to-string', ['get', field]], ['literal', marked]];
   }
+  // the blocks' height: the record field and its factor to metres; null: a flat fill
+  function mlPmtilesBlocks(rt) {
+    const spec = rt._depthSpec(), scale = rt._depthScale();
+    if (!spec || spec.sign < 0 || scale === 0) return null;
+    return { field: spec.field, factor: (String((rt.style || {}).depthunit || 'km').toLowerCase() === 'm' ? 1 : 1000) * scale };
+  }
+  function mlPmtilesHeight(rt) {
+    const b = mlPmtilesBlocks(rt);
+    return b && ['*', ['max', 0, ['to-number', ['get', b.field], 0]], b.factor];
+  }
+  // the depth (0 near .. 1 far) at which the screen point p meets a flat face [[x, y, z], ...] (rings); null: not inside it
+  function faceDepthAt(rings, p) {
+    let inside = false;
+    rings.forEach(r => {
+      for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+        const a = r[i], b = r[j];
+        if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+      }
+    });
+    if (!inside) return null;
+    // the face's plane, from its widest corner: depth is linear on the screen
+    const r = rings[0], a = r[0];
+    let best = 0, z = a[2];
+    for (let i = 1; i < r.length - 1; i++) {
+      const b = r[i], c = r[i + 1], d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
+      if (Math.abs(d) <= Math.abs(best)) continue;
+      best = d;
+      const v = ((p[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (p[1] - a[1])) / d;
+      const w = ((b[0] - a[0]) * (p[1] - a[1]) - (p[0] - a[0]) * (b[1] - a[1])) / d;
+      z = a[2] + v * (b[2] - a[2]) + w * (c[2] - a[2]);
+    }
+    return z;
+  }
+  const PMTILES_PICK_HEIGHT = 120;   // m: the tallest block looked for under the pointer
+  const PMTILES_BLOCK_FOOT = 10;     // m: MapLibre draws a block on terrain from this far below the ground at its centre
+  // the block under a screen point on a map with 3D terrain: { f, rt }. MapLibre's own query leaves the terrain's height
+  // out of a block's place and misses most roofs. Here the blocks standing below the point are projected as they are
+  // drawn (on the terrain at their centre; viewport: deck.gl's) and the nearest one wins, unless the terrain hides it.
+  function pickBlockOnTerrain(map, viewport, themes, x, y) {
+    const ground = map.unproject([x, y]), elev = at => map.queryTerrainElevation(at, { exaggerated: true }) || 0;
+    const g = [ground.lng, ground.lat], z0 = elev(g), foot = viewport.project([g[0], g[1], z0]);
+    let best = null, near = foot[2] + 1e-5;
+    themes.forEach((blocks, id) => {
+      const top = viewport.project([g[0], g[1], z0 + PMTILES_PICK_HEIGHT * blocks.factor]);
+      const reach = Math.max(8, 1.5 * Math.abs(foot[1] - top[1]));
+      map.queryRenderedFeatures([[x - 8, y - 8], [x + 8, y + reach]], { layers: [id] }).forEach(f => {
+        const h = Math.max(0, Number(f.properties[blocks.field]) || 0) * blocks.factor;
+        (f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : [f.geometry.coordinates]).forEach(polygon => {
+          let n = 0, lng = 0, lat = 0;
+          polygon.forEach(r => r.slice(1).forEach(c => { n++; lng += c[0]; lat += c[1]; }));
+          if (!n) return;
+          const z = elev([lng / n, lat / n]), at = up => polygon.map(r => r.map(c => viewport.project([c[0], c[1], z + up])));
+          const roof = at(h), base = at(-PMTILES_BLOCK_FOOT), faces = [roof];
+          roof.forEach((r, k) => { for (let i = 1; i < r.length; i++) faces.push([[r[i - 1], r[i], base[k][i], base[k][i - 1]]]); });
+          faces.forEach(face => {
+            const d = faceDepthAt(face, [x, y]);
+            if (d != null && d < near) { near = d; best = { f, rt: blocks.rt }; }
+          });
+        });
+      });
+    });
+    return best;
+  }
+  // the topmost feature of the drawn PMTiles themes at a screen point, as a deck.gl pick: { object, rt, layer,
+  // coordinate } — its properties are the tile's; coordinate is the place on the terrain, if the map has one
+  function pickNativePmtiles(map, runtimes, viewport, x, y) {
+    const byId = new Map();
+    (runtimes || []).forEach(rt => {
+      if (rt.flags && rt.flags.has('MLPMTILES') && !rt._hidden && map.getLayer(mlPmtilesId(rt))) byId.set(mlPmtilesId(rt), rt);
+    });
+    if (!byId.size) return null;
+    let hit = null;
+    if (viewport && typeof map.getTerrain === 'function' && map.getTerrain()) {
+      const themes = new Map();
+      byId.forEach((rt, id) => { const b = mlPmtilesBlocks(rt); if (b) themes.set(id, Object.assign(b, { rt })); });
+      if (themes.size) hit = pickBlockOnTerrain(map, viewport, themes, x, y);
+      themes.forEach((b, id) => byId.delete(id));
+    }
+    if (!hit && byId.size) {
+      const f = map.queryRenderedFeatures([x, y], { layers: [...byId.keys()] })[0];
+      if (f) hit = { f, rt: byId.get(f.layer.id) };
+    }
+    if (!hit) return null;
+    const f = hit.f, at = map.unproject([x, y]);
+    return { object: { type: 'Feature', id: f.id, properties: f.properties, geometry: f.geometry }, rt: hit.rt,
+      layer: { id: f.layer.id }, coordinate: [at.lng, at.lat] };
+  }
+  // gl only: 3D terrain as a map option, MapLibre's own terrain with a hillshade from the same elevation tiles.
+  //   .options({terrain: true})        relief exaggerated 1.5 times; a number is the exaggeration; false: off
+  //   .options({hillshade: 0.3})       the shading's strength 0..1 (0.45 with a terrain); false: none; also without a terrain
+  // What is drawn on it: native themes (PMTiles) and the basemap lie on the relief, point symbols stand on it
+  // (liftOnTerrain); deck.gl polygons and lines stay at sea level, under it.
+  const TERRAIN_SOURCE = 'ixmaps-terrain', HILLSHADE_ID = 'ixmaps-hillshade';   // two sources: MapLibre asks for it
+  const TERRAIN_DEM = { type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 14,
+    tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+    attribution: 'Terrain: Mapzen terrarium (AWS Open Data)' };
+  // the options as { exaggeration, hillshade }, 0 = off
+  function terrainSpec(options) {
+    const read = (v, dflt) => {
+      if (v == null || v === '') return null;
+      if (v === true || /^(true|yes)$/i.test(String(v))) return dflt;
+      const n = parseFloat(v);
+      return n > 0 ? n : 0;
+    };
+    const exaggeration = read((options || {}).terrain, 1.5) || 0, shade = read((options || {}).hillshade, 0.45);
+    return { exaggeration, hillshade: Math.min(1, shade == null ? (exaggeration ? 0.45 : 0) : shade) };
+  }
+  // MapLibre keeps what it has draped on the terrain as textures and does not redraw them for a changed color or
+  // opacity: setting the terrain again does. On every frame until the change is complete, for MapLibre fades a paint
+  // property to its new value (300 ms, or the style's own transition)
+  const _redrapeUntil = new WeakMap();
+  function redrapeTerrain(map) {
+    if (typeof map.getTerrain !== 'function' || !map.getTerrain()) return;
+    const running = _redrapeUntil.has(map);
+    const fade = Object.assign({ duration: 300, delay: 0 }, ((map.style || {}).stylesheet || {}).transition);
+    _redrapeUntil.set(map, Date.now() + fade.duration + fade.delay + 100);
+    if (running) return;
+    const step = () => {
+      const t = map.getTerrain(), last = Date.now() >= _redrapeUntil.get(map);
+      if (t) { map.setTerrain(null); map.setTerrain(t); }
+      if (t && !last) requestAnimationFrame(step); else _redrapeUntil.delete(map);
+    };
+    requestAnimationFrame(step);
+  }
+  // brings the map's style in line with the options; a terrain the page set itself is left alone
+  function applyTerrain(map, options) {
+    const { exaggeration, hillshade } = terrainSpec(options);
+    const now = typeof map.getTerrain === 'function' ? map.getTerrain() : null, own = !!now && now.source === TERRAIN_SOURCE;
+    if (exaggeration && isPlaneMap(map)) {
+      console.warn('[ixmaps-gl] option "terrain": not available on this map projection');
+      return;
+    }
+    if (exaggeration) {
+      if (!map.getSource(TERRAIN_SOURCE)) map.addSource(TERRAIN_SOURCE, TERRAIN_DEM);
+      if (!own || now.exaggeration !== exaggeration) map.setTerrain({ source: TERRAIN_SOURCE, exaggeration });
+    } else if (own) map.setTerrain(null);
+    if (!hillshade) { if (map.getLayer(HILLSHADE_ID)) map.removeLayer(HILLSHADE_ID); return; }
+    if (map.getLayer(HILLSHADE_ID)) { map.setPaintProperty(HILLSHADE_ID, 'hillshade-exaggeration', hillshade); redrapeTerrain(map); return; }
+    if (!map.getSource(HILLSHADE_ID)) map.addSource(HILLSHADE_ID, TERRAIN_DEM);
+    // above the basemap's surfaces, below its labels and every theme
+    const above = map.getStyle().layers.find(l => l.type === 'symbol' || l.type === 'custom' || /^ixmaps-(pmt|mlheat|wms):/.test(l.id));
+    map.addLayer({ id: HILLSHADE_ID, type: 'hillshade', source: HILLSHADE_ID, paint: { 'hillshade-exaggeration': hillshade,
+      'hillshade-illumination-anchor': 'map', 'hillshade-shadow-color': '#5a5a5a', 'hillshade-highlight-color': '#ffffff',
+      'hillshade-accent-color': '#6e6e6e' } }, above && above.id);
+  }
   function removeNativePmtiles(map, id) {
     [id + ':line', id].forEach(l => { try { if (map.getLayer(l)) map.removeLayer(l); } catch (e) { /* already gone */ } });
     try { if (map.getSource(id)) map.removeSource(id); } catch (e) { /* already gone */ }
@@ -2725,23 +2873,29 @@ self.onmessage = e => {
         const source = 'pmtiles://' + new URL(url, global.location.href).href;
         const existing = map.getSource(id);
         if (existing && existing.url !== source) removeNativePmtiles(map, id);   // the theme was redefined on another archive
-        if (!map.getSource(id)) map.addSource(id, { type: 'vector', url: source });
+        const maxzoom = parseFloat(data.maxzoom);
+        if (!map.getSource(id)) map.addSource(id, Object.assign({ type: 'vector', url: source }, isFinite(maxzoom) ? { maxzoom } : {}));
         owned.add(id);
         const style = rt.style || {};
         const fo = styleNum(style.fillopacity);
-        const fillPaint = { 'fill-color': mlPmtilesFillColor(rt), 'fill-opacity': fo > 0 ? Math.min(1, fo) : 0.8 };
+        const height = mlPmtilesHeight(rt), type = height ? 'fill-extrusion' : 'fill';
+        const fillPaint = { [type + '-color']: mlPmtilesFillColor(rt), [type + '-opacity']: fo > 0 ? Math.min(1, fo) : 0.8 };
+        if (height) fillPaint['fill-extrusion-height'] = height;
         const before = mlFirstCustomLayerId(map);
         const fillKey = JSON.stringify(fillPaint);
+        const drawn = map.getLayer(id);
+        if (drawn && drawn.type !== type) { map.removeLayer(id); st.filterKey = undefined; }   // flat <-> blocks
         if (!map.getLayer(id)) {
-          map.addLayer({ id, type: 'fill', source: id, 'source-layer': srcLayer, paint: fillPaint }, before);
+          map.addLayer({ id, type, source: id, 'source-layer': srcLayer, paint: fillPaint }, before);
           st.fillKey = fillKey;
         } else if (st.fillKey !== fillKey) {
           Object.keys(fillPaint).forEach(k => map.setPaintProperty(id, k, fillPaint[k]));
+          if (!height) redrapeTerrain(map);
           st.fillKey = fillKey;
         }
         // the outline: a line layer above the fill, only when the theme asks for a line color
         const lineColor = styleLineColor(style.linecolor);
-        const wantLine = lineColor != null && String(lineColor).trim().toLowerCase() !== 'none';
+        const wantLine = !height && lineColor != null && String(lineColor).trim().toLowerCase() !== 'none';
         const lineId = id + ':line';
         if (wantLine) {
           const linePaint = { 'line-color': String(lineColor), 'line-width': styleNum(style.linewidth) > 0 ? styleNum(style.linewidth) : Number(style.linewidth) || 0.5 };
@@ -2751,6 +2905,7 @@ self.onmessage = e => {
             st.lineKey = lineKey;
           } else if (st.lineKey !== lineKey) {
             Object.keys(linePaint).forEach(k => map.setPaintProperty(lineId, k, linePaint[k]));
+            redrapeTerrain(map);
             st.lineKey = lineKey;
           }
         } else if (map.getLayer(lineId)) {
@@ -4341,7 +4496,7 @@ self.onmessage = e => {
   // edit it by hand; `npm run unit` fails when it drifts.
   // ---------------------------------------------------------------
   // <grammar:binding-aliases>
-  // generated from ixmaps-grammar 0.1.39 (ixmaps-flat 1.0.43, 287232a 2026-12-03) — 52 aliases
+  // generated from ixmaps-grammar 0.1.40 (ixmaps-flat 1.0.43, 287232a 2026-12-03) — 52 aliases
   const FLAT_BINDING_ALIASES = {
     "aggregation": "style.aggregationfield",
     "aggregationfield": "style.aggregationfield",
@@ -4412,7 +4567,7 @@ self.onmessage = e => {
   // both — so .style({tooltip}) is a tooltip and .meta({fillopacity}) a style
   // property. GENERATED by test/sync-grammar.mjs — do not edit.
   // <grammar:meta-keys>
-  // generated from ixmaps-grammar 0.1.39 — 5 meta keys
+  // generated from ixmaps-grammar 0.1.40 — 5 meta keys
   const FLAT_META_KEYS = ["description","name","snippet","title","tooltip"];
   // </grammar:meta-keys>
 
@@ -4925,6 +5080,7 @@ self.onmessage = e => {
         display:flex; align-items:center; gap:10px; padding:10px 16px; border-radius:8px; pointer-events:none;
         background:rgba(255,255,255,0.9); box-shadow:0 2px 10px rgba(0,0,0,0.18);
         font:14px/1.2 -apple-system,Arial,sans-serif; color:#333; }
+      .ixmaps-gl-loading-dark { color:rgb(200,205,214); background:rgba(50,50,50,0.95); }
       .ixmaps-gl-loading-spin { width:18px; height:18px; border-radius:50%; border:3px solid rgba(46,125,230,0.25);
         border-top-color:#2e7de6; animation:ixmaps-gl-spin 0.8s linear infinite; }
       @keyframes ixmaps-gl-spin { to { transform:rotate(360deg); } }
@@ -5429,7 +5585,7 @@ self.onmessage = e => {
   }
 
   function createTooltips(ctx) {
-    const { builder, map, el, findRuntimeForLayerId, disposers } = ctx;
+    const { builder, map, el, runtimes, deckViewport, findRuntimeForLayerId, disposers } = ctx;
     // the effective (rendered) dark/light probe for tooltip and legend —
     // the builder carries it so the legend look (built later, without the
     // map element at hand) can ask the same question
@@ -5767,9 +5923,19 @@ self.onmessage = e => {
       const rt = findRuntimeForLayerId(id);
       return !!(rt && rt._chartItems && rt._chartItems.length);
     }
+    let overNative = false;   // the pointer is on a PMTiles theme's feature (the hand cursor)
+    // nothing of deck.gl under the pointer: the PMTiles themes, which MapLibre draws and picks
+    function withNativePick(info) {
+      if (!info || info.object || !isFinite(info.x) || !isFinite(info.y)) return info;
+      const hit = pickNativePmtiles(map, runtimes, deckViewport && deckViewport(), info.x, info.y);
+      return hit ? Object.assign({}, info, hit) : info;
+    }
     function getTooltip(info) {
-      info = withScreenChartPick(info);
-      try { return tooltipFor(info); } catch (err) {
+      try {
+        info = withNativePick(withScreenChartPick(info));
+        overNative = !!(info && info.rt && info.rt.flags.has('MLPMTILES'));
+        return tooltipFor(info);
+      } catch (err) {
         if (!tooltipErrorLogged) { tooltipErrorLogged = true; console.error('[ixmaps-gl] tooltip failed:', err); }
         return null;
       }
@@ -5780,8 +5946,7 @@ self.onmessage = e => {
     function onClick(info, event) {
       // the context click opens the theme tools menu (and right-drag rotates): it neither pins nor unpins, nor is an item click
       if (contextClick || (event && (event.rightButton || (event.srcEvent && event.srcEvent.button > 0)))) return false;
-      info = withScreenChartPick(info);
-      try { return clickFor(info); } catch (err) {
+      try { return clickFor(withNativePick(withScreenChartPick(info))); } catch (err) {
         console.error('[ixmaps-gl] click failed:', err);
         return false;
       }
@@ -5802,7 +5967,7 @@ self.onmessage = e => {
     }
     // a removed theme (map.remove, replace, loadProject) takes its pinned tooltip along
     const unpinRuntimes = rts => { if (pinned && rts.includes(pinned.runtime)) { pinned = null; pinnedTooltipEl.style.display = 'none'; } };
-    return { getTooltip, onClick, mount, unpinRuntimes };
+    return { getTooltip, onClick, mount, unpinRuntimes, isOverNative: () => overNative };
   }
 
   // ---------------------------------------------------------------
@@ -7723,7 +7888,8 @@ self.onmessage = e => {
       }
 
       // hover / click-to-pin tooltips: createTooltips
-      const tooltips = createTooltips({ builder: this, map, el, findRuntimeForLayerId, disposers });
+      const tooltips = createTooltips({ builder: this, map, el, runtimes, findRuntimeForLayerId, disposers,
+        deckViewport: () => { const d = overlay._deck || overlay.deck; return d && d.getViewports && d.getViewports()[0]; } });
       // permanent info bubbles (type flag INFOBUBBLE): createInfoBubbles
       const infoBubbles = createInfoBubbles({ builder: this, map, el, runtimes, disposers });
 
@@ -7740,7 +7906,7 @@ self.onmessage = e => {
         // hovering something clickable actually looks clickable — except in
         // the 'pan' input mode, where nothing responds to hovering
         getCursor: ({ isDragging, isHovering }) =>
-          (isDragging ? 'grabbing' : ((isHovering && !/^\s*pan\s*$/i.test(String(this.mapOptions.mode || ''))) ? 'pointer' : 'grab')),
+          (isDragging ? 'grabbing' : (((isHovering || tooltips.isOverNative()) && !/^\s*pan\s*$/i.test(String(this.mapOptions.mode || ''))) ? 'pointer' : 'grab')),
         // (guarded: see createTooltips)
         getTooltip: tooltips.getTooltip,
         onClick: tooltips.onClick
@@ -7935,6 +8101,7 @@ self.onmessage = e => {
             try { map.setPaintProperty(layer.id, prop, _basemapOpacity); } catch (e) { /* layer may not define this paint property */ }
           });
         });
+        redrapeTerrain(map);
       }
       // Basemap gray / white — same interleaving-safe approach as the opacity fade: rewrite the COLOR paint props of
       // every non-custom style layer (deck.gl's 'custom' layers keep their colors). Originals are remembered
@@ -8022,6 +8189,7 @@ self.onmessage = e => {
           });
         });
         if (!active) _grayOriginals.clear();
+        redrapeTerrain(map);
       }
       map.on('style.load', () => { _grayOriginals.clear(); if (_lookActive()) applyBasemapLook(); });
       if (_lookActive() && map.isStyleLoaded()) applyBasemapLook();
@@ -8035,6 +8203,10 @@ self.onmessage = e => {
       // then faded). 'load' still re-reads the option (see below). Only
       // when an opacity was asked for (the option, setBasemapOpacity):
       // otherwise the style keeps its own opacities and zoom expressions.
+      // the terrain and hillshade options: into every style, the first and those of a basemap switch
+      const syncTerrain = () => applyTerrain(map, this._engineOptions);
+      map.on('style.load', syncTerrain);
+      if (map.isStyleLoaded()) syncTerrain();
       let _basemapOpacityAsked = false;
       {
         const o = parseFloat(this._engineOptions.basemapopacity);
@@ -8511,6 +8683,7 @@ self.onmessage = e => {
             if ('basemapwhite' in o) engineApi.setBasemapWhite(o.basemapwhite);
             if ('themecopies' in o) { applyThemeCopies(map, o.themecopies); map.triggerRepaint(); }
             if ('camerahash' in o) cameraHash.set(o.camerahash);
+            if (('terrain' in o || 'hillshade' in o) && map.style && map.style._loaded) syncTerrain();   // else on 'style.load'
             if ('worldcopies' in o) map.setRenderWorldCopies(o.worldcopies !== false && o.worldcopies !== 'false');
             refresh();
           }
@@ -8747,6 +8920,8 @@ self.onmessage = e => {
           const msgs = withSplash ? [localText(String(splashOf(withSplash))), localText(' ... ')] : [localText('loading data ...'), localText(' ... ')];
           let i = 0;
           loadingEl.querySelector('.ixmaps-gl-loading-text').textContent = msgs[0];
+          // dark on a dark map, like the tooltips; asked at each show (the basemap can change)
+          loadingEl.classList.toggle('ixmaps-gl-loading-dark', builderMapIsDark(builder));
           loadingEl.style.display = 'flex';
           clearInterval(loadingTimer);
           // flat alternates its messages
@@ -16051,6 +16226,44 @@ function cells(m) {
   // to build a genuinely new layer and dispose the old one.
   let LAYER_DATA_GENERATION = 0;
 
+  // The blocks of an extruded CHOROPLETH, lit as MapLibre's own fill-extrusion layer (its default light: position
+  // [1.15, 210, 30], intensity 0.5, anchored to the viewport): roofs keep the class colour, so they match the legend,
+  // and walls are darker by the way they face. deck.gl's default lights graze the roofs and overexpose the walls.
+  let _ExtrudedPolygonLayer = null;
+  function extrudedPolygonLayer() {
+    if (_ExtrudedPolygonLayer) return _ExtrudedPolygonLayer;
+    _ExtrudedPolygonLayer = class extends global.deck.SolidPolygonLayer {
+      getShaders(type) {
+        const shaders = super.getShaders(type);
+        return Object.assign({}, shaders, { inject: Object.assign({}, shaders.inject, {
+          'vs:#main-end': `
+            if (solidPolygon.extruded) {
+              vec3 base = fillColors.rgb;
+              float luminance = dot(base, vec3(0.2126, 0.7152, 0.0722));
+              // the screen's right-hand direction on the map: the light turns with the view
+              vec2 right = normalize(vec2(project.viewProjectionMatrix[0][0], project.viewProjectionMatrix[1][0]));
+              // deck.gl takes a wall's normal from its edge in degrees: undo the skew (a degree of longitude is shorter)
+              float skew = project.commonUnitsPerWorldUnit.y / project.commonUnitsPerWorldUnit.x;
+              vec3 n = geometry.normal;
+              #ifdef IS_SIDE_VERTEX
+              n = normalize(vec3(n.x * skew, n.y / skew, 0.0));
+              #endif
+              vec3 facing = vec3(dot(n.xy, right), dot(n.xy, vec2(-right.y, right.x)), n.z);
+              float lit = clamp(dot(facing, vec3(-0.2875, -0.498, 0.996)), 0.0, 1.0);
+              lit = mix(0.5, max(1.5 - luminance, 1.0), lit);
+              #ifdef IS_SIDE_VERTEX
+              lit *= clamp(positions.y * sqrt(elevations / 150.0), 0.84, 1.0);
+              #endif
+              vColor.rgb = clamp((base + 0.03) * lit, 0.0, 1.0);
+            }
+          `
+        }) });
+      }
+    };
+    _ExtrudedPolygonLayer.layerName = 'IxExtrudedPolygonLayer';
+    return _ExtrudedPolygonLayer;
+  }
+
   class LayerRuntime {
     // The map options this theme draws with. Every size that follows the zoom reads them (objectZoomFactor), so
     // a theme's style.dynamicscalepow — the exponent of the dynamic object scaling, a map option in flat —
@@ -17904,11 +18117,16 @@ function cells(m) {
       if (this.flags.has('SORT')) rows.sort((a, b) => (this.flags.has('UP') ? a.v - b.v : b.v - a.v));
       const color = i => { const c = this.classRgb(i); return `rgb(${c.slice(0, 3).join(',')})`; };
       const frac = v => (this._multiFieldMax ? Math.max(0, Math.abs(v) / this._multiFieldMax) : 0);
-      const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+      // the field that gives a DOMINANT polygon its color
+      const won = this.flags.has('DOMINANT') && this._dominantMins ? this._resolveDominantClass(raw) : null;
+      const win = won ? won.index : -1;
+      const bold = i => (i === win ? 'font-weight:bold;' : '');
+      if (rows.length > 6 && !this.flags.has('HORZ')) return this._renderCompactBarsSvg(rows, win, i => labels[i] || fields[i], color, unit, esc);
       if (this.flags.has('HORZ')) {
         const BAR_PX = 60;
         return '<table style="border-collapse:collapse;font-size:0.72em;line-height:1.25;margin-top:0.2em">'
-          + rows.map(r => '<tr>'
+          + rows.map(r => `<tr style="${bold(r.i)}">`
             + `<td style="text-align:right;padding:0 0.4em 0 0;opacity:0.8;white-space:nowrap">${esc(labels[r.i] || fields[r.i])}</td>`
             + `<td style="padding:1px 0"><div style="width:${Math.round(frac(r.v) * BAR_PX)}px;min-width:${r.v ? 2 : 0}px;height:0.95em;background:${color(r.i)}"></div></td>`
             + `<td style="padding:0 0 0 0.4em;white-space:nowrap">${this._formatTooltipValue(r.v)}${unit}</td>`
@@ -17918,11 +18136,52 @@ function cells(m) {
       const COL_PX = 50;
       return '<div style="display:flex;align-items:flex-end;gap:4px;font-size:0.72em;margin-top:0.3em">'
         + rows.map(r => '<div style="display:flex;flex-direction:column;align-items:center;max-width:4.5em">'
-          + `<div style="white-space:nowrap">${this._formatTooltipValue(r.v)}${unit}</div>`
+          + `<div style="${bold(r.i)}white-space:nowrap">${this._formatTooltipValue(r.v)}${unit}</div>`
           + `<div style="width:1.4em;height:${Math.round(frac(r.v) * COL_PX)}px;min-height:${r.v ? 2 : 0}px;background:${color(r.i)}"></div>`
-          + `<div style="opacity:0.8;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:4.5em">${esc(labels[r.i] || fields[r.i])}</div>`
+          + `<div style="${bold(r.i)}opacity:${r.i === win ? 1 : 0.8};text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:4.5em">${esc(labels[r.i] || fields[r.i])}</div>`
           + '</div>').join('')
         + '</div>';
+    }
+
+    // the same bars for a theme of many fields, compact (at most 240 px wide): no text per bar, but a line
+    // with the winning field and its value above them, its bar outlined under a small triangle, the others pale (without a winner,
+    // as with COMPOSECOLOR, only the bars, all in full color); below the first and last
+    // label and the winner's. With PERCENTOFMEAN / DEVIATION a tick on each bar is the field's mean (⌀), for there
+    // the winner is not the highest bar but the one highest in relation to its tick. Scaled to the item's own maximum; the
+    // value of every bar is its hover text (data-tip, as the bars of a BAR chart, in a pinned tooltip)
+    _renderCompactBarsSvg(rows, win, labelOf, color, unit, esc) {
+      const means = this.flags.has('PERCENTOFMEAN') || this.flags.has('DEVIATION') ? this._dominantMeans : null;
+      const text = v => this._formatTooltipValue(v) + unit;
+      const step = Math.max(4, Math.min(16, Math.floor(240 / rows.length))), bar = step - (step > 6 ? 2 : 1);
+      const W = Math.max(180, step * rows.length), H = 48, x0 = (W - step * rows.length) / 2;
+      const max = Math.max(...rows.map(r => Math.max(Math.abs(r.v), means ? means[r.i] || 0 : 0))) || 1;
+      const y = v => 8 + H - Math.round(H * Math.abs(v) / max);
+      const at = rows.findIndex(r => r.i === win);
+      let bars = '';
+      rows.forEach((r, k) => {
+        const x = x0 + k * step, m = means ? means[r.i] : null;
+        bars += `<g class="ix-tip-bar" data-tip="${esc(labelOf(r.i))}: ${esc(text(r.v))}${m ? ' (⌀ ' + esc(text(m)) + ')' : ''}">`
+          + `<rect x="${x}" y="0" width="${step}" height="${H + 8}" fill="transparent"/>`
+          + `<rect x="${x}" y="${y(r.v)}" width="${bar}" height="${H + 8 - y(r.v)}" fill="${color(r.i)}"${r.i === win ? ' stroke="currentColor" stroke-width="1.5"' : win < 0 ? '' : ' fill-opacity="0.55"'}/>`
+          + (m ? `<line x1="${x - 0.5}" x2="${x + bar + 0.5}" y1="${y(m)}" y2="${y(m)}" stroke="currentColor" stroke-opacity="0.7"/>` : '') + '</g>';
+      });
+      // the labels below: the winner's always, the first and the last when they keep clear of it (about 5.5 px a letter)
+      const cut = t => (t.length > 16 ? t.slice(0, 15) + '…' : t), wide = t => t.length * 5.5;
+      const first = cut(String(labelOf(rows[0].i))), last = cut(String(labelOf(rows[rows.length - 1].i)));
+      const ty = H + 20;
+      let axis = '', head = '', from = W / 2, to = W / 2;   // from, to: what the winner's label takes
+      if (at >= 0) {
+        const name = cut(String(labelOf(win))), half = wide(name) / 2 + 2, bx = x0 + at * step + bar / 2;
+        const cx = Math.max(half, Math.min(W - half, bx)), mean = means && means[win];
+        const by = Math.min(y(rows[at].v), mean ? y(mean) : Infinity) - 3;
+        from = cx - half; to = cx + half;
+        axis = `<path d="M${bx - 4} ${by - 5}h8l-4 5z"/><text x="${cx}" y="${ty}" text-anchor="middle" font-weight="bold">${esc(name)}</text>`;
+        head = `<div style="margin:0.3em 0 0.2em;font-size:0.9em;white-space:nowrap"><span style="display:inline-block;width:0.8em;height:0.8em;margin-right:0.4em;background:${color(win)}"></span>`
+          + `${esc(labelOf(win))}: <b>${esc(text(rows[at].v))}</b>${mean ? ` <span style="opacity:0.7">(⌀ ${esc(text(mean))})</span>` : ''}</div>`;
+      }
+      if (x0 + wide(first) + 6 < from) axis += `<text x="${x0}" y="${ty}" opacity="0.7">${esc(first)}</text>`;
+      if (W - x0 - wide(last) - 6 > to) axis += `<text x="${W - x0}" y="${ty}" text-anchor="end" opacity="0.7">${esc(last)}</text>`;
+      return head + `<svg width="${W}" height="${H + 24}" style="display:block;overflow:visible" font-size="10" fill="currentColor"><style>.ix-tip-bar:hover>rect{fill-opacity:1}.ix-tip-bar:hover>rect+rect{stroke:currentColor}</style>${bars}${axis}</svg>`;
     }
 
     _hasValue(v) {
@@ -18072,6 +18331,7 @@ function cells(m) {
     // depthstem (a line up to the surface), depthdot (a dot at the surface point), depthaxis (a depth scale at the
     // south-west corner of the items in view). depthscale 0 draws the theme as if unbound (a 2D view). depthoffset (in
     // depthunit, any theme type) lifts the whole theme by that height: see buildDeckLayers.
+    // CHOROPLETH polygons with a bound height are extruded to it (buildings): see _extrudePolygons.
     _depthSpec() {
       const b = this.binding || {};
       const set = v => v != null && v !== '';
@@ -18123,6 +18383,31 @@ function cells(m) {
       if (['KDE', 'HEATMAP', 'MLHEATMAP', 'PLOT', 'GRIDSIZE', 'CHOROPLETH', 'FEATURE', 'FEATURES', 'WMS', 'IMAGE', 'POSITION'].some(x => f.has(x))) return false;
       return !(this._isVectorChart() || this._isPieChart() || this._isBarChart() || this._isWaffleChart());
     }
+    // CHOROPLETH with .binding({height}): every polygon is a block from the ground to its height (depthunit,
+    // depthscale as for symbols; depthscale 0 = flat). Blocks hide each other, so they need the real depth test
+    // instead of the flat polygons' 'always'. An extruded polygon has no outline in deck.gl.
+    _extrudePolygons(layers, spec) {
+      const scale = this._depthScale();
+      if (scale === 0) return layers;
+      const unit = String(this.style.depthunit || 'km').toLowerCase() === 'm' ? 1 : 1000;
+      const id = this._dataLayerId(`ix-choropleth-${this.name}`);
+      return layers.map(l => {
+        if (!l || l.id !== id) return l;
+        const fill = l.props.getFillColor, triggers = l.props.updateTriggers || {};
+        return l.clone({
+          extruded: true,
+          getElevation: d => {
+            const v = scanValue(d.properties.raw ? d.properties.raw[spec.field] : undefined);
+            // a polygon not painted (its class isolated away) stays on the ground: an invisible block
+            // would still hide what is behind it
+            return isFinite(v) && v > 0 && fill(d)[3] !== 0 ? v * unit * scale : 0;
+          },
+          _subLayerProps: { 'polygons-fill': { type: extrudedPolygonLayer() } },
+          parameters: { depthCompare: 'less-equal', depthWriteEnabled: true },
+          updateTriggers: Object.assign({}, triggers, { getElevation: [spec.field, unit, scale, triggers.getFillColor] })
+        });
+      });
+    }
     _withDepth(layers, globeCenter, bbox) {
       const spec = this._depthSpec();
       if (!spec || !layers || !layers.length) return layers;
@@ -18131,8 +18416,12 @@ function cells(m) {
         this['_warnedDepth' + key] = true;
         console.warn(`[ixmaps-gl] layer "${this.name}": ${msg}`);
       };
+      if (this.flags.has('CHOROPLETH') && spec.sign > 0) {
+        if (globeCenter) { warn('Globe', 'height is not drawn under the globe projection — the polygons stay flat'); return layers; }
+        return this._extrudePolygons(layers, spec);
+      }
       if (!this._depthSupported()) {
-        warn('Type', `depth/height is drawn for DOT and CHART|SYMBOL/BUBBLE only — "${[...this.flags].join('|')}" stays at sea level`);
+        warn('Type', `depth/height is drawn for DOT, CHART|SYMBOL/BUBBLE and (height only) CHOROPLETH — "${[...this.flags].join('|')}" stays at sea level`);
         return layers;
       }
       if (this.flags.has('AGGREGATE')) { warn('Agg', 'depth/height with AGGREGATE is not supported yet — drawn at sea level'); return layers; }
@@ -26385,6 +26674,7 @@ function cells(m) {
   // add-on reads it at runtime: the tools add-on and the loader page take
   // ixmaps.glVersion and the map handle's colorSweep instead.
   global.__ixmapsGlInternals = {
+    syncNativePmtiles, pickNativePmtiles, terrainSpec, applyTerrain,
     EE_PLANE, PLANES, planeOfName, planeGeometry, projectFeaturesToPlane, planeViewBounds, isEqualEarthName,
     GridAggregateIndex, CellMinimum, aggregateOnGrid, statsWorkerSource, panHoldApplies, GRID_RESTRICT_MIN_FEATURES, STATS_WORKER_MIN_FEATURES, WORKER_CELLS_MIN_RECORDS, PAN_HOLD_MS,
     IXMAPS_GL_VERSION, applyFlatMaxCharts, flatSortCharts, flagsWithout, infoBubbleOffset, infoBubbleKey, infoBubbleRank, infoBubbleMax, youtubeClickToPlay, symbolsFlagCompat, tooltipTable, legendRowLabels, scaleDenom, cssColorAlpha, aggregatedCategoricalClass, dominantDopacityAlpha, isAggregatedCategoricalChoropleth, computeBubblePackLayout, isolatedBubblePackLayout, sequenceLayout, sequenceRandom, ringsLayout, pieSliceLayout, pieValueLabelLayout, isBarChart, isColumnBars, flatBarLayout, isWaffleChart, flatWaffleLayout, gestureScaleProps, plotYAxis, flatValueRules, flatPieRecord, flatPartsAccumulate, flatPartsItemValues, flatVectorItems, orthographicPlane, vectorArcHeight, pathBackIndex, greatCircleMeters, cameraOptions, bezierVectorLayout, cubicBezierPoints, arrowMarkerTriangle, fadeGradientStops, flatToArray, hashUnit, flowDashPhase, multiQuadOffsets, declutterBoxes, declutterOn, worldPixel, stackTiers, backToFront, freezeOnPanOn, liftedPosition, pixelOffsetLngLat, chartTextTransmittance, insideSymbolShape,

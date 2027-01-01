@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="ixmaps embed example - EUBUCCO remote pmtiles, buildings extruded to their height">
+	<meta name="author" content="guenter richter">
+	<link rel="shortcut icon" href="https://gjrichter.github.io/ixmaps/ui/resources/images/ixmaps_logo.png">
+
+	<title>EUBUCCO Buildings 3D - remote pmtiles by bbox</title>
+</head>
+
+<body style="background: rgb(13, 15, 20);margin:0;padding:0;">
+
+	<!-- here goes the map -->
+	<div id="map-div"></div>
+
+	<!-- include the ixmaps API -->
+	<script src="../ixmaps-gl.js"></script>
+	<!-- local dev: <script src="http://localhost:8753/Repositories/GitHub/ixmaps-flat/ixmaps.js"></script> -->
+	<script src="./js/dataprovider_pmtiles.js"></script>
+
+	<script type="text/javascript" charset="utf-8">
+
+		// ---------------------------------------------------
+		// t h e   l a y e r
+		// ---------------------------------------------------
+
+		var __polygons =
+			ixmaps.layer("Polygons")
+			.data({
+				"type": "ext",
+				"name": "dataquery_pmtiles",
+				"url": "https://s3.eubucco.com/eubucco/v0.2/buildings/tiles/buildings.pmtiles",
+				"minzoom": 15,     // a tilted view reaches far: below 15 it selects too many buildings
+				"maxtiles": 100
+			})
+			.binding({
+				"geo": "geometry",
+				"value": "subtype",
+				"height": "height"
+			})
+			.type("FEATURE|CHOROPLETH|CATEGORICAL")
+			.style({
+				"colorscheme": [
+					"#87c549",
+					"#9ce0f7",
+					"#e18756",
+					"#6092e1",
+					"#999999",
+					"#edc949",
+					"#af7aa1",
+					"#7cacc0",
+					"#9c755f"
+				],
+				"depthunit": "m",
+				"fillopacity": 1,
+				"shadow": false,
+				"visible": true,
+				"showdata": true,
+				"values": [
+					"agricultural",
+					"apartment",
+					"industrial",
+					"detached",
+					"others",
+					"commercial",
+					"public",
+					"terraced",
+					"semi-detached"
+				],
+				"units": "",
+				"scale": 1,
+				"sizepow": 2,
+				"linecolor": [
+					"none"
+				],
+				"linewidth": "0.5",
+				"valuescale": 1,
+				"featureupper": "1:150000"
+			})
+			.meta({
+				"title": "EUBUCCO Buildings 3D",
+				"snippet": "",
+				"description": "",
+				"name": "EUBUCCO_pmtiles_3d",
+				"tooltip": "{{theme.item.data}}"
+			})
+			.define();
+
+		// ---------------------------------------------------
+		// t h e   m a p
+		// ---------------------------------------------------
+
+		// create and embed the map
+		// ! reference to "map-div", the hosting html div
+
+		let _map = ixmaps.Map("map-div", {
+			mapType: "VT_DATAVIZ_DARK",
+			legend: "true",
+			tools: "true"
+		});
+		_map.options({
+			camerahash: "true",   // the URL keeps position, zoom, tilt and rotation
+			featurescaling: "true",
+			objectscaling: "dynamic",
+			normalSizeScale: "20000000",
+			flushChartDraw: "1000000",
+			flushPaintShape: "1000000",
+
+			dynamiclabel: "false",
+			basemapopacity: "0.3",
+			worksilent: "false",
+			loadsilent: "false",
+			hideOnPan: "false",
+			freezeOnPan: "false",
+		});
+		_map.attribution("building data: <a href='https://eubucco.com' target='_blank'>EUBUCCO v0.2</a>");
+		_map.view({
+			"center": {
+				"lat": "44.494887",
+				"lng": "11.342616"
+			},
+			"zoom": "17",
+			"pitch": 55,
+			"bearing": -20
+		});
+
+		_map.layer(__polygons);
+
+	</script>
+</body>
+
+</html>

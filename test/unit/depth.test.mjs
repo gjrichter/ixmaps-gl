@@ -60,3 +60,25 @@ test('buildDeckLayers: depthoffset clones every layer with a z-translating model
   const globe = P.buildDeckLayers.call(r, 6, [0, 0, 1, 1], 6, [12, 42]);
   assert.equal(globe[0].props.modelMatrix, undefined);
 });
+
+test('CHOROPLETH with a bound height: the polygon layer is extruded to metres in its own lighting, other layers and depthscale 0 are left alone', () => {
+  win.deck = { SolidPolygonLayer: class {} };
+  const layer = (id, props) => ({ id, props, clone(p) { return layer(id, { ...props, ...p }); } });
+  const poly = (h, a = 255) => ({ properties: { raw: { h } }, a });
+  const r = Object.assign(rt({ height: 'h' }, { depthunit: 'm', depthscale: 2 }), { flags: new Set(['FEATURE', 'CHOROPLETH']), _dataLayerId: id => id });
+  for (const k of ['_depthSpec', '_depthScale', '_depthSupported', '_withDepth', '_extrudePolygons']) r[k] = P[k];
+  const layers = [layer('ix-choropleth-t', { getFillColor: d => [1, 2, 3, d.a], updateTriggers: { getFillColor: 'k' } }), layer('ix-choropleth-values-t', {})];
+  const out = r._withDepth(layers, null, null);
+  const z = out[0].props.getElevation;
+  assert.equal(out[0].props.extruded, true);
+  assert.equal(out[0].props._subLayerProps['polygons-fill'].type.layerName, 'IxExtrudedPolygonLayer');
+  assert.equal(z(poly(12.5)), 25);
+  assert.equal(z(poly('')), 0);
+  assert.equal(z(poly(-3)), 0);
+  assert.equal(z(poly(12.5, 0)), 0); // an isolated-away class does not hide what is behind it
+  assert.equal(out[0].props.updateTriggers.getFillColor, 'k');
+  assert.equal(out[1], layers[1]);
+  assert.equal(r._withDepth(layers, [12, 42], null), layers); // globe: flat
+  r.style.depthscale = 0;
+  assert.equal(r._withDepth(layers, null, null)[0], layers[0]);
+});

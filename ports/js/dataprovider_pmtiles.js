@@ -27,7 +27,7 @@
  *               clipped at tile borders, which are unioned back together;
  *               "false" disables (use when the features have no such id)
  *                                                         (default "id")
- *   maxtiles    viewport tile budget for one query        (default 16)
+ *   maxtiles    viewport tile budget for one query        (default 64)
  *   maxfeatures abort above this feature count            (default 150000)
  *   label       what the features are, for the status box (default "buildings")
  * The archive must contain MVT tiles with the named layer and properties on
@@ -58,7 +58,7 @@ window.ixmaps = window.ixmaps || {};
 	//     are overzoomed)
 	const DEFAULTS = {
 		layer: "buildings", minzoom: 13, tilemin: 12, tilemax: 14,
-		stitch: "id", maxtiles: 16, maxfeatures: 150000, label: "buildings"
+		stitch: "id", maxtiles: 64, maxfeatures: 150000, label: "buildings"
 	};
 
 	const PMTILES_LIB = "https://unpkg.com/pmtiles@3.2.0/dist/pmtiles.js";
@@ -75,6 +75,7 @@ window.ixmaps = window.ixmaps || {};
 	let __cfgA = {};              // theme name -> its resolved options
 	let __loadedTileZoomA = {};   // theme name -> tile zoom of its last successful query
 	let __loadedBoundsA = {};     // theme name -> viewport bounds of its last query
+	let __gatedA = {};            // theme name -> true: emptied by the minzoom gate
 
 	const __pmtilesInstances = new Map();   // archive url -> PMTiles handle
 	let __VectorTile = null;
@@ -289,9 +290,11 @@ window.ixmaps = window.ixmaps || {};
 			ixmaps.setTitleBox("zoom in to load " + cfg.label + " ...");
 			__oldBounds = __noBounds();
 			delete __loadedTileZoomA[szTheme];
+			__gatedA[szTheme] = true;
 			ixmaps.setExternalData(__emptyTable(), { type: "jsonDB", name: option.name });
 			return;
 		}
+		__gatedA[szTheme] = false;
 
 		let bounds = (__oldBounds = ixmaps.getBoundingBox());
 		__loadedBoundsA[szTheme] = bounds;
@@ -306,7 +309,7 @@ window.ixmaps = window.ixmaps || {};
 			bounds[1].lat + height * BBOX_PADDING
 		];
 
-		ixmaps.setTitleBox("querying data ...");
+		ixmaps.setTitle("");   // clears "zoom in ..."; the engine shows its own loading message
 		ixmaps.in_query = true;
 
 		try {
@@ -383,7 +386,11 @@ window.ixmaps = window.ixmaps || {};
 		try {
 			if (!szThemeNameA[szId] || ixmaps.in_query) return;
 			if (!__isThemeVisible(ixmaps.getThemeObj && ixmaps.getThemeObj(szId))) return;
-			const loaded = __loadedBoundsA[szId];
+			// below minzoom the query only empties the theme, and that draw calls
+			// this hook again: refresh once, or the two call each other forever
+			const gated = ixmaps.getZoom() < __cfgA[szId].minzoom;
+			if (gated && __gatedA[szId]) return;
+			const loaded = !gated && !__gatedA[szId] && __loadedBoundsA[szId];
 			const b = ixmaps.getBoundingBox();
 			const covered = loaded &&
 				b[0].lat >= loaded[0].lat && b[0].lng >= loaded[0].lng &&
@@ -402,7 +409,6 @@ window.ixmaps = window.ixmaps || {};
 		// time: the page-level name re-enters every provider's wrapper, so
 		// an unguarded retry multiplies itself per provider per 250ms
 		if (ixmaps.in_query) {
-			ixmaps.setTitleBox("theme busy ...");
 			if (!__retryPending) {
 				__retryPending = true;
 				setTimeout(() => { __retryPending = false; ixmaps.htmlgui_onZoomAndPan(nZoom); }, 250);
